@@ -2,7 +2,7 @@
 
 **Story spoilers below.**
 
-A standalone tactics game built from Frontier's homebrew. Nothing's been built yet.
+A standalone tactics game built from Frontier's homebrew. The first fight is playable: see the README.
 
 ## Decided by Kyle
 - It's its own game in its own repo, with "Frontier" in the title.
@@ -15,6 +15,10 @@ A standalone tactics game built from Frontier's homebrew. Nothing's been built y
 - Only the last stage of classes is complex. The road there is simpler and still cool.
 - The class wheel's shape is approved. Avoid names that are plainly WoW's or Final Fantasy's. Iconic words like Mage and Assassin are fine.
 - The giants are the **Haldrun**.
+- The squad starts at **3 people**, and a fight never has more than **6 a side**.
+- Each character has **one portrait**. Sprites face four ways and are made from the portraits.
+- Heights and direction attacks are in the game.
+- Frontier's homebrew ground and props get reused.
 
 Everything below that isn't in this list is a proposal until Kyle says yes.
 
@@ -103,6 +107,9 @@ Each advanced class sits between two starters. Each master sits between two adva
 - Possible secret classes that link opposite sides of the wheel: Fire Sage, Dark Knight.
 - The names haven't been checked against other games.
 
+## Outfits (proposal)
+A character gets one new outfit per tier: starter, advanced and master. That's 12 sprites a character. All 24 classes would be 96 each, which is far too many. The portrait never changes.
+
 ## Combat
 - A square grid with height, facing and terrain. Turn order comes from speed, and everybody can see it.
 - Tiles matter: they burn, flood, break and get built on.
@@ -112,17 +119,17 @@ Each advanced class sits between two starters. Each master sits between two adva
 ## The first fight (the prototype)
 **The Copper Hill.** A radio relay stands on a hill, and scavengers are stripping it for copper. If the mast comes down, the trail goes cold.
 
-- **Your squad:** Knight, Cleric, Ranger, Engineer and Assassin.
-- **Against:** seven scavengers, two of them already at the mast.
-- **The map:** about 14 by 14 tiles, with a stream and a ford at the bottom, a broken wall halfway up, and three levels of height.
-- **Win:** clear the hill before the mast is stripped, in about 8 rounds.
-- **What it tests:** height, facing, shoving people off ledges, building cover, and enemies who care about something other than you.
+- **Your squad:** Hugo (Knight), Wyatt (Ranger) and Oliver (Cleric).
+- **Against:** four scavengers, two of them already at the mast.
+- **The map:** 12 by 10 tiles, with a stream and a ford at the bottom, a broken wall halfway up, and four levels of height.
+- **Win:** clear the hill before the scavengers have stripped all 8 pieces of copper.
+- **What it tests:** height, facing, shoving people off ledges, using cover, and enemies who care about something other than you.
 
 **It's a success if** Kyle wants to play it again straight away. If he doesn't, fix the fight before adding classes.
 
 ## Build order
 1. The grid, movement, height and turn order, with plain shapes for art
-2. Five starters and the Copper Hill
+2. Three starters and the Copper Hill (steps 1 to 3 have a first version)
 3. Enemy AI that uses the ground
 4. One climb: Oathbearer and Skylancer, to prove that moving up feels good
 5. Then real art, the other classes and Act 1
@@ -131,4 +138,4 @@ Each advanced class sits between two starters. Each master sits between two adva
 - The world's name (Averrow is a placeholder)
 - Whether the revised class names are final (Thornwarden and Warsaint are the shakiest)
 - Which recruits from Frontier appear, and how they differ
-- Art: Frontier's recruits only face down, and this game needs four directions
+- Four-direction sprites for the first six characters. Until they're in, everyone faces front and an arrow shows which way they're looking

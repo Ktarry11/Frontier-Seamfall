@@ -1,0 +1,410 @@
+"""The rules of a battle. Nothing in here knows about pygame."""
+import heapq
+from dataclasses import dataclass, field
+
+MAX_SIDE = 6
+DIRS = {"down": (0, 1), "left": (-1, 0), "right": (1, 0), "up": (0, -1)}
+MOVE_COST = {"water": 2}
+COVER = ("wall", "rock", "crate", "tree")
+FALL_DAMAGE = 9      # for each level fallen
+CRASH_DAMAGE = 7     # shoved into something solid
+RAISE_PCT = 0.4
+
+
+@dataclass(frozen=True)
+class Skill:
+    id: str
+    name: str
+    kind: str                 # hit, shove, pin, mark, heal, ward, raise, brace, challenge, strip
+    target: str               # foe, ally, down, self, mast
+    text: str
+    power: float = 0.0
+    rmin: int = 1
+    rmax: int = 1
+    ranged: bool = False
+    cooldown: int = 0
+
+
+@dataclass
+class Tile:
+    h: int
+    kind: str = "grass"       # grass, dirt, stone, water, mast, or anything in COVER
+
+    @property
+    def solid(self):
+        return self.kind == "mast" or self.kind in COVER
+
+
+@dataclass
+class Unit:
+    id: str
+    name: str
+    job: str
+    side: str                 # squad or foe
+    art: str
+    pos: tuple
+    hp: int
+    atk: int
+    move: int
+    speed: int
+    skills: tuple
+    facing: str = "down"
+    role: str = "fight"
+    portrait: str = ""
+    climb: int = 1
+    max_hp: int = 0
+    ct: float = 0
+    ward: int = 0
+    status: dict = field(default_factory=dict)
+    cooldowns: dict = field(default_factory=dict)
+
+    def __post_init__(self):
+        self.max_hp = self.max_hp or self.hp
+
+    @property
+    def up(self):
+        return self.hp > 0
+
+
+def dist(a, b):
+    return abs(a[0] - b[0]) + abs(a[1] - b[1])
+
+
+def direction(a, b, fallback="down"):
+    dx, dy = b[0] - a[0], b[1] - a[1]
+    if dx == dy == 0:
+        return fallback
+    if abs(dx) > abs(dy):
+        return "right" if dx > 0 else "left"
+    return "down" if dy > 0 else "up"
+
+
+class Battle:
+    def __init__(self, tiles, units, copper):
+        self.tiles, self.units = tiles, units
+        self.w, self.d = len(tiles[0]), len(tiles)
+        self.copper = self.max_copper = copper
+        self.mast = next(((x, y) for y, row in enumerate(tiles) for x, t in enumerate(row) if t.kind == "mast"), None)
+        for side in ("squad", "foe"):
+            if len(self.side(side)) > MAX_SIDE:
+                raise ValueError(f"No more than {MAX_SIDE} units a side")
+        spots = [u.pos for u in units]
+        if len(set(spots)) != len(spots) or any(self.tile(p).solid for p in spots):
+            raise ValueError("Two units share a tile, or one starts inside something solid")
+        self.events = []
+        self.active = None
+        self.moved = self.acted = False
+        self._undo = None
+        self.turns = 0
+
+    # ---- looking things up
+    def tile(self, p):
+        return self.tiles[p[1]][p[0]]
+
+    def inside(self, p):
+        return 0 <= p[0] < self.w and 0 <= p[1] < self.d
+
+    def side(self, name):
+        return [u for u in self.units if u.side == name]
+
+    def at(self, p):
+        return next((u for u in self.units if u.pos == p), None)
+
+    def foes_of(self, u):
+        return [o for o in self.units if o.side != u.side and o.up]
+
+    @property
+    def result(self):
+        if not any(u.up for u in self.side("foe")):
+            return "won"
+        if not any(u.up for u in self.side("squad")):
+            return "squad down"
+        if self.mast and self.copper <= 0:
+            return "mast down"
+        return None
+
+    # ---- turn order
+    def _next(self, ct):
+        ready = [u for u in self.units if u.up]
+        ticks = min(max(0.0, (100 - ct[u.id]) / u.speed) for u in ready)
+        for u in ready:
+            ct[u.id] += ticks * u.speed
+        return max(ready, key=lambda u: (round(ct[u.id], 6), u.speed, -self.units.index(u)))
+
+    def order(self, n=8):
+        ct = {u.id: u.ct for u in self.units}
+        out = []
+        if self.active and self.active.up:
+            out.append(self.active)
+            ct[self.active.id] -= 100
+        while len(out) < n:
+            u = self._next(ct)
+            out.append(u)
+            ct[u.id] -= 100
+        return out
+
+    def next_turn(self):
+        ct = {u.id: u.ct for u in self.units}
+        u = self._next(ct)
+        for o in self.units:
+            o.ct = ct[o.id]
+        self.active, self.moved, self.acted, self._undo = u, False, False, None
+        self.turns += 1
+        u.status.pop("braced", None)
+        for k in list(u.cooldowns):
+            u.cooldowns[k] -= 1
+            if u.cooldowns[k] <= 0:
+                del u.cooldowns[k]
+        self.events.append(("turn", u))
+        return u
+
+    def end_turn(self, facing=None):
+        u = self.active
+        if facing:
+            u.facing = facing
+        u.ct -= 100 if self.moved and self.acted else 80 if self.moved or self.acted else 60
+        for s in ("pinned", "soaked", "challenged", "marked"):
+            u.status.pop(s, None)
+        self.active = None
+
+    # ---- moving
+    def _paths(self, u, budget, through_units=False):
+        best, prev, heap = {u.pos: 0}, {}, [(0, u.pos)]
+        while heap:
+            c, p = heapq.heappop(heap)
+            if c > best[p]:
+                continue
+            for dx, dy in DIRS.values():
+                q = (p[0] + dx, p[1] + dy)
+                if not self.inside(q) or self.tile(q).solid:
+                    continue
+                rise = self.tile(q).h - self.tile(p).h
+                if rise > u.climb or rise < -2:
+                    continue
+                o = self.at(q)
+                if not through_units and o and o.up and o.side != u.side:
+                    continue
+                n = c + MOVE_COST.get(self.tile(q).kind, 1)
+                if n <= budget and n < best.get(q, 1e9):
+                    best[q], prev[q] = n, p
+                    heapq.heappush(heap, (n, q))
+        return best, prev
+
+    def walk_range(self, u):
+        if "pinned" in u.status:
+            return 0
+        return max(1, u.move - 2) if "soaked" in u.status else u.move
+
+    def reachable(self, u):
+        best, prev = self._paths(u, self.walk_range(u))
+        return {p: prev for p in best if p != u.pos and not self.at(p)}
+
+    @staticmethod
+    def path_to(p, prev):
+        out = [p]
+        while out[-1] in prev:
+            out.append(prev[out[-1]])
+        return out[::-1]
+
+    def move(self, p):
+        u = self.active
+        reach = self.reachable(u)
+        if self.moved or p not in reach:
+            raise ValueError("Can't move there")
+        path = self.path_to(p, reach[p])
+        self._undo = None if self.acted else (u.pos, u.facing)
+        u.pos, u.facing, self.moved = p, direction(path[-2], path[-1]), True
+        self.events.append(("move", u, path))
+
+    def undo_move(self):
+        if not self._undo or self.acted:
+            return False
+        u = self.active
+        u.pos, u.facing = self._undo
+        self.moved, self._undo = False, None
+        self.events.append(("place", u, u.pos))
+        return True
+
+    # ---- skills
+    def reach_of(self, skill, frm, to):
+        bonus = min(2, max(0, self.tile(frm).h - self.tile(to).h)) if skill.ranged else 0
+        return skill.rmax + bonus
+
+    def clear_shot(self, a, b):
+        """A straight line from chest to chest, stopped by ground that's higher."""
+        ha, hb = self.tile(a).h + 1, self.tile(b).h + 1
+        n = max(abs(a[0] - b[0]), abs(a[1] - b[1])) * 2
+        for i in range(1, n):
+            t = i / n
+            p = (int(a[0] + (b[0] - a[0]) * t + .5), int(a[1] + (b[1] - a[1]) * t + .5))
+            if p in (a, b) or self.tile(p).kind == "mast":
+                continue
+            if self.tile(p).h + (1 if self.tile(p).kind in COVER else 0) > ha + (hb - ha) * t + 1e-6:
+                return False
+        return True
+
+    def in_range(self, skill, frm, to):
+        d = dist(frm, to)
+        if not skill.rmin <= d <= self.reach_of(skill, frm, to):
+            return False
+        if skill.ranged:
+            return self.clear_shot(frm, to)
+        return skill.rmax > 1 or abs(self.tile(frm).h - self.tile(to).h) <= 1
+
+    def ready(self, u, skill):
+        return skill.id not in u.cooldowns
+
+    def targets(self, u, skill, frm=None):
+        """Every tile that the skill can be used on from a tile."""
+        frm = frm or u.pos
+        if skill.target == "self":
+            return [frm]
+        if skill.target == "mast":
+            return [self.mast] if self.mast and self.copper > 0 and dist(frm, self.mast) == 1 else []
+        out = []
+        for o in self.units:
+            if skill.target == "foe":
+                ok = o.side != u.side and o.up
+                if ok and "challenged" in u.status and any(f.id == u.status["challenged"] for f in self.foes_of(u)):
+                    ok = o.id == u.status["challenged"]
+            elif skill.target == "ally":
+                ok = o.side == u.side and o.up
+            else:
+                ok = o.side == u.side and not o.up
+            where = frm if o is u else o.pos
+            if ok and (o is u and skill.target == "ally" or o is not u and self.in_range(skill, frm, where)):
+                out.append(where)
+        return out
+
+    def side_hit(self, frm, target):
+        fx, fy = DIRS[target.facing]
+        vx, vy = frm[0] - target.pos[0], frm[1] - target.pos[1]
+        dot, cross = vx * fx + vy * fy, abs(vx * fy - vy * fx)
+        if dot < 0 and -dot > cross:
+            return "back"
+        return "front" if dot > 0 and dot >= cross else "side"
+
+    def in_cover(self, frm, to):
+        """A wall right in front of the target, on the shooter's side."""
+        dx, dy = frm[0] - to[0], frm[1] - to[1]
+        steps = [(1 if dx > 0 else -1, 0)] if abs(dx) > abs(dy) else [(0, 1 if dy > 0 else -1)]
+        for sx, sy in steps:
+            p = (to[0] + sx, to[1] + sy)
+            if self.inside(p) and p != frm and self.tile(p).kind in COVER:
+                return self.tile(frm).h - self.tile(to).h < 2
+        return False
+
+    def damage(self, u, skill, target, frm=None):
+        frm = frm or u.pos
+        amount, why = u.atk * skill.power, []
+        if amount:
+            side = self.side_hit(frm, target)
+            if side != "front":
+                amount *= 1.5 if side == "back" else 1.2
+                why.append("from behind" if side == "back" else "from the side")
+            up = max(-2, min(2, self.tile(frm).h - self.tile(target.pos).h))
+            if up:
+                amount *= 1 + .15 * up
+                why.append("high ground" if up > 0 else "uphill")
+            if skill.ranged and self.in_cover(frm, target.pos):
+                amount *= .6
+                why.append("in cover")
+        if "marked" in target.status and amount:
+            amount *= 1.25
+            why.append("marked")
+        extra = 0
+        if skill.kind == "shove":
+            extra, note = self.shove_result(frm, target)[1:3]
+            if note:
+                why.append(note)
+        amount = round(amount + extra)
+        if "braced" in target.status:
+            amount = round(amount * .5)
+            why.append("braced")
+        return amount, why
+
+    def shove_result(self, frm, target):
+        """(where they land, extra damage, what happened, who they hit)"""
+        dx, dy = DIRS[direction(frm, target.pos)]
+        p = target.pos
+        for _ in range(2):
+            q = (p[0] + dx, p[1] + dy)
+            if not self.inside(q):
+                return p, 0, "", None
+            drop = self.tile(p).h - self.tile(q).h
+            if self.tile(q).solid or drop < 0:
+                return p, CRASH_DAMAGE, "into something solid", None
+            hit = self.at(q)
+            if hit and hit is not target:
+                return p, CRASH_DAMAGE, f"into {hit.name}", hit if hit.up else None
+            p = q
+            if drop:
+                return p, FALL_DAMAGE * drop, "off a ledge", None
+            if self.tile(p).kind == "water":
+                return p, 0, "into the stream", None
+        return p, 0, "", None
+
+    def _hurt(self, target, amount, why=()):
+        soaked_up = min(target.ward, amount)
+        target.ward -= soaked_up
+        target.hp = max(0, target.hp - (amount - soaked_up))
+        self.events.append(("hurt", target, amount - soaked_up, soaked_up, target.hp, tuple(why)))
+        if not target.up:
+            target.status.clear()
+            target.ward = 0
+            target.ct = 0
+            self.events.append(("down", target))
+            if target.side == "foe":
+                target.pos = (-9, -9)
+
+    def use(self, skill, p):
+        u = self.active
+        if self.acted or not self.ready(u, skill) or p not in self.targets(u, skill):
+            raise ValueError("Can't use that there")
+        self.acted = True
+        self._undo = None
+        if skill.cooldown:
+            u.cooldowns[skill.id] = skill.cooldown + 1
+        if p != u.pos:
+            u.facing = direction(u.pos, p, u.facing)
+        t = self.at(p)
+        self.events.append(("use", u, skill, p))
+        if skill.kind == "strip":
+            self.copper -= 1
+            self.events.append(("strip", u, self.copper))
+        elif skill.kind == "brace":
+            u.status["braced"] = True
+            self.events.append(("note", u, "Braced"))
+        elif skill.kind == "heal":
+            got = min(t.max_hp - t.hp, round(u.atk * skill.power))
+            t.hp += got
+            self.events.append(("heal", t, got, t.hp))
+        elif skill.kind == "ward":
+            t.ward = round(u.atk * skill.power)
+            self.events.append(("note", t, f"Ward {t.ward}"))
+        elif skill.kind == "raise":
+            t.hp = round(t.max_hp * RAISE_PCT)
+            t.ct = 0
+            self.events.append(("rise", t, t.hp))
+        elif skill.kind == "challenge":
+            t.status["challenged"] = u.id
+            self.events.append(("note", t, "Challenged"))
+        else:
+            amount, why = self.damage(u, skill, t)
+            landing = self.shove_result(u.pos, t) if skill.kind == "shove" else None
+            if landing and landing[0] != t.pos:
+                self.events.append(("slide", t, t.pos, landing[0]))
+                t.pos = landing[0]
+                if self.tile(t.pos).kind == "water":
+                    t.status["soaked"] = True
+            if skill.kind == "mark":
+                t.status["marked"] = True
+                self.events.append(("note", t, "Marked"))
+            if skill.kind == "pin":
+                t.status["pinned"] = True
+            if amount:
+                self._hurt(t, amount, why)
+            if skill.kind == "pin" and t.up:
+                self.events.append(("note", t, "Pinned"))
+            if landing and landing[3]:
+                self._hurt(landing[3], CRASH_DAMAGE)

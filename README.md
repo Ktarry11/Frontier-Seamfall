@@ -1,0 +1,32 @@
+# Frontier: Seamfall
+
+A small tactics game set in a sister world to Frontier. The first fight, the Copper Hill, is playable.
+
+## Play
+You need Python 3.10 or newer. On Windows, double-click `play.bat`. Anywhere else:
+
+    pip install -r requirements.txt
+    python main.py
+
+## Controls
+| | |
+|---|---|
+| Walk | Click a blue tile |
+| Use a skill | Click it or press 1 to 4, then click a target |
+| Go back | Right-click or Esc |
+| Take back a move | U |
+| End the turn | Space, then an arrow key for the way to face |
+
+## What matters
+- Hits from the side do 20% more, and hits from behind do 50% more.
+- Each level of height is worth 15%, up to two levels.
+- Falling hurts, so mind who's standing near a ledge. That goes for you too.
+- There are no dice. The number you see before you hit is the number you get.
+
+## For whoever's building it
+- `seamfall/rules.py` has the rules, `ai.py` the enemies, `scenario.py` the map and people, `screen.py` what you see.
+- `python -m pytest` runs the tests (install pytest first). `python tools/sim.py` plays 200 fights and counts who wins.
+- `python tools/screenshots.py` plays a fight through the real screen and saves pictures in `shots/`.
+- Sprites: `assets/sprites/<who>/<down, left, right or up>.png`. An outfit goes in `assets/sprites/<who>/<job>/`. Anything missing falls back to `down.png`.
+
+The story and class plans are in `docs/design.md`, with spoilers.

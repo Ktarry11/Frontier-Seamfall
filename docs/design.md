@@ -1,0 +1,134 @@
+# Frontier: Seamfall, design v1 (31 Dec 2026)
+
+**Story spoilers below.**
+
+A standalone tactics game built from Frontier's homebrew. Nothing's been built yet.
+
+## Decided by Kyle
+- It's its own game in its own repo, with "Frontier" in the title.
+- It uses only Frontier's homebrew. Nothing from WoW comes along.
+- It's a **sister world**: the world, but not quite.
+- People from Earth arrived **8 years ago**. The squad is a mix of Earth people and locals.
+- It starts on a ground continent, then goes to **Caelora** and **Thunvald**.
+- The characters look for answers about what happened, and **they never get them**.
+- No cliche plots, and no empire with a civil war.
+- Only the last stage of classes is complex. The road there is simpler and still cool.
+- The class wheel's shape is approved. Avoid names that are plainly WoW's or Final Fantasy's. Iconic words like Mage and Assassin are fine.
+- The giants are the **Haldrun**.
+
+Everything below that isn't in this list is a proposal until Kyle says yes.
+
+## Story rules
+1. Nobody in Seamfall learns why the worlds came together. Theories are fine, and every one of them is wrong or incomplete.
+2. The game never says that it's a sister world. Players of Frontier can notice what's different.
+3. The big question stays open, but every smaller mystery gets a real answer.
+4. Every WoW race, place, god and class design stays behind. So does any link from Caelora or Thunvald to them.
+5. No Blizzard icons or art. Only art Kyle generated, and none of it that shows a recognisable WoW race or character.
+
+## The story
+**World (working name): Averrow.**
+
+Eight years ago Earth and Averrow became one place. Nobody knows why. People have rebuilt, married and had children since.
+
+**The hook: the broadcast.** An old radio picks up the weather report from a city on Earth. It's live, it has today's date, and it hasn't missed a day in eight years. A small mixed crew goes looking for where it comes from, because it might be the way home.
+
+### Act 1: the ground continent
+Candidate regions: the Colourless Country, the Bone Country, the Drowned Cathedral. The crew follows the signal from relay to relay.
+
+**What they find:** a man with a transmitter. He makes the weather up every day, because people needed home to still be there. One night, though, he read out a report that he didn't write.
+
+### Act 2: the Forgotten Kingdom and the Petrified Sea
+The strange report leads to a kingdom with blank books and faceless statues.
+
+**What they find:** its people worked out what happened, then erased their own history so that nobody else could. One record got away, across a sea of stone and up.
+
+### Act 3: Caelora
+The Aetherians, the Veyr and the city of Aurelion. Their floating world is dying, and the peoples who built it can't agree on why.
+
+**What they find:** the three peoples built it together, and why their alliance broke here.
+
+### Act 4: Thunvald
+The Haldrun saw it happen, and no two of them tell the same story. The chained leviathan is here, and so is the last record.
+
+**The ending:** the crew chooses to burn the record, hide it or share it. The player never sees what it says. The real ending is what each of them does with their life once home stops being the plan.
+
+### Spare mysteries
+- A woman from Earth has a grave here that's forty years old.
+- One small town never came through. People remember it, and nobody has met anyone from there.
+
+## Classes: 8, 8 and 8
+Each advanced class sits between two starters. Each master sits between two advanced classes, so it needs three starters in all.
+
+**Starters (about 4 skills each, no special resource)**
+
+| Class | On the grid |
+|---|---|
+| Knight | Blocks tiles and shoves |
+| Cleric | Heals, and protects the fallen |
+| Wanderer | Ignores rough ground |
+| Assassin | Hits hard from behind |
+| Mage | Sets tiles alight |
+| Engineer | Builds cover from Earth wreckage |
+| Monk | Locks joints, so the target can't move or can't swing |
+| Ranger | Stronger from high ground |
+
+**Advanced (about 6 more skills and one mechanic)**
+
+| Class | From | Mechanic |
+|---|---|---|
+| Oathbearer | Knight + Cleric | Swears a promise each fight and gains power for keeping it |
+| Tidecaller | Cleric + Wanderer | Draws water out of the ground to push and pull |
+| Veildancer | Wanderer + Assassin | Leaves a thread along their path and snaps it tight |
+| Necromancer | Assassin + Mage | Uses the last skill of anyone who fell |
+| Hourwright | Mage + Engineer | Marks a tile, then rewinds it |
+| Juggernaut | Engineer + Monk | Smashes terrain and launches people |
+| Beastmaster | Monk + Ranger | Herds beasts, and enemies |
+| Skylancer | Ranger + Knight | Climbs anything, then drops on a target |
+
+**Masters (own resource, 2 or 3 specs)**
+
+| Class | From | Fantasy |
+|---|---|---|
+| Legionnaire | Skylancer + Oathbearer | Stores the force of every hit and gives it back |
+| Oracle | Oathbearer + Tidecaller | Sees enemy turns coming and changes one |
+| Tideweaver | Tidecaller + Veildancer | Floods the map with high and low tide |
+| Falseface | Veildancer + Necromancer | Wears the faces of the fallen |
+| Void Sage | Necromancer + Hourwright | Cuts a turn out of time |
+| Sky Corsair | Hourwright + Juggernaut | Raises platforms and rides the wind |
+| Warsaint | Juggernaut + Beastmaster | One unstoppable charge |
+| Thornwarden | Beastmaster + Skylancer | Grows trees that block, feed and heal |
+
+- Starting numbers to test: advanced classes at level 8 in two starters, masters at level 15 in two advanced classes.
+- Old skills are kept, and only a few can be equipped at once.
+- Possible secret classes that link opposite sides of the wheel: Fire Sage, Dark Knight.
+- The names haven't been checked against other games.
+
+## Combat
+- A square grid with height, facing and terrain. Turn order comes from speed, and everybody can see it.
+- Tiles matter: they burn, flood, break and get built on.
+- Fallen units are knocked out and can be picked up. Permanent death is an optional hard mode.
+- Python and Pygame, so that Frontier's code can be reused where it fits.
+
+## The first fight (the prototype)
+**The Copper Hill.** A radio relay stands on a hill, and scavengers are stripping it for copper. If the mast comes down, the trail goes cold.
+
+- **Your squad:** Knight, Cleric, Ranger, Engineer and Assassin.
+- **Against:** seven scavengers, two of them already at the mast.
+- **The map:** about 14 by 14 tiles, with a stream and a ford at the bottom, a broken wall halfway up, and three levels of height.
+- **Win:** clear the hill before the mast is stripped, in about 8 rounds.
+- **What it tests:** height, facing, shoving people off ledges, building cover, and enemies who care about something other than you.
+
+**It's a success if** Kyle wants to play it again straight away. If he doesn't, fix the fight before adding classes.
+
+## Build order
+1. The grid, movement, height and turn order, with plain shapes for art
+2. Five starters and the Copper Hill
+3. Enemy AI that uses the ground
+4. One climb: Oathbearer and Skylancer, to prove that moving up feels good
+5. Then real art, the other classes and Act 1
+
+## Still open
+- The world's name (Averrow is a placeholder)
+- Whether the revised class names are final (Thornwarden and Warsaint are the shakiest)
+- Which recruits from Frontier appear, and how they differ
+- Art: Frontier's recruits only face down, and this game needs four directions

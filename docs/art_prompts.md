@@ -10,39 +10,9 @@
 
 Cut sheets up with `tools/slice_sheet.py` (see the README). Hero outfits go in `assets/sprites/<who>/tier2` and `tier3`.
 
-**Waiting for Kyle:** six local heroes, straight below.
+**Waiting for Kyle:** outfits for six local heroes, straight below. Their portraits are done.
 
-## Local heroes 1: the portraits (attach heroes.png)
-```
-Create ONE sheet of six character portraits for a fantasy tactics game. Landscape canvas, 3072 x 2048.
-
-LAYOUT
-- A strict grid of 3 columns and 2 rows, 6 portraits in total. One person per cell.
-- Each portrait shows the head, shoulders and chest, turned very slightly to one side, with the face large and clear.
-- Every portrait is centred in its own cell at the same scale, with empty space above the head. Nothing crosses into another cell.
-
-STYLE
-- Match the three large portraits in the attached image exactly: realistic, hand-painted fantasy portraits with warm light from the upper left and fine detail in the hair, skin and cloth.
-- They live through hard winters and a dangerous world. They look tired, weathered and real, and every one of them is good-looking in their own way. No smiling for the camera.
-
-THE PEOPLE, left to right, top row first
-1. EDRIC VANE. Man, 41. Broad shoulders, shoulder-length dark blond hair tied back, short beard with a little grey, pale blue eyes, a scar through one eyebrow. Worn grey plate over a dark grey coat, a faded yellow cloth tied round his upper arm. He looks like a man who has already lost everything.
-2. JORY PIKE. Man, 28. Lean and fit, short curly dark brown hair, light stubble, warm brown eyes, sun-browned skin with freckles. Dark green hunter's coat with a high collar, a leather strap across his chest, and a child's braided bracelet on his wrist. Open, worried face.
-3. BASTIAN ROE. Man, 55. Very big and heavy-set, bald, with a full grey beard and kind, stubborn eyes. Heavy brown leather and dented steel, with a thick dark blue cloak. Somebody that people would follow.
-4. LUCAN THORNE. Man, 23. Slim, black hair falling over one eye, olive skin, dark eyes, clean-shaven, and a small ink stain on his jaw. A close-fitting black coat with a high collar and silver buttons. Guarded and very young.
-5. HESTER MARSH. Woman, 47. Strong, weathered face, long dark hair with grey streaks in a loose braid, brown skin, sea-green eyes. A heavy teal oilskin coat with brass clasps, and a coil of rope over one shoulder.
-6. MAREN HOLT. Woman, 31. Short messy copper-red hair, pale freckled skin, tired hazel eyes, ink on her fingers. A dark ochre coat with many pockets, a rolled map under one arm, and a brass compass on a chain.
-
-BACKGROUND
-- One flat, solid magenta, exactly #FF00FF, everywhere behind the people. No gradient, scenery, frame or glow.
-- Don't use magenta, hot pink or bright purple on the people.
-
-DON'T ADD
-- No text, labels, numbers, grid lines, borders, or extra characters.
-- Everything is an original design. Don't copy any existing game, film or brand.
-```
-
-## Local heroes 2: Edric and Jory (attach style.png, then your new portrait sheet)
+## Local heroes: Edric and Jory (attach style.png first, then edric_and_jory.png)
 ```
 Create ONE sprite sheet for a fantasy tactics game. Portrait canvas, 2048 x 3072.
 
@@ -57,7 +27,7 @@ STYLE
 - Full body, standing calmly, seen from very slightly above.
 
 THE PEOPLE
-The second attached image is a sheet of portraits. Use only the two people named below. Keep each face, hair, beard, skin tone, build and main colour exactly the same in all three outfits. Only the clothes and weapons get better. Faces must be visible: no helmets, hoods up or masks.
+The second attached image shows the portraits of the two people named below. Keep each face, hair, beard, skin tone, build and main colour exactly the same in all three outfits. Only the clothes and weapons get better. Faces must be visible: no helmets, hoods up or masks.
 
 ROWS
 1. EDRIC VANE, first outfit. Broad man, 41, dark blond hair tied back, short greying beard. Worn grey plate over a dark grey coat, a faded yellow cloth round his upper arm, and a plain two-handed sword.
@@ -76,7 +46,7 @@ DON'T ADD
 - Everything is an original design. Don't copy any existing game, film or brand.
 ```
 
-## Local heroes 3: Bastian and Lucan (attach style.png, then your new portrait sheet)
+## Local heroes: Bastian and Lucan (attach style.png first, then bastian_and_lucan.png)
 ```
 Create ONE sprite sheet for a fantasy tactics game. Portrait canvas, 2048 x 3072.
 
@@ -91,7 +61,7 @@ STYLE
 - Full body, standing calmly, seen from very slightly above.
 
 THE PEOPLE
-The second attached image is a sheet of portraits. Use only the two people named below. Keep each face, hair, beard, skin tone, build and main colour exactly the same in all three outfits. Only the clothes and weapons get better. Faces must be visible: no helmets, hoods up or masks.
+The second attached image shows the portraits of the two people named below. Keep each face, hair, beard, skin tone, build and main colour exactly the same in all three outfits. Only the clothes and weapons get better. Faces must be visible: no helmets, hoods up or masks.
 
 ROWS
 1. BASTIAN ROE, first outfit. Very big man, 55, bald, full grey beard. Brown leather and dented steel, a dark blue cloak, a heavy mace and a round wooden shield.
@@ -110,7 +80,7 @@ DON'T ADD
 - Everything is an original design. Don't copy any existing game, film or brand.
 ```
 
-## Local heroes 4: Hester and Maren (attach style.png, then your new portrait sheet)
+## Local heroes: Hester and Maren (attach style.png first, then hester_and_maren.png)
 ```
 Create ONE sprite sheet for a fantasy tactics game. Portrait canvas, 2048 x 3072.
 
@@ -125,7 +95,7 @@ STYLE
 - Full body, standing calmly, seen from very slightly above.
 
 THE PEOPLE
-The second attached image is a sheet of portraits. Use only the two people named below. Keep each face, hair, beard, skin tone, build and main colour exactly the same in all three outfits. Only the clothes and weapons get better. Faces must be visible: no helmets, hoods up or masks.
+The second attached image shows the portraits of the two people named below. Keep each face, hair, beard, skin tone, build and main colour exactly the same in all three outfits. Only the clothes and weapons get better. Faces must be visible: no helmets, hoods up or masks.
 
 ROWS
 1. HESTER MARSH, first outfit. Strong woman, 47, long dark braid with grey streaks, brown skin. A heavy teal oilskin coat with brass clasps, sea boots, a coil of rope, and a long wooden boat hook.

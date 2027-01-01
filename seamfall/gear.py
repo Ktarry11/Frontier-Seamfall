@@ -23,7 +23,10 @@ WEARS = {
     **dict.fromkeys(("Wanderer", "Assassin", "Engineer", "Monk", "Ranger", "Veildancer", "Beastmaster"), "light"),
     **dict.fromkeys(("Cleric", "Mage", "Tidecaller", "Necromancer", "Hourwright"), "robe"),
 }
-SLOTS = ("weapon", "armor", "accessory")
+USES.update(Skeleton=("sword",), Minotaur=("hammer",))      # monsters with hands
+WEARS.update(Skeleton="heavy", Minotaur="light")
+SHIELDS = ("Knight", "Cleric", "Oathbearer", "Skylancer", "Skeleton")
+SLOTS = ("weapon", "shield", "armor", "accessory")
 WORDS = {"hp": "Health", "atk": "Attack", "mag": "Magic", "dfn": "Defense", "res": "Resistance", "speed": "Speed", "move": "Move", "climb": "Climb"}
 
 
@@ -43,6 +46,8 @@ class Item:
     def fits(self, job):
         if self.slot == "weapon":
             return self.kind in USES.get(job, ())
+        if self.slot == "shield":
+            return job in SHIELDS
         return self.slot == "accessory" and not (self.skill and job in BEASTS) or WEARS.get(job) == self.kind
 
     @property
@@ -95,6 +100,10 @@ def _all():
                                          ("ring", "Iron Ring", 160, {"atk": 2}, 0), ("charm", "Glass Charm", 160, {"mag": 2}, 0), ("belt", "Thick Belt", 260, {"dfn": 5}, 1),
                                          ("bracelet", "Silver Bracelet", 380, {"speed": 2}, 1), ("veil", "Blessed Veil", 260, {"res": 10}, 1)):
         yield Item(id, name, "accessory", id, price, stats, part=part, tint="cloth")
+    for id, name, price, stats, skill, part, tint in (
+            ("shield1", "Wooden Shield", 110, {"dfn": 4}, None, 0, "yew"), ("shield2", "Iron Shield", 300, {"dfn": 8, "res": 4}, None, 1, "iron"),
+            ("shield_s", "Tower Shield", 420, {"dfn": 14, "speed": -1}, Skill("g_wall", "Shield Wall", "guard", "self", "Adjacent allies take 30% less damage until your next turn."), 1, "steel")):
+        yield Item(id, name, "shield", "shield", price, stats, skill, part, tint)
     yield Item("whistle", "Hunter's Whistle", "accessory", "charm", 240, {"speed": 1}, TAME, 1, "gold")
 
 

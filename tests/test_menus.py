@@ -42,6 +42,7 @@ def test_every_menu_opens_and_comes_back(app):
 
 def test_a_fight_can_be_started_paused_and_left(app):
     press(app, "New Game")
+    press(app, "Done")
     app.handle(pygame.event.Event(pygame.KEYDOWN, key=pygame.K_ESCAPE))
     press(app, "Controls")
     press(app, "Back")
@@ -77,6 +78,7 @@ def test_the_wheel_has_no_dead_ends():
 
 def test_the_sheet_opens_for_everyone(app):
     press(app, "New Game")
+    press(app, "Done")
     g = app.scene
     for u in g.b.units:
         g.open_sheet(u)

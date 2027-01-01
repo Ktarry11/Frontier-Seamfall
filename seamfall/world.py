@@ -3,7 +3,7 @@ import math
 
 import pygame
 
-from . import art, gear, lowbridge
+from . import art, gear, lowbridge, names
 from .hud import BLUE, DIM, GOLD, GREEN, INK, PALE, RED, H, W
 from .lowbridge import PLACES, TOWN
 from .menus import Scene
@@ -158,7 +158,7 @@ class WorldMap(Scene):
         r = pygame.Rect(20, 16, 760, 44)
         self.frame(r, 12)
         w = self.text("Lowbridge Hills", r.x + 24, r.y + 10, 18, GOLD, True)
-        self.text(self.story.goal(), r.x + 44 + w, r.y + 12, 16)
+        self.text(names.fill(self.story.goal()), r.x + 44 + w, r.y + 12, 16)
         self.button(pygame.Rect(W - 292, 18, 130, 40), self.app.camp, not self.steps, False, 16, "Camp")
         self.button(pygame.Rect(W - 152, 18, 130, 40), self.app.title, True, False, 16, "Title")
 
@@ -236,7 +236,7 @@ class Town(Scene):
             im = art.portrait(face, (82, 82) if face == "wanderer" else (130, 130))
             self.s.blit(im, box, pygame.Rect(max(0, im.get_width() - 60) // 2, 0, 60, 60))
             pygame.draw.rect(self.s, GOLD, box, 1)
-            self.text(w.capitalize(), box.right + 16, b.y + 14, 20, PALE, True)
+            self.text(names.you if w == "joss" else w.capitalize(), box.right + 16, b.y + 14, 20, PALE, True)
             new = f"{w}{st.part}" not in st.talked
             self.text("New" if new else "Talk", box.right + 16, b.y + 42, 15, GREEN if new else DIM, new)
         self.button(pygame.Rect(r.x + 26, r.bottom - 144, 138 if st.part else r.w - 52, 46), self.app.shop, True, False, 16, "Shop")
@@ -300,8 +300,8 @@ class Hire(Scene):
 
 class Shop(Scene):
     """Weapons, armor and accessories. Everything says who can use it."""
-    TABS = ("weapon", "armor", "accessory", "sell")
-    WORDS = {"weapon": "Weapons", "armor": "Armor", "accessory": "Accessories", "sell": "Sell"}
+    TABS = ("weapon", "shield", "armor", "accessory", "sell")
+    WORDS = {"weapon": "Weapons", "shield": "Shields", "armor": "Armor", "accessory": "Accessories", "sell": "Sell"}
 
     def __init__(self, app, still):
         super().__init__(app)
@@ -339,7 +339,7 @@ class Shop(Scene):
         self.text("Shop", r.x + 40, r.y + 24, 32, GOLD, True)
         self.text(f"{st.gold} gold", r.right - 44, r.y + 34, 21, GOLD, True, False, True)
         for i, tab in enumerate(self.TABS):
-            self.button(pygame.Rect(r.x + 190 + i * 136, r.y + 26, 130, 42), lambda tab=tab: self.turn(tab), True, tab == self.tab, 16, self.WORDS[tab])
+            self.button(pygame.Rect(r.x + 150 + i * 116, r.y + 26, 112, 42), lambda tab=tab: self.turn(tab), True, tab == self.tab, 14, self.WORDS[tab])
         selling = self.tab == "sell"
         rows = [gear.ITEMS[i] for i in st.bag] if selling else [i for i in st.stock() if i.slot == self.tab]
         if not rows:
@@ -365,6 +365,55 @@ class Shop(Scene):
             self.button(pygame.Rect(r.x + 40, r.bottom - 62, 120, 42), lambda: self.page(-6), self.at > 0, False, 15, "Previous")
             self.button(pygame.Rect(r.x + 170, r.bottom - 62, 120, 42), lambda: self.page(6), self.at + 6 < len(rows), False, 15, "Next")
         self.button(pygame.Rect(r.right - 164, r.bottom - 62, 124, 42), self.app.town, True, False, 16, "Back")
+
+
+class NameIt(Scene):
+    """Type a name."""
+
+    def __init__(self, app, title, more, now, then, face):
+        super().__init__(app)
+        self.title, self.more, self.name, self.then, self.face_of = title, more, now, then, face
+
+    def key(self, k):
+        pass
+
+    def handle(self, e):
+        if e.type == pygame.KEYDOWN:
+            if e.key in (pygame.K_RETURN, pygame.K_KP_ENTER):
+                self.done()
+            elif e.key == pygame.K_BACKSPACE:
+                self.name = self.name[:-1]
+            elif len(self.name) < names.LONGEST and getattr(e, "unicode", "") and (e.unicode.isalpha() or e.unicode in " -'"):
+                self.name += e.unicode
+        else:
+            super().handle(e)
+
+    @property
+    def problem(self):
+        name = self.name.strip()
+        return "" if names.good(name) else "Somebody already has that name." if name in names.TAKEN else "Type a name."
+
+    def done(self):
+        if not self.problem:
+            self.then(self.name.strip())
+
+    def paint(self):
+        self.shade(pygame.Rect(0, 0, W, H), (4, 6, 14), 150)
+        r = pygame.Rect(W // 2 - 330, 170, 660, 360)
+        self.frame(r, 22, corners=True)
+        self.text(self.title, W // 2, r.y + 28, 30, GOLD, True, True)
+        box = pygame.Rect(r.x + 50, r.y + 96, 180, 180)
+        pygame.draw.rect(self.s, (30, 46, 90), box)
+        self.s.blit(self.face_of(box.size), box)
+        pygame.draw.rect(self.s, GOLD, box, 3)
+        line = pygame.Rect(r.x + 262, r.y + 120, 346, 58)
+        pygame.draw.rect(self.s, (10, 16, 36), line)
+        pygame.draw.rect(self.s, GOLD, line, 2)
+        w = self.text(self.name, line.x + 16, line.y + 10, 28, PALE, True)
+        if self.t % 1 < .55:
+            pygame.draw.rect(self.s, GOLD, (line.x + 20 + w, line.y + 12, 3, 34))
+        self.wrap(self.problem or self.more, line.x, line.bottom + 14, line.w, 15, RED if self.problem else DIM)
+        self.button(pygame.Rect(line.x, r.bottom - 84, 200, 48), self.done, not self.problem, True, 18, "Done")
 
 
 class Card(Scene):

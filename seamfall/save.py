@@ -2,6 +2,7 @@
 import json
 import pathlib
 
+from . import names
 from .gear import ITEMS
 from .lowbridge import PLACES, Story
 from .party import MOST_RESERVE, first_party, new_party, pack, unpack
@@ -18,6 +19,7 @@ def load():
         done = {p for p in d["done"] if p in PLACES}
         talked = {t for t in d["talked"] if isinstance(t, str)}
         trouble = {p: int(n) for p, n in d["trouble"].items() if p in done and PLACES[p].foes}
+        names.call(d.get("you", names.DEFAULT))
         party = unpack(d["party"] if isinstance(d["party"], list) else [], first_party if part == 0 else new_party)
     except (OSError, ValueError, KeyError, TypeError, AttributeError):
         return None
@@ -37,7 +39,7 @@ def load():
 
 def store(st):
     try:
-        FILE.write_text(json.dumps(dict(part=st.part, at=st.at, saved=st.saved, done=sorted(st.done), talked=sorted(st.talked),
+        FILE.write_text(json.dumps(dict(you=names.you, part=st.part, at=st.at, saved=st.saved, done=sorted(st.done), talked=sorted(st.talked),
                                         trouble=st.trouble, fights=st.fights, gold=st.gold, bag=st.bag, packs=st.packs, party=pack(st.party), rest=pack(st.rest))))
     except OSError:
         pass

@@ -3,7 +3,8 @@
 assets/sprites/folk_m/<job>/<direction>.png   the men's outfit for a class, worn by anybody hired (folk_f for women)
 raider_m and raider_f are the same outfits in red, for enemies
 A colour after a colon dyes the blue parts, such as mage_m:green
-assets/sprites/<who>/<direction>.png          their everyday look
+assets/sprites/<who>/<direction>.png          a hero's look in every starter class
+assets/sprites/<who>/tier2/<direction>.png    a hero in any intermediate class, and tier3 for the master ones. Same face.
 assets/sprites/<who>/down.png                 always there"""
 import pathlib
 
@@ -75,6 +76,11 @@ def sprite_path(who, job, facing):
     home = ROOT / "sprites" / who.replace("raider_", "folk_")
     if who[:5] in ("folk_", "raide") and not (home / job.lower()).exists():
         job = classes.name(*classes.needs(*classes.find(job))[0])
+    spot = classes.find(job)                # heroes get better clothes for an intermediate class, and again for a master one
+    for tier in range(spot[0] if spot and who[:5] not in ("folk_", "raide") else 0, 0, -1):
+        for p in (home / f"tier{tier + 1}" / f"{facing}.png", home / f"tier{tier + 1}" / "down.png"):
+            if p.exists():
+                return p
     for p in (home / job.lower() / f"{facing}.png", home / job.lower() / "down.png", home / f"{facing}.png"):
         if p.exists():
             return p
@@ -150,6 +156,40 @@ def effect(name, i, size, flip=False):
             n = 2 if settings.now["pixels"] else 1
             im = pygame.transform.smoothscale(strip.subsurface((i * w, 0, w, strip.get_height())), (max(1, size // n), max(1, size // n)))
             _cache[key] = pygame.transform.flip(pygame.transform.scale(im, (size, size)), flip, False)
+    return _cache[key]
+
+
+def skill_icon(skill, size, lit=True):
+    """A small picture of what a skill looks like, in a gold frame."""
+    from . import effects
+    look = effects.look(skill)
+    name = effects.AURAS.get(skill.kind, "buff") if look == "cast" else effects.SAME.get(look, look)
+    if skill.kind == "challenge" or skill.also == "challenged":
+        name = "buff"
+    key = ("skill", name, size, lit)
+    if key not in _cache:
+        im = pygame.Surface((96, 96))
+        for y in range(96):
+            k = y / 96
+            pygame.draw.line(im, (round(34 - 18 * k), round(58 - 34 * k), round(120 - 62 * k)), (0, y), (96, y))
+        pygame.draw.circle(im, (52, 84, 160), (48, 40), 34)
+        p = ROOT / "effects" / f"{name}.png"
+        if p.exists():
+            strip = pygame.image.load(str(p)).convert_alpha()
+            w = strip.get_width() // FRAMES
+            shot = strip.subsurface((2 * w, 0, w, strip.get_height()))
+            shot = pygame.transform.smoothscale(shot.subsurface(shot.get_bounding_rect(60)), (82, 82))
+            im.blit(shot, (7, 7))
+        else:
+            pygame.draw.line(im, (20, 20, 30), (20, 70), (76, 26), 14)
+            pygame.draw.line(im, (120, 120, 140), (20, 70), (76, 26), 3)
+        for i, c in ((0, (52, 30, 12)), (2, (222, 168, 70)), (6, (255, 230, 150)), (8, (52, 30, 12))):
+            pygame.draw.rect(im, c, (i, i, 96 - 2 * i, 96 - 2 * i), 4 if i == 2 else 2)
+        im = pygame.transform.smoothscale(im, (size, size))
+        if not lit:
+            im = pygame.transform.grayscale(im)
+            im.fill((110, 116, 140), special_flags=pygame.BLEND_RGB_MULT)
+        _cache[key] = im
     return _cache[key]
 
 

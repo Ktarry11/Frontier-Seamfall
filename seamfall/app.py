@@ -3,14 +3,14 @@ import random
 
 import pygame
 
-from . import diorama, lowbridge, save, settings
+from . import art, diorama, lowbridge, names, save, settings
 from .camp import Camp
 from .hud import H, W
 from .lowbridge import PLACES, Story
 from .menus import Controls, Settings, Title, Wheel
-from .party import FOR_WINNING, first_party
+from .party import FOR_WINNING, first_party, new_party
 from .screen import Screen
-from .world import Card, Hire, Shop, Talk, Town, WorldMap
+from .world import Card, Hire, NameIt, Shop, Talk, Town, WorldMap
 
 
 class App:
@@ -51,8 +51,25 @@ class App:
         return self.pictures[name]
 
     def new_game(self):
-        self.story = Story(first_party())
-        self.fight("ford")
+        """You name yourself first. It's a while before you turn up."""
+        def go(name):
+            names.call(name)
+            self.story = Story(first_party())
+            self.fight("ford")
+        names.call(names.DEFAULT)
+        self.scene = NameIt(self, "What's your name?", "This is you. You come into the story a little later.", names.DEFAULT, go, lambda size: art.face(new_party()[2].unit((0, 0)), size))
+
+    def name_them(self, some, then):
+        """One after another, for every monster that just joined."""
+        if not some:
+            return then()
+        p, *rest = some
+
+        def go(name):
+            p.name = name
+            self.keep()
+            self.name_them(rest, then)
+        self.scene = NameIt(self, f"Name your {p.job}", "You can change it at camp.", p.name, go, lambda size: art.face(p.unit((0, 0)), size))
 
     def resume(self):
         st = save.load()
@@ -105,7 +122,9 @@ class App:
     def won(self, saved):
         b, st, place = self.scene.b, self.story, self.place
         first = place not in st.done
+        had = {p.id for p in st.party + st.rest}
         found = st.spoils(place, b, first)
+        new = [p for p in st.party + st.rest if p.id not in had]
         st.win(place)
         st.at = place
         if first and place == "hill":
@@ -127,7 +146,7 @@ class App:
         self.keep()
         if first and place == "pines":
             return self.say(self.picture("fire", lambda: diorama.Campfire((W, H))), lowbridge.CAMPFIRE, lambda: self.map(news, found))
-        self.map(news, found)
+        self.name_them(new, lambda: self.map(news, found))
 
     def quit(self):
         self.done = True

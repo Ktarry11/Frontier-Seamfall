@@ -6,6 +6,7 @@ import pygame
 from . import art, classes, gear
 from .hud import BLUE, DIM, GOLD, GREEN, INK, PALE, RED, H, W
 from .menus import Scene
+from .world import NameIt
 from .party import CLASS_TOP as FULL
 from .party import EVERY, MOST_RESERVE, NEXT
 from .rules import MAX_SIDE
@@ -31,18 +32,37 @@ class Camp(Scene):
 
     @staticmethod
     def make_floor():
-        """Dark paving, all the way across."""
+        """Blue stone with gold between, a gold ring for the classes to stand on, and a star in the middle."""
         s = pygame.Surface((W, H))
         tw, th = 124, 62
         for row in range(-1, H * 2 // th + 2):
             for col in range(-1, W // tw + 2):
-                s.blit(art.iso_top("wall", col, row, tw, th, True), (col * tw + (row % 2) * tw // 2 - tw // 2, row * th // 2 - th // 2))
+                s.blit(art.iso_top("royal", col, row, tw, th), (col * tw + (row % 2) * tw // 2 - tw // 2, row * th // 2 - th // 2))
         dark = pygame.Surface((W, H))
         for i in range(40, 0, -1):
             k = i / 40
-            c = round(160 - 120 * k)
-            pygame.draw.ellipse(dark, (c, c, min(255, c + 16)), pygame.Rect(0, 0, 2100 * k, 1260 * k).move(640 - 1050 * k, 372 - 630 * k))
+            c = round(205 - 150 * k)
+            pygame.draw.ellipse(dark, (c, c, min(255, c + 24)), pygame.Rect(0, 0, 2100 * k, 1260 * k).move(640 - 1050 * k, 372 - 630 * k))
         s.blit(dark, (0, 0), special_flags=pygame.BLEND_RGB_MULT)
+        cx, cy = MIDDLE
+        star = pygame.transform.smoothscale(pygame.image.load(str(art.ROOT / "tiles" / "star.jpg")).convert(), (360, 360))
+        star = pygame.transform.smoothscale(star.subsurface((64, 64, 232, 232)), (440, 172)).convert_alpha()
+        mask = pygame.Surface(star.get_size(), pygame.SRCALPHA)
+        pygame.draw.ellipse(mask, (255, 255, 255, 255), mask.get_rect())
+        star.blit(mask, (0, 0), special_flags=pygame.BLEND_RGBA_MULT)
+        star.fill((205, 205, 225, 255), special_flags=pygame.BLEND_RGBA_MULT)
+        s.blit(star, star.get_rect(center=(cx, cy - 22)))
+        for w, d, thick in ((440, 172, 5), (462, 184, 2), (WIDE * 2 - 96, DEEP * 2 - 44, 2), (WIDE * 2 + 108, DEEP * 2 + 62, 2), (WIDE * 2 + 128, DEEP * 2 + 74, 5)):
+            r = pygame.Rect(0, 0, w, d)
+            r.center = cx, cy - 22 if w < 500 else cy
+            pygame.draw.ellipse(s, (70, 42, 14), r.move(0, 3), thick)
+            pygame.draw.ellipse(s, (226, 172, 74), r, thick)
+            pygame.draw.ellipse(s, (255, 232, 160), r.move(0, -1), 1)
+        for i in range(24):                     # studs round the edge
+            a = i * math.pi / 12 + math.pi / 24
+            x, y = cx + math.sin(a) * (WIDE + 59), cy + math.cos(a) * (DEEP + 34)
+            pygame.draw.polygon(s, (70, 42, 14), [(x - 9, y + 2), (x, y - 4), (x + 9, y + 2), (x, y + 8)])
+            pygame.draw.polygon(s, (255, 214, 112), [(x - 8, y), (x, y - 5), (x + 8, y), (x, y + 5)])
         return s
 
     @property
@@ -108,6 +128,17 @@ class Camp(Scene):
         self.part = part
         if job:
             self.face_job(job)
+
+    def rename(self):
+        """Anybody without a story of their own."""
+        p, camp = self.person, self
+
+        def go(name):
+            p.name = name
+            self.app.scene = camp
+            self.app.keep()
+        if p.hired:
+            self.app.scene = NameIt(self.app, f"Name your {p.job}", "Up to 12 letters.", p.name, go, lambda size: art.face(p.unit((0, 0)), size))
 
     def dismiss(self, p=None):
         """Let somebody go. Only people you hired and monsters you tamed."""
@@ -199,6 +230,7 @@ class Camp(Scene):
         self.bar(pygame.Rect(x, 85, 240, 10), p.classes[p.job][1] / NEXT, GOLD)
         self.text("Tamed" if p.beast else "Hired" if p.hired else "", x, 104, 14, DIM)
         if p.hired:
+            self.button(pygame.Rect(x + 52, 102, 92, 26), self.rename, True, False, 13, "Rename")
             self.button(pygame.Rect(x + 148, 102, 92, 26), self.dismiss, True, False, 13, "Dismiss")
         for i, o in enumerate(self.party):          # everybody, down the side
             b = pygame.Rect(12, 148 + i * 66, 58, 58)
@@ -304,7 +336,9 @@ class Camp(Scene):
 
     def row(self, sk, unit, x, y, wide, knows=True):
         """One skill: its name, its numbers, and what it does."""
-        w = self.text(sk.name, x, y, 17, PALE if knows else (122, 132, 162), True)
+        self.s.blit(art.skill_icon(sk, 52, knows), (x - 4, y + 6))
+        x, wide = x + 62, wide - 62
+        self.text(sk.name, x, y, 17, PALE if knows else (122, 132, 162), True)
         self.pattern(sk, x + wide - 84, y + 4)
         self.facts(sk, unit, x, y + 24, 13, BLUE if knows else (86, 104, 148))
         self.wrap(sk.text, x, y + 43, wide, 14, DIM if knows else (104, 114, 144))
@@ -381,6 +415,8 @@ class Camp(Scene):
                 self.shade(b, (255, 255, 255), 12)
             if on:
                 pygame.draw.rect(self.s, GOLD, (b.x, b.y, 4, b.h))
+            self.s.blit(art.skill_icon(sk, 32, knows), (b.x + 8, b.y + 3))
+            b = pygame.Rect(b.x + 34, b.y, b.w - 34, b.h)
             w = self.text(sk.name, b.x + 14, b.y, 15, PALE if knows else (122, 132, 162), True)
             self.facts(sk, unit, b.x + 14 + max(w + 16, 136), b.y + 3, 12, BLUE if knows else (86, 104, 148), room=b.w - 240)
             w = self.text(sk.text, b.x + 14, b.y + 19, 13, DIM if knows else (104, 114, 144))
@@ -451,14 +487,14 @@ class Camp(Scene):
         self.frame(r, 18, corners=True)
         self.text("Gear", r.x + 30, r.y + 20, 21, GOLD, True)
         for i, slot in enumerate(gear.SLOTS):
-            b = pygame.Rect(r.x + 22, r.y + 62 + i * 118, r.w - 44, 108)
+            b = pygame.Rect(r.x + 22, r.y + 56 + i * 94, r.w - 44, 88)
             item = gear.ITEMS[p.gear[slot]] if slot in p.gear else None
-            if p.beast and slot != "accessory":
+            if not any(i.slot == slot and i.fits(p.job) for i in gear.ITEMS.values()):
                 continue
             self.button(b, lambda slot=slot: self.pick_slot(slot), True, slot == self.slot)
             self.text(slot.capitalize(), b.x + 84, b.y + 10, 13, DIM)
             if item:
-                self.item(item, b.x + 16, b.y + 26, b.w - 30)
+                self.item(item, b.x + 16, b.y + 20, b.w - 30)
                 self.button(pygame.Rect(b.right - 92, b.y + 8, 80, 26), lambda slot=slot: self.strip(slot), True, False, 13, "Remove")
             else:
                 empty = f"Old {gear.WEAPONS[p.weapon][0]}" if slot == "weapon" else "Nothing"
@@ -466,14 +502,14 @@ class Camp(Scene):
                 if slot == "weapon":
                     _, near, far, *_ = gear.WEAPONS[p.weapon]
                     self.text(f"Range {far}" if near == 1 else f"Range {near}-{far}", b.x + 84, b.y + 56, 14, BLUE, True)
-        y = r.y + 426
+        y = r.y + 440
         if p.beast:
-            self.text("Monsters only wear accessories.", r.x + 30, y, 16)
+            self.text("This one has hands, so it can use these." if p.job in gear.USES else "Most monsters only wear accessories.", r.x + 30, y, 15)
             return
         self.text(f"{p.job} can use", r.x + 30, y, 16, GOLD, True)
         self.text(", ".join(gear.WEAPONS[k][0] for k in gear.USES[p.job]), r.x + 30, y + 26, 16)
         self.text({"heavy": "Heavy armor", "light": "Light armor", "robe": "Robes"}[gear.WEARS[p.job]], r.x + 30, y + 50, 16)
-        self.text("New class, new gear: anything that doesn't fit goes back in your bag.", r.x + 30, y + 86, 12, DIM)
+        self.text("New class, new gear: anything that doesn't fit goes back in your bag.", r.x + 30, y + 78, 12, DIM)
 
     def pick_slot(self, slot):
         self.slot, self.top = slot, 0

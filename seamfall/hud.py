@@ -3,7 +3,7 @@ import math
 
 import pygame
 
-from . import art, classes
+from . import art, classes, names
 from .rules import WEATHER
 from .scenario import FACES, SPEAKERS, last_words
 from .party import EVERY
@@ -91,7 +91,7 @@ class Hud:
         pygame.draw.line(self.s, (255, 255, 255), inner.topleft, (fill(part).right - 1, inner.y)) if part > .02 else None
         pygame.draw.rect(self.s, (120, 94, 48), r, 1)
 
-    def button(self, r, act, on=True, lit=False, size=16, words="", key=""):
+    def button(self, r, act, on=True, lit=False, size=16, words="", key="", icon=None):
         hot = on and r.collidepoint(self.mouse)
         self.frame(r, 10)
         if lit or hot:
@@ -101,7 +101,9 @@ class Hud:
         y = r.centery - art.font(size, True).get_height() // 2
         if key:
             self.text(key, r.x + 14, y, size, GOLD if on else DIM, True)
-            self.text(words, r.x + 34, y, size, PALE if on else DIM, True)
+            if icon:
+                self.s.blit(icon, (r.x + 32, r.centery - icon.get_height() // 2))
+            self.text(words, r.x + (66 if icon else 34), y, size, PALE if on else DIM, True)
         else:
             self.text(words, r.centerx, y, size, PALE if on else DIM, True, True)
         if on:
@@ -297,7 +299,7 @@ class Hud:
                 pygame.draw.rect(self.s, PAPER, (r.x + 10, r.y + 8, r.w - 20, 20))
                 pygame.draw.rect(self.s, INK, (r.x + 12, r.y + 10, r.w - 24, 16))
                 continue
-            if self.button(r, lambda sk=sk: self.choose(sk), use, sk is self.skill, 15, sk.name, key) or r.collidepoint(self.mouse):
+            if self.button(r, lambda sk=sk: self.choose(sk), use, sk is self.skill, 15, sk.name, key or " ", art.skill_icon(sk, 28, use)) or r.collidepoint(self.mouse):
                 self.told = sk
             if sk.id in u.cooldowns:
                 self.text(f"{u.cooldowns[sk.id]}", r.right - 16, r.y + 7, 16, GOLD, True, False, True)
@@ -430,8 +432,8 @@ class Hud:
             self.s.blit(im, (r.x + 24, r.bottom - 12 - im.get_height()))
             x = r.x + 360
         name = next((u.name for u in (self.b.units if getattr(self, "b", None) else ()) if u.id == who), who.capitalize())
-        self.text(SPEAKERS.get(who, name), x, r.y + 22, 23, GOLD, True)
-        y = self.wrap(words, x, r.y + 60, r.right - x - 40, 20)
+        self.text(SPEAKERS.get(who, names.you if who == "joss" else name), x, r.y + 22, 23, GOLD, True)
+        y = self.wrap(names.fill(words), x, r.y + 60, r.right - x - 40, 20)
         if more:
             self.text(more[0], x, y + 4, 17, BLUE, True)
         self.text("Click to continue", r.right - 34, r.bottom - 34, 13, DIM, False, False, True)

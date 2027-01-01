@@ -191,3 +191,46 @@ def test_random_groups_have_a_mix_of_jobs():
             assert art.sprite_path(u.art, u.job, "down").exists()
             for s in u.skills:
                 assert art.font(13, False).size(s.text)[0] <= 394
+
+
+def test_you_can_name_yourself_and_your_monsters(app):
+    from seamfall import names
+    app.new_game()
+    app.scene.name = "Tarek"
+    app.scene.done()
+    assert type(app.scene).__name__ == "NameIt", "That one's taken"
+    app.scene.name = ""
+    for c in "Kyle":
+        app.handle(pygame.event.Event(pygame.KEYDOWN, key=0, unicode=c))
+    app.scene.draw()
+    app.handle(pygame.event.Event(pygame.KEYDOWN, key=pygame.K_RETURN, unicode="\r"))
+    assert names.you == "Kyle" and names.fill("Tell Joss hello.") == "Tell Kyle hello."
+    st = app.story = Story(new_party(4), 1, "pines", None, {"ford", "town", "pines", "hill"})
+    assert st.party[2].name == "Kyle"
+    app.wild("pines")
+    app.scene.b.tamed = [("Spider", 4)]
+    app.scene.go_on(None)
+    app.scene.name = "Gerald"
+    app.scene.done()
+    assert type(app.scene).__name__ == "WorldMap" and save.load().party[3].name == "Gerald" and save.load().party[2].name == "Kyle"
+    app.camp()
+    app.scene.pick_person(3)
+    press(app, "Rename")
+    app.scene.name = "Geraldine"
+    app.scene.done()
+    assert type(app.scene).__name__ == "Camp" and save.load().party[3].name == "Geraldine"
+    app.scene.pick_person(0)
+    app.scene.rename()
+    assert type(app.scene).__name__ == "Camp", "Tarek keeps his name"
+    names.call("Joss")
+
+
+def test_skeletons_use_a_sword_and_shield_and_bears_are_strong_without():
+    p, bear = tamed(1, "Skeleton", 9), tamed(2, "Bear", 9)
+    st = Story(new_party(9) + [p, bear])
+    for i in ("sword2", "shield2", "heavy2", "staff1"):
+        st.put(i, 2)
+        st.wear(p, i)
+        st.wear(bear, i)
+    assert set(p.gear) == {"weapon", "shield", "armor"} and not bear.gear
+    assert bear.stats()["atk"] >= BEASTS["Bear"].atk + 8 + 3

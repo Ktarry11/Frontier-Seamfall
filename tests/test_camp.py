@@ -135,6 +135,8 @@ def test_every_random_fight_can_be_walked_and_has_no_recruits():
 def test_the_story_from_the_start_to_chapter_1(app):
     """Clicks through the whole thing, winning each fight by decree."""
     app.new_game()
+    app.scene.name = "Robin"
+    app.scene.done()
     said = []
 
     def skip():
@@ -178,7 +180,7 @@ def test_the_story_from_the_start_to_chapter_1(app):
         win(place)
     assert said[-1] == "Chapter 1" and "Chapter 1" not in said[:-1]
     st = save.load()
-    assert st.part == 1 and st.saved == "journal" and [p.name for p in st.party] == ["Tarek", "Freja", "Joss"] and st.party[0].level > 1
+    assert st.part == 1 and st.saved == "journal" and [p.name for p in st.party] == ["Tarek", "Freja", "Robin"] and st.party[0].level > 1
     assert "abel" in st.people()
 
 

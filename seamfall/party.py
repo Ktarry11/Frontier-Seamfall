@@ -3,6 +3,7 @@ import random
 from dataclasses import dataclass, field, replace
 
 from . import classes as wheel
+from . import names
 from .beasts import BEASTS, NAMES, SIZES, art_of
 from .gear import ITEMS, USES, WEAPONS
 from .rules import Unit
@@ -60,6 +61,11 @@ class Person:
                    speed=j.speed, move=j.move, climb=j.climb)
         for k, v in self.extra.items():
             out[k] += v
+        if self.beast:                          # most of them can't wear anything, so they're stronger to begin with
+            bare = self.job not in USES
+            out["hp"] = round(out["hp"] * (1.18 if bare else 1.08))
+            out["atk"], out["mag"] = (round(out[k] * (1.16 if bare else 1.04)) for k in ("atk", "mag"))
+            out["dfn"] += 5 if bare else 0
         for i in self.gear.values():
             if ITEMS[i].fits(job or self.job):
                 for k, v in ITEMS[i].stats.items():
@@ -76,7 +82,7 @@ class Person:
     @property
     def weapon(self):
         """The kind of weapon they're holding. Everybody has an old one to fall back on."""
-        if self.beast:
+        if self.beast and not ("weapon" in self.gear and self.job in USES):
             return ""
         i = self.gear.get("weapon")
         return ITEMS[i].kind if i and ITEMS[i].fits(self.job) else USES[self.job][0]
@@ -181,7 +187,7 @@ def first_party():
 def new_party(level=1):
     """Tarek, Freja and Joss. They start at the level that the first three had got to."""
     party = [Person("tarek", "Tarek", "tarek", "Knight", {"hp": 4}), Person("freja", "Freja", "freja", "Cleric", {"hp": 2}),
-             Person("joss", "Joss", "wanderer", "Wanderer", {"hp": 2})]
+             Person("joss", names.you, "wanderer", "Wanderer", {"hp": 2})]
     for p in party:
         p.level = level
         p.classes[p.job] = [max(3, min(5, level)), 0]
@@ -236,7 +242,7 @@ def unpack(rows, start=None, most=6):
             level, xp = max(1, min(TOP, int(d["level"]))), max(0, min(NEXT - 1, int(d["xp"])))
         except (StopIteration, KeyError, TypeError, ValueError, AttributeError, IndexError):
             continue
-        if p.hired and d.get("name") in (*MEN, *WOMEN, *NAMES):
+        if p.hired and names.good(d.get("name")):
             p.name = d["name"]
         p.classes, p.job, p.level, p.xp = classes, d["job"], level, xp
         worn = d.get("gear") if isinstance(d.get("gear"), dict) else {}

@@ -26,7 +26,10 @@ MASTERS = (("Legionnaire", "Tank. Stores damage taken and deals it back."),
            ("Thornwarden", "Support. Grows trees that block, heal and damage."))
 RINGS = (("Starter", STARTERS), ("Advanced", ADVANCED), ("Master", MASTERS))
 
-UNLOCK = 5          # the level both classes have to be
+
+def unlock(ring):
+    """The level both classes below it have to be."""
+    return (1, 8, 15)[ring]
 
 
 def needs(ring, i):

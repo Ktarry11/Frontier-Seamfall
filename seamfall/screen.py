@@ -5,7 +5,7 @@ import random
 
 import pygame
 
-from . import ai, art, light, settings
+from . import ai, art, effects, light, settings
 from .hud import BLUE, GOLD, GREEN, INK, PALE, RED, H, Hud, W
 from .rules import COVER, DIRS, direction
 from .scenario import FIGHTS, beat, start_ambush
@@ -54,6 +54,7 @@ class Screen(Hud):
         self.hp = {u.id: u.hp for u in self.b.units}
         self.gone, self.pops, self.play, self.grey = set(), [], None, set(self.b.grey)
         self.glows = []
+        self.act, self.shakes, self.fading = None, {}, {}
 
     # ---- where things are
     @property
@@ -314,6 +315,16 @@ class Screen(Hud):
         self.cam = [a + (b - a) * min(1, dt * 9) for a, b in zip(self.cam, self.cam_to)]
         dt *= 3 if self.fast or self.held else settings.now["speed"]
         self.glows = [[t + dt, who] for t, who in self.glows if t + dt < 1.4]
+        self.shakes = {k: t + dt for k, t in self.shakes.items() if t + dt < .34}
+        for k in list(self.fading):
+            self.fading[k] += dt
+            if self.fading[k] >= .5:
+                del self.fading[k]
+                self.gone.add(k)
+        if self.act:
+            self.act.t += dt
+            if self.act.t >= self.act.ends:
+                self.act = None
         self.pops = [(t - dt, *rest) for t, *rest in self.pops if t - dt > 0]
         if self.mode == "talk":
             return
@@ -371,11 +382,16 @@ class Screen(Hud):
         elif kind == "use":
             self.pop(a[0], a[1].name, GOLD)
             self.look_at(a[2] if a[2] != self.b.mast else a[0].pos)
-            self.pause = .55
+            u, sk, p = a
+            sweep = [o.pos for o in self.b.units if o.side != u.side and o.up and abs(o.pos[0] - u.pos[0]) + abs(o.pos[1] - u.pos[1]) == 1] if sk.kind == "sweep" else []
+            tiles = sweep or ([q for q in self.b.area(sk, p) if not self.b.tile(q).solid] if sk.area else [])
+            self.act = effects.Act(sk, u, p, math.dist(u.pos, p), tiles)
+            self.pause = self.act.lands
         elif kind == "hurt":
             u, amount, soaked, left, why = a
             self.hp[u.id] = left
             self.pop(u, f"-{amount}" if amount else "Blocked", RED if amount else BLUE)
+            self.shakes[u.id] = 0.0
             if why:
                 self.pop(u, why[0][0].upper() + why[0][1:], PALE, .25)
             self.pause = .6
@@ -397,8 +413,8 @@ class Screen(Hud):
             self.pause = .8
         elif kind == "down":
             if a[0].side == "foe":
-                self.gone.add(a[0].id)
-            self.pause = .35
+                self.fading[a[0].id] = 0.0
+            self.pause = .5
 
     def step(self, dt):
         kind, u, path, t = self.play
@@ -585,11 +601,22 @@ class Screen(Hud):
             cy += round(-26 if self.flat else -(86 * u.size + 20) * z) + round(math.sin(self.t * 4) * 3)
             for grow, col in ((3, INK), (1, GOLD), (-2, BLUE if u.side == "squad" else RED)):
                 pygame.draw.polygon(self.s, col, [(cx, cy - 9 - grow), (cx + 7 + grow, cy), (cx, cy + 9 + grow), (cx - 7 - grow, cy)])
+        if self.act and not self.flat:
+            a, p = self.act, self.act.target
+            up = 38 * z
+            home = self.middle(*self.view[a.unit.id])
+            to = (self.chest(p) if b.inside(p) else home)
+            a.draw(self.s, (home[0], home[1] - up), to, [self.chest(q) for q in a.tiles], z)
         for t, uid, words, col, life in self.pops:
             if t <= life:
                 cx, cy = self.middle(*self.view[uid])
                 small = col == PALE
                 self.outlined(words, cx, cy - 84 - round((life - t) * 24) + (26 if small else 0), 15 if small else 26 if words[:1] in "+-" else 18, col)
+
+    def chest(self, p):
+        """About where somebody's middle is, standing on that tile."""
+        x, y = self.middle(*p, self.b.tile(p).h)
+        return x, y - 38 * self.zoom
 
     def sides(self, name, x, y, cx, cy, tall, grey, left=True, right=True):
         """The two sides of a block that you can see."""
@@ -712,7 +739,7 @@ class Screen(Hud):
         cx, cy = self.middle(x, y, h)
         team = BLUE if u.side == "squad" else RED
         big = (round(110 * z * u.size), round(86 * z * u.size))
-        if not u.up and self.hp[u.id] <= 0:
+        if not u.up and self.hp[u.id] <= 0 and u.id not in self.fading:
             im = pygame.transform.rotate(art.sprite(u.art, u.job, "down", big), 90)
             im.set_alpha(190)
             self.s.blit(im, (cx - im.get_width() // 2, cy - im.get_height() // 2))
@@ -728,15 +755,29 @@ class Screen(Hud):
         if self.play and self.play[0] == "move" and self.play[1] is u:
             path, i = self.play[2], int(self.play[3])
             facing = direction(path[i], path[min(i + 1, len(path) - 1)], facing)
+        pose, slide = facing, (0, 0)
+        if self.act and self.act.unit is u and self.b.inside(self.act.target):
+            slide = self.act.lean((cx, cy), self.middle(*self.act.target, self.b.tile(self.act.target).h))
+            if self.act.striking:
+                pose = f"strike_{facing}"
         dx, dy = DIRS[facing]
         tip = self.middle(x + dx * .43, y + dy * .43, h)
         if facing in ("up", "left") and not self.plain:
             self.arrow(*tip, facing, 9 * z, team)
-        im = art.sprite(u.art, u.job, facing, big)
+        im = art.sprite(u.art, u.job, pose, big)
+        shake = self.shakes.get(u.id)
+        if shake is not None:               # hit: a white flash and a wobble
+            slide = slide[0] + math.sin(shake * 62) * 6 * (1 - shake / .34) * z, slide[1]
+            if shake < .12:
+                im = im.copy()
+                im.fill((150, 150, 150), special_flags=pygame.BLEND_RGB_ADD)
+        if u.id in self.fading:
+            im = im.copy()
+            im.set_alpha(round(255 * max(0, 1 - self.fading[u.id] / .5)))
         if "hidden" in u.status:
             im = im.copy()
             im.set_alpha(110)
-        self.s.blit(im, (cx - im.get_width() // 2, cy + round(7 * z) - im.get_height()))
+        self.s.blit(im, (cx - im.get_width() // 2 + round(slide[0]), cy + round(7 * z) - im.get_height() + round(slide[1])))
         if facing in ("down", "right") and not self.plain:
             self.arrow(*tip, facing, 9 * z, team)
         for t, who in self.glows:

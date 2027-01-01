@@ -7,7 +7,8 @@ from .skills import BY_ID, JOBS
 
 MOST_SKILLS = 6
 NEXT = 100                      # experience for a level, for people and classes both
-TOP = 20
+TOP = 99                        # the highest level a person can reach
+CLASS_TOP = 20                  # and the highest in one class, where you learn its last skill
 FOR_ACTING, FOR_DEFEAT, FOR_WINNING = 10, 20, 50
 
 
@@ -22,6 +23,11 @@ class Person:
     xp: int = 0
     classes: dict = field(default_factory=dict)     # class -> [level, experience]
     picked: list = field(default_factory=list)      # ids of the skills they bring
+
+    @property
+    def look(self):
+        """Which version of a class's outfit to show: m or f."""
+        return "f" if self.id == "freja" or self.art == "folk_f" else "m"
 
     @property
     def hired(self):
@@ -72,7 +78,7 @@ class Person:
             news.append(f"Reached level {self.level}")
         c = self.classes[self.job]
         c[1] += amount
-        while c[1] >= NEXT and c[0] < TOP:
+        while c[1] >= NEXT and c[0] < CLASS_TOP:
             c[1] -= NEXT
             c[0] += 1
             news.append(f"{self.job} level {c[0]}")
@@ -83,7 +89,7 @@ class Person:
                         self.picked.append(s.id)
         if self.level == TOP:
             self.xp = min(self.xp, NEXT - 1)
-        if c[0] == TOP:
+        if c[0] == CLASS_TOP:
             c[1] = min(c[1], NEXT - 1)
         return news
 
@@ -91,7 +97,7 @@ class Person:
         s, j = self.stats(), JOBS[self.job]
         return Unit(self.id, self.name, self.job, "squad", self.art, pos, s["hp"], s["atk"], s["move"], s["speed"],
                     tuple(BY_ID[i] for i in self.picked), facing, portrait=self.art, climb=s["climb"], mag=s["mag"], dfn=s["dfn"], res=s["res"],
-                    trait=j.trait, sure_footed=j.trait == "sure", ward=12 if j.trait == "ready" else 0, level=self.level)
+                    trait=j.trait, sure_footed=j.trait == "sure", ward=round(s["hp"] * .25) if j.trait == "ready" else 0, level=self.level)
 
 
 def first_party():
@@ -115,7 +121,6 @@ def new_party(level=1):
     return party
 
 
-LOOKS = ("m1", "m5", "m7", "m13", "w1", "w5", "w7", "w13", "guard", "rope")
 MEN = ("Bram", "Colm", "Garrick", "Ned", "Perrin", "Tobin", "Wick", "Alder", "Hob", "Lorcan")
 WOMEN = ("Cora", "Tess", "Mabel", "Edda", "Hattie", "Orla", "Una", "Birdie", "Maud", "Sorrel")
 
@@ -123,8 +128,8 @@ WOMEN = ("Cora", "Tess", "Mabel", "Edda", "Hattie", "Orla", "Una", "Birdie", "Ma
 def hireling(seed, level):
     """Somebody looking for work. The same seed is always the same person."""
     r = random.Random(seed)
-    look = r.choice(LOOKS)
-    p = Person(f"hire{seed}", r.choice(MEN if look[0] == "m" else WOMEN), f"folk_{look}", r.choice(list(JOBS)), {})
+    look = r.choice("mf")
+    p = Person(f"hire{seed}", r.choice(MEN if look == "m" else WOMEN), f"folk_{look}", r.choice(list(JOBS)), {})
     p.level = max(1, level)
     p.classes[p.job] = [max(2, min(5, level)), 0]
     p.become(p.job)
@@ -144,7 +149,7 @@ def unpack(rows, start=None):
     for p in party:
         try:
             d = next(r for r in rows if r["id"] == p.id)
-            classes = {j: [max(1, min(TOP, int(c[0]))), max(0, min(NEXT - 1, int(c[1])))] for j, c in d["classes"].items() if j in JOBS}
+            classes = {j: [max(1, min(CLASS_TOP, int(c[0]))), max(0, min(NEXT - 1, int(c[1])))] for j, c in d["classes"].items() if j in JOBS}
             if d["job"] not in classes:
                 continue
             level, xp = max(1, min(TOP, int(d["level"]))), max(0, min(NEXT - 1, int(d["xp"])))

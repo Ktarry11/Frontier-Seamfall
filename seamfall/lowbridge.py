@@ -6,7 +6,7 @@ from .party import first_party, hireling, new_party
 from .rules import RAIN, WIND, Battle, Tile, Unit
 from .scenario import FIGHTS as HILL_AND_ROAD
 from .scenario import KINDS, Fight, line_up, make_tiles, match
-from .skills import (BITE, BOLT, CHARGE, DRAG, GORE, KICK, POISON, RUN, SHOVE, SNIPE, STRIKE, SWING, TRIP)
+from .skills import (JOBS, BITE, BOLT, CHARGE, DRAG, GORE, KICK, POISON, RUN, SHOVE, SNIPE, STRIKE, SWING, TRIP)
 
 # ---- who you fight. Never one of Frontier's recruits.
 #            name         job          art        hp atk move speed climb skills
@@ -22,7 +22,16 @@ FOES = {
 }
 
 
+def raider(job, n, pos, facing="down"):
+    """Somebody with a class of their own, on the other side."""
+    j = JOBS[job]
+    return Unit(f"{job.lower()}{n}", f"Bandit {job}", job, "foe", f"raider_{'mf'[(n + pos[0]) % 2]}", pos, round(j.hp * .7), round(j.atk * .78), j.move, j.speed,
+                tuple(s for _, s in j.skills[:3]), facing, climb=j.climb, mag=round(j.mag * .78), dfn=j.dfn // 2, res=j.res // 2)
+
+
 def foe(kind, n, pos, facing="down", **change):
+    if kind in JOBS:
+        return raider(kind, n, pos, facing)
     name, job, art, hp, atk, move, speed, climb, skills = FOES[kind]
     u = Unit(f"{kind}{n}", name, job, "foe", art, pos, hp, atk, move, speed, skills, facing, climb=climb, size=.82 if job == "Beast" else 1.0, portrait=art if job == "Beast" else "")
     for k, v in change.items():
@@ -363,7 +372,10 @@ def wild_fight(place, seed):
         party = party or first_party()
         r = random.Random(seed)
         weather = p.weather if p.weather and r.random() < .6 else None
-        kinds = [r.choice(p.foes) for _ in range(min(6, r.choice((0, 0, 1)) + max(3, len(party))))]
+        who = list(p.foes)
+        if party[0].id != "hugo" and p.look != "orchard":       # from Chapter 1, some of them have classes too
+            who += r.sample(list(JOBS), 4)
+        kinds = [r.choice(who) for _ in range(min(6, r.choice((0, 0, 1)) + max(3, len(party))))]
         while True:
             tiles = _try_map(r, p.look)
             free = lambda rows: [(x, y) for y in rows for x in range(12) if not tiles[y][x].solid and tiles[y][x].kind != "water"]
@@ -375,7 +387,11 @@ def wild_fight(place, seed):
                 continue
             spots = r.sample(high, len(kinds))
             squad = [one.unit(at) for one, at in zip(party, mine)]
-            b = Battle(tiles, squad + match([foe(k, i, at) for i, (k, at) in enumerate(zip(kinds, spots))], party[:3]), weather=weather)
+            gang = match([foe(k, i, at) for i, (k, at) in enumerate(zip(kinds, spots))], party[:3])
+            for u in gang:                      # they learn skills as they level up, like you
+                if u.job in JOBS:
+                    u.skills = tuple(s for need, s in JOBS[u.job].skills if need <= max(2, min(20, u.level)))[-6:]
+            b = Battle(tiles, squad + gang, weather=weather)
             # everybody has to be able to walk to everybody, both ways
             if all({o.pos for o in b.units} <= set(b._paths(u, 999, through_units=True)[0]) for u in b.units):
                 return b

@@ -233,9 +233,12 @@ class Hud:
         self.button(pygame.Rect(MENU.x, y, MENU.w, 38), self.undo, yours and b.moved and not b.acted, False, 15, "Undo Move", "U")
         self.button(pygame.Rect(MENU.x, y + 42, MENU.w, 38), self.start_facing, yours, self.mode == "facing", 15, "End Turn", "E")
 
-    def facts(self, sk, u, x, y, size=13, col=BLUE):
-        """Range 1, Potency 100, Damage 16, Cooldown 2."""
-        for words in facts(sk, u):
+    def facts(self, sk, u, x, y, size=13, col=BLUE, room=0):
+        """Range 1, Potency 100, Damage 16, Cooldown 2. Where it's tight, the damage is enough without the potency."""
+        words = facts(sk, u)
+        if room and sum(art.font(size, True).size(w)[0] + 14 for w in words) > room:
+            words = [w for w in words if not w.startswith("Potency")]
+        for words in words:
             x += self.text(words, x, y, size, col, True) + 14
 
     def draw_middle(self):
@@ -265,13 +268,13 @@ class Hud:
                 for i, w in enumerate(why[:3]):
                     self.text(WHY.get(w, w[0].upper() + w[1:]), x + 118, r.y + 58 + i * 17, 14, GOLD)
             else:
-                self.facts(sk, u, x, r.y + 34)
+                self.facts(sk, u, x, r.y + 34, room=wide + 14)
                 self.wrap(sk.text, x, r.y + 56, wide, 15)
             return
         if self.mode == "aim" or self.told:
             sk = self.told or sk
             self.text(sk.name, x, r.y + 9, 17, GOLD, True)
-            self.facts(sk, u, x, r.y + 33)
+            self.facts(sk, u, x, r.y + 33, room=wide + 14)
             self.wrap(sk.text, x, r.y + 51, wide, 14)
             n = u.cooldowns.get(sk.id, 0)
             self.text(f"Ready in {n} turn{'s' if n > 1 else ''}" if n else "Choose a target. Right-click to cancel." if self.mode == "aim" else "",
@@ -391,5 +394,5 @@ class Hud:
             for i, o in enumerate(ups):
                 other = next(classes.name(*n) for n in classes.needs(*o) if n != spot)
                 w = self.text(classes.name(*o), sx, y + 42 + i * 27, 17, PALE, True)
-                self.text(f"with {other} level {classes.UNLOCK}", sx + w + 10, y + 43 + i * 27, 16, DIM)
+                self.text(f"with {other} level {classes.unlock(o[0])}", sx + w + 10, y + 43 + i * 27, 16, DIM)
         self.button(pygame.Rect(r.right - 176, r.bottom - 66, 140, 42), self.close_sheet, True, False, 17, "Close")

@@ -30,6 +30,9 @@ def _score(b, u, skill, p, frm):
         return 2 * sum(1 for f in b.foes_of(u) if dist(f.pos, frm) <= 3) if skill.kind == "vanish" and u.hp * 2 < u.max_hp else 1
     if skill.kind == "bless":
         return 4
+    if skill.kind in ("rally", "aegis"):
+        who = sum(1 for o in b.units if o.side == u.side and o.up and dist(o.pos, frm) <= 2 and not (o.ward if skill.kind == "aegis" else "blessed" in o.status))
+        return 2.6 * who if any(dist(f.pos, frm) <= 4 for f in b.foes_of(u)) else 0
     t = None if skill.target == "mast" else u if p == frm else b.at(p)
     if skill.kind == "strip":
         close = min((dist(f.pos, u.pos) for f in b.foes_of(u)), default=99)

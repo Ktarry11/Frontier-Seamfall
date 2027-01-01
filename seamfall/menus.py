@@ -209,7 +209,7 @@ class Wheel(Scene):
             self.s.blit(im, im.get_rect(midbottom=(r.centerx, r.y + 346)))
             self.text("Requires", x, r.y + 366, 18, GOLD, True)
             for i, o in enumerate(classes.needs(*c)):
-                self.text(f"{classes.name(*o)} level {classes.UNLOCK}", x, r.y + 396 + i * 28, 18, PALE, True)
+                self.text(f"{classes.name(*o)} level {classes.unlock(c[0])}", x, r.y + 396 + i * 28, 18, PALE, True)
             self.text("Not in the game yet", x, r.bottom - 60, 15, DIM)
             return
         y = self.wrap(classes.text(*c), x, r.y + 118, wide, 18) + 18
@@ -223,4 +223,4 @@ class Wheel(Scene):
         for i, o in enumerate(classes.leads(*c)):
             other = next(classes.name(*n) for n in classes.needs(*o) if n != c)
             w = self.text(classes.name(*o), x + 4, y + 30 + i * 26, 16, PALE, True)
-            self.text(f"with {other} {classes.UNLOCK}", x + w + 14, y + 31 + i * 26, 14, DIM)
+            self.text(f"with {other} {classes.unlock(o[0])}", x + w + 14, y + 31 + i * 26, 14, DIM)

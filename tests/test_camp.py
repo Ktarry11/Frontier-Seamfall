@@ -101,7 +101,8 @@ def test_skill_text_fits_and_has_numbers():
         for _, sk in job.skills:
             line = facts(sk, p.unit((0, 0)))
             assert art.font(13, False).size(sk.text)[0] <= 394, sk.name
-            assert sum(art.font(13, True).size(w)[0] + 14 for w in line) <= 404, sk.name
+            assert sum(art.font(12, True).size(w)[0] + 14 for w in line) <= 430, sk.name
+            assert sum(art.font(13, True).size(w)[0] + 14 for w in line if not w.startswith("Potency")) <= 334, sk.name
             assert line[0].startswith(("Range", "Self"))
             assert not sk.power or any(w.startswith("Potency") for w in line)
 
@@ -195,3 +196,29 @@ def test_hired_people_fill_the_squad_fight_save_and_leave(app):
     app.scene.pick_person(5)
     press(app, "Dismiss")
     assert len(st.party) == 5 and len(save.load().party) == 5
+
+
+def test_every_class_has_an_outfit_for_men_and_women_all_four_ways():
+    from seamfall import art
+    for look in "mf":
+        for job in [*JOBS, "Oathbearer"]:
+            for way in ("up", "down", "left", "right"):
+                assert art.sprite_path(f"folk_{look}", job, way) == art.ROOT / "sprites" / f"folk_{look}" / job.lower() / f"{way}.png"
+
+
+def test_hired_people_change_outfit_and_special_ones_do_not():
+    from seamfall import art
+    from seamfall.party import hireling
+    p, tarek = hireling(7, 2), new_party()[0]
+    look = p.art
+    for job in JOBS:
+        p.become(job)
+        tarek.become(job)
+        assert p.art == look and job.lower() in str(art.sprite_path(p.art, p.job, "down"))
+        assert "tarek/down" in str(art.sprite_path(tarek.art, tarek.job, "down"))
+
+
+def test_bandits_with_classes_turn_up_from_chapter_1():
+    first = {u.art for s in range(30) for u in wild_fight("road", s).build(None, None).side("foe")}
+    later = {u.art for s in range(30) for u in wild_fight("road", s).build(None, new_party()).side("foe")}
+    assert not any("raider" in a for a in first) and {"raider_m", "raider_f"} <= later

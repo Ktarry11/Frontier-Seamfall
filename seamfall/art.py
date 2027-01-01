@@ -1,6 +1,7 @@
 """Loads the pictures. Outfits and directions fall back, so art can arrive a piece at a time.
 
-assets/sprites/<who>/<job>/<direction>.png    an outfit, once there is one
+assets/sprites/folk_m/<job>/<direction>.png   the men's outfit for a class, worn by anybody hired (folk_f for women)
+raider_m and raider_f are the same outfits in red, for enemies
 assets/sprites/<who>/<direction>.png          their everyday look
 assets/sprites/<who>/down.png                 always there"""
 import pathlib
@@ -62,11 +63,31 @@ def forget():
 
 
 def sprite_path(who, job, facing):
-    home = ROOT / "sprites" / who
+    """Facing can be a pose too, like strike_left. It falls back to just standing that way."""
+    if "_" in facing:
+        home = ROOT / "sprites" / who.replace("raider_", "folk_")
+        for p in (home / job.lower() / f"{facing}.png", home / f"{facing}.png"):
+            if p.exists():
+                return p
+        facing = facing.split("_")[1]
+    home = ROOT / "sprites" / who.replace("raider_", "folk_")
     for p in (home / job.lower() / f"{facing}.png", home / job.lower() / "down.png", home / f"{facing}.png"):
         if p.exists():
             return p
     return home / "down.png"
+
+
+def redden(im):
+    """Turns blue cloth red, so you can tell the other side apart."""
+    out = im.copy()
+    for y in range(im.get_height()):
+        for x in range(im.get_width()):
+            r, g, b, a = im.get_at((x, y))
+            if a and b > r + 6 and b >= g:
+                out.set_at((x, y), (min(255, round(b * 1.1)), round(g * .55), round(r * .7), a))
+            elif a:
+                out.set_at((x, y), (r, round(g * .9), round(b * .86), a))
+    return out
 
 
 def sprite(who, job, facing, size):
@@ -74,10 +95,12 @@ def sprite(who, job, facing, size):
     if key not in _cache:
         p = sprite_path(who, job, facing)
         im = _load(p, size)
+        if who.startswith("raider_"):
+            im = redden(im)
         if settings.now["pixels"]:
             im = pixels(im, 2)
         # one picture looks down and to the left, so turn it round for the other two ways
-        _cache[key] = pygame.transform.flip(im, True, False) if p.stem == "down" and facing in ("right", "up") else im
+        _cache[key] = pygame.transform.flip(im, True, False) if p.stem == "down" and facing.split("_")[-1] in ("right", "up") else im
     return _cache[key]
 
 
@@ -118,7 +141,7 @@ def ground(name, x, y, w, h, grey=False):
 
 def face(u, size):
     """A portrait, or the head off the sprite for anyone who hasn't got one."""
-    key = ("face", u.id, u.art, size)
+    key = ("face", u.id, u.art, u.job if "_" in u.art else "", size)
     if key not in _cache:
         w, h = size
         im = portrait(u.portrait, (900, 900)) if u.portrait else None
@@ -128,8 +151,12 @@ def face(u, size):
             tall = round(box.h * .34)
             wide = min(box.w, round(tall * max(1, w / h)))
             crown = im.subsurface((box.x, box.y, box.w, max(4, box.h // 14))).get_bounding_rect()
+            if "folk_" in u.art or "raider_" in u.art:
+                crown.centerx = im.get_width() // 2 - box.x
             left = max(box.x, min(box.right - wide, box.x + crown.centerx - wide // 2))
             im = im.subsurface((left, box.y, wide, tall))
+            if u.art.startswith("raider_"):
+                im = redden(im)
         k = max(h / im.get_height(), min(w / im.get_width(), 1.4 * h / im.get_height()))
         im = pygame.transform.smoothscale(im, (round(im.get_width() * k), max(h, round(im.get_height() * k))))
         out = pygame.Surface(size, pygame.SRCALPHA)
@@ -211,11 +238,12 @@ def iso_side(name, i, w, h, drop, left, grey=False):
     return _cache[key]
 
 
-def class_figure(job, size, dim=0):
-    """Somebody dressed for a class. Dim goes from 0 to 10."""
-    key = ("figure", job, size, dim)
+def class_figure(job, size, dim=0, look="m"):
+    """Somebody dressed for a class, or a black outline if it's locked. Dim goes from 0 to 10."""
+    key = ("figure", job, size, dim, look)
     if key not in _cache:
-        im = _load(ROOT / "classes" / f"{job.lower().replace(' ', '_')}.png", size).copy()
+        locked = ROOT / "classes" / f"{job.lower().replace(' ', '_')}.png"
+        im = _load(locked if locked.exists() else sprite_path(f"folk_{look}", job, "down"), size).copy()
         if settings.now["pixels"]:
             im = pixels(im, 2)
         k = 255 - dim * 17

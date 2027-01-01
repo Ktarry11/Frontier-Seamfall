@@ -53,7 +53,7 @@ TALKS = {
     ),
     pair("tarek", "joss"): (
         (("joss", "How do you stand there like that, and let them hit you?"), ("tarek", "I don't let them. I just don't move."), ("joss", "What's the difference?"), ("tarek", "About an hour, the next morning."), ("joss", "Could you teach me?"), ("tarek", "No. You're fast. I'll teach you to stand behind me.")),
-        (("tarek", "You were born here."), ("joss", "In Lowbridge. Over the bakery. I'd never met anybody from Earth until I was grown up, and then there were thousands of you, all in one morning."), ("tarek", "Were you frightened?"), ("joss", "You were all crying. I made tea. It took me four days to stop making tea."), ("tarek", "Somebody gave me tea that morning. I've never forgotten it."), ("joss", "I don't think it was me."), ("tarek", "No. But thank you.")),
+        (("tarek", "You were born here."), ("joss", "In Lowbridge. Over the bakery. I'd never met anybody from Earth until I was grown up, and then there were thousands of you, all in one morning."), ("tarek", "Were you frightened?"), ("joss", "You were all crying. My mum made tea, and I carried it round. She didn't stop for four days."), ("tarek", "Somebody gave me tea that morning. A woman. I've never forgotten it."), ("joss", "Did she have flour on her?"), ("tarek", "All down one side."), ("joss", "She had it on everything.")),
     ),
     pair("freja", "joss"): (
         (("joss", "Does it hurt you, when you heal people?"), ("freja", "No. It's like remembering a word. It's on the tip of your tongue, and then you've got it."), ("joss", "What's the word?"), ("freja", "It's different every time. Yours was 'biscuit'."), ("joss", "You healed me with a biscuit?"), ("freja", "It worked, didn't it?")),

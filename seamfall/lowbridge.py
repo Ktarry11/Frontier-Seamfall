@@ -223,6 +223,9 @@ CAMPFIRE = [
     ("hugo", "Am I in it?"),
     ("oliver", "You're on page one. I said you were very tall and you shout."),
     ("hugo", "Good. That's correct."),
+    ("wyatt", "What did you put for Joss?"),
+    ("oliver", "'Joss, from Lowbridge. Somebody from Earth did something to him, and he still told us the way. He laughed at the duck.'"),
+    ("wyatt", "I'm definitely getting him that drink."),
     ("wyatt", "So what's the first thing you do, if we get home?"),
     ("oliver", "I read it to him. All of it. He'll fall asleep by page ten, and I'll keep going anyway. What about you?"),
     ("wyatt", "I'm going to Halifax. I want to stand in that park and shake that guy's hand."),
@@ -305,22 +308,31 @@ TOWN = {
             ("hugo", "More butter. And the little sugar on top, like snow."),
         ], [("ruth", "More butter, and sugar on top like snow. I've got it written down.")]),
         "joss": ([
-            ("joss", "You're the three with the radio. Everybody's talking about you."),
-            ("oliver", "Sorry. Is it too loud?"),
-            ("joss", "No, I like it. What's a Halifax?"),
-    ("wyatt", "It's a city on Earth. We've never been. We hear its weather every day, and we don't know how."),
-    ("joss", "So if you find where it's coming from, you might find the way back."),
+            ("joss", "You're the three with the radio. That seat's taken."),
+            ("oliver", "Sorry. Who by?"),
+            ("joss", "Nobody. I just don't sit with people from Earth."),
+            ("hugo", "That's fair! We're very loud!"),
+            ("wyatt", "Did somebody do something?"),
+            ("joss", "Yes."),
+            ("oliver", "Then I'm sorry. You don't have to tell us."),
+            ("joss", "What's a Halifax? I can hear that thing through the wall."),
+            ("wyatt", "It's a city on Earth. We've never been. We hear its weather every day, and we don't know how."),
+            ("joss", "So if you find where it's coming from, you might find the way back. For all of you."),
             ("hugo", "Yes! It gets stronger when we go north. So there's a mast, and after that there's another one."),
-            ("joss", "There's one on the Copper Hill, past the pines. Take the left path. The right one goes into a bog."),
+            ("joss", "Then I'll tell you where it is. It's on the Copper Hill, past the pines. Take the left path. The right one goes into a bog."),
             ("wyatt", "Left path. Hang on, I'm putting it on my map."),
-            ("oliver", "He's drawn a duck."),
+            ("joss", "Is that a duck?"),
             ("wyatt", "That's the bog."),
+            ("joss", "Why's it a duck?"),
+            ("oliver", "You're smiling. He's smiling, Wyatt."),
             ("joss", "And if you get to the end of it, and there's no way home?"),
             ("wyatt", "Then I'd still like to say hi to the guy. He's been good company."),
             ("wyatt", "Listen, I owe you a drink for this, and I'm out of money."),
-            ("joss", "Friday, then. I'll be right here."),
+            ("joss", "I don't drink with people from Earth."),
+            ("wyatt", "Sure. Friday, then?"),
+            ("joss", "One drink. On Friday. I'll be right here."),
             ("wyatt", "Friday. I'll put it on the map."),
-        ], [("joss", "Left path through the pines. And you owe me a drink on Friday.")]),
+        ], [("joss", "Left path through the pines. And it's one drink.")]),
     },
     1: {
         "nell": ([
@@ -352,6 +364,11 @@ FRIDAY = [
     ("nell", "I kept their supper warm."),
     ("joss", "I told them which way to go, Nell. I'm going up there to look."),
     ("tarek", "Not on your own. I'm Tarek, and this is Freja. We heard you from over there."),
+    ("joss", "You're from Earth."),
+    ("freja", "Yes. Is that a problem?"),
+    ("nell", "Joss, love. They're offering."),
+    ("joss", "You two walk in front, then."),
+    ("tarek", "I usually do."),
     ("freja", "He can take a hit and I can patch you up. We'll go at first light."),
 ]
 
@@ -845,7 +862,12 @@ class Story:
 
     # ---- friends
     def bond(self, a, b):
-        return bonds.level(self.bonds.get(bonds.pair(a, b), 0))
+        n = bonds.level(self.bonds.get(bonds.pair(a, b), 0))
+        return min(n, 1) if self.wary() and {a, b} in ({"joss", "tarek"}, {"joss", "freja"}) else n
+
+    def wary(self):
+        """Joss can like them, but he can't trust anybody from Earth until he's told them why he doesn't."""
+        return "gate" not in self.done or "chose family kept" in self.talked and "friday" not in self.done
 
     def closer(self, b):
         """Adds what happened in a fight. Gives back what to say about it."""
@@ -862,7 +884,7 @@ class Story:
     def talk_left(self, k):
         """Which camp talk a pair have ready, or None."""
         n = sum(f"bond {k} {i}" in self.talked for i in range(3))
-        return n if n < len(bonds.TALKS.get(k, ())) and n < bonds.level(self.bonds.get(k, 0)) else None
+        return n if n < len(bonds.TALKS.get(k, ())) and n < self.bond(*k.split("|")) else None
 
     # ---- quests and exploring. All of it is kept in "talked", as words like "took mill" and "found camp".
     def quest(self, q):

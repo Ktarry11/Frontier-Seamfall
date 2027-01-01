@@ -326,9 +326,15 @@ def closest(st):
     return best, st.bond(best, "pasang")
 
 
+ROBIN = [
+    ("joss", "I told him about Robin. He sat there and listened to all of it, and he'd already written my name down."),
+    ("tarek", "He was crying, Joss. I was up. I saw him."),
+]
+
+
 def goodbye(st):
     who, hearts = closest(st)
-    return AFTERWARDS + (CLOSEST[who] if hearts else []) + STILL
+    return AFTERWARDS + (CLOSEST[who] if hearts else []) + (ROBIN if "chose family told" in st.talked else []) + STILL
 
 
 def choices(st):

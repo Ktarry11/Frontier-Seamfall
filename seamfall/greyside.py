@@ -1,6 +1,7 @@
 """Everything off the main road in Chapter 4: who's still talking to you in Lowbridge, the towns in the Colourless Country, and what people left behind there."""
 from . import chapter4, side
 from . import lowbridge as low
+from .choices import AFTERWARDS, Pick, _ask
 from .highside import _named
 from .rules import FOG, RAIN, WIND
 from .scenario import LOOKS_LIKE
@@ -8,7 +9,7 @@ from .scenario import LOOKS_LIKE
 side.PEOPLE.update({n: (side.somebody(n, look, job), job) for n, look, job in (("Keel", "m", "Monk"), ("Ada", "f", "Engineer"), ("Liss", "f", "Ranger"), ("Osric", "m", "Knight"))})
 side.TOUGH.update(Keel=2.2, Ada=2.2, Liss=2.2, Osric=2.2)
 side.JOINS.update(lock4="Keel", night4="Ada")
-for who, art, job in (("keel", "folk_m", "Monk"), ("ada", "folk_f", "Engineer"), ("liss", "folk_f", "Ranger"), ("mick", "folk_m", "Wanderer"), ("rafe", "folk_m", "Cleric"), ("joan", "folk_f", "Knight"), ("hob", "folk_m", "Monk")):
+for who, art, job in (("keel", "folk_m", "Monk"), ("ada", "folk_f", "Engineer"), ("liss", "folk_f", "Ranger"), ("mick", "folk_m", "Wanderer"), ("rafe", "folk_m", "Wanderer"), ("perry", "folk_m", "Cleric"), ("joan", "folk_f", "Knight"), ("hob", "folk_m", "Monk")):
     LOOKS_LIKE[who] = (art, job)
 
 # ---- Lowbridge, after Friday. Half of them voted to forget you
@@ -24,7 +25,18 @@ low.TOWN[4] = {
     "nell": ([("nell", "Half of them won't come in, now that you're in here. More soup for the rest of us."), ("joss", "Which way did you vote, Nell?"), ("nell", "Don't ask me that, love."), ("joss", "All right."), ("nell", "I put those bowls out every night. Every night. Do you know how long it takes me to put them away again?")],
              [("nell", "Eat. I like to watch somebody eat.")]),
     "ruth": ([("ruth", "I'm one of the things they'd be forgetting. Did you know that? Abel told me over the fence. He was ever so nice about it."), ("freja", "Ruth, I'm so sorry."), ("ruth", "He said that we'd probably get on, if we met. I've taken that man a loaf every morning for nine years."),
-              ("ruth", "I made the buns. I still can't look at them, so you'd better have them.")],
+              ("ruth", "I was in the loft, you know. That day. I've never told you. I had my hand over my mouth."),
+              ("joss", "I know."),
+              ("ruth", "You know?"),
+              ("joss", "There was flour all down you, when I came in. You were trying to light the oven."),
+              ("ruth", "There were ten people up there who hadn't eaten. I didn't know what else to do. Why did you never say, Joss? It's been eight years."),
+              ("joss", "I couldn't be in the same room as any of you. But you got up every morning, and you lit my dad's oven, and the whole street smelled right again. I used to stand outside."),
+              ("ruth", "I thought that you couldn't stand the sight of me."),
+              ("joss", "Have you got any buns?"),
+              ("ruth", "You don't eat them."),
+              ("joss", "I know. I'd like one."),
+              ("joss", "It's got sugar on top. It's like snow."),
+              ("ruth", "Oh, come here, you daft boy.")],
              [("ruth", "More butter, and sugar on top, like snow. I've never once got it wrong since.")]),
     "hollis": ([("hollis", "I've told the lads to leave you be. Most of them will."), ("joss", "How are you?"), ("hollis", "I get up. I go to the gate. There isn't anybody to stop. She used to bring me my dinner, at the gate. I still go and stand there at twelve."),
                 ("hollis", "I voted for it. I'll be straight with you. I don't want to forget her. I want to forget the bit where they came and told me, and he says that it doesn't work like that. It's all the one piece.")],
@@ -51,7 +63,7 @@ low.FOLK["saffron"] = {
             (("tam", "I'd do anything for that kid. I expect that you can tell."),)),
     "hob": ((("hob", "You've come from Eleven Doors? I walked here, after you'd gone. I wanted to see if it was true about the yellow."), ("joss", "What do you think?"), ("hob", "I've been sat looking at that wall for two days.")),
             (("hob", "It's a good wall."),)),
-    "rafe": ((("rafe", "I did go up to the table, over at Ashby. I'm told that I had a wife. I've got the ring."), ("tarek", "Do you wish you hadn't?"), ("rafe", "I don't wish anything. That's the trouble with it. Somebody asked me what I wanted for my tea, and I had to sit down.")),
+    "rafe": ((("rafe", "I did go up to the table, over at Ashby. I'm told that I had a wife. I've got the ring. And I've got a blue button, and nobody can tell me what that's off."), ("tarek", "Do you wish you hadn't?"), ("rafe", "I don't wish anything. That's the trouble with it. Somebody asked me what I wanted for my tea, and I had to sit down.")),
              (("rafe", "I've been trying on that ring. It's the right size. It's the only thing that I've got that is."),)),
 }
 low.FOLK["barges"] = {
@@ -65,7 +77,7 @@ low.FOLK["barges"] = {
 low.FOLK["attic"] = {
     "ada": ((("ada", "Who told you about here?"), ("joss", "Percy."), ("ada", "He drew me. Two years ago. I've got it framed. It's the only picture that anybody's ever done of me."), ("ada", "There are thirty-one of us up here. We've all been crossed out. We're officially nobody. You'd be surprised how much you can get done.")),
             (("ada", "Keep your voice down. The cooper thinks that we're pigeons."),)),
-    "rafe": ((("rafe", "He came past yesterday. I sat very still."),), (("rafe", "Coo."),)),
+    "perry": ((("perry", "He came past yesterday. I sat very still."),), (("perry", "Coo."),)),
     "joan": ((("joan", "I walked here from Eleven Doors, with a letter for my brother's friends. They're all up here. They sing, at night, very quietly. They do his parts.")), (("joan", "You have to lean right in to hear it."),)),
     "liss": ((("liss", "I used to be in the barges. I can't be up there now. There's a poster with my face on it, and my mum would give them what for, and then she'd be on one."), ("tarek", "Does she know that you're all right?"), ("liss", "I whistle, when they go past. She whistles back.")),
              (("liss", "It's the same tune every time. She's only got the one."),)),
@@ -82,7 +94,7 @@ highway = {"barges": [
 ], "attic": [
     ("joss", "It's just a loft. There's nobody here."),
     ("freja", "Somebody's left thirty-one cups out."),
-    ("ada", "Shut the hatch. Were you followed? No? Then you can sit down. Don't sit there, that's Rafe."),
+    ("ada", "Shut the hatch. Were you followed? No? Then you can sit down. Don't sit there, that's Perry."),
 ]}
 chapter4.highroad.ARRIVE.update(highway)
 
@@ -128,10 +140,52 @@ _add("table", "The Empty Chair", (1046, 336), "A table and a chair, in the middl
 ], (
     ("joss", "They've stopped."),
     ("freja", "I don't think that they wanted to hurt us. I think they wanted somebody to have them."),
-    ("joss", "I've got one. I can feel it. Somebody's brother. He had a blue coat, and he was cross about a kite."),
+    ("joss", "I've got one. I can feel it. There's a boy on the stairs. He's got a blue coat on, and he's cross about a kite."),
     ("tarek", "Whose is it?"),
-    ("joss", "I don't know. I'll look after it, until they want it back."),
+    ("joss", "Those are our stairs. That's my house."),
 ), look="grey", weather=FOG, wild=(("Wraith", 1), ("Ghoul", 1), ("Zombie", 1)), reward=(520, ("hat",)))
+# the man who put that one down doesn't know that he did
+_ask(AFTERWARDS, "table", [
+    ("rafe", "Hello? Sorry. I followed you from Saffron. I thought that I heard somebody say my name."),
+    ("freja", "You're the man with the ring."),
+    ("rafe", "And the button. I keep thinking that it must be somebody's. It's blue, look, and I've never had a blue coat."),
+    ("joss", "Let me see it."),
+    ("tarek", "Joss. Your hands are shaking."),
+    ("rafe", "Do you know whose it is?"),
+], "What does Joss tell him?",
+    Pick("Tell him what he did", "rafe told", (
+        ("joss", "It came off my brother's coat. You were in Lowbridge, in the second week. There were four of you, and you had a cart."),
+        ("rafe", "Did I hurt him?"),
+        ("joss", "Yes."),
+        ("rafe", "Is he all right now?"),
+        ("joss", "No."),
+        ("rafe", "I can't find it. I'm looking, and there's nothing there. I'm so sorry. I want to be sorrier than this. It isn't fair, is it? That you've still got it, and I haven't."),
+        ("joss", "No. It isn't."),
+        ("rafe", "What was he called?"),
+        ("joss", "Robin. He was eleven."),
+        ("rafe", "Then I'll say it every morning. I'll write it on the wall, so that I know to."),
+        ("joss", "I've thought about this for eight years. I thought that I'd want to hit you."),
+        ("joss", "Could I have the button, please?"),
+    ), "Rafe", True, "You told him what he'd done. He said sorry, and he couldn't remember what for.", items=("button",), lean={"truth": 2}),
+    Pick("Say that it's only a button", "rafe spared", (
+        ("joss", "It's only a button."),
+        ("rafe", "Oh. I did hope that it'd be somebody's."),
+        ("joss", "Could I have it?"),
+        ("rafe", "Of course you can. You've been crying. Did I say something?"),
+        ("joss", "No. Go back to Saffron, Rafe. It's getting cold. Have you got somewhere to sleep?"),
+        ("rafe", "They've given me a bed. They're ever so kind, and I don't know what I did to deserve it."),
+        ("joss", "Nor do I."),
+        ("freja", "Joss. That was him."),
+        ("joss", "No. That was somebody else. That one's gone, and I don't get to shout at him."),
+    ), "Rafe", True, "You told him that it was only a button.", items=("button",), lean={"quiet": 2}),
+    Pick("Walk away", "rafe left", (
+        ("joss", "I can't. Tarek, I can't be here. I can't look at him."),
+        ("tarek", "Then don't. Just walk. I'm right behind you."),
+        ("rafe", "Did I do something?"),
+        ("freja", "Yes."),
+        ("rafe", "What did I do?"),
+        ("freja", "I don't think I'm the one who should tell you."),
+    ), "Rafe", False, "You left him standing in a field, and he still doesn't know what he did.", lean={"road": 1, "line": 1}))
 _add("ashby", "Ashby", (764, 130), "They thought that they'd found Freja. They hadn't.", 4, ("axeman", "thrower", "guard", "healer", "cutthroat", "fire"), [
     ("osric", "That's the house. She was called Helen. She taught the piano."),
     ("freja", "Did she look like me?"),

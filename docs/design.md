@@ -273,6 +273,19 @@ Kyle: "I want Tarek and freja to come back with new classes." Each has a second 
 | Tarek | Ironclad | Enemies have to stop when they step next to him |
 | Freja | Nightingale | Hurting an enemy heals allies next to it, and healing an ally hurts enemies next to them |
 
+## Why Joss doesn't trust people from Earth (Kyle, 1 Jan 2027)
+Kyle: "Another thread to weave, Joss doesn't trust off worlderers since he lost family to them." The details are Claude's. **Spoilers.**
+
+In the second week, four men with a cart came to the bakery for flour. They thought that Joss's dad wasn't real, because he gave the same answer twice. They killed Ned, Alice and Robin, who was eleven and had come down to ask about his kite. Joss was at the river, pulling somebody from Earth out of it.
+
+| Chapter | What happens |
+|---|---|
+| Opening | He won't sit with Hugo, Wyatt and Oliver, and he doesn't drink with people from Earth. The duck gets him to say yes to one drink |
+| 1 | Tarek and Freja have to walk in front. He's never eaten one of Ruth's buns, and she's run his parents' bakery for eight years |
+| 2 | The night before the High Bridge, he tells them or he doesn't. Until he does, his bonds with Tarek and Freja can't get past the first heart. If he won't, that lasts until Friday in Chapter 4. Pasang hears it, and betrays him the next day |
+| 3 | He hopes that it was Colin's people, and it wasn't. He admits that he only told the three about the mast so that they'd leave |
+| 4 | He's using his brother's name. Ruth says that she was in the loft, and he eats a bun. In a hidden place, he meets one of the four men, who's had it crossed out and doesn't know (three choices). On the Copper Hill, the Redactor offers to take it away, and he says no |
+
 ## Choices (Kyle, 1 Jan 2027: "That's a hallway with like 2 doors")
 Nearly every main fight now has something to decide before it or after it. There are about 50 in four chapters. Some change which side you're on, some skip the fight, and the People page in the quest log shows who remembers what. Shops charge more or less because of it, and old choices change later fights.
 

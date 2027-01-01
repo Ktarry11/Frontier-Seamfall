@@ -164,6 +164,7 @@ def _all():
             ("light_b", "Tarred Coat", "armor", "light", 3000, {"hp": 52, "dfn": 18, "speed": 2}, None, "steel"), ("eel", "Jar of Eels", "accessory", "belt", 1900, {"hp": 30, "dfn": 8}, None, "scaled"),
             ("sword_a", "Cooper's Long Knife", "weapon", "sword", 3200, {"atk": 23, "speed": 3}, "sword", "starlit"), ("tome_a", "Book of Everybody", "weapon", "tome", 3200, {"mag": 23, "res": 14, "hp": 14}, "tome", "scarlet"),
             ("robe_a", "Coat of Posters", "armor", "robe", 3000, {"hp": 40, "mag": 12, "res": 30}, None, "gold"), ("paste", "Pot of Paste", "accessory", "ring", 1900, {"atk": 5, "mag": 5, "speed": 2}, None, "oak"),
+            ("button", "Blue Button", "accessory", "charm", 2200, {"hp": 30, "speed": 3, "res": 8}, None, "starlit"),
             ("dev_rope", "Dev's Half of the Rope", "accessory", "rope", 900, {"climb": 2, "speed": 1, "hp": 14}, None, "starlit"), ("quill", "Maren's Spare Pen", "accessory", "charm", 900, {"mag": 4, "speed": 1, "res": 6}, None, "gold")):
         yield Item(id, name, slot, kind, price, stats, TAUGHT.get(taught), 1, tint, False)
     yield Item("whistle", "Hunter's Whistle", "accessory", "charm", 240, {"speed": 1}, TAME, 1, "gold")

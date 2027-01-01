@@ -30,7 +30,11 @@ START = [
     ("joss", "Does she know who you are?"),
     ("kieran", "She knows I bring the water. I said that my name was Ben."),
     ("joss", "You'll have to tell them, one day."),
-    ("kieran", "You told everybody yours was Robin. There's a picture of you nailed to the well, Joss. It's really good. It's got the scar on it and everything."),
+    ("kieran", "You told everybody yours was Robin. Who's Robin?"),
+    ("joss", "My brother. He was eleven. Some people from Earth decided that he wasn't real."),
+    ("kieran", "And you've been carrying buckets with me for six months."),
+    ("joss", "I know. Some mornings I can't look at you. Then you go and fill both of them, and you give me the one that doesn't leak."),
+    ("kieran", "There's a picture of you nailed to the well, Joss. It's really good. It's got the scar on it and everything."),
     ("joss", "What day is it?"),
     ("kieran", "You ask me that every day. It's Wednesday."),
 ]
@@ -491,6 +495,8 @@ WATCH_HIDE_WON = (
     ("joss", "We're going to take it up there, above the cloud. If there's anybody who can tell you, they're up there. I'll ask them about your boys. I'll ask that first."),
     ("edric", "Before all the rest of it?"),
     ("joss", "Before any of it. Kit and Robin."),
+    ("edric", "You remembered what they're called."),
+    ("joss", "I had a Robin as well."),
     ("lucan", "I'll come. I know how he writes. You might need somebody who does."),
 )
 WATCH_GIVE = [
@@ -669,6 +675,7 @@ THEN = {
         ("joss", "Peter Aldous. He had a dog called Biscuit. Simon Hale. Edwin, who was always late. Marit's sister is called Liv, and she sings in the kitchen."),
         ("freja", "There are lights coming on. Joss, look down there. Keep going. Keep going."),
         ("joss", "Hugo. He was a goalkeeper. Wyatt. Oliver, who wrote it all down. Pasang Dorje. He's got a son, and he's twenty-one now, and he's called Tenzin."),
+        ("joss", "And Ned, and Alice, and Robin, from over the bakery. He'd lost his kite. Those are mine."),
         ("pasang", "Tenzin."),
         ("pasang", "Oh. Oh, no. Oh, all of those coats."),
         ("joss", "I know. I've got you. We've all got you. Nobody has to hold it by themselves, that's the whole point."),
@@ -833,8 +840,26 @@ def outcome(st, key):
     return ["There's a new town on your map."]
 
 
+PAGE = [
+    ("joss", "That's Robin. That's my brother."),
+    ("redactor", "Yes. I've had it for two months. I didn't know if it'd be kinder to tell you."),
+    ("redactor", "I could do yours, if you like. The stairs, and the cart, and all of it. It'd take a minute. You'd look at these two, and you'd never once be frightened of them."),
+    ("joss", "Then who'd remember that he lost his kite?"),
+    ("redactor", "Nobody. That's how it works."),
+    ("joss", "No. Thank you. I'll keep it."),
+]
+
+
+def page(st):
+    """One of the things in his book isn't from Lowbridge."""
+    met = any(f"chose {k}" in st.talked for k in ("rafe told", "rafe spared", "rafe left"))
+    return [("redactor", ("You've met the man who gave me this one." if met else "This one's from Ashby. A man gave it to me, and he cried so much that he couldn't hold the pen.")
+             + " 'There was a boy on the stairs, in a blue coat. He only wanted to know if we'd seen his kite.'"),
+            *([("freja", "Joss? You've gone white. What is it?")] if "chose family kept" in st.talked else []), *PAGE]
+
+
 def goodbye(st):
-    return GOODBYE[:1] + [x for key, lines in WITH.items() if f"chose {key}" in st.talked for x in lines][:9] + GOODBYE[1:]
+    return GOODBYE[:1] + [x for key, lines in WITH.items() if f"chose {key}" in st.talked for x in lines][:9] + page(st) + GOODBYE[1:]
 
 
 def choices(st):

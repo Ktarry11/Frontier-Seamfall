@@ -266,6 +266,9 @@ EARTH_FIRE = [
     ("joss", "And then what?"),
     ("freja", "I went back. They're both fine. She called him William, because I'd been shouting for him. But I know how easy it was, Joss. It was the easiest thing that I've ever done."),
     ("tarek", "'Lowbridge'. That's what somebody said to me. It helped, you know. It was the first thing that anybody had been sure about."),
+    ("freja", "Are your family still there, Joss?"),
+    ("joss", "No."),
+    ("joss", "I'll take the first watch."),
 ]
 OURS_FIRE = [
     ("tarek", "Was it better here, before we came? You can say so."),

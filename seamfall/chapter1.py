@@ -128,6 +128,9 @@ MAST_WON = (
     ("gunnar", "And be careful on the road. There are some young ones from Earth out there who've decided that this isn't a real place. They killed a shepherd for his coat. I found them eating his lunch, and they were joking about it."),
     ("freja", "Joking?"),
     ("gunnar", "They weren't cruel. That was the worst thing. They were like children with a toy. One of them asked me what I was worth."),
+    ("joss", "Did they have a cart with them?"),
+    ("gunnar", "A cart? No. Why?"),
+    ("joss", "No reason. It was a long time ago."),
     ("joss", "If you're right about the radio, then Hugo and Wyatt and Oliver..."),
     ("freja", "Don't. Not yet. Let's go and see."),
 )
@@ -206,8 +209,8 @@ LAST = [
 AFTER = {
     "nell": {"truth": (("nell", "So he makes it all up."), ("joss", "All of it. I'm sorry, Nell."), ("nell", "Don't be. I've had it on all morning. It's going to be nice for the park.")),
              "secret": (("nell", "Did you find him?"), ("joss", "We did."), ("nell", "And?"), ("joss", "He says hello. And it's sunny until four."), ("nell", "They'd have liked that."))},
-    "ruth": {"truth": (("ruth", "I cried, and then I was cross, and then it was time for the weather and I put it on anyway."), ("ruth", "He read out something new last night. It was about an onion. I laughed so much that I burned a tray."), ("joss", "That's one of Oliver's.")),
-             "secret": (("ruth", "He read out something new last night, after the weather. It was about an onion. I laughed so much that I burned a tray."), ("joss", "That's one of Oliver's."), ("ruth", "I know, love. I could tell."))},
+    "ruth": {"truth": (("ruth", "I cried, and then I was cross, and then it was time for the weather and I put it on anyway."), ("ruth", "He read out something new last night. It was about an onion. I laughed so much that I burned a tray."), ("joss", "That's one of Oliver's."), ("ruth", "Will you have a bun? You never do. Eight years, and you've never had a single one."), ("joss", "I'm not hungry, Ruth. Thank you.")),
+             "secret": (("ruth", "He read out something new last night, after the weather. It was about an onion. I laughed so much that I burned a tray."), ("joss", "That's one of Oliver's."), ("ruth", "I know, love. I could tell. Will you have a bun? You never do. Eight years, and you've never had a single one."), ("joss", "I'm not hungry, Ruth. Thank you."))},
     "maud": {k: (("maud", "Did you see him? The hat?"), ("joss", "Not yet. We'll keep looking."), ("maud", "He'll have found somebody to talk to. He once took four hours to buy a stamp.")) for k in ("truth", "secret")},
     "abel": {k: (("abel", "I've put the radio out in the orchard. The trees like it."), ("joss", "Did they say so?"), ("abel", "They look happier. I can see that now.")) for k in ("truth", "secret")},
 }

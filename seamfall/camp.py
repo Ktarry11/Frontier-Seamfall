@@ -501,13 +501,16 @@ class Camp(Scene):
                 pygame.draw.rect(self.s, (30, 46, 90), box)
                 self.s.blit(art.face(p.unit((0, 0)), box.size), box)
                 pygame.draw.rect(self.s, GOLD, box, 1)
-            x, have = b.x + 146, bonds.level(n)
+            x, have = b.x + 146, st.bond(*k.split("|"))
             self.text(f"{pals[0].name} and {pals[1].name}", x, b.y + 8, 17, PALE, True)
             for j in range(3):
                 self.heart(x + 10 + j * 24, b.y + 48, j < have)
             if have < 3:
                 low = bonds.STEPS[have - 1] if have else 0
-                self.bar(pygame.Rect(x + 84, b.y + 44, 130, 8), (n - low) / (bonds.STEPS[have] - low), (236, 110, 130))
+                if have < bonds.level(n):
+                    self.text("Joss is holding something back", x + 84, b.y + 40, 13, DIM)
+                else:
+                    self.bar(pygame.Rect(x + 84, b.y + 44, 130, 8), (n - low) / (bonds.STEPS[have] - low), (236, 110, 130))
             else:
                 self.text(bonds.HEARTS[3], x + 84, b.y + 38, 14, (236, 110, 130), True)
             left = st.talk_left(k)

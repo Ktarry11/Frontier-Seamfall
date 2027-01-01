@@ -226,6 +226,41 @@ def test_the_new_fights_are_hard_but_fair(place):
     assert won >= 1, place
 
 
+def test_joss_cant_trust_them_until_hes_told_them(app):
+    from seamfall import bonds
+    st = later()
+    st.done -= {"gate"}
+    st.talked -= {"chose family told", "chose family kept"}
+    for w in ("tarek", "freja"):
+        st.bonds[bonds.pair("joss", w)] = 999
+    assert st.bond("joss", "tarek") == st.bond("freja", "joss") == 1 and st.talk_left(bonds.pair("joss", "tarek")) == 0
+    st.bonds[bonds.pair("tarek", "freja")] = 999
+    assert st.bond("tarek", "freja") == 3, "That's only Joss"
+    st.done.add("gate")
+    st.talked.add("chose family kept")
+    assert st.bond("joss", "tarek") == 1
+    app.story = st
+    app.camp()
+    app.scene.turn_page("bonds")
+    app.scene.draw()
+    st.done.add("friday")
+    assert st.bond("joss", "tarek") == 3, "He's told Kieran by then, and it gets easier"
+    st.done.discard("friday")
+    st.talked ^= {"chose family kept", "chose family told"}
+    assert st.bond("joss", "tarek") == 3
+
+
+def test_his_brother_is_in_the_book():
+    st = later()
+    st.talked -= {"chose family told", "chose family kept"}
+    plain = chapter4.goodbye(st)
+    assert any("kite" in words for _, words, *_ in plain)
+    st.talked |= {"chose family kept", "chose rafe spared"}
+    assert ("freja", "Joss? You've gone white. What is it?") in chapter4.goodbye(st) and any("You've met" in w for _, w, *_ in chapter4.goodbye(st))
+    told = choices.outcome(st, "rafe told")
+    assert st.bag["button"] and told
+
+
 def test_tarek_and_freja_come_back_as_somebody_else(app):
     from seamfall.party import LATE
     st = app.story = later()

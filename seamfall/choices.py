@@ -237,6 +237,42 @@ _ask(BEFORE, "three", [
         ("joss", "It isn't up to me. It never was. Hugo would have gone anyway."),
         ("pasang", "I hope you're right. I hope that very much."),
     ), "Mateo", True, "You told him the way, and you didn't pretend to know better.", skip=True, lean={"road": 2, "truth": 1}))
+# why he always sleeps on the far side of the fire
+_ask(AFTERWARDS, "gate", [
+    ("freja", "You've put your blanket on the far side of the fire again."),
+    ("joss", "It's warmer over here."),
+    ("freja", "It isn't. You've done it every night since Lowbridge. You sleep with your boots on, and you never sit with your back to us."),
+    ("tarek", "Freja. Leave him be."),
+    ("freja", "I'm not cross. I'd just like to know what we did."),
+    ("joss", "You didn't do anything."),
+    ("pasang", "Somebody did, though."),
+], "Does Joss tell them?",
+    Pick("Tell them what happened", "family told", (
+        ("joss", "It was the second week. There were people from Earth in every house by then. We had eleven in ours. My mum had them all asleep in the flour loft."),
+        ("joss", "I was down at the river. I was pulling one of you out of it."),
+        ("joss", "Four men came up the road with a cart. They wanted flour. My dad said that they could have half, and the rest had to do the town. And one of them laughed, and he said, 'That's what he told the last lot. Word for word.'"),
+        ("tarek", "I don't understand."),
+        ("joss", "They'd decided that he wasn't real. They kept on asking him, to see if he'd say the same thing again. And he did, because it was the answer."),
+        ("joss", "He was called Ned. My mum was Alice. And Robin came down the stairs to see what the noise was. He was eleven. He'd lost his kite."),
+        ("freja", "Oh, Joss."),
+        ("joss", "I came home soaking wet, with a man from Earth on my back. I put him down on the step, and I went in."),
+        ("pasang", "Did you ever find them?"),
+        ("joss", "No. I looked for a year. I'd like to say that I don't know what I'd have done."),
+        ("joss", "Then you two walked up to me in Nell's, and you offered to help. And I thought, I'll walk behind them. I've been trying to stop doing it, and I can't."),
+        ("freja", "I walked past that woman, on the first morning. I thought that she wasn't real. I could have been one of those men."),
+        ("joss", "You went back."),
+        ("tarek", "Take your boots off. I'll sit up."),
+        ("joss", "All night?"),
+        ("tarek", "I don't sleep much anyway."),
+    ), "Tarek and Freja", True, "You told them about your family, and you took your boots off.", heart=("freja", 8), lean={"truth": 1, "stay": 1}),
+    Pick("Say that he's a light sleeper", "family kept", (
+        ("joss", "I'm just a light sleeper."),
+        ("freja", "All right."),
+        ("joss", "It isn't you."),
+        ("tarek", "You don't owe it to us, Joss. But we're here, if you ever want to."),
+        ("joss", "I know. Goodnight."),
+        ("freja", "He's gone back to the far side."),
+    ), "Tarek and Freja", False, "You wouldn't tell them why you never turn your back on them.", lean={"quiet": 1, "line": 1}))
 _ask(AFTERWARDS, "street", [
     ("freja", "Somebody should know that they were here. Four coats. Six houses."),
     ("pasang", "Everybody who writes it down ends up in the book."),

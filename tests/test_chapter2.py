@@ -9,7 +9,7 @@ from seamfall.lowbridge import PLACES, Story, chapter2
 from seamfall.party import HEROES, hireling, new_party
 from seamfall.skills import JOBS
 from test_menus import app, press  # noqa: F401
-from test_side import skip
+from test_side import PLAIN, skip
 
 DONE = {"ford", "town", "orchard", "pines", "quarry", "hill", "road", "pass", "mast", "house"}
 
@@ -84,7 +84,7 @@ def test_leaving_him_at_camp_changes_nothing():
 
 @pytest.mark.parametrize("walter,key", [("truth", "let go"), ("secret", "after"), ("secret", "ask")])
 def test_the_whole_chapter(app, walter, key):
-    st = app.story = Story(new_party(8), 1, "house", "radio", set(DONE), {"nell1", "ruth1", "abel1", f"chose {walter}"}, bonds={"joss|pasang": 30 if key == "ask" else 12})
+    st = app.story = Story(new_party(8), 1, "house", "radio", set(DONE), {"nell1", "ruth1", "abel1", f"chose {walter}", *PLAIN}, bonds={"joss|pasang": 30 if key == "ask" else 12})
     st.stir = lambda: None
     st.comes("pasang")
     st.comes("sophia")

@@ -154,8 +154,6 @@ BEACON_WON = (
     ("isla", "I did. He goes over to the white city with a full pack, and he comes back with an empty one. He leaves food on doorsteps all the way home. Then he sits outside for a while. I don't think he sleeps."),
     ("freja", "Did he see you?"),
     ("isla", "He left me a blanket. So, yes."),
-    ("neil", "What are you going to do to us?"),
-    ("tarek", "Nothing. We're going to light your fire in the right place, and you're going to keep it lit."),
     ("isla", "There are a lot more of them. They've got a place inside the whale, and they've got people in there. People who aren't their friends."),
 )
 
@@ -504,6 +502,11 @@ HEARD = {
     "warn": [("redactor", "You wrote to two hundred people to say that they were on a list. Nine of them have slept in a bed since. I can show you the figures."), ("maren", "And how many of them are still alive?"), ("redactor", "All of them. So far.")],
     "villagers": [("redactor", "You left a schoolteacher in the dark with what he'd done, and took the others home. I'd have chosen the same. I wouldn't have slept.")],
     "wakeful": [("redactor", "You left thirty people in the place where they'd been tied up, because forty others were thirsty. That's arithmetic. I've been doing it for eight years. Does it feel the way you thought it would?"), ("joss", "I said that I'd go back for them."), ("redactor", "Yes. I used to say that.")],
+    "whale back": [("redactor", "You went back into that sea for thirty people. I watched you do it. I'd already written them down as gone."), ("joss", "Then you'd better cross it out.")],
+    "whale lost": [("redactor", "You told thirty people to shut the door and wait for you. I haven't written that one down. You'll remember it without me.")],
+    "iron": [("bastian", "They gave me their iron. Every nail. Nobody asked them to."), ("redactor", "I know. I thought that it was the strangest thing I'd read all year.")],
+    "nameless": [("redactor", "You left your names in Corwin's bowl. I took them out again. I thought that you might want them back.")],
+    "tombs dig": [("redactor", "You dug up the kings. I spent a winter burying what they'd done.")],
     "hand": [("redactor", "You gave Lucan to the city. He was hungry when I found him. I hope that they're feeding him."), ("freja", "They are. I checked.")],
     "bring": [("lucan", "Did you know about Tollen?"), ("redactor", "Yes."), ("lucan", "You let me talk about going back there."), ("redactor", "You were happy when you talked about it.")],
 }
@@ -628,7 +631,8 @@ def outcome(st, key):
 
 def goodbye(st):
     """He goes through what you've done, just before he asks."""
-    did = [lines for key, lines in HEARD.items() if f"chose {key}" in st.talked]
+    gone = {"villagers", "wakeful"} if {"chose whale back", "chose whale lost"} & st.talked else set()          # what you did in the end matters more
+    did = [lines for key, lines in HEARD.items() if f"chose {key}" in st.talked and key not in gone]
     return GOODBYE[:-1] + [x for lines in did for x in lines] + GOODBYE[-1:]
 
 

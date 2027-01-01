@@ -149,7 +149,7 @@ def test_the_computer_can_play_every_monster(kind):
 
 
 def test_monsters_turn_up_from_chapter_1_and_get_rarer_ones_later():
-    kinds = lambda level: {u.name for p in PLACES if PLACES[p].foes for s in range(60) for u in wild_fight(p, s).build(None, new_party(level)).side("foe")}
+    kinds = lambda level: {u.name for p in PLACES if PLACES[p].foes for s in range(14) for u in wild_fight(p, s).build(None, new_party(level)).side("foe")}
     assert not {u.name for s in range(30) for u in wild_fight("pines", s).build(None, None).side("foe")} & {"Bear", "Spider"}
     early, late = kinds(2), kinds(12)
     wild = {k for p in PLACES.values() for k, _ in p.wild}

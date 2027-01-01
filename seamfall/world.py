@@ -8,7 +8,7 @@ from . import art, gear, lowbridge, names
 from .hud import BLUE, DIM, GOLD, GREEN, INK, PALE, RED, H, W
 from .lowbridge import PLACES, TOWN
 from .menus import Scene
-from .party import EVERY
+from .party import EVERY, FACES
 from .rules import MAX_SIDE, WEATHER
 from .scenario import LOOKS_LIKE
 
@@ -251,6 +251,11 @@ class Talk(Scene):
         self.draw_talk()
 
 
+def im_big(face):
+    """Newer portraits have more of the person in them, so they're drawn smaller to match."""
+    return art.portrait_size(face)[1] > 300
+
+
 class Town(Scene):
     def __init__(self, app, still, place="town"):
         super().__init__(app)
@@ -330,8 +335,8 @@ class Town(Scene):
             self.button(b, lambda w=w: self.talk(w))
             box = pygame.Rect(b.x + 9, b.y + (step - 68) // 2, 60, 60)
             pygame.draw.rect(self.s, (30, 46, 90), box)
-            face = {"joss": "wanderer"}.get(w, w)
-            im = art.portrait(face, (82, 82) if face == "wanderer" else (130, 130))
+            face = FACES.get(w, w)
+            im = art.portrait(face, (82, 82) if im_big(face) else (130, 130))
             if im:
                 self.s.blit(im, box, pygame.Rect(max(0, im.get_width() - 60) // 2, 0, 60, 60))
             else:
@@ -425,8 +430,9 @@ class Shop(Scene):
         self.at = max(0, self.at + by)
 
     def buy(self, item):
-        if self.story.gold >= item.price:
-            self.story.gold -= item.price
+        cost = lowbridge.choices.price(self.story, item, self.app.where)
+        if self.story.gold >= cost:
+            self.story.gold -= cost
             self.story.put(item.id)
             self.app.keep()
 
@@ -462,7 +468,7 @@ class Shop(Scene):
             own = st.bag.get(item.id, 0)
             if own:
                 self.text(f"You have {own}", b.right - 236, b.y + 28, 14, DIM, False, False, True)
-            price = item.price // 2 if selling else item.price
+            price = item.price // 2 if selling else lowbridge.choices.price(st, item, self.app.where)
             ok = selling or st.gold >= price
             self.text(f"{price} gold", b.right - 124, b.y + 27, 17, GOLD if ok else RED, True, False, True)
             self.button(pygame.Rect(b.right - 110, b.y + 18, 98, 40), lambda item=item: (self.sell if selling else self.buy)(item), ok, False, 16, "Sell" if selling else "Buy")
@@ -494,8 +500,24 @@ class Choose(Scene):
 
 
 class Log(Scene):
-    """Every quest you've been given, and what's left to do."""
-    at = 0
+    """Every quest you've been given, and everybody who remembers you."""
+    at, people = 0, False
+
+    def turn(self, people):
+        self.at, self.people = 0, people
+
+    def folk(self, r):
+        """Who remembers you, what for, and whether they're glad."""
+        rows = lowbridge.choices.remembered(self.app.story)[::-1]
+        if not rows:
+            self.text("Nobody yet. They will.", r.centerx, r.y + 260, 18, DIM, False, True)
+        for i, (who, good, did) in enumerate(rows[self.at * 6:self.at * 6 + 6]):
+            b = pygame.Rect(r.x + 34, r.y + 96 + i * 76, r.w - 68, 68)
+            self.shade(b, (110, 220, 140) if good else (240, 90, 80), 20)
+            pygame.draw.rect(self.s, GREEN if good else RED, (b.x, b.y, 4, b.h))
+            self.text(who, b.x + 20, b.y + 9, 19, PALE, True)
+            self.text(did, b.x + 20, b.y + 38, 15, DIM)
+        return len(rows), 6
 
     def page(self, by):
         self.at = max(0, self.at + by)
@@ -512,7 +534,12 @@ class Log(Scene):
         self.shade(pygame.Rect(0, 0, W, H), (6, 10, 24), 150)
         r = pygame.Rect(210, 30, 860, 660)
         self.frame(r, 22, corners=True)
-        self.text("Quests", r.x + 44, r.y + 26, 32, GOLD, True)
+        self.text("People" if self.people else "Quests", r.x + 44, r.y + 26, 32, GOLD, True)
+        for i, words in enumerate(("Quests", "People")):
+            self.button(pygame.Rect(r.right - 300 + i * 132, r.y + 26, 124, 40), lambda i=i: self.turn(bool(i)), True, self.people == bool(i), 16, words)
+        if self.people:
+            many, each = self.folk(r)
+            return self.pages(r, many, each)
         rows = [(q, st.quest(q)) for q in lowbridge.QUESTS.values() if st.quest(q) in ("open", "won", "done")]
         rows.sort(key=lambda x: ("won", "open", "done").index(x[1]))
         if not rows:
@@ -528,9 +555,12 @@ class Log(Scene):
         left = sum(st.open(p) and st.can_explore(p) for p in PLACES)
         if left:
             self.text(f"Places you haven't explored yet: {left}", r.x + 44, r.y + 70, 14, GREEN)
-        if len(rows) > 5:
+        self.pages(r, len(rows), 5)
+
+    def pages(self, r, many, each):
+        if many > each:
             self.button(pygame.Rect(r.x + 40, r.bottom - 66, 124, 44), lambda: self.page(-1), self.at > 0, False, 16, "Previous")
-            self.button(pygame.Rect(r.x + 176, r.bottom - 66, 124, 44), lambda: self.page(1), (self.at + 1) * 5 < len(rows), False, 16, "Next")
+            self.button(pygame.Rect(r.x + 176, r.bottom - 66, 124, 44), lambda: self.page(1), (self.at + 1) * each < many, False, 16, "Next")
         self.button(pygame.Rect(r.right - 164, r.bottom - 66, 124, 44), self.app.map, True, False, 16, "Back")
 
 

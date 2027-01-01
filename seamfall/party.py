@@ -8,7 +8,7 @@ from .beasts import BEASTS, EVOLVE, evolves_at, NAMES, SIZES, art_of
 from .gear import ITEMS, USES, CAST, WEAPONS
 from .rules import Unit
 from .terrain import HOMES
-from . import masters
+from . import masters, secrets
 from .skills import BASICS, JOBS, KNOWN, PASSIVES, STARTERS
 
 EVERY = {**JOBS, **BEASTS}
@@ -79,6 +79,9 @@ class Person:
             out["hp"] = round(out["hp"] * (1.18 if bare else 1.08))
             out["atk"], out["mag"] = (round(out[k] * (1.16 if bare else 1.04)) for k in ("atk", "mag"))
             out["dfn"] += 5 if bare else 0
+        if j.trait == "bare":                   # the less you've got, the better
+            k = 1 + .18 * sum(slot not in self.gear for slot in ("weapon", "armor", "accessory"))
+            out |= {s: round(out[s] * k) for s in ("hp", "atk", "mag")}
         for i in self.gear.values():
             if ITEMS[i].fits(job or self.job):
                 for k, v in ITEMS[i].stats.items():
@@ -96,6 +99,8 @@ class Person:
             return False
         if job in masters.ONLY:
             return masters.ONLY[job] == self.id and (self.level >= masters.OPENS or job in self.classes)
+        if job in secrets.SECRET:
+            return job in KNOWN_SECRETS or job in self.classes
         spot = wheel.find(job)
         return all(self.classes.get(wheel.name(*c), [0])[0] >= wheel.unlock(spot[0]) for c in wheel.needs(*spot))
 
@@ -239,10 +244,26 @@ def first_party():
     return party
 
 
+# how the three of them look, before and after the six months they spent running
+LOOKS = {"joss": ("wanderer", "joss2"), "tarek": ("tarek", "tarek2"), "freja": ("freja", "freja2")}
+
+
+KNOWN_SECRETS = set()           # Story.dress() fills this in
+FACES = {who: two[0] for who, two in LOOKS.items()}
+
+
+def dress(late, people=()):
+    """Changes what they wear and their portraits, everywhere at once."""
+    FACES.update({who: two[late] for who, two in LOOKS.items()})
+    for p in people:
+        if p.id in LOOKS:
+            p.art = FACES[p.id]
+
+
 def new_party(level=1):
     """Tarek, Freja and Joss. They start at the level that the first three had got to."""
-    party = [Person("tarek", "Tarek", "tarek", "Knight", {"hp": 4}), Person("freja", "Freja", "freja", "Cleric", {"hp": 2}),
-             Person("joss", names.you, "wanderer", "Wanderer", {"hp": 2})]
+    party = [Person("tarek", "Tarek", FACES["tarek"], "Knight", {"hp": 4}), Person("freja", "Freja", FACES["freja"], "Cleric", {"hp": 2}),
+             Person("joss", names.you, FACES["joss"], "Wanderer", {"hp": 2})]
     for p in party:
         p.level = level
         p.classes[p.job] = [max(3, min(5, level)), 0]
@@ -251,7 +272,7 @@ def new_party(level=1):
 
 
 MEN = ("Bram", "Colm", "Garrick", "Ned", "Perrin", "Tobin", "Wick", "Alder", "Hob", "Lorcan")
-WOMEN = ("Cora", "Tess", "Mabel", "Edda", "Hattie", "Orla", "Una", "Birdie", "Maud", "Sorrel")
+WOMEN = ("Cora", "Tess", "Mabel", "Edda", "Hattie", "Orla", "Una", "Birdie", "Mavis", "Sorrel")
 
 
 def hireling(seed, level):

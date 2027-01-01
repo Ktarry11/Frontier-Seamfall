@@ -8,7 +8,7 @@ import pygame
 from . import ai, art, effects, light, settings
 from .gear import ITEMS
 from .hud import BLUE, DIM, GOLD, GUEST, GREEN, INK, PALE, RED, H, Hud, W
-from .rules import COVER, DIRS, direction
+from .rules import COVER, DIRS, DRESSED, direction
 from .terrain import GROUND
 from .scenario import FIGHTS, beat, start_ambush
 from .stage import Stage
@@ -23,7 +23,8 @@ PROPS = {"pine": (72, 132), "aspen": (78, 124), "boulder": (72, 62), "stump": (5
          "tree": (104, 122), "rock": (70, 66), "crate": (70, 66), "ore": (78, 74), "barrels": (66, 66), "fire": (70, 76), "inn": (176, 170),
          "cottage": (160, 150), "hut": (136, 130), "barn": (170, 170), "mill": (176, 180), "store": (160, 170),
          "towerdown": (150, 100), "walter": (146, 173), "papermill": (165, 183), "tent": (165, 142), "lodge": (168, 159), "bridge": (165, 154), "bridgecut": (150, 174), "bus": (168, 144),
-         "phonebox": (62, 97), "chapel": (165, 156), "skull": (128, 121), "stones": (150, 125), "crane": (150, 147), "ship": (172, 178), "airship": (190, 178), "statue": (86, 150)}
+         "phonebox": (62, 97), "chapel": (165, 156), "skull": (128, 121), "stones": (150, 125), "crane": (150, 147), "ship": (172, 178), "airship": (190, 178), "statue": (86, 150), "hull": (190, 96)}
+PROPS |= {k: {"chapel_white": (232, 218), "inn_white": (186, 180)}.get(k) or PROPS[k.split("_")[0]] for k in DRESSED if "_" in k}
 SKY, BASE = 96, 2                               # room above the map for heads, and how thick the ground is
 
 
@@ -124,7 +125,7 @@ class Screen(Hud):
 
     def change(self, **how):
         """A new view, still looking at the same place."""
-        at = min(((x, y) for x in range(self.b.w) for y in range(self.b.d)),
+        at = min(((x, y) for x in range(self.b.w) for y in range(self.b.d) if self.b.inside((x, y))),
                  key=lambda p: math.dist(self.middle(*p, self.b.tile(p).h), self.area.center))
         u = self.b.active
         if u and self.b.inside(u.pos):
@@ -154,7 +155,7 @@ class Screen(Hud):
         """Keep the map on the screen, and in the middle if all of it fits."""
         tw, th, hs = (round(v * self.zoom) for v in (TW, TH, HS))
         b = self.b
-        high = min(sum(self.turned(x, y)) * th / 2 - b.tile((x, y)).h * hs for y in range(b.d) for x in range(b.w)) - SKY * self.zoom
+        high = min(sum(self.turned(x, y)) * th / 2 - b.tile((x, y)).h * hs for y in range(b.d) for x in range(b.w) if b.inside((x, y))) - SKY * self.zoom
         w, d = (b.d, b.w) if self.spin % 2 else (b.w, b.d)
         for i, (want, low, top, room) in enumerate(((x, -d * tw / 2, w * tw / 2, self.area.w),
                                                     (y, high, (b.w + b.d) * th / 2 + BASE * hs, self.area.h))):
@@ -178,7 +179,7 @@ class Screen(Hud):
         if any(r.collidepoint(m) for r in self.blocks):
             return None
         tw, th, _ = self.size
-        for x, y in sorted(((x, y) for x in range(self.b.w) for y in range(self.b.d)), key=lambda p: -sum(self.turned(*p))):
+        for x, y in sorted(((x, y) for x in range(self.b.w) for y in range(self.b.d) if self.b.inside((x, y))), key=lambda p: -sum(self.turned(*p))):
             cx, cy = self.middle(x, y, self.b.tile((x, y)).h)
             dx, dy = abs(m[0] - cx) / (tw / 2), abs(m[1] - cy) / (th / 2)
             if (max(dx, dy) if self.flat else dx + dy) <= 1:
@@ -796,7 +797,7 @@ class Screen(Hud):
                 x, y = self.turned(*self.view[o.id][:2])
                 where.setdefault((math.ceil(x - .01), math.ceil(y - .01)), []).append(o)
         lying = {at: (o, due, n) for o, at, due, n in b.bodies if self.hp[o.id] <= 0 and o.id not in self.fading}
-        for p in sorted(((x, y) for x in range(b.w) for y in range(b.d)), key=lambda p: (sum(self.turned(*p)), self.turned(*p)[0])):
+        for p in sorted(((x, y) for x in range(b.w) for y in range(b.d) if b.inside((x, y))), key=lambda p: (sum(self.turned(*p)), self.turned(*p)[0])):
             cx, cy = self.middle(*p, b.tile(p).h)
             if not (-90 < cx < W + 90 and -60 < cy < H + 190 * z):      # off the screen
                 continue

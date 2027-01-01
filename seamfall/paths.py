@@ -3,7 +3,7 @@
 The game never shows the score, and none of the five is the best one. It's worked out from the choices you've made,
 so it works for games that were started before this was here. The endings themselves are in docs/design.md."""
 ENDINGS = ("truth", "quiet", "line", "stay", "road")
-WEIGHT = {1: 2, 2: 2, 3: 3, 4: 3, 5: 4, 6: 4}                # what a choice in each chapter is worth
+WEIGHT = {0: 1, 1: 2, 2: 2, 3: 3, 4: 3, 5: 4, 6: 4}                # what a choice in each chapter is worth
 # choice -> (chapter, what it leans towards, and how strongly)
 LEANS = {
     "truth": (1, {"truth": 2, "road": 1}), "secret": (1, {"quiet": 2, "line": 1}),

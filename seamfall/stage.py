@@ -10,6 +10,7 @@ import random
 import pygame
 
 from .rules import DIRS, LANDMARKS, direction
+from .shapes import edge
 
 WALK = 5.2                      # tiles a second
 CLOSE = 1.4                     # how far the camera leans in
@@ -233,12 +234,11 @@ class Stage:
     def edge(self, home, far, back):
         """Somewhere at the side of the map to come in from: a good walk, but not a long one."""
         b, out = self.b, []
-        for x in range(b.w):
-            for y in range(b.d):
-                if (x in (0, b.w - 1) or y == (b.d - 1 if back else 0)) and (y >= b.d // 2 if back else y <= b.d // 2) and not b.tile((x, y)).solid and b.tile((x, y)).kind != "water":
-                    way = self.way((x, y), home)
-                    if way[0] == (x, y):
-                        out.append((abs(len(way) - far), self.r.random(), (x, y)))
+        for x, y in edge(b):
+            if y >= b.d // 2 if back else y <= b.d // 2:
+                way = self.way((x, y), home)
+                if way[0] == (x, y):
+                    out.append((abs(len(way) - far), self.r.random(), (x, y)))
         return min(out)[2] if out else home
 
     def gather(self, us, near):

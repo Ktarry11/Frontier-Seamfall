@@ -2,7 +2,7 @@
 from dataclasses import dataclass, field
 
 from .gear import ITEMS
-from .party import first_party, new_party
+from .party import FACES, first_party, new_party  # noqa: F401
 from .rules import Battle, Tile, Unit
 from .skills import *  # noqa: F403
 
@@ -35,7 +35,7 @@ KINDS = {"g": "grass", "d": "dirt", "s": "stone", "~": "water", "#": "wall", "*"
          ",": "tall", "m": "mud", "v": "gravel", "x": "crystal", "w": "flowers", "p": "spores", "=": "paving", "!": "vent",
          "n": "snow", "i": "ice", "P": "pine", "A": "aspen", "b": "boulder", "u": "stump", "X": "crystals", "R": "ruin", "l": "logs",
          "T": "tent", "O": "ore", "o": "barrels", "f": "fire",
-         "z": "seastone", "W": "marble", "k": "planks", "$": "statue", "Y": "ship", "y": "crane"}
+         "z": "seastone", "W": "marble", "k": "planks", "$": "statue", "Y": "ship", "y": "crane", "8": "star", "9": "royal", "G": "papermill"}
 COPPER = 9
 
 
@@ -359,5 +359,4 @@ FIGHTS = (
           {"squad down": ("Your squad was defeated", [("foreman", "Take what they've got and get moving.")])}, "You won the Lower Road", False, ROAD_MOMENTS),
 )
 SPEAKERS = {"redactor": "???", "radio": "The radio", "foreman": "Rusk"}
-FACES = {"joss": "wanderer"}
 LOOKS_LIKE = {}          # people without a portrait: who -> (art, class). side.py fills this in

@@ -3,7 +3,7 @@ import random
 
 import pygame
 
-from . import art, bonds, diorama, endings, lowbridge, names, save, settings
+from . import art, bonds, diorama, endings, lowbridge, names, save, secrets, settings
 from .camp import Camp
 from .hud import H, W
 from .lowbridge import PLACES, Story
@@ -17,13 +17,26 @@ class App:
     def __init__(self, surface=None):
         settings.load()
         self.s = surface or self.open_window()
-        self.pictures, self.story, self.where = {}, None, "town"
+        self.pictures, self._story, self.where = {}, None, "town"
         self.done = False
         self.title()
 
     def open_window(self):
         full = pygame.FULLSCREEN if settings.now["fullscreen"] else pygame.RESIZABLE
         return pygame.display.set_mode((W, H), pygame.SCALED | full)
+
+    @property
+    def story(self):
+        return self._story
+
+    @story.setter
+    def story(self, st):
+        """Whoever's playing decides how everybody looks."""
+        old, self._story = getattr(self, "_story", None), st
+        if st:
+            st.dress()
+        if st is not old:
+            self.pictures.clear()
 
     @property
     def backdrop(self):
@@ -220,10 +233,48 @@ class App:
     def say(self, still, lines, then):
         self.scene = Talk(self, still, lines, then)
 
+    def crossroads(self, place, ask):
+        """Something to decide before you go in. It might be a different fight, or no fight at all."""
+        st, (lines, title, picks) = self.story, ask
+        still = self.view(place)
+
+        def chose(key):
+            pick = next(p for p in picks if p.key == key)
+            told = lowbridge.choices.outcome(st, key)
+            self.keep()
+            go = (lambda: self.go_by(place, told)) if pick.skip else (lambda: self.fight(place))
+            self.say(still, list(pick.then), go) if pick.then else go()
+        self.say(still, list(lines), lambda: setattr(self, "scene", Choose(self, still, title, [(p.words, p.key) for p in picks], chose)))
+
+    def go_by(self, place, told):
+        """On to the next place, without a fight."""
+        st = self.story
+        st.win(place)
+        st.at = place
+        self.keep()
+        fire = lowbridge.chapter2.FIRES.get(place) if place == "deck" else None
+        on = lambda: self.map(found=told)
+        self.say(self.fire(fire), fire, on) if fire else on()
+
+    def looking_back(self, place, then):
+        """Something to decide once it's over."""
+        lines, title, picks = lowbridge.choices.AFTERWARDS[place]
+        still = self.view(place)
+
+        def chose(key):
+            pick = next(p for p in picks if p.key == key)
+            told = lowbridge.choices.outcome(self.story, key)
+            self.keep()
+            self.say(still, list(pick.then), lambda: then(told))
+        self.say(still, list(lines), lambda: setattr(self, "scene", Choose(self, still, title, [(p.words, p.key) for p in picks], chose)))
+
     def fight(self, place):
         st = self.story
+        ask = lowbridge.choices.open_to(st, place)
+        if ask:
+            return self.crossroads(place, ask)
         self.place = place
-        self.scene = Screen(self.s, leave=self.map if st.done else self.title, fight=lowbridge.stocked(PLACES[place].fight, place, st.party, st.part, True, story=st), saved=st.saved, party=st.party, go_on=self.won)
+        self.scene = Screen(self.s, leave=self.map if st.done else self.title, fight=lowbridge.stocked(lowbridge.choices.fight_at(st, place), place, st.party, st.part, True, story=st), saved=st.saved, party=st.party, go_on=self.won)
 
     def wild(self, place, ambush=False):
         """A random fight. It waits there until you win it. Walk into one and it might be an ambush."""
@@ -235,15 +286,19 @@ class App:
     def boss(self, place):
         st = self.story
         self.place, self.big = place, st.boss(place)
-        self.scene = Screen(self.s, leave=self.map, fight=lowbridge.stocked(lowbridge.boss_fight(self.big, st.party), self.big.name, st.party, st.part, True, story=st), saved=st.saved, party=st.party, go_on=self.won)
+        self.scene = Screen(self.s, leave=self.map, fight=lowbridge.stocked((secrets.super_fight if isinstance(self.big, secrets.Super) else lowbridge.boss_fight)(self.big, st.party), self.big.name, st.party, st.part, True, story=st), saved=st.saved, party=st.party, go_on=self.won)
 
     def won(self, saved):
         b, st, place = self.scene.b, self.story, self.place
-        big = next((x for x in lowbridge.BOSSES.values() if x.art == b.leader), None)
+        big = next((x for x in lowbridge.BOSSES.values() if x.art == b.leader), None) if self.scene.fight.id != "super" else self.big
         first = place not in st.done
         had = {p.id for p in st.party + st.rest}
         found = st.spoils(place, b, first) + (st.beat(big) if big else [])
         new = [p for p in st.party + st.rest if p.id not in had]
+        if first and st.part and not any(p.gear for p in st.party) and len(st.party) >= 4 and "secret Stray" not in st.talked:
+            st.talked.add("secret Stray")           # with nothing on, and it didn't matter
+            st.dress()
+            found.append("Secret class: Stray")
         st.win(place)
         st.at = place
         if first and place == "hill":
@@ -277,16 +332,18 @@ class App:
                 return self.last_choice(c, news, found)
         if first and place in lowbridge.chapter2.ASKS:
             return self.decide(place, news, found)
-        if first and place == "steps":
-            return self.say(self.fire(lowbridge.chapter2.FIRE), lowbridge.chapter2.FIRE, lambda: self.map(news, found))
         who = lowbridge.side.JOINS.get(place) if first else None
         if who and st.room:
             found.append(st.join(lowbridge.side.person(who, round(sum(p.level for p in st.party) / len(st.party)))))
             self.keep()
-        fire = lowbridge.chapter2.FIRES.get(place) if first else None
-        if fire:
-            return self.name_them(new, lambda: self.say(self.fire(fire), fire, lambda: self.map(news, found)))
-        self.name_them(new, lambda: self.map(news, found))
+
+        def on(told=()):
+            fire = (lowbridge.chapter2.FIRE if place == "steps" else lowbridge.chapter2.FIRES.get(place)) if first else None
+            go = lambda: self.map(news, [*found, *told])
+            self.name_them(new, (lambda: self.say(self.fire(fire), fire, go)) if fire else go)
+        if first and place in lowbridge.choices.AFTERWARDS and not (place == "hunt" and b.tamed):
+            return self.looking_back(place, on)
+        on()
 
     def quit(self):
         self.done = True

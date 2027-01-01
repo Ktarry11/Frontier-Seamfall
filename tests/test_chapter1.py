@@ -9,7 +9,7 @@ from seamfall.lowbridge import PLACES, Story
 from seamfall.party import HEROES, hireling, new_party
 from seamfall.scenario import FACES, LOOKS_LIKE
 from test_menus import app, press  # noqa: F401
-from test_side import skip
+from test_side import PLAIN, skip
 
 DONE = {"ford", "town", "orchard", "pines", "quarry", "hill", "road"}
 
@@ -36,7 +36,7 @@ def test_the_fights_are_hard_but_fair(place):
 
 @pytest.mark.parametrize("key", ["truth", "secret"])
 def test_the_whole_chapter(app, key):
-    st = app.story = Story(new_party(6), 1, "road", "radio", set(DONE), {"nell1", "ruth1", "abel1"})
+    st = app.story = Story(new_party(6), 1, "road", "radio", set(DONE), {"nell1", "ruth1", "abel1", *PLAIN})
     st.stir = lambda: None
     goals = {st.goal()}
     for place, who in (("pass", "pasang"), ("mast", None), ("house", "sophia")):
@@ -52,6 +52,7 @@ def test_the_whole_chapter(app, key):
         app.scene.begin()
         app.scene.go_on(None)
         if place != "house":
+            skip(app)
             app.scene.draw()
             app.scene.close_news()
         else:

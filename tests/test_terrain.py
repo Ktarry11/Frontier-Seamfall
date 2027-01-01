@@ -2,7 +2,7 @@
 import pygame
 import pytest
 
-from seamfall import lowbridge, terrain
+from seamfall import lowbridge, shapes, terrain
 from seamfall.lowbridge import PLACES, foe, wild_fight
 from seamfall.party import EVERY, hireling, new_party, tamed
 from seamfall.rules import FOG, HOUSES, Battle, Tile
@@ -121,9 +121,9 @@ def test_random_maps_are_bigger_and_use_the_new_ground():
     for p in PLACES.values():
         for s in range(10 if p.foes else 0):
             b = wild_fight(p.id, s).build(None, new_party(8))
-            assert (b.w, b.d) == (16, 14)
+            assert b.w * b.d >= 200 and (b.w, b.d) in shapes.SIZES.values()
             kinds |= {t.kind for row in b.tiles for t in row}
-    assert set(terrain.GROUND) - {"planks"} <= kinds
+    assert set(terrain.GROUND) - {"planks", "star", "royal"} <= kinds
 
 
 def test_the_camera_shows_every_tile_in_the_right_place_from_all_four_sides(app):

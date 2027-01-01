@@ -8,14 +8,14 @@ from seamfall.lowbridge import EXITS, EXPLORE, GOODS, PLACES, QUESTS, REGIONS, R
 from seamfall.party import new_party
 from test_chapter2 import DONE, play, squad
 from test_menus import app, press  # noqa: F401
-from test_side import skip
+from test_side import PLAIN, skip
 
 NEW = [p.id for p in PLACES.values() if p.region == "high" and p.fight and p.id not in ("steps", "paper", "tents", "bridge")]
 
 
 def far(walter="truth", *more):
     """Everything on the main road done."""
-    st = Story(squad(5), 1, "gate", None, set(DONE), {"nell1", "ruth1", "abel1", "chapter 2", f"chose {walter}", *more})
+    st = Story(squad(5), 1, "gate", None, set(DONE), {"nell1", "ruth1", "abel1", "chapter 2", f"chose {walter}", *PLAIN, *more})
     st.stir = lambda: None
     st.done |= set(chapter2.road(st)) - {"bridge"}
     return st

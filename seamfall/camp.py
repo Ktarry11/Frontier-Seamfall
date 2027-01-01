@@ -3,14 +3,14 @@ import math
 
 import pygame
 
-from . import art, bonds, classes, gear
+from . import art, bonds, classes, gear, secrets
 from .beasts import evolves_at
 from .masters import OPENS
 from .hud import BLUE, DIM, GOLD, GREEN, INK, PALE, RED, H, W
 from .menus import Scene
 from .world import NameIt
 from .party import CLASS_TOP as FULL
-from .party import CORE, EVERY, MOST_RESERVE, NEXT
+from .party import CORE, EVERY, KNOWN_SECRETS, MOST_RESERVE, NEXT
 from .rules import MAX_SIDE
 from .skills import BASICS, JOBS, PASSIVES, needs_words
 from . import terrain
@@ -74,7 +74,7 @@ class Camp(Scene):
     @property
     def all(self):
         """Everybody's 24, and one more for anybody with a class of their own."""
-        return WHEEL + [self.person.own] if self.person.own else WHEEL
+        return WHEEL + ([self.person.own] if self.person.own else []) + [c for c in secrets.SECRET if c in KNOWN_SECRETS]
 
     @property
     def job(self):

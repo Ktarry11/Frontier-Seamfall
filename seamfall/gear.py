@@ -40,6 +40,9 @@ WEARS.update(dict.fromkeys(("Falseface", "Sky Corsair", "Thornwarden", "Pathfind
 USES.update({"Corsair": ("sword", "gun", "dagger", "axe"), "Huntsman": ("bow", "rifle", "dagger"), "Cartographer": ("tome", "rod", "staff"), "Warden": ("sword", "axe", "mace", "greatsword"),
              "Marshal": ("hammer", "mace", "sword", "halberd"), "Collector": ("dagger", "sword", "fists"), "Ferrywoman": ("staff", "tome", "spear")})
 WEARS.update({"Corsair": "light", "Huntsman": "light", "Cartographer": "robe", "Warden": "heavy", "Marshal": "heavy", "Collector": "light", "Ferrywoman": "robe"})
+USES.update({"Goalkeeper": ("fists", "mace", "hammer"), "Weatherman": ("rod", "staff", "tome"), "Clerk": ("tome", "rod", "dagger"), "Gambler": ("gun", "dagger", "sword"),
+             "Mimic": ("sword", "dagger", "staff", "spear"), "Stray": ("fists", "dagger", "axe")})
+WEARS.update({"Goalkeeper": "light", "Weatherman": "robe", "Clerk": "robe", "Gambler": "light", "Mimic": "light", "Stray": "light"})
 USES.update(dict.fromkeys(("Skeleton", "Bone Knight"), ("sword", "axe", "mace")), **dict.fromkeys(("Minotaur", "Bull Warlord"), ("greataxe", "hammer")))      # monsters with hands
 WEARS.update({"Skeleton": "heavy", "Bone Knight": "heavy", "Minotaur": "light", "Bull Warlord": "light"})
 SHIELDS = ("Knight", "Cleric", "Oathbearer", "Skylancer", "Skeleton", "Bone Knight", "Legionnaire", "Lionheart", "Valkyrie", "Captain", "Inquisitor", "Corsair", "Warden", "Marshal")
@@ -149,6 +152,8 @@ def _all():
             ("rifle_w", "Whaling Gun", "weapon", "rifle", 1600, {"atk": 20, "speed": -1}, "rifle", "gold"), ("axe_w", "Fire Axe", "weapon", "axe", 1600, {"atk": 19, "dfn": -2}, "axe", "yew"),
             ("heavy_w", "Ship's Plate", "armor", "heavy", 1500, {"hp": 46, "dfn": 16}, None, "gold"), ("watch", "Captain's Watch", "accessory", "bracelet", 1100, {"speed": 3, "hp": 10}, None, "gold"),
             ("dagger_k", "Clerk's Knife", "weapon", "dagger", 1500, {"atk": 16, "speed": 2}, "dagger", "starlit"), ("crown", "Crown With No Name", "accessory", "ring", 1500, {"atk": 4, "mag": 4, "hp": 12}, None, "gold"),
+            ("winter", "The Last Winter", "weapon", "greatsword", 4000, {"atk": 30, "res": 10}, "greatsword", "starlit"), ("anchor", "Ship's Anchor", "weapon", "hammer", 5000, {"atk": 36, "hp": 30, "speed": -2}, "hammer", "gold"),
+            ("fivecrown", "Crown of Five Kings", "accessory", "ring", 7000, {"atk": 10, "mag": 10, "hp": 40, "res": 10}, None, "royal"), ("friday", "Friday's Drink", "accessory", "charm", 9999, {"atk": 8, "mag": 8, "speed": 4, "move": 1, "hp": 40}, None, "gold"),
             ("dev_rope", "Dev's Half of the Rope", "accessory", "rope", 900, {"climb": 2, "speed": 1, "hp": 14}, None, "starlit"), ("quill", "Maren's Spare Pen", "accessory", "charm", 900, {"mag": 4, "speed": 1, "res": 6}, None, "gold")):
         yield Item(id, name, slot, kind, price, stats, TAUGHT.get(taught), 1, tint, False)
     yield Item("whistle", "Hunter's Whistle", "accessory", "charm", 240, {"speed": 1}, TAME, 1, "gold")

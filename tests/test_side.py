@@ -18,9 +18,16 @@ def story(app):
     return app.story
 
 
+AFTER = {title for _, title, _ in lowbridge.choices.AFTERWARDS.values()}
+PLAIN = {f"chose {picks[0].key}" for _, _, picks in lowbridge.choices.BEFORE.values()}         # the way it goes if you just walk in
+
+
 def skip(app):
     for _ in range(300):
         app.scene.draw()
+        if type(app.scene).__name__ == "Choose" and app.scene.title in AFTER:          # the first answer will do
+            app.scene.then(app.scene.rows[0][1])
+            continue
         if type(app.scene).__name__ != "Talk":
             return
         app.scene.line = len(app.scene.lines)

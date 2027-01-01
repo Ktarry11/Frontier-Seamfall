@@ -75,8 +75,14 @@ def test_the_old_class_comes_along_as_the_second_one():
     assert p.second == "Cleric" and sum(s.name == "Attack" for s in p.skills()) == 1
 
 
+from seamfall import choices  # noqa: E402
+from seamfall.secrets import SECRET  # noqa: E402
+
+
 def test_every_class_teaches_twelve_skills():
     for j in JOBS.values():
+        if j.name in SECRET:             # they have their own test
+            continue
         assert len(j.skills) == (10 if j.name in ONLY else 12) and len({s.id for _, s in j.skills}) == len(j.skills) and j.skills[-1][0] == 20
 
 
@@ -148,6 +154,8 @@ def test_the_story_from_the_start_to_chapter_1(app):
                 said.append(getattr(app.scene, "title", "talk"))
                 app.scene.t = 9
                 app.handle(pygame.event.Event(pygame.KEYDOWN, key=pygame.K_SPACE))
+            elif type(app.scene).__name__ == "Choose" and app.scene.title in {t for _, t, _ in (*choices.BEFORE.values(), *choices.AFTERWARDS.values())}:
+                app.scene.then(app.scene.rows[0][1])
             elif getattr(app.scene, "news", None):
                 app.scene.close_news()
             else:

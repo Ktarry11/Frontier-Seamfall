@@ -2,8 +2,8 @@
 import random
 from dataclasses import dataclass, replace
 
-from .party import CORE, EVERY, HEROES, MOST_RESERVE, first_party, hireling, new_party, tamed
-from . import bonds, settings
+from .party import CORE, EVERY, HEROES, KNOWN_SECRETS, MOST_RESERVE, dress, first_party, hireling, new_party, tamed
+from . import bonds, secrets, settings, shapes
 from .bosses import BOSSES, turn_into
 from .beasts import BEASTS, EVOLVE, evolves_at, NAMES, SIZES, art_of, family
 from .gear import ITEMS, TWO
@@ -542,27 +542,51 @@ def _try_map(r, look, w, d):
     return [[Tile(max(0, min(6, round(heights[x, y]))), KINDS[kinds[x, y]], KINDS[ground]) for x in range(w)] for y in range(d)]
 
 
-def wild_fight(place, seed, gang=None, guest=None, boss=None, look=None, weather=None):
+# story fight -> (its shape, and which version of the map). Checked by playing each one a dozen times
+SHAPED = {"beacon": ("islands", 101), "boats": ("long", None), "boiler": ("ring", 202), "bridge": ("span", 202), "cave": ("ring", 505), "cellar": ("cross", None), "chapel": ("islands", 101), "crane": ("neck", None),
+         "ducks": ("ragged", 101), "garden": ("star", 101), "gate": ("neck", 101), "graves": ("cross", 101), "hold": ("deep", None), "hollow": ("round", 101), "house": ("ell", None), "hunt": ("ragged", 202), "knots":
+         ("islands", None), "lake": ("round", None), "letters": ("cross", 101), "library": ("ring", 101), "light": ("star", None), "mast": ("round", 202), "mill": ("bay", 202), "nest": ("star", None), "night": ("round",
+         None), "oldroom": ("ell", None), "paper": ("bay", 101), "pass": ("neck", None), "pearl": ("star", 202), "quarry3": ("bay", None), "quay": ("bay", None), "record": ("round", 202), "reef": ("ring", None), "ribs":
+         ("long", 303), "rope": ("deep", None), "school": ("ell", None), "sheds": ("long", None), "signal": ("slant", 101), "sled": ("slant", 101), "spring": ("ring", 202), "steps": ("deep", 101), "steps3": ("ell", 11), "street": ("long", None), "strongroom": ("deep", 202), "tents": ("ragged", 101), "thaw": ("islands", 101), "three": ("neck", 404), "toll": ("slant", None), "tombs": ("cross", None), "under": ("deep",
+         None), "vault": ("cross", 202), "whale": ("ell", 3), "white": ("long", 101)}
+
+
+def wild_fight(place, seed, gang=None, guest=None, boss=None, look=None, weather=None, shape=None):
     """A fight on a map that nobody has drawn. The same seed always gives the same one.
 
     Quests choose who's there: gang is a list of kinds, guest makes somebody for your side, and boss changes the first enemy."""
     def build(saved=None, party=None):
         p = PLACES[place]
         party = party or first_party()
-        r = random.Random(seed)
+        kind, again = (SHAPED.get(place, ("block", None)) if gang and not shape else (shape or random.Random(f"shape {place} {seed}").choice(shapes.OFTEN), None))
+        if party[0].id == "hugo" or (look or p.look) == "deck":
+            kind = "block"
+        r = random.Random(seed if again is None else again)
         sky = weather or (p.weather if p.weather and r.random() < .6 else None)
         part, level = party[0].id != "hugo", sum(p.level for p in party) / len(party)
-        who = [(k, "front" if i % 3 != 1 else "back") for i, k in enumerate(gang if boss else gang[:max(4, len(party))])] if gang else group(r, p, min(6, r.choice((0, 0, 1)) + max(3, len(party))), part, level)
+        who = [(k, "front" if i % 3 != 1 else "back") for i, k in enumerate(gang if boss or shape else gang[:max(4, len(party))])] if gang else group(r, p, min(6, r.choice((0, 0, 1)) + max(3, len(party))), part, level)
+        tries = 0
         while True:
-            w, d = (16, 14) if part else (14, 12)
+            tries += 1
+            if tries > 60:                  # it won't all join up, so go back to something simple
+                kind = "block"
+            w, d = shapes.SIZES[kind] if part else (14, 12)
             tiles = _try_map(r, look or p.look, w, d)
+            if kind != "block":
+                shapes.cut(tiles, kind, r)
             free = lambda rows: [(x, y) for y in rows for x in range(w) if not tiles[y][x].solid and tiles[y][x].kind != "water"]
             low = free((d - 2, d - 1))
+            for y in range(d - 3, d // 2, -1):      # some shapes don't have much of a bottom row
+                if kind == "block" or len(low) >= 10:
+                    break
+                low += free((y,))
             if not low:
                 continue
             start = r.choice(low)
             mine = sorted(low, key=lambda q: abs(q[0] - start[0]) + abs(q[1] - start[1]))[:len(party) + bool(guest)]
-            high = free(range(1, d // 2 - 1))
+            high = free(range(1, d // 2 - 1) if kind == "block" else range(max(0, d - 15), max(3, min(d - 7, d // 2 + 1))))
+            if w > 20:
+                high = [q for q in high if abs(q[0] - start[0]) < 10]
             if len(high) < len(who) or len(mine) < len(party) + bool(guest):
                 continue
             spots = sorted(r.sample(high, len(who)), key=lambda q: -q[1])      # fighters stand nearest to you
@@ -591,7 +615,7 @@ def wild_fight(place, seed, gang=None, guest=None, boss=None, look=None, weather
 
 def boss_fight(boss, party):
     """It wins or you do. Whoever came along with it doesn't matter."""
-    made = wild_fight(boss.place, sum(map(ord, boss.name)), (boss.friends[0], *boss.friends), None, turn_into(boss, len(party)))
+    made = wild_fight(boss.place, sum(map(ord, boss.name)), (boss.friends[0], *boss.friends), None, turn_into(boss, len(party)), shape=("round", "star", "cross")[sum(map(ord, boss.name)) % 3])
 
     def build(saved=None, squad=None):
         b = made.build(saved, squad)
@@ -648,8 +672,10 @@ def place_zone(b, r, wild, ambush):
     elif shape == "line":           # all along the back
         seeds = [(x, b.d - 1) for x in range(1, b.w, 3)]
     elif shape == "high":           # the best ground on your side, and the worst
+        low = low or sorted(can, key=lambda p: -p[1])[:12]
         seeds = [max(low, key=lambda p: (b.tile(p).h, p)), min(low, key=lambda p: (b.tile(p).h, p))]
     else:                           # split up, with somebody out on the flank
+        low = low or sorted(can, key=lambda p: -p[1])[:12]
         flank = [p for p in can if b.d // 2 - 1 <= p[1] < b.d - 2 and (p[0] < 4 or p[0] >= b.w - 4)] or low
         seeds = [home, r.choice(sorted(flank))] + ([r.choice(sorted(low))] if shape == "three" else [])
     seeds = [min(can, key=lambda p: (abs(p[0] - x) + abs(p[1] - y), p)) for x, y in seeds]
@@ -730,6 +756,12 @@ class Story:
         self.bag, self.packs, self.rest = self.bag or {}, self.packs or [], self.rest or []
         self.away = self.away or []
         self.bonds = self.bonds or {}
+
+    def dress(self):
+        """Everybody looks the way they should by this part of the story."""
+        dress("chapter 4" in self.talked, [*self.party, *self.rest, *self.away])
+        KNOWN_SECRETS.clear()
+        KNOWN_SECRETS.update(secrets.learned(self.talked))
 
     def open(self, place):
         if place in self.done or place == "ford":
@@ -837,13 +869,17 @@ class Story:
         """Have a proper look round. There's one thing to find in each place."""
         _, gold, items, finds = self.look(place)
         self.talked.add(f"explored {place}")
+        new = secrets.TAUGHT.get(place)
+        if new:
+            self.talked.add(f"secret {new}")
+            self.dress()
         self.gold += gold
         for i in items:
             self.put(i)
         if finds:
             self.talked.add(f"found {finds}")
         return ([f"Gold +{gold}"] if gold else []) + ([f"Found {', '.join(ITEMS[i].name for i in items)}"] if items else []) + (
-            [f"Found a new place: {PLACES[finds].name}"] if finds else [])
+            [f"Found a new place: {PLACES[finds].name}"] if finds else []) + ([f"Secret class: {new}"] if new else [])
 
     def people(self, place="town"):
         if place != "town":
@@ -868,6 +904,9 @@ class Story:
 
     def boss(self, place):
         """Something big that's moved in, once the squad's strong enough for it."""
+        big = secrets.super_at(self, place)
+        if big:
+            return big
         level = sum(p.level for p in self.party) / len(self.party)
         return next((b for b in BOSSES.values() if b.place == place and self.part and place in self.done and level >= b.level and f"beat {b.name}" not in self.talked), None)
 
@@ -1000,5 +1039,6 @@ class Story:
         self.trouble.clear()
 
 
-from . import side, chapter1, highroad, highside, chapter2, chapter3, seaside  # noqa: E402, F401      they add the quests, the side places and the rest of the chapter
+from . import side, chapter1, highroad, highside, chapter2, chapter3, seaside, choices  # noqa: E402, F401      they add the quests, the side places and the rest of the chapter
 CHAPTERS = (chapter2, chapter3)
+choices.settle()

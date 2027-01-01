@@ -4,21 +4,20 @@ import random
 
 import pygame
 
-from . import light, settings
+from . import light, settings, towns
 from .life import Life
 from .rules import Battle, Unit, direction
-from .scenario import make_tiles
+from .scenario import FACES, make_tiles
 from .screen import Screen
 
 HEIGHTS = ["777665556655", "777665556654", "676655555544", "666554434443", "655555333433", "444333333222",
            "443333312221", "333322212111", "322222111110", "222111101100", "211111000000"]
 GROUND = ["tddggggsggtg", "dd*dgggsgggg", "gddggrg~gggg", "ggdgggg~ggcg", "tgddddg~gggt", "ggggddg~gggg",
           "gg##dds~sggg", "rggddgg~gggg", "gggddgg~ggrg", "tggddgs~sggt", "ggdddgg~gggg"]
-ART = {"joss": "wanderer"}
 
 
 def unit(id, name, job, side, pos, hp, facing, left=None):
-    u = Unit(id, name, job, side, ART.get(id, id.rstrip("12")), pos, hp, 14, 4, 10, (), facing)
+    u = Unit(id, name, job, side, FACES.get(id, id), pos, hp, 14, 4, 10, (), facing)
     u.hp = left or hp
     return u
 
@@ -105,48 +104,39 @@ def Battle_h(x, y):
     return int(HEIGHTS[y][x])
 
 
-TOWN_HEIGHTS = ["22222222222222", "22222222222222", "22222222222222", "11111111111111", "11111111111111", "11111111111111",
-                "11111111111111", "11111111111111", "11111111111111", "00000000000000", "00000000000000"]
-TOWN_GROUND = ["tggggtgggggtgg", "gggHggggIggggt", "gggggggggggggg", "ggggggdddggggg", "gShggdddgggHgg", "gggddddddddddd",
-               "ddddddddgggggg", "ggogdddggggggt", "tggggddgggcggg", "~~~~~ss~~~~~~~", "~~~~~ss~~~~~~~"]
-
-
 def town(size, part):
-    who = (("hugo", (5, 6), "right"), ("wyatt", (7, 6), "left"), ("oliver", (6, 5), "down"), ("nell", (8, 4), "down"), ("ruth", (3, 5), "right"), ("joss", (9, 5), "left"))
-    if part:
-        who = (("joss", (6, 5), "down"), ("tarek", (7, 6), "left"), ("freja", (5, 6), "right"), ("nell", (8, 4), "down"), ("ruth", (3, 5), "right"), ("abel", (9, 5), "left"))
-    return Still(size, Battle(make_tiles(TOWN_HEIGHTS, TOWN_GROUND), people(*who)), 1.15, (6, 5), (150, 20), 0 if not part else 60)
+    """Lowbridge, before and after."""
+    who = ("hugo", "wyatt", "oliver", "nell", "ruth", "joss") if not part else ("joss", "tarek", "freja", "nell", "ruth", "abel", "maud")
+    return settled(size, "town", who[:3], who[3:], 0 if not part else 40)
 
 
-# the two towns you can only ever find one of: Pressgate, all sheds and stores, and New Halifax, mostly tents
-SNOWED = {"g": "n", "t": "P", "~": "i", "s": "i"}
-GROUNDS = {"saltstair": {"g": "v", "t": "b", "P": "b", "~": "z", "s": "z"}, "coral": {"g": "z", "t": "X", "P": "X", "~": "z", "s": "z", "d": "v"}, "wrecks": {"g": "v", "t": "l", "P": "l", "~": "z", "s": "z", "d": "k"},
-           "whitecity": {"g": "W", "t": "A", "P": "A", "d": "="}, "greenship": {"d": "k", "P": "t", "~": "z", "s": "z", "g": "w"}}
-HIGH = {"saltstair": {"h": "Y", "S": "S", "c": "y"}, "coral": {"I": "h", "H": "h", "o": "x"}, "wrecks": {"I": "S", "H": "Y", "h": "T"}, "whitecity": {"h": "$", "c": "w", "o": "$"},
-        "greenship": {"I": "Y", "H": "T", "h": "w", "S": "w", "c": "w"},
-        "halfway": {}, "press": {"I": "S", "h": "M"}, "newhalifax": {"I": "T", "H": "T", "h": "T", "c": "w"}}
-
-
-def halfway(size, who, place="halfway"):
-    """The same kind of town, a long way further up, in the snow."""
+def settled(size, place, squad, who, night=0):
+    """A town with people in it."""
     from .scenario import LOOKS_LIKE
-    over = GROUNDS.get(place, SNOWED)
-    ground = ["".join(over.get(k, k) for k in row) for row in ("tggggtgggggtgg", "gHggggIgggggPt", "gggggggggggggg", "ggggggdddggggg", "ghggdddgggHggg", "ggggdddddddddd", "ddddddddgggggg", "ggogdddgggcggt", "tggggddggggggg", "~~~~~ss~~~~~~~", "~~~~~ss~~~~~~~")]
-    ground = ["".join(HIGH[place].get(k, k) for k in row) for row in ground]
-    here = people(("joss", (6, 5), "right"), ("tarek", (5, 6), "right"), ("freja", (6, 7), "up"))
-    for w, at in zip(who, ((7, 3), (8, 5), (9, 6), (8, 7), (4, 4), (10, 5))):
-        u = unit(w, w.capitalize(), LOOKS_LIKE[w][1], "squad", at, 50, "left")
-        u.art = LOOKS_LIKE[w][0]
-        here.append(u)
-    b = Battle(make_tiles(TOWN_HEIGHTS, ground), here[:3])
-    b.units += here[3:]                 # a fight only has room for six
-    return Still(size, b, 1.15, (6, 5), (150, 20), 40)
+    mine = people(*((w, (0, 0), way) for w, way in zip(squad, ("right", "right", "up"))))
+    b, here, spots = towns.build(place, mine)
+    for u, at in zip(mine, here):
+        u.pos = at
+    for w, at in zip(who, spots):
+        u = unit(w, w.capitalize(), LOOKS_LIKE.get(w, (w, ""))[1], "squad", at, 50, "left")
+        u.art = FACES.get(w) or LOOKS_LIKE.get(w, (w, ""))[0]
+        mine.append(u)
+    b.units = mine                      # a fight only has room for six
+    _, _, middle, zoom, _ = towns.TOWNS[place]
+    return Still(size, b, zoom, middle, (150, 10), night)
+
+
+HIGH = [t for t in towns.TOWNS if t != "town"]          # every town that isn't Lowbridge
+
+
+def halfway(size, who, place="halfway", squad=("joss", "tarek", "freja")):
+    return settled(size, place, squad, who, 24)
 
 
 def evening(size):
     """The inn on Friday."""
-    who = (("joss", (8, 4), "down"), ("nell", (7, 3), "down"), ("tarek", (6, 6), "right"), ("freja", (7, 5), "right"))
-    return Still(size, Battle(make_tiles(TOWN_HEIGHTS, TOWN_GROUND), people(*who)), 1.5, (7, 4), (0, 40), 80)
+    who = (("joss", (11, 4), "down"), ("nell", (12, 3), "down"), ("tarek", (9, 6), "right"), ("freja", (10, 5), "right"))
+    return Still(size, Battle(towns.tiles("town"), people(*who)), 1.5, (11, 4), (0, 40), 80)
 
 
 FIRE_HEIGHTS = ["4433222233", "4333222223", "3332222222", "3221111122", "2211111112", "2211111111", "1111111111", "1111111111", "1111100001"]
@@ -192,6 +182,9 @@ def view(size, place):
     if camp:
         tiles = make_tiles(FIRE_HEIGHTS, [row.replace("t", "P") for row in ("tttgtttgtt", "tthggggttt", "tgggggghtg", "gg,ggg,gtt", "tggdddgg,t", "gggdfdlgrg", "rggdddgggt", "ggwgggcogg", "tggwg~~~~g")])
         spots = ((3, 6), (4, 7), (5, 7), (5, 4), (2, 4))
+        for row in tiles if PLACES[place].region == "high" else ():
+            for t in row:
+                t.kind, t.under = {"grass": "snow", "tall": "snow", "flowers": "snow", "water": "ice"}.get(t.kind, t.kind), "snow"
     else:
         for seed in range(99):
             tiles = _try_map(random.Random(seed), PLACES[place].look, 14, 12)

@@ -2,6 +2,7 @@
 import math
 import random
 
+from . import shapes
 from .rules import DIRS, direction
 
 STROLL = 2.1                    # tiles a second. Nobody's in a hurry
@@ -53,10 +54,10 @@ class Life:
             while seen[p]:
                 p, n = seen[p], n + 1
             return n
-        edge = [p for p in seen if p[0] in (0, self.b.w - 1) or p[1] in (0, self.b.d - 1)]
-        if not edge:
+        way_in = [p for p in shapes.edge(self.b) if p in seen]
+        if not way_in:
             return
-        start = min(edge, key=lambda p: (abs(far(p) - 7), p))
+        start = min(way_in, key=lambda p: (abs(far(p) - 7), p))
         for n, i in enumerate(ids):
             self.at[i] = start
             self.s.view[i] = [*map(float, start), float(self.b.tile(start).h)]

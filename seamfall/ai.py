@@ -62,6 +62,8 @@ def _score(b, u, skill, p, frm):
         return 0 if t.ward else 3 * near
     if skill.kind == "raise":
         return 40
+    if skill.kind == "weather":
+        return 6 if b.weather != skill.also and not (b.weather and b.turns % 4) else 0
     if skill.kind == "brace":
         return 2.5 * sum(1 for f in b.foes_of(u) if dist(f.pos, frm) <= 3)
     if skill.kind == "challenge":

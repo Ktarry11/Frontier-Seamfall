@@ -10,7 +10,10 @@ DIRS = {"down": (0, 1), "left": (-1, 0), "right": (1, 0), "up": (0, -1)}
 MOVE_COST = {"water": 2, "mud": 2}
 HOUSES = ("inn", "cottage", "hut", "barn", "mill", "store")
 LANDMARKS = ("towerdown", "walter", "papermill", "tent", "lodge", "bridge", "bridgecut", "bus", "phonebox", "chapel", "skull", "stones", "crane", "ship", "airship", "statue")
-COVER = ("pine", "aspen", "boulder", "stump", "crystals", "ruin", "logs", "wall", "rock", "crate", "tree", "ore", "barrels", "fire", *HOUSES, *LANDMARKS)
+# the same buildings as they are in other towns, painted by tools/paint_towns.py
+DRESSED = ("inn_snow", "cottage_snow", "hut_snow", "store_snow", "barn_snow", "mill_snow", "lodge_snow", "inn_white", "cottage_white", "store_white", "chapel_white", "hut_coral",
+           "cottage_coral", "store_brick", "barn_brick", "cottage_brick", "cottage_salt", "hut_salt", "inn_salt", "hull")
+COVER = ("pine", "aspen", "boulder", "stump", "crystals", "ruin", "logs", "wall", "rock", "crate", "tree", "ore", "barrels", "fire", *HOUSES, *LANDMARKS, *DRESSED)
 # these are parts of max health, so they matter at every level
 FALL = .18           # for each level fallen
 TAME = .4            # how low a monster has to be before it will join you
@@ -66,7 +69,7 @@ class Tile:
 
     @property
     def solid(self):
-        return self.kind == "mast" or self.kind in COVER
+        return self.kind in ("mast", "void") or self.kind in COVER
 
 
 @dataclass
@@ -218,7 +221,7 @@ class Battle:
         return self.tiles[p[1]][p[0]]
 
     def inside(self, p):
-        return 0 <= p[0] < self.w and 0 <= p[1] < self.d
+        return 0 <= p[0] < self.w and 0 <= p[1] < self.d and self.tiles[p[1]][p[0]].kind != "void"
 
     def side(self, name):
         return [u for u in self.units if u.side == name]
@@ -375,6 +378,12 @@ class Battle:
         """Poison, fire, and whatever lasted until now."""
         u.status.pop("stepped", None)
         u.status.pop("hidden", None)
+        if u.has("mimic") and u.up:             # everything the nearest friend can do
+            own = tuple(s for s in u.skills if s.id not in u.status.get("borrowed", ()))
+            near = [o for o in self.units if o.side == u.side and o.up and o is not u and not o.has("mimic")]
+            o = min(near, key=lambda o: dist(o.pos, u.pos), default=None)
+            new = tuple(s for s in o.skills if s.id not in {x.id for x in own} and s.kind != "hit")[-8:] if o else ()
+            u.skills, u.status["borrowed"] = own + new, tuple(s.id for s in new)
         for o in self.units:
             if o.status.get("guarded") == u.id:
                 del o.status["guarded"]
@@ -630,7 +639,7 @@ class Battle:
             return [self.mast] if self.mast and self.copper > 0 and dist(frm, self.mast) == 1 else []
         if skill.target == "tile":
             return [(x, y) for y in range(self.d) for x in range(self.w)
-                    if skill.rmin <= dist(frm, (x, y)) <= self.reach_of(skill, frm, (x, y)) and self._tile_ok(skill, (x, y))]
+                    if self.tiles[y][x].kind != "void" and skill.rmin <= dist(frm, (x, y)) <= self.reach_of(skill, frm, (x, y)) and self._tile_ok(skill, (x, y))]
         out = []
         for o in self.units:
             if skill.target == "foe":
@@ -769,6 +778,12 @@ class Battle:
             if u.has("burden") and u.hp < u.max_hp:
                 amount *= 1 + .5 * (1 - u.hp / u.max_hp)
                 why.append("burden")
+            if u.has("storm") and self.weather:
+                amount *= 1.3
+                why.append("storm")
+            if u.has("luck"):
+                amount *= (.7, 1.0, 1.6)[self.turns % 3]
+                why.append(("bad luck", "even", "good luck")[self.turns % 3])
             if u.has("crowd"):
                 near = sum(1 for o in self.units if o.up and o.side != u.side and dist(o.pos, frm) <= 2)
                 amount *= 1 + .1 * min(4, near)
@@ -827,6 +842,8 @@ class Battle:
         if any(o.has("bulwark") and o is not target for o in near):
             amount = round(amount * .8)
             why.append("covered")
+        if skill.rmax > 1 and dist(frm, target.pos) > 1 and (target.has("keeper") or any(o.up and o.side == target.side and o.has("keeper") and dist(o.pos, target.pos) == 1 for o in self.units)):
+            amount *= .5
         if target.has("rank") and any(o.up and o.side == target.side and o is not target and dist(o.pos, target.pos) == 1 for o in self.units):
             amount *= .75
         if target.has("summit") and self.tile(frm).h < self.tile(target.pos).h:
@@ -1048,6 +1065,9 @@ class Battle:
             t.ct -= 100
             self.events.append(("note", t, "Blinded"))
             self.events.append(("beat", "light", u.id, ()))
+        elif skill.kind == "weather":
+            self.weather = skill.also
+            self.events.append(("note", u, {RAIN: "Rain", WIND: "Strong Wind", FOG: "Fog"}[skill.also]))
         elif skill.kind == "brace":
             u.status["braced"] = True
             self.events.append(("note", u, "Braced"))

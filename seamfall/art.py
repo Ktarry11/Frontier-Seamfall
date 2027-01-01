@@ -12,6 +12,7 @@ import pygame
 
 from . import classes, settings
 from .masters import ONLY
+from .secrets import WEARS_LIKE
 
 ROOT = pathlib.Path(__file__).resolve().parents[1] / "assets"
 _cache = {}
@@ -76,7 +77,7 @@ def sprite_path(who, job, facing):
         facing = facing.split("_")[1]
     home = ROOT / "sprites" / who.replace("raider_", "folk_")
     if who[:5] in ("folk_", "raide") and not (home / job.lower()).exists():
-        job = classes.name(*classes.needs(*classes.find(job))[0])
+        job = WEARS_LIKE.get(job) or classes.name(*classes.needs(*classes.find(job))[0])
     spot = classes.find(job)                # heroes get better clothes for an intermediate class, and again for a master one
     for tier in range((spot[0] if spot else 1 if job in ONLY else 0) if who[:5] not in ("folk_", "raide") else 0, 0, -1):
         for p in (home / f"tier{tier + 1}" / f"{facing}.png", home / f"tier{tier + 1}" / "down.png"):
@@ -131,6 +132,13 @@ def sprite(who, job, facing, size):
         # one picture looks down and to the left, so turn it round for the other two ways
         _cache[key] = pygame.transform.flip(im, True, False) if p.stem == "down" and facing.split("_")[-1] in ("right", "up") else im
     return _cache[key]
+
+
+def portrait_size(who):
+    p = ROOT / "portraits" / f"{who}.png"
+    if ("size", who) not in _cache:
+        _cache["size", who] = pygame.image.load(str(p)).get_size() if p.exists() else (0, 0)
+    return _cache["size", who]
 
 
 def portrait(who, size):

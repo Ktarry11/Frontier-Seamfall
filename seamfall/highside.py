@@ -362,5 +362,5 @@ low.EXPLORE.update({
     "rope": ((("joss", "He left a map behind. He's marked every place that he'd looked."), ("freja", "There are hundreds of them."), ("tarek", "And none of them have names. He's left a gap next to each one."), ("joss", "He was saving them for Wyatt.")), 0, ("ring",), None),
     "hollow": ((("freja", "There's a boat frozen into the roof. Upside down."), ("joss", "How do you get a boat up there?"), ("tarek", "You don't. The lake came down.")), 260, (), None),
     "nest": ((("joss", "He's scratched a drawing of it, up here. His ship."), ("tarek", "It's got no sails."), ("freja", "It's got no water, either.")), 0, ("scarf",), None),
-    "cellar": ((("tarek", "There's a shelf up there, and even I can't reach it. Get on my shoulders."), ("joss", "There's money. It's as big as plates. And a child's shoe. It's the size of my arm.")), 320, (), None),
+    "cellar": ((("tarek", "There's a shelf up there, and even I can't reach it. Get on my shoulders."), ("joss", "There's money. It's as big as plates. And a child's shoe. It's the size of my arm."), ("freja", "There's a pair of dice. They're as big as my head, and one of them's only got sixes on it."), ("joss", "So that's how you get to be a giant.")), 320, (), None),
 })

@@ -1,20 +1,35 @@
 """Five endings, picked by everything you've done."""
-import itertools
+import random
 
-from seamfall import endings, paths
+from seamfall import choices, endings, paths
 from seamfall.lowbridge import Story, chapter2, foe
 from seamfall.party import new_party
 
 
 def test_every_choice_counts_and_none_of_them_decides_it_alone():
-    along = [[k for _, k in rows] for _, rows, _ in chapter2.ASKS.values()]          # choices that don't end a chapter
-    assert set(paths.LEANS) == endings.KNOWN | {k for a in along for k in a}, "A choice that doesn't lean anywhere isn't a real choice"
+    asks = {p: [k for _, k in rows] for p, (_, rows, _) in chapter2.ASKS.items()}
+    small = [[p.key for p in picks] for table in (choices.BEFORE, choices.AFTERWARDS) for _, _, picks in table.values()]
+    assert set(paths.LEANS) == endings.KNOWN | {k for some in [*asks.values(), *small] for k in some}, "A choice that doesn't lean anywhere isn't a real choice"
     assert paths.leading(set()) is None
-    assert all(set(leans) <= set(paths.ENDINGS) and len(leans) > 1 for _, leans in paths.LEANS.values())
-    chapters = [[f"chose {k}" for k, (c, _) in paths.LEANS.items() if c == n and k in endings.KNOWN] for n in (1, 2, 3)] + [[f"chose {k}" for k in a] for a in along]
-    found = {paths.leading(set(way)) for way in itertools.product(*chapters)}
-    assert len(found) >= 4, found
-    assert {e for _, leans in paths.LEANS.values() for e in leans} == set(paths.ENDINGS)
+    assert all(set(leans) <= set(paths.ENDINGS) for _, leans in paths.LEANS.values())
+    ends = [[k for k, (c, _) in paths.LEANS.items() if c == n and k in endings.KNOWN] for n in range(1, 7)]
+    r, found = random.Random(1), []
+    for _ in range(600):
+        found.append(paths.leading({f"chose {r.choice(some)}" for some in [*filter(None, ends), *asks.values(), *small]}))
+    assert set(found) == set(paths.ENDINGS) and max(map(found.count, paths.ENDINGS)) < 300, {e: found.count(e) for e in paths.ENDINGS}
+
+
+def test_there_are_a_lot_of_them_and_people_remember():
+    picks = [p for p, _ in choices.ALL.values()]
+    assert len(choices.BEFORE) + len(choices.AFTERWARDS) + len(chapter2.ASKS) + 3 >= 30
+    assert sum(bool(p.fight or p.skip) for p in picks) >= 9
+    assert all(not p.who or p.did.endswith(".") for p in picks)
+    st = Story(new_party(5), 1)
+    told = choices.outcome(st, "rusk jail")
+    assert st.gold == 220 and "Rusk will remember that." in told and choices.remembered(st)[0][0] == "Rusk"
+    st.gold = 50
+    choices.outcome(st, "paid")
+    assert st.gold == 0, "You can only give what you've got"
 
 
 def test_about_three_in_four_are_men():

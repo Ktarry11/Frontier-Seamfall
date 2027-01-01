@@ -94,6 +94,7 @@ The pixel art and the lighting can each be turned off in Settings. Turning off t
 - `seamfall/terrain.py` says what each kind of ground does and who's at home on it.
 - `seamfall/beasts.py` has the monsters. `FOES` and `group` in `lowbridge.py` have the everyday enemies and who turns up together.
 - `seamfall/gear.py` has the items, and `effects.py` has the attack animations.
+- `seamfall/choices.py` has what you decide before and after fights, and who remembers it. `shapes.py` has the shapes that maps can be, and `towns.py` lays out every town by hand.
 - `seamfall/skills.py` has the classes and skills, `party.py` levels and who knows what, `camp.py` the ring, and `save.py` the save.
 - `seamfall/lowbridge.py` has the places, the story fights, what people say and the random maps. `world.py` draws the world map and the town, and `diorama.py` builds the pictures behind them. `light.py` is the glow and soft edges. `tools/paint_map.py` paints the first two maps, and `tools/paint_sea.py` the third one with its ground.
 - `seamfall/rules.py` has the rules, `ai.py` the enemies, `scenario.py` the map and people, `screen.py` the map, and `hud.py` the frames and menus.

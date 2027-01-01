@@ -21,6 +21,8 @@ def _score(b, u, skill, p, frm):
         return sum(min(n, o.hp + o.ward) + (18 if n >= o.hp + o.ward else 0) for o, n in hits)
     if skill.kind == "summon":
         return 16
+    if skill.kind == "tame":
+        return 30
     if skill.kind in ("haste", "hasteall"):
         return 6
     if skill.kind == "rewind":

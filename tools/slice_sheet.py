@@ -26,8 +26,8 @@ def key(im):
 def feet(im):
     """The middle of whatever's touching the ground."""
     a = np.asarray(im.getchannel("A")) > 90
-    xs = np.nonzero(a[-max(4, a.shape[0] // 8):].any(0))[0]
-    return (xs.min() + xs.max()) // 2
+    down = a[-max(4, a.shape[0] // 8):].sum(0).cumsum()
+    return int(np.searchsorted(down, down[-1] / 2))         # boots count for more than the end of a staff
 
 
 def main():
@@ -71,7 +71,7 @@ def main():
         for way, c in ways.items():
             out = Image.new("RGBA", (half * 2, tall))
             out.paste(c, (half - feet(c), tall - c.height))
-            out.save(ROOT / who / f"{way}.png", optimize=True)
+            out.quantize(256, Image.Quantize.FASTOCTREE).save(ROOT / who / f"{way}.png", optimize=True)
         print(who, (half * 2, tall), {k: c.size for k, c in ways.items()})
 
 

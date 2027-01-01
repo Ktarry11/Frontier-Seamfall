@@ -2,9 +2,10 @@
 import random
 from dataclasses import dataclass
 
-from .party import first_party, hireling, new_party
+from .party import EVERY, MOST_RESERVE, first_party, hireling, new_party, tamed
+from .beasts import BEASTS, NAMES, SIZES, art_of, family
 from .gear import ITEMS
-from .rules import RAIN, SUMMONS, WIND, Battle, Tile, Unit
+from .rules import MAX_SIDE, RAIN, SUMMONS, WIND, Battle, Tile, Unit
 from .scenario import FIGHTS as HILL_AND_ROAD
 from .scenario import KINDS, Fight, line_up, make_tiles, match
 from .skills import (JOBS, STARTERS, BITE, BOLT, CHARGE, DRAG, GORE, KICK, POISON, RUN, SHOVE, SNIPE, STRIKE, SWING, TRIP)
@@ -30,11 +31,20 @@ def raider(job, n, pos, facing="down"):
                 tuple(s for _, s in j.skills[:3]), facing, climb=j.climb, mag=round(j.mag * .78), dfn=j.dfn // 2, res=j.res // 2)
 
 
+def monster(kind, n, pos, facing="down"):
+    """A wild one. They're a bit weaker until they're yours."""
+    j = BEASTS[kind]
+    return Unit(f"{art_of(kind)}{n}", kind, family(kind), "foe", art_of(kind), pos, round(j.hp * .7), round(j.atk * .78), j.move, j.speed, tuple(s for _, s in j.skills[:2]),
+                facing, climb=j.climb, mag=round(j.mag * .78), dfn=j.dfn // 2, res=j.res // 2, trait=j.trait, sure_footed=j.trait == "fly", size=SIZES[kind], portrait=art_of(kind))
+
+
 def foe(kind, n, pos, facing="down", **change):
     if kind in JOBS:
         return raider(kind, n, pos, facing)
+    if kind in BEASTS:
+        return monster(kind, n, pos, facing)
     name, job, art, hp, atk, move, speed, climb, skills = FOES[kind]
-    u = Unit(f"{kind}{n}", name, job, "foe", art, pos, hp, atk, move, speed, skills, facing, climb=climb, size=.82 if job == "Beast" else 1.0, portrait=art if job == "Beast" else "")
+    u = Unit(f"{kind}{n}", name, job, "foe", art, pos, hp, atk, move, speed, skills, facing, climb=climb, size=SIZES.get(name, 1.0), portrait=art if job == "Beast" else "")
     for k, v in change.items():
         setattr(u, k, v)
     u.max_hp = u.hp
@@ -293,6 +303,7 @@ class Place:
     foes: tuple = ()            # who turns up in random fights
     weather: str = None         # what the weather's like there, some of the time
     look: str = "hills"
+    wild: tuple = ()            # monsters from Chapter 1 on: (kind, your level when they turn up)
 
 
 FIGHTS = (
@@ -305,13 +316,13 @@ ALL = HILL_AND_ROAD + FIGHTS
 _F = {f.id: f for f in ALL}
 GANG, GANG2 = ("cutter", "crossbow", "breaker", "cutter"), ("bandit", "looter", "lookout", "bandit")
 PLACES = {p.id: p for p in (
-    Place("ford", "The Ford", (170, 440), "A shallow crossing on the Lowbridge road.", fight=_F["ford"], foes=GANG, look="river"),
+    Place("ford", "The Ford", (170, 440), "A shallow crossing on the Lowbridge road.", fight=_F["ford"], foes=GANG, look="river", wild=(("Spider", 1), ("Bog Drake", 7))),
     Place("town", "Lowbridge", (400, 486), "An inn, a bakery and a few houses.", "town"),
-    Place("orchard", "Abel's Orchard", (640, 566), "Boars are breaking Abel's fences. Optional.", fight=_F["orchard"], foes=("boar", "wolf", "boar"), look="orchard"),
-    Place("pines", "The Pines", (560, 340), "The path to the Copper Hill goes through here.", fight=_F["pines"], foes=("wolf", "wolf", "bandit", "looter"), weather=RAIN, look="pines"),
-    Place("quarry", "The Old Quarry", (842, 308), "Bandits are camping here. Optional.", fight=_F["quarry"], foes=GANG2, weather=WIND, look="quarry"),
-    Place("hill", "The Copper Hill", (380, 196), "The radio mast is at the top.", fight=_F["hill"], foes=GANG, look="hills"),
-    Place("road", "The Lower Road", (176, 262), "The way down from the Copper Hill.", fight=_F["road"], foes=GANG + GANG2, look="hills"),
+    Place("orchard", "Abel's Orchard", (640, 566), "Boars are breaking Abel's fences. Optional.", fight=_F["orchard"], foes=("boar", "wolf", "boar"), look="orchard", wild=(("Hawk", 1), ("Spider", 4), ("Bear", 6))),
+    Place("pines", "The Pines", (560, 340), "The path to the Copper Hill goes through here.", fight=_F["pines"], foes=("wolf", "wolf", "bandit", "looter"), weather=RAIN, look="pines", wild=(("Bear", 1), ("Spider", 1), ("Spinewolf", 5), ("Ghoul", 7))),
+    Place("quarry", "The Old Quarry", (842, 308), "Bandits are camping here. Optional.", fight=_F["quarry"], foes=GANG2, weather=WIND, look="quarry", wild=(("Scorpion", 1), ("Hawk", 3), ("Drake", 8))),
+    Place("hill", "The Copper Hill", (380, 196), "The radio mast is at the top.", fight=_F["hill"], foes=GANG, look="hills", wild=(("Hawk", 1), ("Ghoul", 3), ("Wraith", 6))),
+    Place("road", "The Lower Road", (176, 262), "The way down from the Copper Hill.", fight=_F["road"], foes=GANG + GANG2, look="hills", wild=(("Scorpion", 2), ("Spinewolf", 6), ("Drake", 10))),
 )}
 ROADS = {                       # where the road bends on the way
     ("ford", "town"): ((270, 474),),
@@ -387,7 +398,9 @@ def wild_fight(place, seed):
         weather = p.weather if p.weather and r.random() < .6 else None
         who = list(p.foes)
         if party[0].id != "hugo" and p.look != "orchard":       # from Chapter 1, some of them have classes too
-            who += r.sample(STARTERS, 4)
+            level = sum(p.level for p in party) / len(party)
+            who += r.sample(STARTERS, 4) + (r.sample([j for j in JOBS if j not in STARTERS], 3) if level >= 9 else [])
+            who += [k for k, at in p.wild if at <= level] * 2
         kinds = [r.choice(who) for _ in range(min(6, r.choice((0, 0, 1)) + max(3, len(party))))]
         while True:
             tiles = _try_map(r, p.look)
@@ -400,10 +413,11 @@ def wild_fight(place, seed):
                 continue
             spots = r.sample(high, len(kinds))
             squad = [one.unit(at) for one, at in zip(party, mine)]
-            gang = match([foe(k, i, at) for i, (k, at) in enumerate(zip(kinds, spots))], party[:3])
+            gang = match([foe(k, i, at) for i, (k, at) in enumerate(zip(kinds, spots))], party[:4])
             for u in gang:                      # they learn skills as they level up, like you
-                if u.job in JOBS:
-                    u.skills = tuple(s for need, s in JOBS[u.job].skills if need <= max(2, min(20, u.level)))[-6:]
+                j = EVERY.get(u.job) or BEASTS.get(u.name)
+                if j:
+                    u.skills = tuple(s for need, s in j.skills if need <= max(2, min(20, u.level)))[-6:]
             b = Battle(tiles, squad + gang, weather=weather)
             # everybody has to be able to walk to everybody, both ways
             if all({o.pos for o in b.units} <= set(b._paths(u, 999, through_units=True)[0]) for u in b.units):
@@ -425,11 +439,12 @@ class Story:
     gold: int = 100
     bag: dict = None            # item -> how many spare
     packs: list = None          # what Hugo, Wyatt and Oliver were wearing
+    rest: list = None           # everybody waiting at camp
     trouble: dict = None        # place -> which random fight is waiting there
 
     def __post_init__(self):
         self.done, self.talked, self.trouble = self.done or set(), self.talked or set(), self.trouble or {}
-        self.bag, self.packs = self.bag or {}, self.packs or []
+        self.bag, self.packs, self.rest = self.bag or {}, self.packs or [], self.rest or []
 
     def open(self, place):
         if place in self.done or place == "ford":
@@ -465,7 +480,7 @@ class Story:
     def for_hire(self):
         """Three people looking for work. Different ones each time you've fought."""
         level = round(sum(p.level for p in self.party) / len(self.party))
-        have = {p.id for p in self.party}
+        have = {p.id for p in self.party + self.rest}
         return [p for p in (hireling(1000 + self.fights * 3 + i, level) for i in range(3)) if p.id not in have]
 
     def people(self):
@@ -482,6 +497,34 @@ class Story:
         if "joss0" not in self.talked:
             return "Talk to Joss in Lowbridge"
         return "Go through the Pines" if "pines" not in self.done else "Climb the Copper Hill"
+
+    def wild(self, place):
+        """The monsters that turn up somewhere, once it's Chapter 1."""
+        p, level = PLACES[place], sum(p.level for p in self.party) / len(self.party)
+        known = [FOES[k][0] for k in dict.fromkeys(p.foes) if k in FOES and FOES[k][1] == "Beast"]
+        return known + [k for k, at in p.wild if at <= level] if self.part else []
+
+    @property
+    def room(self):
+        """Space for one more, in the squad or at camp."""
+        return len(self.party) < MAX_SIDE or len(self.rest) < MOST_RESERVE
+
+    def join(self, p):
+        """Somebody new. They wait at camp if the squad's full. Gives back what to say about it."""
+        full, used = len(self.party) >= MAX_SIDE, {o.name for o in self.party + self.rest}
+        if p.beast and p.name in used:          # no two with the same name
+            p.name = next((n for n in NAMES if n not in used), p.name)
+        (self.rest if full else self.party).append(p)
+        return f"{p.name} the {p.job} " + ("is waiting at camp." if full else "joined your squad.")
+
+    def swap(self, p):
+        """Between the squad and camp. People with a story always stay in the squad."""
+        if p in self.rest and len(self.party) < MAX_SIDE:
+            self.rest.remove(p)
+            self.party.append(p)
+        elif p in self.party and p.hired and len(self.rest) < MOST_RESERVE:
+            self.party.remove(p)
+            self.rest.append(p)
 
     def put(self, item, n=1):
         self.bag[item] = self.bag.get(item, 0) + n
@@ -519,6 +562,11 @@ class Story:
         self.gold += gold
         for i in found:
             self.put(i)
+        for n, (kind, level) in enumerate(b.tamed):
+            if self.room:
+                out.append(self.join(tamed(self.fights * 10 + n, kind, level)))
+            else:
+                out.append(f"There was no room for the {kind} at camp.")
         return out
 
     def win(self, place):

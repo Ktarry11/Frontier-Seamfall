@@ -120,6 +120,8 @@ class App:
             if p.id in b.earned:
                 amount = b.earned[p.id] + FOR_WINNING
                 news.append((p.name, amount, p.gain(amount)))
+        for p in st.rest:                   # they train at camp
+            p.gain(FOR_WINNING // 2)
         self.keep()
         if first and place == "pines":
             return self.say(self.picture("fire", lambda: diorama.Campfire((W, H))), lowbridge.CAMPFIRE, lambda: self.map(news, found))

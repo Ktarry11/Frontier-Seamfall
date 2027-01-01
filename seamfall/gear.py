@@ -1,7 +1,9 @@
 """Weapons, armor and accessories: what they do, who can use them, and what they cost."""
 from dataclasses import dataclass, field
 
+from .beasts import BEASTS
 from .rules import Skill
+from .skills import TAME
 
 # kind: (name, closest, furthest, shot, how a basic attack looks)
 WEAPONS = {
@@ -41,7 +43,7 @@ class Item:
     def fits(self, job):
         if self.slot == "weapon":
             return self.kind in USES.get(job, ())
-        return self.slot == "accessory" or WEARS.get(job) == self.kind
+        return self.slot == "accessory" and not (self.skill and job in BEASTS) or WEARS.get(job) == self.kind
 
     @property
     def text(self):
@@ -93,6 +95,7 @@ def _all():
                                          ("ring", "Iron Ring", 160, {"atk": 2}, 0), ("charm", "Glass Charm", 160, {"mag": 2}, 0), ("belt", "Thick Belt", 260, {"dfn": 5}, 1),
                                          ("bracelet", "Silver Bracelet", 380, {"speed": 2}, 1), ("veil", "Blessed Veil", 260, {"res": 10}, 1)):
         yield Item(id, name, "accessory", id, price, stats, part=part, tint="cloth")
+    yield Item("whistle", "Hunter's Whistle", "accessory", "charm", 240, {"speed": 1}, TAME, 1, "gold")
 
 
 ITEMS = {i.id: i for i in _all()}
@@ -103,49 +106,23 @@ def name_of(kinds):
     return " or ".join(WEAPONS[k][0].lower() for k in kinds)
 
 
-# ---- small pictures, 16 by 16, drawn here so that nothing waits for art
-TINTS = {"iron": ((214, 218, 226), (150, 156, 172), (92, 96, 114)), "steel": ((226, 240, 255), (150, 186, 226), (78, 104, 150)), "ash": ((236, 210, 164), (190, 150, 100), (122, 88, 58)),
-         "yew": ((240, 176, 110), (182, 104, 58), (112, 56, 38)), "leather": ((214, 158, 104), (160, 104, 64), (100, 62, 42)), "studded": ((190, 150, 120), (122, 88, 74), (74, 52, 50)),
-         "wool": ((236, 228, 210), (190, 178, 156), (130, 118, 104)), "silk": ((190, 206, 255), (116, 132, 220), (70, 74, 156)), "special": ((255, 236, 150), (240, 168, 60), (166, 86, 40)),
-         "cloth": ((240, 214, 140), (206, 150, 76), (132, 82, 48))}
-SHAPES = {          # lines and dots on the grid: (shade, x0, y0, x1, y1, width)
-    "sword": ((1, 4, 12, 13, 3, 3), (0, 5, 11, 13, 3, 1), (2, 3, 8, 8, 13, 2), (2, 2, 14, 4, 12, 2)),
-    "dagger": ((1, 6, 10, 12, 4, 3), (0, 7, 9, 12, 4, 1), (2, 4, 8, 8, 12, 2), (2, 3, 13, 5, 11, 2)),
-    "spear": ((2, 2, 14, 10, 6, 1), (1, 10, 6, 14, 2, 3), (0, 11, 5, 14, 2, 1)),
-    "hammer": ((2, 3, 14, 9, 7, 2), (1, 7, 3, 13, 9, 5), (0, 8, 3, 13, 8, 1)),
-    "staff": ((1, 3, 14, 11, 5, 2), (0, 11, 4, 13, 4, 4), (2, 10, 7, 13, 7, 1)),
-    "rod": ((1, 4, 13, 10, 7, 2), (0, 11, 4, 12, 4, 4), (2, 3, 14, 4, 13, 2)),
-    "bow": ((1, 4, 2, 11, 5, 2), (1, 11, 5, 13, 12, 2), (0, 4, 2, 13, 12, 1), (2, 10, 5, 12, 7, 2)),
-    "gun": ((1, 3, 6, 14, 6, 3), (0, 4, 5, 14, 5, 1), (2, 3, 8, 5, 13, 3), (2, 8, 8, 9, 10, 2)),
-    "fists": ((1, 4, 5, 12, 5, 5), (1, 4, 9, 11, 9, 4), (0, 4, 4, 12, 4, 1), (2, 4, 13, 11, 13, 2)),
-    "heavy": ((1, 4, 5, 12, 5, 4), (1, 5, 10, 11, 10, 6), (0, 6, 5, 6, 11, 1), (2, 8, 4, 8, 13, 1), (2, 5, 13, 11, 13, 1)),
-    "light": ((1, 4, 5, 12, 5, 3), (1, 5, 10, 11, 10, 6), (2, 7, 4, 9, 6, 1), (0, 6, 6, 6, 12, 1), (2, 5, 10, 11, 10, 1)),
-    "robe": ((1, 5, 4, 11, 4, 3), (1, 6, 8, 10, 8, 5), (1, 4, 12, 12, 12, 4), (0, 8, 3, 8, 14, 1), (2, 5, 8, 11, 8, 1)),
-    "boots": ((1, 5, 3, 5, 10, 4), (1, 5, 12, 11, 12, 4), (0, 4, 3, 4, 11, 1), (2, 4, 14, 12, 14, 1)),
-    "rope": ((1, 4, 5, 12, 5, 2), (1, 4, 9, 12, 9, 2), (1, 4, 5, 4, 12, 2), (1, 12, 4, 12, 12, 2), (0, 5, 7, 11, 7, 1), (2, 5, 12, 12, 12, 2)),
-    "scarf": ((1, 3, 5, 13, 5, 4), (1, 9, 7, 9, 14, 3), (0, 4, 4, 12, 4, 1), (2, 8, 14, 11, 14, 1)),
-    "ring": ((1, 5, 7, 11, 7, 1), (1, 4, 8, 4, 11, 2), (1, 12, 8, 12, 11, 2), (1, 5, 13, 11, 13, 2), (0, 7, 4, 9, 4, 3)),
-    "charm": ((2, 4, 2, 8, 7, 1), (2, 12, 2, 8, 7, 1), (1, 8, 10, 8, 10, 6), (0, 7, 9, 7, 9, 2)),
-    "belt": ((1, 2, 8, 14, 8, 4), (0, 7, 6, 10, 6, 1), (2, 7, 8, 10, 8, 2), (0, 7, 10, 10, 10, 1)),
-    "bracelet": ((1, 4, 5, 12, 5, 2), (1, 3, 8, 3, 10, 2), (1, 13, 8, 13, 10, 2), (1, 4, 12, 12, 12, 2), (0, 7, 12, 9, 12, 3)),
-    "veil": ((1, 4, 4, 12, 4, 3), (1, 5, 9, 11, 9, 6), (0, 5, 5, 5, 12, 1), (2, 8, 6, 8, 13, 1)),
-}
+# ---- pictures. The second of everything is the first one in another colour.
+TINTS = {"steel": ((150, 186, 255), 24), "yew": ((255, 150, 110), 0), "studded": ((150, 130, 140), 0), "gold": ((255, 196, 84), 0)}
 _drawn = {}
 
 
-def icon(item, size=48):
+def icon(item, size=52):
     """A picture of an item."""
     import pygame
+    from .art import ROOT
     key = item.id, size
     if key not in _drawn:
-        im = pygame.Surface((16, 16), pygame.SRCALPHA)
-        shades = TINTS[item.tint]
-        for dark in (True, False):
-            for shade, x0, y0, x1, y1, w in SHAPES[item.kind]:
-                steps = max(abs(x1 - x0), abs(y1 - y0), 1)
-                for i in range(steps + 1):
-                    x, y = round(x0 + (x1 - x0) * i / steps), round(y0 + (y1 - y0) * i / steps)
-                    g = 1 if dark else 0
-                    im.fill((20, 16, 26) if dark else shades[shade], (x - w // 2 - g, y - w // 2 - g, w + 2 * g, w + 2 * g))
-        _drawn[key] = pygame.transform.scale(im, (size, size))
+        own = ROOT / "icons" / f"{item.id}.png"
+        im = pygame.image.load(str(own if own.exists() else ROOT / "icons" / f"{item.kind}.png")).convert_alpha()
+        if not own.exists() and item.tint in TINTS:
+            times, plus = TINTS[item.tint]
+            im = pygame.transform.grayscale(im) if item.tint == "gold" else im
+            im.fill((*times, 255), special_flags=pygame.BLEND_RGBA_MULT)
+            im.fill((plus, plus, plus, 0), special_flags=pygame.BLEND_RGBA_ADD)
+        _drawn[key] = pygame.transform.smoothscale(im, (size, size))
     return _drawn[key]

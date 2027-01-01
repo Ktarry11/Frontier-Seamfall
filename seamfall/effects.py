@@ -3,22 +3,33 @@
 Skill.look picks one. Left empty, it goes by the kind of skill:
 slash, stab, blunt, heavy, flurry, bite       up close
 arrow, knife, sand, poison                    thrown or shot
-fire, ice, light, bolt, meteor, bomb          magic and explosions
+fire, ice, water, light, bolt, meteor, bomb   magic and explosions
+dark, web, charm                              curses, spiders, and making friends with monsters
 ink                                           the Redactor
-cast                                          anything on yourself or a friend"""
+cast                                          anything on yourself or a friend
+
+If there's a painted strip called assets/effects/<name>.png it's used for the hit. Without one, it's drawn here.
+Casting has more than one: see AURAS."""
 import math
 import random
 
 import pygame
 
+from . import art
+
 CLOSE = ("slash", "stab", "blunt", "heavy", "flurry", "bite", "ink")
-FLIES = ("dark", "arrow", "knife", "sand", "poison", "fire", "ice", "light", "bomb")
+FLIES = ("water", "web", "charm", "dark", "arrow", "knife", "sand", "poison", "fire", "ice", "light", "bomb")
 COLOURS = {"fire": ((255, 236, 150), (255, 140, 40), (190, 50, 30)), "ice": ((240, 252, 255), (120, 210, 255), (50, 110, 200)),
            "light": ((255, 255, 236), (255, 226, 130), (210, 150, 50)), "bolt": ((255, 255, 255), (170, 210, 255), (90, 110, 240)),
            "poison": ((220, 255, 170), (120, 210, 70), (50, 110, 40)), "sand": ((240, 220, 170), (200, 168, 110), (130, 100, 60)),
            "dark": ((226, 190, 255), (140, 80, 210), (50, 24, 90)),
+           "water": ((236, 252, 255), (90, 180, 240), (30, 90, 190)), "web": ((255, 255, 255), (222, 224, 232), (150, 154, 170)),
+           "charm": ((255, 250, 200), (255, 170, 190), (220, 90, 130)),
            "ink": ((90, 90, 110), (20, 20, 30), (0, 0, 0)), "bomb": ((255, 236, 150), (255, 140, 40), (110, 90, 80)),
            "meteor": ((255, 246, 190), (255, 120, 40), (160, 30, 30))}
+AURAS = {**dict.fromkeys(("heal", "cleanse", "chi", "wind"), "heal"), **dict.fromkeys(("ward", "aegis", "brace", "guard", "save"), "shield"),
+         **dict.fromkeys(("bless", "rally", "focus", "reoath"), "buff"), **dict.fromkeys(("haste", "hasteall", "rewind"), "time"),
+         "raise": "revive", "summon": "summon"}
 STEEL = ((255, 255, 255), (200, 220, 245), (110, 140, 190))
 
 
@@ -80,6 +91,9 @@ class Act:
     def draw(self, s, a, b, spots, z):
         """a is the attacker's chest and b is the target's. Spots are the middles of the tiles it covers."""
         c, t, r = COLOURS.get(self.name, STEEL), self.t, random.Random(5)
+        if self.name == "cast" and (strip := AURAS.get(self.skill.kind)) and art.effect(strip, 0, 8):
+            self.painted(s, strip, b, self.t / self.ends, z * (1.9 if self.skill.kind in ("chi", "aegis", "rally", "hasteall") else 1.25))
+            return
         if self.name == "cast":
             self.rings(s, (a[0], a[1] + 30 * z), COLOURS["light"] if self.skill.magic or self.skill.kind in ("raise", "bless", "rally") else STEEL, z)
             return
@@ -99,6 +113,11 @@ class Act:
         if t < self.lands * (.7 if self.name in CLOSE else 1):
             return
         k = (t - self.lands) / (self.ends - self.lands)
+        if art.effect(self.name, 0, 8):
+            marks = spots if self.skill.kind in ("sweep", "snap") or self.name == "bolt" and spots else [b]
+            for p in marks:
+                self.painted(s, self.name, p, k, z * (1.1 if len(marks) > 1 else 1 + .9 * self.skill.area), b[0] < a[0])
+            return
         if self.name in ("slash", "heavy", "ink", "bite", "flurry", "stab", "blunt"):
             marks = spots if self.skill.kind in ("sweep", "snap") else [b]
             for n, p in enumerate(marks):
@@ -115,6 +134,12 @@ class Act:
         for p in spots or [b]:
             if self.name not in CLOSE:
                 self.burst(s, p, c, k, z, big=self.name in ("bomb", "meteor", "fire"))
+
+    @staticmethod
+    def painted(s, name, p, k, z, flip=False):
+        """One frame of a painted strip, a bit above the middle."""
+        im = art.effect(name, max(0, min(art.FRAMES - 1, int(k * art.FRAMES))), round(118 * z), flip)
+        s.blit(im, im.get_rect(center=(round(p[0]), round(p[1] - 6 * z))))
 
     def missile(self, s, p, was, c, z):
         if self.name in ("arrow", "knife"):

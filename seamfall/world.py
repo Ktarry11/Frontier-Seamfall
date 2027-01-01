@@ -170,8 +170,12 @@ class WorldMap(Scene):
         done, trouble = p.id in st.done, p.id in st.trouble
         words = "Enemies are blocking the road." if trouble else p.text if p.kind == "town" or not done else "Cleared. You can still find fights here."
         self.wrap(words, r.x + 28, r.y + 48, 290 if here else 410, 15)
+        x = r.x + 28
         if p.weather:
-            self.text(f"Weather: {WEATHER[p.weather][0]}", r.x + 28, r.bottom - 32, 13, BLUE, True)
+            x += self.text(f"Weather: {WEATHER[p.weather][0]}", x, r.bottom - 32, 13, BLUE, True) + 16
+        wild = st.wild(p.id)
+        if done and wild:
+            self.text(f"Monsters: {', '.join(wild)}", x, r.bottom - 32, 13, GOLD, True)
         if here and not self.steps:
             act = "Enter" if p.kind == "town" else "Random Fight" if done else "Fight"
             self.button(pygame.Rect(r.right - 152, r.y + 42, 130, 42), self.arrive, True, False, 15, act)
@@ -260,9 +264,9 @@ class Hire(Scene):
         return 60 + 40 * p.level
 
     def take(self, p):
-        if len(self.story.party) < MAX_SIDE and self.story.gold >= self.cost(p):
+        if self.story.room and self.story.gold >= self.cost(p):
             self.story.gold -= self.cost(p)
-            self.story.party.append(p)
+            self.story.join(p)
             self.app.keep()
 
     def paint(self):
@@ -273,7 +277,7 @@ class Hire(Scene):
         self.text("Hire", r.x + 34, r.y + 22, 30, GOLD, True)
         self.text(f"{self.story.gold} gold", r.centerx, r.y + 32, 18, GOLD, True, True)
         self.text(f"Squad {len(party)} of {MAX_SIDE}", r.right - 34, r.y + 34, 17, PALE, False, False, True)
-        full = len(party) >= MAX_SIDE
+        full, room = len(party) >= MAX_SIDE, self.story.room
         here = self.story.for_hire()
         for i, p in enumerate(here):
             b = pygame.Rect(r.x + 26, r.y + 82 + i * 108, r.w - 52, 100)
@@ -286,11 +290,11 @@ class Hire(Scene):
             self.text(f"{p.job}   Level {p.level}", box.right + 16, b.y + 37, 16, GOLD)
             s = p.stats()
             self.text(f"Health {s['hp']}   Attack {s['atk']}   Magic {s['mag']}   Speed {s['speed']}", box.right + 16, b.y + 64, 14, DIM)
-            self.button(pygame.Rect(b.right - 104, b.y + 14, 92, 38), lambda p=p: self.take(p), not full and self.story.gold >= self.cost(p), False, 15, "Hire")
+            self.button(pygame.Rect(b.right - 104, b.y + 14, 92, 38), lambda p=p: self.take(p), room and self.story.gold >= self.cost(p), False, 15, "Hire")
             self.text(f"{self.cost(p)} gold", b.right - 58, b.y + 62, 15, GOLD if self.story.gold >= self.cost(p) else RED, True, True)
         if not here:
             self.text("Nobody's looking for work. Come back after a fight.", r.centerx, r.y + 200, 17, DIM, False, True)
-        self.text("Your squad is full. You can dismiss people at camp." if full else "New people turn up after each fight.", r.x + 34, r.bottom - 54, 15, DIM)
+        self.text("Your squad and your camp are both full." if not room else "Your squad is full, so they'll wait at camp." if full else "New people turn up after each fight.", r.x + 34, r.bottom - 54, 15, DIM)
         self.button(pygame.Rect(r.right - 150, r.bottom - 66, 120, 44), self.app.town, True, False, 16, "Back")
 
 

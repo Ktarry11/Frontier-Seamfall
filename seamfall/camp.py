@@ -7,7 +7,8 @@ from . import art, classes, gear
 from .hud import BLUE, DIM, GOLD, GREEN, INK, PALE, RED, H, W
 from .menus import Scene
 from .party import CLASS_TOP as FULL
-from .party import MOST_SKILLS, NEXT
+from .party import EVERY, MOST_RESERVE, MOST_SKILLS, NEXT
+from .rules import MAX_SIDE
 from .skills import BASICS, JOBS, needs_words
 
 RING = [n for _, row in classes.RINGS for n, _ in row]          # all 24, starters first
@@ -73,7 +74,18 @@ class Camp(Scene):
 
     def pick_person(self, i):
         self.who = i % len(self.party)
-        self.face_job(self.person.job)
+        if not self.person.beast:
+            self.face_job(self.person.job)
+        elif self.page == "ring":
+            self.page = "skills"
+        if self.person.beast:
+            self.slot = "accessory"
+
+    def swap(self, p):
+        """Between the squad and camp."""
+        self.app.story.swap(p)
+        self.who = min(self.who, len(self.party) - 1)
+        self.app.keep()
 
     def become(self):
         if self.open and self.job != self.person.job:
@@ -85,18 +97,21 @@ class Camp(Scene):
         if self.person.toggle(skill_id):
             self.app.keep()
 
-    def dismiss(self):
-        """Let somebody go. Only people you hired."""
-        if self.person.hired:
-            for slot in list(self.person.gear):
-                self.app.story.strip(self.person, slot)
-            self.party.remove(self.person)
-            self.pick_person(0)
+    def dismiss(self, p=None):
+        """Let somebody go. Only people you hired and monsters you tamed."""
+        p, st = p or self.person, self.app.story
+        if p.hired:
+            for slot in list(p.gear):
+                st.strip(p, slot)
+            (self.party if p in self.party else st.rest).remove(p)
+            self.who = 0
             self.app.keep()
 
     def turn_page(self, page=None):
         self.page = page or ("ring" if self.page == "skills" else "skills")
-        if self.job not in JOBS:
+        if self.person.beast:
+            self.page = "skills" if self.page == "ring" else self.page
+        elif self.job not in JOBS:
             self.face_job(self.person.job)
 
     def wear(self, item):
@@ -125,17 +140,23 @@ class Camp(Scene):
             self.pick_person(self.who + 1)
         elif k == pygame.K_s:
             self.turn_page()
+        elif k == pygame.K_q:
+            self.turn_page("ring" if self.page == "squad" else "squad")
         elif k == pygame.K_g:
             self.turn_page("ring" if self.page == "gear" else "gear")
         elif k in (pygame.K_RETURN, pygame.K_SPACE):
             self.become()
         elif k == pygame.K_ESCAPE:
-            self.turn_page("ring") if self.page != "ring" else self.app.map()
+            self.turn_page("ring") if self.page not in ("ring", "skills" if self.person.beast else "") else self.app.map()
 
     # ---- drawing
     def paint(self):
         self.s.blit(self.floor, (0, 0))
-        if self.page == "ring":
+        if self.page == "squad":
+            self.squad(pygame.Rect(88, 148, 1168, 556))
+        elif self.person.beast and self.page != "gear":
+            self.beast(pygame.Rect(88, 148, 1168, 556))
+        elif self.page == "ring":
             self.ring()
             self.plate(pygame.Rect(190, 548, 900, 158))
         elif self.page == "gear":
@@ -164,7 +185,7 @@ class Camp(Scene):
         self.text(p.job, x, 60, 17, GOLD, True)
         self.text(f"Level {p.class_level()}", x + 240, 60, 17, GOLD, True, False, True)
         self.bar(pygame.Rect(x, 85, 240, 10), p.classes[p.job][1] / NEXT, GOLD)
-        self.text("Hired" if p.hired else "", x, 104, 14, DIM)
+        self.text("Tamed" if p.beast else "Hired" if p.hired else "", x, 104, 14, DIM)
         if p.hired:
             self.button(pygame.Rect(x + 148, 102, 92, 26), self.dismiss, True, False, 13, "Dismiss")
         for i, o in enumerate(self.party):          # everybody, down the side
@@ -185,9 +206,9 @@ class Camp(Scene):
             gap = then[k] - now[k]
             if gap:
                 self.text(f"{gap:+}", sx + 204, sy, 15, GREEN if gap > 0 else RED, True, False, True)
-        for i, (page, words) in enumerate((("ring", "Classes"), ("skills", "Skills"), ("gear", "Gear"))):
-            self.button(pygame.Rect(W - 346 + i * 110, 14, 104, 42), lambda page=page: self.turn_page(page), True, self.page == page, 16, words)
-        self.button(pygame.Rect(W - 346, 62, 214, 42), self.app.map, True, False, 16, "World Map")
+        for i, (page, words) in enumerate((("ring", "Classes"), ("skills", "Skills"), ("gear", "Gear"), ("squad", "Squad"))):
+            self.button(pygame.Rect(W - 378 + i * 90, 14, 86, 42), lambda page=page: self.turn_page(page), page != "ring" or not p.beast, self.page == page, 15, words)
+        self.button(pygame.Rect(W - 378, 62, 176, 42), self.app.map, True, False, 16, "World Map")
         self.text(f"{self.app.story.gold} gold", W - 22, 74, 17, GOLD, True, False, True)
 
     def star(self, x, y, r=9):
@@ -321,6 +342,59 @@ class Camp(Scene):
             note = "Equipped" if on else "Equip" if knows and len(p.picked) < MOST_SKILLS else "Learned" if knows else f"Level {need}"
             self.text(note, b.right - 12, b.y + 24, 13, GOLD if on else GREEN if note == "Equip" else DIM, False, False, True)
 
+    # ---- monsters
+    def beast(self, r):
+        """A monster's one page: what it is, and everything it learns."""
+        p, job = self.person, EVERY[self.person.job]
+        self.frame(r, 18, corners=True)
+        box = pygame.Rect(r.x + 24, r.y + 24, 380, r.h - 48)
+        self.shade(box, (6, 10, 24), 120)
+        im = art.sprite(p.art, p.job, "left", (340, 300))
+        pygame.draw.ellipse(self.s, (4, 6, 12), (box.centerx - 110, box.y + 318, 220, 46))
+        self.s.blit(im, im.get_rect(midbottom=(box.centerx, box.y + 346)))
+        self.text(p.name, box.centerx, box.y + 372, 27, PALE, True, True)
+        self.text(p.job, box.centerx, box.y + 406, 17, GOLD, True, True)
+        w = self.text("Passive", box.x + 20, box.y + 440, 15, GOLD, True)
+        self.wrap(job.trait_text, box.x + 30 + w, box.y + 440, box.w - 50 - w, 15)
+        x = box.right + 30
+        self.text("Skills", x, r.y + 22, 21, GOLD, True)
+        self.text("Monsters use every skill they've learned.", r.right - 30, r.y + 28, 14, DIM, False, False, True)
+        unit = p.unit((0, 0))
+        for i, (need, sk) in enumerate(job.skills):
+            b = pygame.Rect(x - 6, r.y + 60 + i * 79, r.right - x - 20, 73)
+            knows = p.knows(sk.id)
+            self.shade(b, (255, 255, 255), 14 if knows else 5)
+            self.row(sk, unit, b.x + 14, b.y + 4, b.w - 20, knows)
+            self.text("Learned" if knows else f"Level {need}", b.right - 14, b.y + 6, 14, GREEN if knows else DIM, False, False, True)
+
+    # ---- who comes along
+    def squad(self, r):
+        st = self.app.story
+        self.frame(r, 18, corners=True)
+        for side, x, wide, who, most, words in ((0, r.x + 24, 372, st.party, MAX_SIDE, "Squad"), (1, r.x + 424, r.w - 448, st.rest, MOST_RESERVE, "Waiting at camp")):
+            w = self.text(words, x + 6, r.y + 18, 21, GOLD, True)
+            self.text(f"{len(who)} of {most}", x + w + 22, r.y + 24, 15, DIM)
+            cols = 1 + side
+            cw = (wide - 10 * (cols - 1)) // cols
+            for i in range(most):
+                b = pygame.Rect(x + i % cols * (cw + 10), r.y + 56 + i // cols * 76, cw, 70)
+                if i >= len(who):
+                    pygame.draw.rect(self.s, (58, 72, 112), b, 1)
+                    continue
+                p = who[i]
+                self.shade(b, (255, 255, 255), 14)
+                box = pygame.Rect(b.x + 7, b.y + 7, 56, 56)
+                pygame.draw.rect(self.s, (30, 46, 90), box)
+                self.s.blit(art.face(p.unit((0, 0)), box.size), box)
+                pygame.draw.rect(self.s, GOLD, box, 1)
+                self.text(p.name, box.right + 12, b.y + 8, 18, PALE, True)
+                self.text(f"{p.job}   Level {p.level}", box.right + 12, b.y + 36, 14, GOLD)
+                if p.hired:
+                    ok = len(st.party) < MAX_SIDE if side else len(st.rest) < MOST_RESERVE
+                    self.button(pygame.Rect(b.right - 92, b.y + 7, 84, 27), lambda p=p: self.swap(p), ok, False, 13, "Bring" if side else "Leave")
+                    self.button(pygame.Rect(b.right - 92, b.y + 37, 84, 27), lambda p=p: self.dismiss(p), True, False, 13, "Dismiss")
+        self.text("Everybody waiting at camp gets 25 XP after each fight you win.", r.x + 30, r.bottom - 34, 14, DIM)
+
     # ---- the gear page
     def worn(self, r):
         """What they've got on. Click a slot to see what else fits it."""
@@ -330,8 +404,9 @@ class Camp(Scene):
         for i, slot in enumerate(gear.SLOTS):
             b = pygame.Rect(r.x + 22, r.y + 62 + i * 118, r.w - 44, 108)
             item = gear.ITEMS[p.gear[slot]] if slot in p.gear else None
-            if self.button(b, lambda slot=slot: self.pick_slot(slot), True, slot == self.slot):
-                pass
+            if p.beast and slot != "accessory":
+                continue
+            self.button(b, lambda slot=slot: self.pick_slot(slot), True, slot == self.slot)
             self.text(slot.capitalize(), b.x + 84, b.y + 10, 13, DIM)
             if item:
                 self.item(item, b.x + 16, b.y + 26, b.w - 30)
@@ -343,6 +418,9 @@ class Camp(Scene):
                     _, near, far, *_ = gear.WEAPONS[p.weapon]
                     self.text(f"Range {far}" if near == 1 else f"Range {near}-{far}", b.x + 84, b.y + 56, 14, BLUE, True)
         y = r.y + 426
+        if p.beast:
+            self.text("Monsters only wear accessories.", r.x + 30, y, 16)
+            return
         self.text(f"{p.job} can use", r.x + 30, y, 16, GOLD, True)
         self.text(", ".join(gear.WEAPONS[k][0] for k in gear.USES[p.job]), r.x + 30, y + 26, 16)
         self.text({"heavy": "Heavy armor", "light": "Light armor", "robe": "Robes"}[gear.WEARS[p.job]], r.x + 30, y + 50, 16)

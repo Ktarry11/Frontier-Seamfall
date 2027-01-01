@@ -4,7 +4,8 @@ import pygame
 from . import art, classes
 from .rules import WEATHER
 from .scenario import FACES, SPEAKERS, last_words
-from .skills import JOBS, facts, needs_words
+from .party import EVERY
+from .skills import facts, needs_words
 
 W, H = 1280, 720
 NAVY, EDGE, GOLD, PALE, DIM = (13, 20, 38), (40, 56, 98), (226, 186, 98), (240, 236, 222), (164, 172, 196)
@@ -23,7 +24,7 @@ STATES = (("braced", "Braced", BLUE), ("marked", "Marked", GOLD), ("pinned", "Ca
           ("saver", "Hugo has you", GOLD), ("oath", "Oath", GOLD))
 
 WHY = {"from behind": "Back attack", "from the side": "Side attack", "uphill": "Low ground", "in cover": "Target in cover",
-       "under half health": "Target below 50% health", "in water": "Target in water", "marked": "Target marked", "rain": "Rain", "oath": "Oath bonus", "tide": "Water bonus", "pack": "Pack bonus"}
+       "under half health": "Target below 50% health", "in water": "Target in water", "marked": "Target marked", "rain": "Rain", "oath": "Oath bonus", "tide": "Water bonus", "pack": "Pack bonus", "trapped": "Trapped bonus"}
 
 
 class Hud:
@@ -184,7 +185,7 @@ class Hud:
         self.frame(r, 16, corners=True)
         self.buttons.append((pygame.Rect(r), lambda: self.open_sheet(u)))
         box = pygame.Rect(r.right - 132 if right else r.x + 12, r.y - 2, 122, 116)
-        self.face(u, box.inflate(-18, -18))
+        self.face(u, pygame.Rect(box.x + 10, box.y + 9, 96, 98))
         self.s.blit(art.piece("portrait_frame", (box.w, box.h)), box)
         x, wide = (r.x + 30 if right else box.right + 14), r.w - 132 - 62
         team = BLUE if u.side == "squad" else RED
@@ -259,7 +260,10 @@ class Hud:
             return
         if self.mode == "aim" and o and self.hover in self.aims and sk.target != "tile":
             self.text(sk.name, r.centerx, r.y + 9, 15, GOLD, True, True)
-            if sk.kind in ("heal", "cleanse") or sk.target == "foe" and sk.kind not in ("challenge", "mark"):
+            if sk.kind == "tame":
+                self.text(f"{o.name} will join you", r.centerx, r.y + 40, 20, GREEN, True, True)
+                self.text("It fights for you now, and stays if you win.", r.centerx, r.y + 72, 14, PALE, False, True)
+            elif sk.kind in ("heal", "cleanse") or sk.target == "foe" and sk.kind not in ("challenge", "mark"):
                 n, why = (self.guess[2], self.guess[3]) if self.guess else (0, [])
                 self.outlined(f"{n}", r.x + 72, r.y + 38, 38, RED if sk.target == "foe" else GREEN)
                 self.text("damage" if sk.target == "foe" else "healing", r.x + 72, r.y + 84, 13, DIM, False, True)
@@ -359,7 +363,7 @@ class Hud:
         r = pygame.Rect(150, 70, 980, 580)
         self.frame(r, 24, corners=True)
         box = pygame.Rect(r.x + 36, r.y + 40, 280, 264)
-        self.face(u, box.inflate(-56, -54))
+        self.face(u, pygame.Rect(box.x + 24, box.y + 27, 218, 210))
         self.s.blit(art.piece("portrait_frame", box.size), box)
         team = BLUE if u.side == "squad" else RED
         x = box.x + 10
@@ -375,9 +379,10 @@ class Hud:
         sx, wide = r.x + 370, r.w - 410
         self.text("Skills", sx, r.y + 36, 22, GOLD, True)
         y = r.y + 76
-        if u.trait and u.job in JOBS:
+        job = EVERY.get(u.job) or EVERY.get(u.name)
+        if u.trait and job:
             w = self.text("Passive", sx, y, 17, BLUE, True)
-            y = self.wrap(JOBS[u.job].trait_text, sx + w + 12, y + 1, wide - w - 12, 15) + 10
+            y = self.wrap(job.trait_text, sx + w + 12, y + 1, wide - w - 12, 15) + 10
         for sk in u.skills:
             if sk.id in u.crossed and not self.b.saved:
                 pygame.draw.rect(self.s, PAPER, (sx, y, wide, 24))

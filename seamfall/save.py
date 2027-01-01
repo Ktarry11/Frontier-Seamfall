@@ -4,7 +4,7 @@ import pathlib
 
 from .gear import ITEMS
 from .lowbridge import PLACES, Story
-from .party import first_party, new_party, pack, unpack
+from .party import MOST_RESERVE, first_party, new_party, pack, unpack
 from .scenario import SAVED
 
 FILE = pathlib.Path(__file__).resolve().parents[1] / "save.json"
@@ -28,6 +28,7 @@ def load():
     gold, bag, packs = d.get("gold", 100), d.get("bag"), d.get("packs")
     st.gold = gold if type(gold) is int and gold >= 0 else 100
     st.bag = {i: n for i, n in bag.items() if i in ITEMS and type(n) is int and 0 < n < 1000} if isinstance(bag, dict) else {}
+    st.rest = unpack(d["rest"], list, MOST_RESERVE) if isinstance(d.get("rest"), list) else []
     st.packs = [i for i in packs if isinstance(i, str) and i in ITEMS] if isinstance(packs, list) else []
     if not st.open(at):
         st.at = "town" if "town" in done else "ford"
@@ -37,6 +38,6 @@ def load():
 def store(st):
     try:
         FILE.write_text(json.dumps(dict(part=st.part, at=st.at, saved=st.saved, done=sorted(st.done), talked=sorted(st.talked),
-                                        trouble=st.trouble, fights=st.fights, gold=st.gold, bag=st.bag, packs=st.packs, party=pack(st.party))))
+                                        trouble=st.trouble, fights=st.fights, gold=st.gold, bag=st.bag, packs=st.packs, party=pack(st.party), rest=pack(st.rest))))
     except OSError:
         pass

@@ -184,14 +184,14 @@ JOBS.update({j.name: j for j in (
         ("o_ground", "Holy Ground", "aegis", "self", "Shields you and allies within 2 tiles.", 1.4, dict(cooldown=4, magic=True)),
         ("o_last", "Final Promise", "hit", "foe", "The strongest attack of this class.", 2.6, dict(cooldown=5, look="heavy"))), (4, 1, 1)),
     Job("Tidecaller", 46, 11, 17, 5, 15, 11, 4, 1, "tide", "Deal 30% more damage when you or the enemy is in water.", _two(
-        ("t_bolt", "Water Bolt", "hit", "foe", "Ranged magic attack.", 1.0, 1, 4, True, dict(magic=True, look="ice")),
-        ("t_flood", "Flood", "flood", "tile", "Turns the area into water.", 0, 1, 4, dict(cooldown=2, area=1, look="ice")),
-        ("t_pull", "Undertow", "pull", "foe", "Pulls the enemy 2 tiles towards you.", .7, 2, 5, dict(cooldown=1, magic=True, look="ice")),
+        ("t_bolt", "Water Bolt", "hit", "foe", "Ranged magic attack.", 1.0, 1, 4, True, dict(magic=True, look="water")),
+        ("t_flood", "Flood", "flood", "tile", "Turns the area into water.", 0, 1, 4, dict(cooldown=2, area=1, look="water")),
+        ("t_pull", "Undertow", "pull", "foe", "Pulls the enemy 2 tiles towards you.", .7, 2, 5, dict(cooldown=1, magic=True, look="water")),
         ("t_rain", "Healing Rain", "heal", "ally", "Heals one ally or yourself.", 1.9, 1, 4, dict(cooldown=1, magic=True)),
-        ("t_wave", "Wave", "shove", "foe", "Pushes the enemy back 2 tiles. Falls and crashes add damage.", 1.0, 1, 3, dict(cooldown=2, magic=True, look="ice")),
-        ("t_drown", "Drown", "lightning", "foe", "Potency 210 if the enemy is in water.", 1.4, 1, 4, dict(cooldown=3, magic=True, look="ice")),
-        ("t_deep", "Deep Water", "flood", "tile", "Turns a large area into water.", 0, 1, 5, dict(cooldown=4, area=2, look="ice")),
-        ("t_tidal", "Tidal Wave", "blast", "tile", "Damages all enemies in the area.", 1.7, 1, 5, dict(cooldown=5, magic=True, area=2, look="ice"))), (3, 0, 1)),
+        ("t_wave", "Wave", "shove", "foe", "Pushes the enemy back 2 tiles. Falls and crashes add damage.", 1.0, 1, 3, dict(cooldown=2, magic=True, look="water")),
+        ("t_drown", "Drown", "lightning", "foe", "Potency 210 if the enemy is in water.", 1.4, 1, 4, dict(cooldown=3, magic=True, look="water")),
+        ("t_deep", "Deep Water", "flood", "tile", "Turns a large area into water.", 0, 1, 5, dict(cooldown=4, area=2, look="water")),
+        ("t_tidal", "Tidal Wave", "blast", "tile", "Damages all enemies in the area.", 1.7, 1, 5, dict(cooldown=5, magic=True, area=2, look="water"))), (3, 0, 1)),
     Job("Veildancer", 47, 18, 11, 5, 10, 14, 5, 2, "thread", "Leaves a thread along the path you walk each turn. Snap Thread uses it.", _two(
         ("v_cut", "Ribbon Cut", "hit", "foe", "A quick attack.", 1.1, dict(look="slash")),
         ("v_snap", "Snap Thread", "snap", "self", "Damages every enemy next to the path you walked this turn.", 1.0, dict(cooldown=2, look="slash")),
@@ -248,6 +248,10 @@ JOBS.update({j.name: j for j in (
         ("s_star", "Falling Star", "leap", "foe", "Jumps next to the enemy, then attacks.", 2.7, 1, 7, dict(cooldown=5, look="heavy"))), (3, 1, 0)),
 )})
 BY_ID = {s.id: s for j in JOBS.values() for _, s in j.skills}
+# ---- How monsters join you. A whistle teaches the first one, and two classes know theirs from the start.
+TAME = Skill("tame", "Tame", "tame", "foe", "A beast below 40% health joins you.", 0, 1, 3, look="charm")
+BIND = Skill("bind", "Bind Undead", "tame", "foe", "An undead below 40% health joins you.", 0, 1, 3, look="charm")
+KNOWN = {"Beastmaster": TAME, "Necromancer": BIND}
 
 
 def needs_words(sk):

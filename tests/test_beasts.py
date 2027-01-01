@@ -1,0 +1,171 @@
+"""Monsters: taming them, keeping them, and fighting with them."""
+import random
+
+import pygame
+import pytest
+
+from seamfall import ai, art, save
+from seamfall.beasts import BEASTS, UNDEAD
+from seamfall.gear import ITEMS
+from seamfall.lowbridge import PLACES, Story, foe, wild_fight
+from seamfall.party import MOST_RESERVE, hireling, new_party, tamed
+from seamfall.rules import Battle, Tile
+from seamfall.skills import BY_ID, facts
+from test_menus import app, press  # noqa: F401
+
+
+def flat(h=1):
+    return [[Tile(h) for _ in range(9)] for _ in range(9)]
+
+
+def tamer(at=(4, 4)):
+    p = new_party(5)[0]
+    p.gear["accessory"] = "whistle"
+    return p.unit(at)
+
+
+def test_every_monster_has_its_pictures_and_words_that_fit():
+    pygame.init()
+    for kind, j in BEASTS.items():
+        p = tamed(1, kind, 20)
+        assert p.picked == [s.id for _, s in j.skills] and len(p.picked) == 6
+        for way in ("up", "down", "left", "right"):
+            assert art.sprite_path(p.art, kind, way) == art.ROOT / "sprites" / p.art / f"{way}.png"
+        assert (art.ROOT / "portraits" / f"{p.art}.png").exists()
+        for _, sk in j.skills:
+            assert art.font(13, False).size(sk.text)[0] <= 394, sk.name
+            assert facts(sk, p.unit((0, 0)))
+
+
+def test_every_item_has_a_picture():
+    pygame.init()
+    pygame.display.set_mode((10, 10))
+    from seamfall import gear
+    for i in ITEMS.values():
+        assert gear.icon(i).get_bounding_rect().w > 20
+
+
+def test_taming_needs_a_whistle_and_a_hurt_beast():
+    u, wolf, ghoul = tamer(), foe("wolf", 1, (4, 3)), foe("Ghoul", 1, (4, 5))
+    b = Battle(flat(), [u, wolf, ghoul])
+    b.active, tame = u, BY_ID.get("tame") or next(s for s in u.skills if s.id == "tame")
+    ghoul.hp = 1
+    assert b.targets(u, tame) == []
+    wolf.hp = int(wolf.max_hp * .4)
+    assert b.targets(u, tame) == [wolf.pos], "Undead don't listen to a whistle"
+    b.use(tame, wolf.pos)
+    assert wolf.side == "squad" and b.tamed == [("Wolf", wolf.level)] and b.result is None
+    b._hurt(ghoul, 99)
+    assert b.result == "won"
+
+
+def test_necromancers_and_beastmasters_do_it_without_a_whistle():
+    for job, kind in (("Necromancer", "Wraith"), ("Beastmaster", "Bear")):
+        p = hireling(3, 10)
+        p.classes[job] = [10, 0]
+        p.become(job)
+        u, t = p.unit((4, 4)), foe(kind, 1, (4, 3))
+        t.hp = 1
+        b = Battle(flat(), [u, t])
+        b.active = u
+        b.use(u.skills[-1], t.pos)
+        assert b.tamed[0][0] == kind and b.result == "won"
+
+
+def test_a_tamed_monster_joins_is_saved_and_can_be_let_go(app):
+    st = app.story = Story(new_party(4), 1, "pines", None, {"ford", "town", "pines", "hill"})
+    b = wild_fight("pines", 3).build(None, st.party)
+    b.tamed = [("Spider", 4)] * 5
+    said = st.spoils("pines", b, False)
+    assert len(st.party) == 6 and len(st.rest) == 2 and "camp" in said[-1]
+    assert len({p.name for p in st.party + st.rest}) == 8
+    st.put("scarf")
+    st.wear(st.party[3], "scarf")
+    app.keep()
+    back = save.load()
+    assert [(p.id, p.name, p.job, p.level, p.gear) for p in back.party + back.rest] == [(p.id, p.name, p.job, p.level, p.gear) for p in st.party + st.rest]
+    app.camp()
+    app.scene.pick_person(3)
+    for page in ("Skills", "Gear", "Squad"):
+        press(app, page)
+        app.scene.draw()
+    tarek = st.party[0]
+    app.scene.swap(tarek)
+    assert tarek in st.party, "People with a story stay"
+    spider = st.party[3]
+    app.scene.swap(spider)
+    assert spider in st.rest
+    app.scene.dismiss(spider)
+    assert spider not in st.rest and st.bag["scarf"] == 1
+    st.rest += [tamed(900 + i, "Wolf", 1) for i in range(MOST_RESERVE)]
+    st.party += [tamed(800, "Bear", 1)]
+    assert not st.room
+
+
+def test_monsters_keep_their_class_and_learn_by_themselves():
+    p = tamed(5, "Drake", 1)
+    assert not p.can("Knight") and not p.toggle(p.picked[0]) and len(p.picked) == 2
+    p.gain(300)
+    assert p.level == 4 and "d_tail" in p.picked
+    assert not ITEMS["whistle"].fits("Drake") and not ITEMS["sword1"].fits("Drake") and ITEMS["boots"].fits("Drake")
+
+
+def test_what_makes_some_of_them_different():
+    g = flat()
+    g[4][4].h, g[4][5].h = 1, 6
+    hawk, drake, spider = tamed(1, "Hawk", 5).unit((4, 4)), tamed(2, "Drake", 5).unit((0, 0)), tamed(3, "Spider", 5).unit((0, 8))
+    t = foe("bandit", 1, (0, 7))
+    b = Battle(g, [hawk, drake, spider, t])
+    assert (5, 4) in b.reachable(hawk)
+    hawk.pos = (5, 4)
+    assert (4, 4) in b.reachable(hawk)
+    drake.hp = 10
+    b.fire[(0, 0)] = 99
+    b._start_of_turn(drake)
+    assert drake.hp > 10
+    loose = b.damage(spider, spider.skills[0], t)[0]
+    t.status["pinned"] = True
+    assert b.damage(spider, spider.skills[0], t)[0] == pytest.approx(loose * 1.3, abs=1)
+
+
+@pytest.mark.parametrize("kind", list(BEASTS))
+def test_the_computer_can_play_every_monster(kind):
+    for seed in range(3):
+        r = random.Random(seed)
+        team = [tamed(i, kind, 16).unit((2 + 2 * i, 8)) for i in range(3)]
+        for i, u in enumerate(team):
+            u.id = f"me{i}"
+        foes = [foe(k, i, (2 + 2 * i, 1)) for i, k in enumerate((kind, "crossbow", r.choice(list(BEASTS))))]
+        for f in foes:
+            f.hp = f.max_hp = 120
+        b = Battle(flat(), team + foes)
+        while not b.result and b.turns < 300:
+            if b.next_turn().up:
+                ai.take_turn(b)
+        assert b.result, kind
+
+
+def test_monsters_turn_up_from_chapter_1_and_get_rarer_ones_later():
+    kinds = lambda level: {u.name for p in PLACES if PLACES[p].foes for s in range(30) for u in wild_fight(p, s).build(None, new_party(level)).side("foe")}
+    assert not {u.name for s in range(30) for u in wild_fight("pines", s).build(None, None).side("foe")} & {"Bear", "Spider"}
+    early, late = kinds(2), kinds(12)
+    assert "Drake" not in early and set(BEASTS) <= late and set(UNDEAD) <= late
+
+
+def test_painted_effects_are_used_when_they_are_there(app, tmp_path, monkeypatch):
+    from seamfall import effects
+    (tmp_path / "effects").mkdir()
+    strip = pygame.Surface((360, 60), pygame.SRCALPHA)
+    strip.fill((255, 200, 40, 255))
+    for name in ("slash", "heal"):
+        pygame.image.save(strip, str(tmp_path / "effects" / f"{name}.png"))
+    monkeypatch.setattr(art, "ROOT", tmp_path)
+    art.forget()
+    u = tamer()
+    for sk in (BY_ID["slash"], BY_ID["mend"]):
+        act = effects.Act(sk, u, (4, 3), 1, [])
+        act.t = act.lands + .05
+        s = pygame.Surface((300, 300))
+        act.draw(s, (100, 150), (200, 150), [], 1)
+        assert s.get_at((200, 140))[0] > 230
+    art.forget()

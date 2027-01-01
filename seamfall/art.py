@@ -114,6 +114,25 @@ def portrait(who, size):
     return im
 
 
+FRAMES = 6
+
+
+def effect(name, i, size, flip=False):
+    """One frame of a painted effect, or None if there isn't one yet."""
+    key = ("effect", name, i, size, flip)
+    if key not in _cache:
+        p = ROOT / "effects" / f"{name}.png"
+        if not p.exists():
+            _cache[key] = None
+        else:
+            strip = pygame.image.load(str(p)).convert_alpha()
+            w = strip.get_width() // FRAMES
+            n = 2 if settings.now["pixels"] else 1
+            im = pygame.transform.smoothscale(strip.subsurface((i * w, 0, w, strip.get_height())), (max(1, size // n), max(1, size // n)))
+            _cache[key] = pygame.transform.flip(pygame.transform.scale(im, (size, size)), flip, False)
+    return _cache[key]
+
+
 def prop(name, size):
     key = ("prop", name, size)
     if key not in _cache:

@@ -9,6 +9,7 @@ HOUSES = ("inn", "cottage", "hut", "barn", "mill", "store")
 COVER = ("wall", "rock", "crate", "tree", "ore", "barrels", "fire", *HOUSES)
 # these are parts of max health, so they matter at every level
 FALL = .18           # for each level fallen
+TAME = .4            # how low a monster has to be before it will join you
 CRASH = .14          # shoved into something solid
 RAISE_PCT = 0.4
 TRIP_DELAY = 50
@@ -106,6 +107,7 @@ def direction(a, b, fallback="down"):
     return "down" if dy > 0 else "up"
 
 
+JOINS = {"tame": "Beast", "bind": "Undead"}       # which monsters each skill works on
 SUMMONS = {}              # skill id -> something that makes the animal it calls
 
 
@@ -135,6 +137,7 @@ class Battle:
         self.grey = set()
         self.crossings = 0
         self.gold = 0               # stolen during the fight
+        self.tamed = []             # monsters that have joined you: (kind, level)
         self.fallen = 0             # how many have gone down, on either side
         self.fire = {}              # tile -> the turn it goes out
         self.earned = {u.id: 0 for u in units if u.side == "squad"}
@@ -235,7 +238,10 @@ class Battle:
                 del u.status["poison"]
             self._hurt(u, round(u.max_hp * POISON), ("poison",))
         if u.up and u.pos in self.fire:
-            self._hurt(u, round(u.max_hp * FIRE), ("fire",))
+            if u.trait == "ember":
+                self._restore(u, round(u.max_hp * FIRE))
+            else:
+                self._hurt(u, round(u.max_hp * FIRE), ("fire",))
 
     def _restore(self, t, n):
         got = min(t.max_hp - t.hp, n)
@@ -266,7 +272,7 @@ class Battle:
                 if not self.inside(q) or self.tile(q).solid:
                     continue
                 rise = self.tile(q).h - self.tile(p).h
-                if rise > u.climb or rise < -2:
+                if rise > u.climb or rise < -2 and u.trait != "fly":
                     continue
                 o = self.at(q)
                 if not through_units and o and o.up and o.side != u.side:
@@ -401,6 +407,8 @@ class Battle:
                 ok = o.side == u.side and not o.up
             where = frm if o is u else o.pos
             if ok and (o is u and skill.target == "ally" or o is not u and self.in_range(skill, frm, where)):
+                if skill.kind == "tame" and not (o.job == JOINS[skill.id] and not o.pal and o.hp <= o.max_hp * TAME):
+                    continue
                 if skill.kind == "behind" and not (self._free(self.behind(o)) or self.behind(o) == frm):
                     continue
                 if skill.kind == "rope" and not any(self._free((frm[0] + dx, frm[1] + dy)) for dx, dy in DIRS.values()):
@@ -494,6 +502,9 @@ class Battle:
                 if near:
                     amount *= 1 + .1 * min(3, near)
                     why.append("pack")
+            if u.trait == "web" and ("pinned" in target.status or "soaked" in target.status):
+                amount *= 1.3
+                why.append("trapped")
             if "blessed" in u.status:
                 amount *= 1.25
                 why.append("blessed")
@@ -673,6 +684,12 @@ class Battle:
                 for s in HARMFUL:
                     t.status.pop(s, None)
                 self._restore(t, max(0, hp - t.hp) + round(self.strength(u, skill)))
+        elif skill.kind == "tame":
+            self.tamed.append((t.name, t.level))
+            t.side, t.pal = u.side, True
+            t.status.clear()
+            self.events.append(("join", t))
+            self.events.append(("note", t, "Joined you"))
         elif skill.kind == "reoath":
             u.status["oath"] = 5
             self.events.append(("note", u, "Oath renewed"))

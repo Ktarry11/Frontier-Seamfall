@@ -121,7 +121,7 @@ Each advanced class sits between two starters. Each master sits between two adva
 Kyle: filler characters can be anything, and special characters are special.
 
 - **Special characters** have a name, a portrait, a story and lines in fights. They look the same whatever class they are, so a new one only needs their own art.
-- **Filler characters** are hired in town from Chapter 1, and can be any class. They fill the squad up to 6 and can be dismissed. They wear the generic art for their class once it's made (until then, townsfolk art).
+- **Filler characters** are hired in town from Chapter 1, and can be any class. They fill the squad up to 6 and can be dismissed. Each class has one generic outfit, with separate male and female sprites, and fillers change outfit when they change class (until the art's made, they wear townsfolk art).
 - Generic class art can be used for enemies too, because it's nobody in particular. Frontier's recruits still can't.
 
 ## The look

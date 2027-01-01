@@ -5,9 +5,9 @@ from dataclasses import dataclass, field
 
 MAX_SIDE = 6
 DIRS = {"down": (0, 1), "left": (-1, 0), "right": (1, 0), "up": (0, -1)}
-MOVE_COST = {"water": 2}
+MOVE_COST = {"water": 2, "mud": 2}
 HOUSES = ("inn", "cottage", "hut", "barn", "mill", "store")
-COVER = ("wall", "rock", "crate", "tree", "ore", "barrels", "fire", *HOUSES)
+COVER = ("pine", "aspen", "boulder", "stump", "crystals", "ruin", "logs", "wall", "rock", "crate", "tree", "ore", "barrels", "fire", *HOUSES)
 # these are parts of max health, so they matter at every level
 FALL = .18           # for each level fallen
 TAME = .4            # how low a monster has to be before it will join you
@@ -18,9 +18,14 @@ TRIP_DELAY = 50
 POISON = .12
 FIRE = .16
 AURA = .08
+BLOOM = SPORES = .08             # healing flowers, and poison mushrooms
+STEAM = .16                     # a vent going off
+VENTS = 3                       # how many rounds between
+AT_HOME = .15                   # more damage, and less of it taken, on your home ground
 HIGHEST = 6
-RAIN, WIND = "rain", "wind"
-WEATHER = {RAIN: ("Rain", "Lightning deals 25% more damage. Fire lasts 1 round."), WIND: ("Strong Wind", "Shoves push 1 tile further.")}
+RAIN, WIND, FOG = "rain", "wind", "fog"
+WEATHER = {RAIN: ("Rain", "Lightning deals 25% more damage. Fire lasts 1 round."), WIND: ("Strong Wind", "Shoves push 1 tile further."),
+           FOG: ("Fog", "Skills that reach 3 tiles or more reach 1 tile less.")}
 HARMFUL = ("pinned", "soaked", "challenged", "marked", "poison", "disarmed")
 
 
@@ -45,7 +50,9 @@ class Skill:
 @dataclass
 class Tile:
     h: int
-    kind: str = "grass"       # grass, dirt, stone, water, mast, or anything in COVER
+    kind: str = "grass"       # see terrain.py, grass, dirt, stone, water, mast, or anything in COVER
+
+    under: str = "grass"      # the ground that something solid stands on
 
     @property
     def solid(self):
@@ -86,6 +93,7 @@ class Unit:
     weapon: str = ""                               # the kind they're holding. Enemies don't say, and can use anything
     trail: tuple = ()                              # the tiles they've walked this turn
     started: tuple = ()                            # where they were and their health when their last turn began
+    home: str = ""                                 # the kind of ground they fight best on
     pal: bool = False                              # called in for this fight only
 
     def __post_init__(self):
@@ -141,6 +149,8 @@ class Battle:
         self.gold = 0               # stolen during the fight
         self.tamed = []             # monsters that have joined you: (kind, level)
         self.fallen = 0             # how many have gone down, on either side
+        self.vents = [(x, y) for y, row in enumerate(tiles) for x, t in enumerate(row) if t.kind == "vent"]
+        self.steam = VENTS * len(units)     # the turn they go off next
         self.tries = {}             # monster -> how many times you've tried to tame it
         self.chests = {}            # tile -> (gold, items)
         self.drops = {}             # enemy -> what they're carrying, if they leave anything
@@ -216,6 +226,11 @@ class Battle:
             self.chests[body[1]] = (gold + more, (*items, *others))
             self.events.append(("chest", body[1]))
         self._collect()
+        if self.vents and self.turns >= self.steam:
+            self.steam = self.turns + VENTS * max(2, sum(1 for o in self.units if o.up))
+            self.events.append(("erupt", tuple(self.vents)))
+            for o in [o for o in self.units if o.up and not o.untouchable and self.steamed(o.pos)]:
+                self._hurt(o, round(o.max_hp * STEAM), ("steam",))
         u.status.pop("braced", None)
         u.trail, u.started = (u.pos,), (u.pos, u.hp)
         if u.trait == "oath":
@@ -235,6 +250,14 @@ class Battle:
             return u if self.result else self.next_turn()
         return u
 
+    def steamed(self, p):
+        """Is somebody on that tile too close to a vent?"""
+        return any(dist(p, v) <= 1 for v in self.vents)
+
+    def at_home(self, u, p=None):
+        p = p or u.pos
+        return bool(u.home) and self.inside(p) and self.tile(p).kind == u.home
+
     def _collect(self):
         """Anybody in the squad who's standing on a chest opens it."""
         got = False
@@ -253,7 +276,19 @@ class Battle:
         for o in self.units:
             if o.status.get("guarded") == u.id:
                 del o.status["guarded"]
-        self.fire = {p: t for p, t in self.fire.items() if t > self.turns}
+        for p in [p for p, t in self.fire.items() if t <= self.turns]:
+            del self.fire[p]
+            if self.tile(p).kind == "tall":             # burned away
+                self.tile(p).kind = "dirt"
+        if not u.up:
+            return
+        kind = self.tile(u.pos).kind
+        if kind == "flowers" and u.hp < u.max_hp:
+            self._restore(u, round(u.max_hp * BLOOM))
+        elif kind == "spores" and not self.at_home(u) and not u.untouchable:
+            self._hurt(u, round(u.max_hp * SPORES), ("mushrooms",))
+            if not u.up:
+                return
         if u.trait == "aura":
             for o in self.units:
                 if o.side == u.side and o.up and o is not u and dist(o.pos, u.pos) == 1 and o.hp < o.max_hp:
@@ -304,7 +339,7 @@ class Battle:
                 o = self.at(q)
                 if not through_units and o and o.up and o.side != u.side:
                     continue
-                n = c + (1 if u.sure_footed else MOVE_COST.get(self.tile(q).kind, 1))
+                n = c + (1 if u.sure_footed or self.tile(q).kind == u.home else MOVE_COST.get(self.tile(q).kind, 1))
                 if n <= budget and n < best.get(q, 1e9):
                     best[q], prev[q] = n, p
                     heapq.heappush(heap, (n, q))
@@ -354,7 +389,7 @@ class Battle:
     # ---- skills
     def reach_of(self, skill, frm, to):
         bonus = min(2, max(0, self.tile(frm).h - self.tile(to).h)) if skill.ranged else 0
-        return skill.rmax + bonus
+        return skill.rmax + bonus - (self.weather == FOG and skill.rmax >= 3)
 
     def clear_shot(self, a, b):
         """A straight line from chest to chest, stopped by ground that's higher."""
@@ -516,6 +551,15 @@ class Battle:
             if skill.ranged and self.in_cover(frm, target.pos) and not (skill.magic and u.trait == "pierce"):
                 amount *= .6
                 why.append("in cover")
+            elif skill.ranged and self.tile(target.pos).kind == "tall" and not (skill.magic and u.trait == "pierce"):
+                amount *= .75
+                why.append("tall grass")
+            if skill.magic and self.tile(frm).kind == "crystal":
+                amount *= 1.2
+                why.append("crystal ground")
+            if self.at_home(u, frm):
+                amount *= 1 + AT_HOME
+                why.append("home ground")
             if skill.kind == "finish" and target.hp * 2 < target.max_hp:
                 amount *= 2
                 why.append("under half health")
@@ -560,6 +604,9 @@ class Battle:
                 extra = round(target.max_hp * FALL * drop)
                 why.append("off a ledge")
         amount = round(amount * (1 - (target.res if skill.magic else target.dfn) / 100) + extra)
+        if amount and self.at_home(target):
+            amount = round(amount * (1 - AT_HOME))
+            why.append("their home ground")
         if "guarded" in target.status:
             amount = round(amount * .7)
             why.append("protected")
@@ -574,7 +621,7 @@ class Battle:
             return target.pos, 0, "", None
         dx, dy = DIRS[direction(frm, target.pos)]
         p = target.pos
-        for _ in range(3 if self.weather == WIND else 2):
+        for _ in range(2 + (self.weather == WIND) + (self.tile(p).kind == "gravel")):
             q = (p[0] + dx, p[1] + dy)
             if not self.inside(q):
                 return p, 0, "", None
@@ -794,9 +841,12 @@ class Battle:
             self.events += [("place", u, u.pos), ("place", t, t.pos)]
         elif skill.kind == "fire":
             until = self.turns + (1 if self.weather == RAIN else 2) * sum(1 for o in self.units if o.up)
-            for q in self.area(skill, p):
-                if not self.tile(q).solid and self.tile(q).kind != "water":
-                    self.fire[q] = until
+            lit = {q for q in self.area(skill, p) if not self.tile(q).solid and self.tile(q).kind != "water"}
+            if any(self.tile(q).kind == "tall" for q in lit):       # dry grass carries it
+                lit |= {(x, y) for y in range(self.d) for x in range(self.w) if self.tile((x, y)).kind == "tall"
+                        and any(dist((x, y), q) == 1 and self.tile(q).kind == "tall" for q in lit)}
+            for q in lit:
+                self.fire[q] = until
         elif skill.kind == "build":
             self.tile(p).kind = "crate"
         elif skill.kind == "lift":

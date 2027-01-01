@@ -112,6 +112,11 @@ def plan(b, u):
     best = (3.0, None)
     for frm in [u.pos, *reach]:
         base = b.tile(frm).h * 1.5 - (3 if b.tile(frm).kind == "water" else 0) - (8 if frm in b.fire else 0)
+        kind = b.tile(frm).kind
+        base += 5 * b.at_home(u, frm) + (2 if kind == "tall" else 0) + (3 if kind == "crystal" and u.mag > u.atk else 0)
+        base += 6 * (1 - u.hp / u.max_hp) if kind == "flowers" else -6 if kind == "spores" and not b.at_home(u, frm) else 0
+        if b.vents and b.steam - b.turns <= sum(1 for o in b.units if o.up) and b.steamed(frm):
+            base -= 9
         base -= (3.0 if keeps_away else .8) * _danger(b, u, frm) + .05 * dist(frm, u.pos)
         for skill in u.skills:
             if not b.ready(u, skill):

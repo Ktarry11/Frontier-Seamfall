@@ -7,6 +7,7 @@ from . import art, classes
 from .rules import WEATHER
 from .scenario import FACES, SPEAKERS, last_words
 from .party import EVERY
+from . import terrain
 from .skills import facts, needs_words
 
 W, H = 1280, 720
@@ -26,7 +27,7 @@ STATES = (("braced", "Braced", BLUE), ("marked", "Marked", GOLD), ("pinned", "Ca
           ("saver", "Hugo has you", GOLD), ("oath", "Oath", GOLD))
 
 WHY = {"from behind": "Back attack", "from the side": "Side attack", "uphill": "Low ground", "in cover": "Target in cover",
-       "under half health": "Target below 50% health", "in water": "Target in water", "marked": "Target marked", "rain": "Rain", "oath": "Oath bonus", "tide": "Water bonus", "pack": "Pack bonus", "trapped": "Trapped bonus"}
+       "under half health": "Target below 50% health", "in water": "Target in water", "marked": "Target marked", "rain": "Rain", "oath": "Oath bonus", "tide": "Water bonus", "steam": "Steam vent", "tall grass": "Target in tall grass", "crystal ground": "Crystal ground", "home ground": "Home ground", "their home ground": "Target on home ground", "pack": "Pack bonus", "trapped": "Trapped bonus"}
 
 
 class Hud:
@@ -207,7 +208,7 @@ class Hud:
         stats = f"Attack {u.atk}   Move {b.walk_range(u)}" + (f"   Height {b.tile(u.pos).h}" if b.inside(u.pos) else "")
         self.text(stats, x + wide, r.y + 71, 13, DIM, False, False, True)
         cx = x
-        chips = [(f"Oath +{8 * u.status[k]}%" if k == "oath" else n, c) for k, n, c in STATES if k in u.status] + ([(f"Shield {u.ward}", BLUE)] if u.ward else [])
+        chips = [(f"Oath +{8 * u.status[k]}%" if k == "oath" else n, c) for k, n, c in STATES if k in u.status] + ([(f"Shield {u.ward}", BLUE)] if u.ward else []) + ([("Home ground", GREEN)] if b.at_home(u) else [])
         for n, c in chips:
             chip = pygame.Rect(cx, r.y + 96, art.font(13, True).size(n)[0] + 14, 20)
             pygame.draw.rect(self.s, INK, chip)
@@ -304,8 +305,13 @@ class Hud:
         self.text(tip, r.centerx, r.y + 14, 16, GOLD, True, True)
         if self.hover:
             t = b.tile(self.hover)
-            name = {"grass": "Grass", "dirt": "Road", "stone": "Ford", "water": "Water (slows movement)", "mast": "Relay mast"}.get(
-                t.kind, "Cover (40% less ranged damage)")
+            name, what = terrain.GROUND.get(t.kind, ("Relay mast", "") if t.kind == "mast" else ("Cover", "40% less ranged damage behind it."))
+            if t.kind == "vent" and b.vents:
+                n = max(1, math.ceil((b.steam - b.turns) / max(1, sum(1 for o in b.units if o.up))))
+                what = f"Erupts in {n} round{'s' if n > 1 else ''}. Hurts anyone on it or next to it."
+            if u and u.side == "squad" and t.kind == u.home:
+                what = f"{u.name}'s home ground: 15% more damage, 15% less taken."
+            name = f"{name}   Height {t.h}"
             body = next((x for x in b.bodies if x[1] == self.hover), None)
             if self.hover in b.chests:
                 name = "Chest. Move here to open it."
@@ -313,7 +319,7 @@ class Hud:
                 n = max(1, math.ceil((body[2] - b.turns) / body[3]))
                 name = f"Turns into a chest in {n} turn{'s' if n > 1 else ''}"
             self.text(name, r.centerx, r.y + 48, 15, PALE, False, True)
-            self.text(f"Height {t.h}", r.centerx, r.y + 70, 14, DIM, False, True)
+            self.wrap(what, r.x + 24, r.y + 70, r.w - 40, 14, GREEN if u and t.kind == u.home else DIM)
 
     def draw_talk(self):
         self.shade(pygame.Rect(0, 0, W, H), (4, 6, 14), 120)
@@ -395,6 +401,9 @@ class Hud:
         if u.trait and job:
             w = self.text("Passive", sx, y, 17, BLUE, True)
             y = self.wrap(job.trait_text, sx + w + 12, y + 1, wide - w - 12, 15) + 10
+        if u.home:
+            w = self.text("Home ground", sx, y, 17, GREEN, True)
+            y = self.wrap(f"{terrain.name(u.home)}. {terrain.HOME}", sx + w + 12, y + 1, wide - w - 12, 15) + 10
         for sk in u.skills:
             if sk.id in u.crossed and not self.b.saved:
                 pygame.draw.rect(self.s, PAPER, (sx, y, wide, 24))

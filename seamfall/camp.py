@@ -10,6 +10,7 @@ from .party import CLASS_TOP as FULL
 from .party import EVERY, MOST_RESERVE, MOST_SKILLS, NEXT
 from .rules import MAX_SIDE
 from .skills import BASICS, JOBS, needs_words
+from . import terrain
 
 RING = [n for _, row in classes.RINGS for n, _ in row]          # all 24, starters first
 STATS = (("hp", "Health", ""), ("atk", "Attack", ""), ("mag", "Magic", ""), ("dfn", "Defense", "%"), ("res", "Resistance", "%"),
@@ -277,7 +278,8 @@ class Camp(Scene):
                 self.text("Not in the game yet", r.right - 34, r.y + 30, 15, DIM, False, False, True)
             return
         known, same = self.job in p.classes, self.job == p.job
-        self.text(f"Level {p.class_level(self.job) if known else 1}", x + w + 16, r.y + 28, 17, PALE, True)
+        w += self.text(f"Level {p.class_level(self.job) if known else 1}", x + w + 16, r.y + 28, 17, PALE, True)
+        self.text(f"Home ground: {terrain.name(terrain.HOMES[self.job])}", x + w + 40, r.y + 29, 16, GREEN)
         self.text(classes.text(*classes.find(self.job)), x, r.y + 60, 16)
         w = self.text("Passive", x, r.y + 86, 15, GOLD, True)
         self.text(job.trait_text, x + w + 10, r.y + 86, 15)
@@ -354,8 +356,9 @@ class Camp(Scene):
         self.s.blit(im, im.get_rect(midbottom=(box.centerx, box.y + 346)))
         self.text(p.name, box.centerx, box.y + 372, 27, PALE, True, True)
         self.text(p.job, box.centerx, box.y + 406, 17, GOLD, True, True)
-        w = self.text("Passive", box.x + 20, box.y + 440, 15, GOLD, True)
-        self.wrap(job.trait_text, box.x + 30 + w, box.y + 440, box.w - 50 - w, 15)
+        self.text(f"Home ground: {terrain.name(terrain.HOMES[p.job])}", box.centerx, box.y + 430, 15, GREEN, False, True)
+        w = self.text("Passive", box.x + 20, box.y + 456, 15, GOLD, True)
+        self.wrap(job.trait_text, box.x + 30 + w, box.y + 456, box.w - 50 - w, 15)
         x = box.right + 30
         self.text("Skills", x, r.y + 22, 21, GOLD, True)
         self.text("Monsters use every skill they've learned.", r.right - 30, r.y + 28, 14, DIM, False, False, True)

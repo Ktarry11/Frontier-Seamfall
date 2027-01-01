@@ -53,6 +53,8 @@ def test_taming_needs_a_whistle_and_a_hurt_beast():
     assert b.targets(u, tame) == []
     wolf.hp = int(wolf.max_hp * .4)
     assert b.targets(u, tame) == [wolf.pos], "Undead don't listen to a whistle"
+    b.tries[wolf.id] = 9
+    b.turns = next(n for n in range(99) if random.Random(f"{wolf.id} {wolf.hp} {n}").random() < .9)
     b.use(tame, wolf.pos)
     assert wolf.side == "squad" and b.tamed == [("Wolf", wolf.level)] and b.result is None
     b._hurt(ghoul, 99)
@@ -68,6 +70,7 @@ def test_necromancers_and_beastmasters_do_it_without_a_whistle():
         t.hp = 1
         b = Battle(flat(), [u, t])
         b.active = u
+        b.turns = next(n for n in range(99) if random.Random(f"{t.id} 1 {n}").random() < .5)
         b.use(u.skills[-1], t.pos)
         assert b.tamed[0][0] == kind and b.result == "won"
 

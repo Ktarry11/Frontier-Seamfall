@@ -9,13 +9,17 @@ from . import ai, art, effects, light, settings
 from .gear import ITEMS
 from .hud import BLUE, DIM, GOLD, GREEN, INK, PALE, RED, H, Hud, W
 from .rules import COVER, DIRS, direction
+from .terrain import GROUND
 from .scenario import FIGHTS, beat, start_ambush
 
 ZOOMS = (1.0, 1.4)
+SIZES = {}                                      # zoom -> how big a tile is, worked out once
 TW, TH, HS = 76, 38, 30                         # a tile's width and depth, and one level of height
 VIEW = pygame.Rect(340, 52, 840, 516)           # the part of the screen that the map has to itself
 REWINDS = 10                                     # how many of your turns you can go back
-PROPS = {"tree": (104, 122), "rock": (70, 66), "crate": (70, 66), "ore": (78, 74), "barrels": (66, 66), "fire": (70, 76), "inn": (176, 170),
+DECO = {"tall": ("tuft", 58, 50), "flowers": ("bloom", 46, 34), "spores": ("toadstools", 34, 32)}       # small things on the ground
+PROPS = {"pine": (72, 132), "aspen": (78, 124), "boulder": (72, 62), "stump": (58, 56), "crystals": (76, 70), "ruin": (104, 104), "logs": (80, 58),
+         "tree": (104, 122), "rock": (70, 66), "crate": (70, 66), "ore": (78, 74), "barrels": (66, 66), "fire": (70, 76), "inn": (176, 170),
          "cottage": (160, 150), "hut": (136, 130), "barn": (170, 170), "mill": (176, 180), "store": (160, 170)}
 SKY, BASE = 96, 2                               # room above the map for heads, and how thick the ground is
 
@@ -50,6 +54,7 @@ class Screen(Hud):
         self.buttons, self.blocks = [], []
         self.reach, self.aims, self.guess, self.told, self.point = {}, [], None, None, None
         self.cam, self.cam_to = [0.0, 0.0], [0.0, 0.0]
+        self.burst = 0                          # steam in the air
         self.old, self.fade = None, 0           # the last view, while it fades into the next one
         self.look_at(self.b.units[0].pos, True)
 
@@ -68,7 +73,9 @@ class Screen(Hud):
         if self.flat:
             ts = min(50, (self.area.h - 10) // self.b.d, self.area.w // self.b.w)
             return ts, ts, 0
-        return tuple(round(v * self.zoom) for v in (TW, TH, HS))
+        if self.zoom not in SIZES:
+            SIZES[self.zoom] = tuple(round(v * self.zoom) for v in (TW, TH, HS))
+        return SIZES[self.zoom]
 
     @property
     def rot(self):
@@ -365,7 +372,7 @@ class Screen(Hud):
         if self.quick:
             dt = 10
         self.t += dt
-        self.fade = max(0, self.fade - dt)
+        self.fade, self.burst = max(0, self.fade - dt), max(0, self.burst - dt)
         self.opened = {p: t + dt for p, t in self.opened.items() if t + dt < 1.6}
         if self.menu or self.sheet:
             return
@@ -466,6 +473,10 @@ class Screen(Hud):
             self.hp[u.id] = u.hp
             self.glows.append([0.0, u.id])
             self.pause = .6
+        elif kind == "erupt":
+            self.burst = 1.1
+            self.look_at(a[0][0])
+            self.pause = .5
         elif kind == "chest":
             self.boxes.add(a[0])
             self.look_at(a[0])
@@ -573,6 +584,18 @@ class Screen(Hud):
             return
         if self.b.weather == "rain":
             self.shade(pygame.Rect(0, 0, W, H), (10, 20, 50), 70)
+        if self.b.weather == "fog":
+            for i in range(7):
+                wide = 620 + i % 3 * 160
+                x = (i * 263 + self.t * (16 + i * 5)) % (W + wide) - wide
+                k = ("fog", wide)
+                if k not in self.marks:
+                    im = pygame.Surface((wide // 8, 20), pygame.SRCALPHA)
+                    for n in range(9, 0, -1):
+                        pygame.draw.ellipse(im, (196, 208, 226, 9 * (10 - n)), pygame.Rect(0, 0, wide // 8 * n // 9, 20 * n // 9).move(wide // 16 * (9 - n) // 9, 10 * (9 - n) // 9))
+                    self.marks[k] = pygame.transform.smoothscale(im, (wide, 170))
+                self.s.blit(self.marks[k], (x, 40 + i * 71))
+            return
         r = random.Random(5)
         for _ in range(150 if self.b.weather == "rain" else 46):
             x, y, fast = r.uniform(0, W), r.uniform(0, H), r.uniform(.8, 1.3)
@@ -630,15 +653,17 @@ class Screen(Hud):
             if getattr(self, "threat_key", None) != key:
                 self.threat_key, self.threat = key, self.danger(o)
             threat = self.threat
-        where = {}
+        where, mine_home = {}, u and u.side == "squad" and u.home
         for o in b.units:
             if o.id not in self.gone:
                 x, y = self.turned(*self.view[o.id][:2])
                 where.setdefault((math.ceil(x - .01), math.ceil(y - .01)), []).append(o)
         lying = {at: (o, due, n) for o, at, due, n in b.bodies if self.hp[o.id] <= 0 and o.id not in self.fading}
         for p in sorted(((x, y) for x in range(b.w) for y in range(b.d)), key=lambda p: (sum(self.turned(*p)), self.turned(*p)[0])):
-            self.draw_tile(*p)
             cx, cy = self.middle(*p, b.tile(p).h)
+            if not (-90 < cx < W + 90 and -60 < cy < H + 190 * z):      # off the screen
+                continue
+            self.draw_tile(*p)
             if p in threat:
                 self.mark(cx, cy, RED, 70)
             elif p in self.reach:
@@ -663,12 +688,18 @@ class Screen(Hud):
                 self.mark(cx, cy, (214, 130, 240), 60)
             if not self.flat:
                 self.draw_thing(*p)
+                self.draw_deco(cx, cy, p, b.tile(p).kind)
+            if u and self.mode == "act" and mine_home and p in self.reach and b.at_home(u, p):
+                self.mark(cx, cy, GREEN, 60)
             if p in lying:
                 self.draw_body(cx, cy, *lying[p])
             if p in self.boxes or p in self.opened:
                 self.draw_chest(cx, cy, self.opened.get(p))
             for o in sorted(where.get(self.turned(*p), []), key=lambda o: (o.up, sum(self.turned(*self.view[o.id][:2])))):
                 self.draw_token(o) if self.flat else self.draw_unit(o, o is point)
+            if b.tile(p).kind == "tall" and not self.flat:      # it comes up to their knees
+                im = art.prop("tuft", (round(40 * z), round(24 * z)))
+                self.s.blit(im, (cx - im.get_width() // 2 - round(9 * z), cy + round(17 * z) - im.get_height()))
         if self.mode == "facing":
             self.draw_ways(u)
         for o in b.units:
@@ -697,6 +728,24 @@ class Screen(Hud):
                 small = col == PALE
                 self.outlined(words, cx, cy - 84 - round((life - t) * 24) + (26 if small else 0), 15 if small else 26 if words[:1] in "+-" else 18, col)
 
+    def draw_deco(self, cx, cy, p, kind):
+        """Grass, flowers, mushrooms and steam."""
+        z = self.zoom
+        if kind in DECO:
+            what, w, h = DECO[kind]
+            im = art.prop(what, (round(w * z), round(h * z)))
+            side = (p[0] * 7 + p[1] * 13) % 5 - 2
+            self.s.blit(im, (cx - im.get_width() // 2 + round(side * 5 * z), cy + round((6 if kind != "spores" else 2) * z) - im.get_height()))
+        elif kind == "vent":
+            up = sum(1 for o in self.b.units if o.up) or 1
+            left = math.ceil((self.b.steam - self.b.turns) / up)
+            hot = self.burst > 0
+            im = art.prop("steam", (round((84 if hot else 30) * z), round((120 if hot else 40) * z))).copy()
+            im.set_alpha(235 if hot else 120 + round(50 * math.sin(self.t * 3 + p[0])))
+            self.s.blit(im, (cx - im.get_width() // 2, cy + round(8 * z) - im.get_height()))
+            if not self.plain:
+                self.outlined(str(max(1, left)), cx, cy - round(8 * z), 17, RED if left <= 1 else GOLD)
+
     def draw_body(self, cx, cy, o, due, n):
         """Somebody who fell, and how long until they're a chest."""
         z = self.zoom
@@ -711,7 +760,7 @@ class Screen(Hud):
     def draw_chest(self, cx, cy, opened):
         """A chest, open or shut. Shut ones glint now and then so you can spot them."""
         z = .7 if self.flat else self.zoom
-        im = art.prop("chest" if opened is None else "chest_open", (round(50 * z), round(46 * z)))
+        im = art.prop("chest_open" if opened is not None else "chest", (round(50 * z), round(46 * z)))
         if opened is not None and opened > 1:
             im = im.copy()
             im.set_alpha(round(255 * max(0, 1 - (opened - 1) / .6)))
@@ -744,7 +793,7 @@ class Screen(Hud):
         t, grey = b.tile((x, y)), (x, y) in self.grey
         tw, th, hs = self.size
         cx, cy = self.middle(x, y, t.h)
-        name = t.kind if t.kind in ("grass", "dirt", "stone", "water") else "dirt" if t.kind == "mast" else "grass"
+        name = t.kind if t.kind in GROUND else "dirt" if t.kind == "mast" else t.under
         if self.flat:
             self.s.blit(art.ground(name, x, y, tw, tw, grey), (cx - tw // 2, cy - tw // 2))
         else:

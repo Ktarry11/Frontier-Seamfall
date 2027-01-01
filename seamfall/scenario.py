@@ -31,6 +31,8 @@ GROUND = [
 ]
 KINDS = {"g": "grass", "d": "dirt", "s": "stone", "~": "water", "#": "wall", "*": "mast",
          "t": "tree", "r": "rock", "c": "crate", "B": "barn", "I": "inn", "H": "cottage", "h": "hut", "M": "mill", "S": "store",
+         ",": "tall", "m": "mud", "v": "gravel", "x": "crystal", "w": "flowers", "p": "spores", "=": "paving", "!": "vent",
+         "P": "pine", "A": "aspen", "b": "boulder", "u": "stump", "X": "crystals", "R": "ruin", "l": "logs",
          "O": "ore", "o": "barrels", "f": "fire"}
 COPPER = 9
 
@@ -59,7 +61,9 @@ def scavengers():
 
 
 def make_tiles(heights, ground):
-    return [[Tile(int(h), KINDS[k]) for h, k in zip(hs, ks)] for hs, ks in zip(heights, ground)]
+    all_of_it = "".join(ground)
+    under = "dirt" if all_of_it.count("d") > all_of_it.count("g") else "grass"
+    return [[Tile(int(h), KINDS[k], under) for h, k in zip(hs, ks)] for hs, ks in zip(heights, ground)]
 
 
 def copper_hill(saved=None, party=None):

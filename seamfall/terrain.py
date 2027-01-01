@@ -1,0 +1,30 @@
+"""What each kind of ground does, and who's at home on it. The numbers are used in rules.py."""
+
+# kind: (name, what it does)
+GROUND = {
+    "grass": ("Grass", ""), "dirt": ("Road", ""), "stone": ("Ford", ""),
+    "water": ("Water", "Slows movement."),
+    "tall": ("Tall Grass", "25% less ranged damage. Fire spreads through it."),
+    "mud": ("Mud", "Slows movement."),
+    "gravel": ("Loose Gravel", "You get pushed 1 tile further."),
+    "crystal": ("Crystal Ground", "Your magic deals 20% more damage."),
+    "flowers": ("Healing Flowers", "Heals 8% health at the start of your turn."),
+    "spores": ("Poison Mushrooms", "Deals 8% health at the start of your turn."),
+    "paving": ("Old Paving", ""),
+    "vent": ("Steam Vent", "Erupts every 3 rounds. Hurts anyone on it or next to it."),
+}
+HOME = "Deal 15% more damage and take 15% less. The ground can't slow or poison you."
+HOMES = {
+    **dict.fromkeys(("Knight", "Oathbearer", "Minotaur", "Skeleton", "guard", "axeman", "spearman"), "paving"),
+    **dict.fromkeys(("Cleric", "Monk", "Veildancer", "healer"), "flowers"),
+    **dict.fromkeys(("Wanderer", "Assassin", "Ranger", "Beastmaster", "Wolf", "Bear", "cutthroat", "thrower", "goblin"), "tall"),
+    **dict.fromkeys(("Mage", "Hourwright", "Gargoyle", "fire", "frost"), "crystal"),
+    **dict.fromkeys(("Engineer", "Juggernaut", "Skylancer", "Hawk", "Spinewolf", "Scorpion", "Drake"), "gravel"),
+    **dict.fromkeys(("Tidecaller", "lizard"), "water"),
+    **dict.fromkeys(("Boar", "Bog Drake", "Ghoul", "Zombie", "brute"), "mud"),
+    **dict.fromkeys(("Necromancer", "Spider", "Wraith", "hexer", "cultist"), "spores"),
+}
+
+
+def name(kind):
+    return GROUND.get(kind, ("Cover", ""))[0]

@@ -5,7 +5,8 @@ from dataclasses import dataclass, replace
 from .party import EVERY, MOST_RESERVE, first_party, hireling, new_party, tamed
 from .beasts import BEASTS, NAMES, SIZES, art_of, family
 from .gear import ITEMS
-from .rules import MAX_SIDE, RAIN, SUMMONS, WIND, Battle, Skill, Tile, Unit
+from .rules import FOG, MAX_SIDE, RAIN, SUMMONS, WIND, Battle, Skill, Tile, Unit
+from .terrain import HOMES
 from .scenario import FIGHTS as HILL_AND_ROAD
 from .scenario import KINDS, Fight, line_up, make_tiles, match
 from .skills import (BASH, BRACE, BY_ID, CHALLENGE, CRY, JOBS, MEND, STAFF, STARTERS, BITE, BOLT, CHARGE, DRAG, GORE, KICK, POISON, RUN, SHOVE, SNIPE, STRIKE, SWING, TRIP)
@@ -44,14 +45,14 @@ def raider(job, n, pos, facing="down"):
     """Somebody with a class of their own, on the other side."""
     j = JOBS[job]
     return Unit(f"{job.lower()}{n}", f"Bandit {job}", job, "foe", f"raider_{'mf'[(n + pos[0]) % 2]}", pos, round(j.hp * .7), round(j.atk * .78), j.move, j.speed,
-                tuple(s for _, s in j.skills[:3]), facing, climb=j.climb, mag=round(j.mag * .78), dfn=j.dfn // 2, res=j.res // 2)
+                tuple(s for _, s in j.skills[:3]), facing, climb=j.climb, mag=round(j.mag * .78), dfn=j.dfn // 2, res=j.res // 2, home=HOMES.get(job, ""))
 
 
 def monster(kind, n, pos, facing="down"):
     """A wild one. They're a bit weaker until they're yours."""
     j = BEASTS[kind]
     return Unit(f"{art_of(kind)}{n}", kind, family(kind), "foe", art_of(kind), pos, round(j.hp * .7), round(j.atk * .78), j.move, j.speed, tuple(s for _, s in j.skills[:2]),
-                facing, climb=j.climb, mag=round(j.mag * .78), dfn=j.dfn // 2, res=j.res // 2, trait=j.trait, sure_footed=j.trait == "fly", size=SIZES[kind], portrait=art_of(kind))
+                facing, climb=j.climb, mag=round(j.mag * .78), dfn=j.dfn // 2, res=j.res // 2, trait=j.trait, home=HOMES.get(kind, ""), sure_footed=j.trait == "fly", size=SIZES[kind], portrait=art_of(kind))
 
 
 def foe(kind, n, pos, facing="down", **change):
@@ -62,7 +63,7 @@ def foe(kind, n, pos, facing="down", **change):
     name, job, art, hp, atk, move, speed, climb, skills, *more = FOES[kind]
     art = art.replace("{}", "mf"[(n + pos[0]) % 2])
     change = {**(more[0] if more else {}), **change}
-    u = Unit(f"{kind}{n}", name, job, "foe", art, pos, hp, atk, move, speed, skills, facing, climb=climb, size=SIZES.get(name, 1.0), portrait=art if job == "Beast" else "")
+    u = Unit(f"{kind}{n}", name, job, "foe", art, pos, hp, atk, move, speed, skills, facing, climb=climb, home=HOMES.get(name) or HOMES.get(kind, ""), size=SIZES.get(name, 1.0), portrait=art if job == "Beast" else "")
     for k, v in change.items():
         setattr(u, k, v)
     u.max_hp = u.hp
@@ -360,13 +361,13 @@ ALL = HILL_AND_ROAD + FIGHTS
 _F = {f.id: f for f in ALL}
 GANG, GANG2 = ("cutter", "crossbow", "breaker", "cutter"), ("bandit", "looter", "lookout", "bandit")
 PLACES = {p.id: p for p in (
-    Place("ford", "The Ford", (170, 440), "A shallow crossing on the Lowbridge road.", fight=_F["ford"], foes=GANG, look="river", wild=(("Spider", 1), ("Zombie", 4), ("Bog Drake", 7))),
+    Place("ford", "The Ford", (170, 440), "A shallow crossing on the Lowbridge road.", fight=_F["ford"], foes=GANG, weather=RAIN, look="river", wild=(("Spider", 1), ("Zombie", 4), ("Bog Drake", 7))),
     Place("town", "Lowbridge", (400, 486), "An inn, a bakery and a few houses.", "town"),
     Place("orchard", "Abel's Orchard", (640, 566), "Boars are breaking Abel's fences. Optional.", fight=_F["orchard"], foes=("boar", "wolf", "boar"), look="orchard", wild=(("Hawk", 1), ("Spider", 4), ("Bear", 6))),
     Place("pines", "The Pines", (560, 340), "The path to the Copper Hill goes through here.", fight=_F["pines"], foes=("wolf", "wolf", "bandit", "looter"), weather=RAIN, look="pines", wild=(("Bear", 1), ("Spider", 1), ("Spinewolf", 5), ("Ghoul", 7))),
     Place("quarry", "The Old Quarry", (842, 308), "Bandits are camping here. Optional.", fight=_F["quarry"], foes=GANG2, weather=WIND, look="quarry", wild=(("Scorpion", 1), ("Hawk", 3), ("Gargoyle", 6), ("Drake", 8))),
-    Place("hill", "The Copper Hill", (380, 196), "The radio mast is at the top.", fight=_F["hill"], foes=GANG, look="hills", wild=(("Hawk", 1), ("Skeleton", 1), ("Ghoul", 4), ("Wraith", 6))),
-    Place("road", "The Lower Road", (176, 262), "The way down from the Copper Hill.", fight=_F["road"], foes=GANG + GANG2, look="hills", wild=(("Scorpion", 2), ("Skeleton", 3), ("Minotaur", 5), ("Drake", 10))),
+    Place("hill", "The Copper Hill", (380, 196), "The radio mast is at the top.", fight=_F["hill"], foes=GANG, weather=FOG, look="hills", wild=(("Hawk", 1), ("Skeleton", 1), ("Ghoul", 4), ("Wraith", 6))),
+    Place("road", "The Lower Road", (176, 262), "The way down from the Copper Hill.", fight=_F["road"], foes=GANG + GANG2, weather=FOG, look="road", wild=(("Scorpion", 2), ("Skeleton", 3), ("Minotaur", 5), ("Drake", 10))),
 )}
 ROADS = {                       # where the road bends on the way
     ("ford", "town"): ((270, 474),),
@@ -397,39 +398,49 @@ def next_to(place):
 
 
 # ---- random fights
-LOOKS = {               # ground, height, trees, rocks, crates, water
-    "hills": ("g", 3, .06, .04, .01, 0), "river": ("g", 1, .05, .03, .02, 1), "orchard": ("g", 1, .13, .01, .02, 0),
-    "pines": ("g", 2, .17, .03, 0, 0), "quarry": ("d", 4, 0, .09, .03, 0),
+LOOKS = {               # ground, height, chance of each solid thing, patches of other ground, what the path's made of
+    "river": ("g", 2, {"A": .05, "b": .03, "u": .01}, ("m", "m", ",", ",", "w"), "d"),
+    "orchard": ("g", 1, {"t": .08, "A": .05, "c": .01}, ("w", "w", ",", ",", "m"), "d"),
+    "pines": ("g", 3, {"P": .12, "t": .03, "u": .02, "l": .02}, (",", ",", "p", "p", "m", "w"), "d"),
+    "quarry": ("d", 5, {"b": .05, "r": .03, "O": .02, "X": .02}, ("v", "v", "v", "x", "x", "!", "!"), "d"),
+    "hills": ("g", 5, {"b": .05, "A": .04, "r": .02}, ("v", "v", ",", "=", "p", "w"), "d"),
+    "road": ("g", 3, {"R": .015, "b": .03, "P": .04, "t": .02}, ("=", "=", ",", "p", "m", "x"), "="),
 }
 
 
-def _try_map(r, look):
-    ground, top, trees, rocks, crates, water = LOOKS[look]
-    bumps = [(r.uniform(0, 11), r.uniform(0, 4), r.uniform(.4, 1), r.uniform(2.5, 4.5)) for _ in range(3)]
-    tiles, path = [], r.randrange(3, 9)
-    stream = r.choice((4, 5)) if water else None
-    for y in range(10):
-        row = []
-        for x in range(12):
-            h = top * (1 - y / 9) * .55 + sum(top * k * max(0, 1 - ((x - bx) ** 2 + (y - by) ** 2) ** .5 / wide) for bx, by, k, wide in bumps)
+def _try_map(r, look, w, d):
+    """Hills, a flat-topped rise with steps up to it, a path through the middle, and patches of other ground."""
+    ground, top, things, patches, way = LOOKS[look]
+    bumps = [(r.uniform(0, w - 1), r.uniform(0, d * .6), r.uniform(.4, 1), r.uniform(2.5, 5)) for _ in range(4)]
+    px, py, pw, pd = r.randrange(0, w - 5), r.randrange(0, d // 2), r.randrange(4, 7), r.randrange(3, 5)
+    lift = r.choice((1, 2)) if top > 1 else 0
+    river = r.randrange(d // 2 - 1, d // 2 + 2) if look == "river" else None
+    path, kinds, heights = r.randrange(w // 4, w * 3 // 4), {}, {}
+    for y in range(d):
+        for x in range(w):
+            h = top * (1 - y / (d - 1)) * .5 + sum(top * k * .7 * max(0, 1 - ((x - bx) ** 2 + (y - by) ** 2) ** .5 / wide) for bx, by, k, wide in bumps)
+            h += lift * (px <= x < px + pw and py <= y < py + pd)
             kind, roll = ground, r.random()
-            if roll < trees:
-                kind = "t"
-            elif roll < trees + rocks:
-                kind = "r"
-            elif roll < trees + rocks + crates:
-                kind = "c"
-            if x in (path, path + 1):
-                kind = "d"
-            if y in (stream, (stream or -9) + 1):
-                kind = "s" if kind == "d" else "~"
-                h = 0
-            elif stream:
+            for k, chance in things.items():
+                if roll < chance:
+                    kind = k
+                    break
+                roll -= chance
+            on_path = x in (path, path + 1)
+            if on_path:
+                kind = way
+            if river is not None:
                 h = max(1, h)
-            row.append(Tile(max(0, min(5, round(h))), KINDS[kind]))
-        tiles.append(row)
-        path = max(1, min(9, path + r.choice((-1, 0, 0, 1))))
-    return tiles
+                if abs(y - river - round(1.2 * ((x / w) - .5))) <= (0 if x % 7 == 3 else 1):
+                    kind, h = "s" if on_path or x % 9 == 4 else "~", 0
+            kinds[x, y], heights[x, y] = kind, h
+        path = max(1, min(w - 3, path + r.choice((-1, 0, 0, 1))))
+    for k in patches:
+        cx, cy, wide = r.uniform(0, w), r.uniform(1, d - 2), r.uniform(1.3, 2.4) if k != "!" else .6
+        for (x, y), now in kinds.items():
+            if now == ground and ((x - cx) ** 2 + (y - cy) ** 2) ** .5 <= wide + r.uniform(-.4, .3):
+                kinds[x, y] = k
+    return [[Tile(max(0, min(6, round(heights[x, y]))), KINDS[kinds[x, y]], KINDS[ground]) for x in range(w)] for y in range(d)]
 
 
 def wild_fight(place, seed):
@@ -443,12 +454,15 @@ def wild_fight(place, seed):
         part, level = party[0].id != "hugo", sum(p.level for p in party) / len(party)
         who = group(r, p, min(6, r.choice((0, 0, 1)) + max(3, len(party))), part, level)
         while True:
-            tiles = _try_map(r, p.look)
-            free = lambda rows: [(x, y) for y in rows for x in range(12) if not tiles[y][x].solid and tiles[y][x].kind != "water"]
-            low = free((8, 9))
+            w, d = (16, 14) if part else (14, 12)
+            tiles = _try_map(r, p.look, w, d)
+            free = lambda rows: [(x, y) for y in rows for x in range(w) if not tiles[y][x].solid and tiles[y][x].kind != "water"]
+            low = free((d - 2, d - 1))
+            if not low:
+                continue
             start = r.choice(low)
             mine = sorted(low, key=lambda q: abs(q[0] - start[0]) + abs(q[1] - start[1]))[:len(party)]
-            high = free((0, 1, 2, 3))
+            high = free(range(1, d // 2 - 1))
             if len(high) < len(who) or len(mine) < len(party):
                 continue
             spots = sorted(r.sample(high, len(who)), key=lambda q: -q[1])      # fighters stand nearest to you

@@ -6,6 +6,7 @@ from . import classes as wheel
 from .beasts import BEASTS, NAMES, SIZES, art_of
 from .gear import ITEMS, USES, WEAPONS
 from .rules import Unit
+from .terrain import HOMES
 from .skills import BASICS, BY_ID, JOBS, KNOWN, STARTERS
 
 EVERY = {**JOBS, **BEASTS}
@@ -150,7 +151,7 @@ class Person:
         s, j = self.stats(), EVERY[self.job]
         return Unit(self.id, self.name, self.job, "squad", self.art, pos, s["hp"], s["atk"], s["move"], s["speed"],
                     self.skills(), facing, weapon=self.weapon, portrait=self.art, climb=s["climb"], mag=s["mag"], dfn=s["dfn"], res=s["res"],
-                    trait=j.trait, sure_footed=j.trait in ("sure", "fly"), size=SIZES.get(self.job, 1.0), ward=round(s["hp"] * .25) if j.trait == "ready" else 0, level=self.level)
+                    trait=j.trait, sure_footed=j.trait in ("sure", "fly"), size=SIZES.get(self.job, 1.0), home=HOMES.get(self.job, ""), ward=round(s["hp"] * .25) if j.trait == "ready" else 0, level=self.level)
 
 
 def first_party():

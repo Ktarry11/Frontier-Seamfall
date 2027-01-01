@@ -153,4 +153,4 @@ Laid out the way tactics games have settled on, in Frontier's blue and gold fram
 - Whether the revised class names are final (Thornwarden and Warsaint are the shakiest)
 - The new character: his face is picked. Still to settle: name and class (proposal: a local, and a Wanderer)
 - How Tarek and Freja differ from the ones in Frontier
-- Four-direction sprites for the first six characters. Until they're in, everyone faces front and an arrow shows which way they're looking
+- Hugo, Wyatt and Oliver only face front, which is fine, because they die

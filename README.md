@@ -33,6 +33,7 @@ You need Python 3.10 or newer. On Windows, double-click `play.bat`. Anywhere els
 - The font is Lora, under the Open Font License (`assets/fonts/Lora-OFL.txt`).
 - `python -m pytest` runs the tests (install pytest first). `python tools/sim.py` plays 200 fights and counts who wins.
 - `python tools/screenshots.py` plays a fight through the real screen and saves pictures in `shots/`.
+- `tools/slice_sheet.py` cuts up a four-way sprite sheet.
 - Sprites: `assets/sprites/<who>/<down, left, right or up>.png`. An outfit goes in `assets/sprites/<who>/<job>/`. Anything missing falls back to `down.png`.
 
 The story and class plans are in `docs/design.md`, with spoilers.

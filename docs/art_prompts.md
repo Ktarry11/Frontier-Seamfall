@@ -10,7 +10,7 @@
 
 Cut sheets up with `tools/slice_sheet.py` (see the README). Hero outfits go in `assets/sprites/<who>/tier2` and `tier3`.
 
-**Waiting for Kyle:** outfits for six local heroes, straight below. Their portraits are done.
+**Nothing's waiting.** The six local heroes straight below are made and in the game (1 Jan 2027).
 
 ## Local heroes: Edric and Jory (attach style.png first, then edric_and_jory.png)
 ```

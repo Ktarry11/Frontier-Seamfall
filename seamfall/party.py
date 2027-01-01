@@ -221,6 +221,9 @@ HEROES = {
     "isla": Hero("Isla", "Ranger", {"atk": 1, "climb": 1}, True), "fiona": Hero("Fiona", "Oathbearer", {"dfn": 3}, True),
     "henrik": Hero("Henrik", "Hourwright", {"res": 5}), "graham": Hero("Graham", "Necromancer", {"hp": 2}),
     "gunnar": Hero("Gunnar", "Oathbearer", {"hp": 4}), "saoirse": Hero("Saoirse", "Skylancer", {"atk": 1}, True),
+    # born in this world, like Joss
+    "edric": Hero("Edric", "Knight", {"atk": 2}), "jory": Hero("Jory", "Ranger", {"move": 1}), "bastian": Hero("Bastian", "Oathbearer", {"hp": 5}),
+    "lucan": Hero("Lucan", "Assassin", {"speed": 1}), "hester": Hero("Hester", "Tidecaller", {"res": 3}, True), "maren": Hero("Maren", "Mage", {"mag": 2}, True),
 }
 CORE = ("tarek", "freja", "joss", "hugo", "wyatt", "oliver")      # these always come along
 

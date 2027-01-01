@@ -23,7 +23,7 @@ PROPS = {"pine": (72, 132), "aspen": (78, 124), "boulder": (72, 62), "stump": (5
          "tree": (104, 122), "rock": (70, 66), "crate": (70, 66), "ore": (78, 74), "barrels": (66, 66), "fire": (70, 76), "inn": (176, 170),
          "cottage": (160, 150), "hut": (136, 130), "barn": (170, 170), "mill": (176, 180), "store": (160, 170),
          "towerdown": (150, 100), "walter": (146, 173), "papermill": (165, 183), "tent": (165, 142), "lodge": (168, 159), "bridge": (165, 154), "bridgecut": (150, 174), "bus": (168, 144),
-         "phonebox": (62, 97), "chapel": (165, 156), "skull": (128, 121), "stones": (150, 125), "crane": (150, 147)}
+         "phonebox": (62, 97), "chapel": (165, 156), "skull": (128, 121), "stones": (150, 125), "crane": (150, 147), "ship": (172, 178), "airship": (190, 178), "statue": (86, 150)}
 SKY, BASE = 96, 2                               # room above the map for heads, and how thick the ground is
 
 

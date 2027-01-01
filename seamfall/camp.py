@@ -530,7 +530,7 @@ class Camp(Scene):
         for side, x, wide, who, most, words in ((0, r.x + 24, 372, st.party, MAX_SIDE, "Squad"), (1, r.x + 424, r.w - 448, st.rest, MOST_RESERVE, "Waiting at camp")):
             w = self.text(words, x + 6, r.y + 18, 21, GOLD, True)
             self.text(f"{len(who)} of {most}", x + w + 22, r.y + 24, 15, DIM)
-            cols = 1 + side
+            cols = 1 + 2 * side
             cw = (wide - 10 * (cols - 1)) // cols
             for i in range(most):
                 b = pygame.Rect(x + i % cols * (cw + 10), r.y + 56 + i // cols * 76, cw, 70)
@@ -543,13 +543,19 @@ class Camp(Scene):
                 pygame.draw.rect(self.s, (30, 46, 90), box)
                 self.s.blit(art.face(p.unit((0, 0)), box.size), box)
                 pygame.draw.rect(self.s, GOLD, box, 1)
-                self.text(p.name, box.right + 12, b.y + 8, 18, PALE, True)
-                self.text(f"{p.job}   Level {p.level}", box.right + 12, b.y + 36, 14, GOLD)
+                if side:                # three to a row, so everything's a bit smaller
+                    self.text(p.name, box.right + 8, b.y + 9, 15 if len(p.name) < 9 else 12, PALE, True)
+                    self.text(p.job, box.right + 8, b.y + 31, 12 if len(p.job) < 13 else 10, GOLD)
+                    self.text(f"Level {p.level}", box.right + 8, b.y + 48, 12, GOLD)
+                else:
+                    self.text(p.name, box.right + 12, b.y + 8, 18, PALE, True)
+                    self.text(f"{p.job}   Level {p.level}", box.right + 12, b.y + 36, 14, GOLD)
+                wide = 62 if side else 84
                 if p.id not in CORE:
                     ok = len(st.party) < MAX_SIDE if side else len(st.rest) < MOST_RESERVE
-                    self.button(pygame.Rect(b.right - 92, b.y + 7, 84, 27), lambda p=p: self.swap(p), ok, False, 13, "Bring" if side else "Leave")
+                    self.button(pygame.Rect(b.right - wide - 8, b.y + 7, wide, 27), lambda p=p: self.swap(p), ok, False, 12, "Bring" if side else "Leave")
                     if p.hired:
-                        self.button(pygame.Rect(b.right - 92, b.y + 37, 84, 27), lambda p=p: self.dismiss(p), True, False, 13, "Dismiss")
+                        self.button(pygame.Rect(b.right - wide - 8, b.y + 37, wide, 27), lambda p=p: self.dismiss(p), True, False, 12, "Dismiss")
         self.text("Everybody waiting at camp gets 25 XP after each fight you win.", r.x + 30, r.bottom - 34, 14, DIM)
 
     # ---- the gear page

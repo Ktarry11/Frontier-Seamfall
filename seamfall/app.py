@@ -8,7 +8,7 @@ from .camp import Camp
 from .hud import H, W
 from .lowbridge import PLACES, Story
 from .menus import Controls, Endings, Settings, Title, Wheel
-from .party import FOR_WINNING, HEROES, first_party, new_party
+from .party import FOR_WINNING, first_party, new_party
 from .screen import Screen
 from .world import Evolving, Card, Choose, Hire, Log, NameIt, Shop, Talk, Town, WorldMap
 
@@ -78,37 +78,35 @@ class App:
             self.say(still, c.THEN[key] + c.LAST, lambda: setattr(self, "scene", Card(self, "End of Chapter 1", "There's more to come.", lambda: self.map(news, found))))
         self.say(still, c.WALTER, lambda: setattr(self, "scene", Choose(self, still, "What do you tell people?", c.CHOICES, chose)))
 
-    def next_chapter(self, news, found):
-        """Chapter 2 starts at Walter's house, and not everybody's coming."""
-        c, st = lowbridge.chapter2, self.story
-
+    def next_chapter(self, c, news, found):
+        """Each chapter starts where the last one ended, and not everybody's coming."""
         def go():
-            st.talked.add("chapter 2")
-            more = st.leave("sophia") + st.comes("saoirse")
+            more = c.begin(self.story)
             self.keep()
             self.map(news, [*found, *more])
-        self.scene = Card(self, "Chapter 2", "Black Ink", lambda: self.say(self.view("house"), c.START, go))
+        self.scene = Card(self, *c.TITLE, lambda: self.say(self.view(c.FROM), c.START, go))
 
     def decide(self, place, news, found):
         """A choice that doesn't end the chapter, but somebody will remember it."""
         title, rows, then = lowbridge.chapter2.ASKS[place]
+        c = next(c for c in lowbridge.CHAPTERS if place in c.WORDS)
         still = self.view(place)
 
         def chose(key):
-            more = lowbridge.chapter2.outcome(self.story, key)
+            more = c.outcome(self.story, key)
             self.keep()
             self.say(still, then[key], lambda: self.map(news, [*found, *more]))
         self.scene = Choose(self, still, title, rows, chose)
 
-    def the_bridge(self, news, found):
-        """What to do about Pasang."""
-        c, st, still = lowbridge.chapter2, self.story, self.view("bridge")
+    def last_choice(self, c, news, found):
+        """How a chapter ends."""
+        st, still = self.story, self.view(c.LAST_FIGHT)
 
         def chose(key):
             more = c.decide(st, key)
             endings.mark(key)
             self.keep()
-            self.say(still, c.THEN[key] + c.ALONG[c.middle(st)] + c.LAST[key], lambda: setattr(self, "scene", Card(self, "End of Chapter 2", "There's more to come.", lambda: self.map(news, [*found, *more]))))
+            self.say(still, c.after(st, key), lambda: setattr(self, "scene", Card(self, f"End of {c.TITLE[0]}", getattr(c, "TO_COME", "There's more to come."), lambda: self.map(news, [*found, *more]))))
         self.say(still, c.goodbye(st), lambda: setattr(self, "scene", Choose(self, still, "What do you do?", c.choices(st), chose)))
 
     def name_them(self, some, then):
@@ -134,8 +132,9 @@ class App:
             save.store(self.story)
 
     def map(self, news=(), found=()):
-        if lowbridge.chapter2.due(self.story):
-            return self.next_chapter(news, found)
+        for c in lowbridge.CHAPTERS:
+            if c.due(self.story):
+                return self.next_chapter(c, news, found)
         self.scene = WorldMap(self, news)
         self.scene.found = list(found)
 
@@ -267,13 +266,15 @@ class App:
         if first and place == "pines":
             return self.say(self.fire(lowbridge.CAMPFIRE), lowbridge.CAMPFIRE, lambda: self.map(news, found))
         stay = lowbridge.chapter1.STAY.get(place) if first else None
-        if stay and st.room:
-            found.append(st.join(HEROES[stay].person(round(sum(p.level for p in st.party) / len(st.party)))))
+        more = (st.comes(stay) if stay else []) + (lowbridge.AFTER[place](st) if first and place in lowbridge.AFTER else [])
+        if more:
+            found += more
             self.keep()
         if first and place == "house":
             return self.ending(news, found)
-        if "bridge" in st.done and not any(f"chose {k}" in st.talked for k in lowbridge.chapter2.THEN):
-            return self.the_bridge(news, found)
+        for c in lowbridge.CHAPTERS:
+            if c.LAST_FIGHT in st.done and not any(f"chose {k}" in st.talked for k in c.THEN):
+                return self.last_choice(c, news, found)
         if first and place in lowbridge.chapter2.ASKS:
             return self.decide(place, news, found)
         if first and place == "steps":

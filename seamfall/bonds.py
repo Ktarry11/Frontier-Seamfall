@@ -14,6 +14,26 @@ def level(points):
 
 # pair -> what they say at each level. Not every pair has something for each.
 TALKS = {
+    pair("salvador", "tarek"): (
+        (("salvador", "You check the ropes every night. I've seen you."), ("tarek", "Somebody should."), ("salvador", "I check them after you. And then Inigo checks them after me. He's twenty-six, and he's been doing it since he was eighteen."), ("tarek", "Has anything ever been wrong with them?"), ("salvador", "Never. That's how you know that we're doing it right.")),
+        (("tarek", "You lost twenty-one of them."), ("salvador", "Who told you that?"), ("tarek", "Nobody. You had forty. You lay the table for forty, and then you put some of it back."), ("salvador", "I have a letter for each of their mothers. I've written them all. I rewrite them when I think of something better."), ("tarek", "I'd like to hear about them. If you ever want to."), ("salvador", "Sit down. This could take all night.")),
+    ),
+    pair("joss", "maren"): (
+        (("joss", "Is Lowbridge on your map?"), ("maren", "It is. It's all in pencil, which is good. I only use ink when a place is gone."), ("joss", "Could you put the bakery on it? And Nell's?"), ("maren", "I've got both. What's the field at the back?"), ("joss", "That's where I learned to swim. It floods."), ("maren", "'Field. Floods. Joss swam here.' There. If it goes, somebody will know.")),
+        (("maren", "You never ask me how long we've got."), ("joss", "Do you know?"), ("maren", "I've got a number. I've done it six different ways, and I keep getting the same one."), ("joss", "Then don't tell me. Not tonight. Is it enough time for breakfast?"), ("maren", "Yes. It's enough for that."), ("joss", "Then I'll make pancakes.")),
+    ),
+    pair("freja", "jory"): (
+        (("jory", "You delivered babies. Before."), ("freja", "Four hundred and twelve."), ("jory", "Inês had Bea in our kitchen, in a snowstorm. There was only me. I've skinned a lot of rabbits, and I fainted."), ("freja", "Everybody faints. What matters is which way they fall."), ("jory", "I fell on the cat."), ("freja", "Was the cat all right?"), ("jory", "She's never forgiven me.")),
+    ),
+    pair("bastian", "tarek"): (
+        (("bastian", "You hold your shield too low."), ("tarek", "I've got short friends."), ("bastian", "Hm. That's a better reason than any they gave me."), ("tarek", "What was your daughter's name?"), ("bastian", "Elin. She lives with my sister. She doesn't talk much, and she won't go through a door first."), ("tarek", "We'll write to her tomorrow. I'll help you."), ("bastian", "What would I say?"), ("tarek", "That you're eating.")),
+    ),
+    pair("freja", "lucan"): (
+        (("lucan", "Why do you always give me the biggest piece?"), ("freja", "You eat as if somebody's going to take it off you."), ("lucan", "Somebody usually did."), ("freja", "Then have mine as well."), ("lucan", "He used to do that. He'd cut the bread and give me his. Was that a lie, do you think?"), ("freja", "No. I think that he meant it. That's what makes it so hard."), ("lucan", "I'd rather he'd been horrible.")),
+    ),
+    pair("freja", "hester"): (
+        (("hester", "I buried him on Tuesday. Properly, up on the hill. He still looked thirty-nine."), ("freja", "How are you?"), ("hester", "I'm forty-seven. I'd got so used to being older than him. I told him all the news. It took me two hours, and then I didn't know what to do with my hands."), ("freja", "Mine do that. I knit. I'm terrible at it."), ("hester", "Show me. Oh, love. What is that meant to be?"), ("freja", "A sock."), ("hester", "Give it here.")),
+    ),
     pair("hugo", "wyatt"): (
         (("wyatt", "You snore."), ("hugo", "I don't snore. I breathe with confidence."), ("wyatt", "There was a bear last night. It heard you and it left."), ("hugo", "Then you're welcome!"), ("wyatt", "I've actually got used to it. I couldn't sleep at the inn. Too quiet."), ("hugo", "I'll stand outside your door next time.")),
         (("hugo", "If you could have one thing from home, what would it be?"), ("wyatt", "Coffee. Bad coffee, from a petrol station, at five in the morning, on the way to a wall."), ("hugo", "I'd have my sister laughing at me."), ("wyatt", "I laugh at you."), ("hugo", "You do. It helps.")),

@@ -1,6 +1,6 @@
 # Frontier: Seamfall
 
-A small tactics game set in a sister world to Frontier. You can play Chapters 1 and 2: a story that branches, two maps, 13 quests, 6 bosses, hidden places to find, and random fights for as long as you like.
+A small tactics game set in a sister world to Frontier. You can play Chapters 1 to 3: a story that branches, three maps, 21 quests, 6 bosses, a ship, hidden places to find, and random fights for as long as you like.
 
 ## Play
 You need Python 3.10 or newer. On Windows, double-click `play.bat`. Anywhere else:
@@ -90,12 +90,12 @@ People who end turns side by side, or help each other, get closer. Friends deal 
 The pixel art and the lighting can each be turned off in Settings. Turning off the lighting helps on a slow computer.
 
 ## For whoever's building it
-- `seamfall/chapter1.py` has the rest of Chapter 1, `chapter2.py` has Chapter 2 with its main road in `highroad.py` and its side places in `highside.py`, `endings.py` the list of endings, `bosses.py` the bosses, `side.py` the quests, guests and hidden places, `bonds.py` the camp talks, `life.py` what people do at camp and in town, and `stage.py` the scenes (the `CUES` at the top say who does what, and when).
+- `seamfall/chapter1.py` has the rest of Chapter 1, `chapter2.py` has Chapter 2 with its main road in `highroad.py` and its side places in `highside.py`, `chapter3.py` has Chapter 3 and `seaside.py` its towns and side places, `endings.py` the list of endings, `bosses.py` the bosses, `side.py` the quests, guests and hidden places, `bonds.py` the camp talks, `life.py` what people do at camp and in town, and `stage.py` the scenes (the `CUES` at the top say who does what, and when).
 - `seamfall/terrain.py` says what each kind of ground does and who's at home on it.
 - `seamfall/beasts.py` has the monsters. `FOES` and `group` in `lowbridge.py` have the everyday enemies and who turns up together.
 - `seamfall/gear.py` has the items, and `effects.py` has the attack animations.
 - `seamfall/skills.py` has the classes and skills, `party.py` levels and who knows what, `camp.py` the ring, and `save.py` the save.
-- `seamfall/lowbridge.py` has the places, the story fights, what people say and the random maps. `world.py` draws the world map and the town, and `diorama.py` builds the pictures behind them. `light.py` is the glow and soft edges. `tools/paint_map.py` paints the world map.
+- `seamfall/lowbridge.py` has the places, the story fights, what people say and the random maps. `world.py` draws the world map and the town, and `diorama.py` builds the pictures behind them. `light.py` is the glow and soft edges. `tools/paint_map.py` paints the first two maps, and `tools/paint_sea.py` the third one with its ground.
 - `seamfall/rules.py` has the rules, `ai.py` the enemies, `scenario.py` the map and people, `screen.py` the map, and `hud.py` the frames and menus.
 - The font is Lora, under the Open Font License (`assets/fonts/Lora-OFL.txt`).
 - `python -m pytest` runs the tests (install pytest first). `python tools/sim.py` plays each fight 200 times and counts who wins. `python tools/journey.py` plays the whole story in order, levelling up on the way.

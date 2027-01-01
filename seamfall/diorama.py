@@ -119,13 +119,19 @@ def town(size, part):
 
 
 # the two towns you can only ever find one of: Pressgate, all sheds and stores, and New Halifax, mostly tents
-HIGH = {"halfway": {}, "press": {"I": "S", "h": "M"}, "newhalifax": {"I": "T", "H": "T", "h": "T", "c": "w"}}
+SNOWED = {"g": "n", "t": "P", "~": "i", "s": "i"}
+GROUNDS = {"saltstair": {"g": "v", "t": "b", "P": "b", "~": "z", "s": "z"}, "coral": {"g": "z", "t": "X", "P": "X", "~": "z", "s": "z", "d": "v"}, "wrecks": {"g": "v", "t": "l", "P": "l", "~": "z", "s": "z", "d": "k"},
+           "whitecity": {"g": "W", "t": "A", "P": "A", "d": "="}, "greenship": {"d": "k", "P": "t", "~": "z", "s": "z", "g": "w"}}
+HIGH = {"saltstair": {"h": "Y", "S": "S", "c": "y"}, "coral": {"I": "h", "H": "h", "o": "x"}, "wrecks": {"I": "S", "H": "Y", "h": "T"}, "whitecity": {"h": "$", "c": "w", "o": "$"},
+        "greenship": {"I": "Y", "H": "T", "h": "w", "S": "w", "c": "w"},
+        "halfway": {}, "press": {"I": "S", "h": "M"}, "newhalifax": {"I": "T", "H": "T", "h": "T", "c": "w"}}
 
 
 def halfway(size, who, place="halfway"):
     """The same kind of town, a long way further up, in the snow."""
     from .scenario import LOOKS_LIKE
-    ground = [row.replace("g", "n").replace("t", "P").replace("~", "i").replace("s", "i") for row in ("tggggtgggggtgg", "gHggggIgggggPt", "gggggggggggggg", "ggggggdddggggg", "ghggdddgggHggg", "ggggdddddddddd", "ddddddddgggggg", "ggogdddgggcggt", "tggggddggggggg", "~~~~~ss~~~~~~~", "~~~~~ss~~~~~~~")]
+    over = GROUNDS.get(place, SNOWED)
+    ground = ["".join(over.get(k, k) for k in row) for row in ("tggggtgggggtgg", "gHggggIgggggPt", "gggggggggggggg", "ggggggdddggggg", "ghggdddgggHggg", "ggggdddddddddd", "ddddddddgggggg", "ggogdddgggcggt", "tggggddggggggg", "~~~~~ss~~~~~~~", "~~~~~ss~~~~~~~")]
     ground = ["".join(HIGH[place].get(k, k) for k in row) for row in ground]
     here = people(("joss", (6, 5), "right"), ("tarek", (5, 6), "right"), ("freja", (6, 7), "up"))
     for w, at in zip(who, ((7, 3), (8, 5), (9, 6), (8, 7), (4, 4), (10, 5))):
@@ -203,13 +209,21 @@ def view(size, place):
         for x, y in ((5, 5), (6, 5), (7, 5), (7, 4), (5, 4)):
             if tiles[y][x].solid:
                 tiles[y][x].kind = tiles[y][x].under
+    if place == "record":               # nothing between you and him, and a lamp on the table
+        for y in range(2, 9):
+            for x in range(5, 12):
+                tiles[y][x].h, tiles[y][x].kind = tiles[6][6].h, "marble"
+        tiles[4][6].under, tiles[4][6].kind, tiles[2][11].under, tiles[2][11].kind = "marble", "statue", "marble", "statue"
+        tiles[3][10].under, tiles[3][10].kind = "marble", "fire"
     who = [p.unit(at, way) for p, at, way in zip(new_party(), spots, ("right", "up", "left"))]
     for w, at in zip(FOLK.get(place, ()), spots[3:]):
         u = unit(w, w.capitalize(), LOOKS_LIKE[w][1], "squad", at, 50, "down")
         u.art = LOOKS_LIKE[w][0]
         who.append(u)
-    extra = {"house": "walter", "paper": "papermaker", "steps": "tom"}.get(place)
+    extra = {"record": "redactor", "house": "walter", "paper": "papermaker", "steps": "tom"}.get(place)
     at = next((p for p in ((7, 5), (8, 5), (5, 5), (6, 5), (8, 7)) if not tiles[p[1]][p[0]].solid and tiles[p[1]][p[0]].kind != "water"), None)
+    if place == "record":
+        at = (9, 4)
     if extra and at:
         who.append(unit(extra, extra.capitalize(), "", "squad", at, 50, "down"))
         who[-1].art = extra

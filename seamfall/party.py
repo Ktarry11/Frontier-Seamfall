@@ -13,7 +13,7 @@ from .skills import BASICS, JOBS, KNOWN, PASSIVES, STARTERS
 
 EVERY = {**JOBS, **BEASTS}
 BASIC = JOBS["Knight"].skills[0][1]
-MOST_RESERVE = 12               # how many can wait at camp
+MOST_RESERVE = 18               # how many can wait at camp
 NEXT = 100                      # experience for a level, for people and classes both
 TOP = 99                        # the highest level a person can reach
 CLASS_TOP = 20                  # and the highest in one class, where you learn its last skill
@@ -224,6 +224,7 @@ HEROES = {
     # born in this world, like Joss
     "edric": Hero("Edric", "Knight", {"atk": 2}), "jory": Hero("Jory", "Ranger", {"move": 1}), "bastian": Hero("Bastian", "Oathbearer", {"hp": 5}),
     "lucan": Hero("Lucan", "Assassin", {"speed": 1}), "hester": Hero("Hester", "Tidecaller", {"res": 3}, True), "maren": Hero("Maren", "Mage", {"mag": 2}, True),
+    "salvador": Hero("Salvador", "Wanderer", {"atk": 1, "hp": 3}),
 }
 CORE = ("tarek", "freja", "joss", "hugo", "wyatt", "oliver")      # these always come along
 

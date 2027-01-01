@@ -4,7 +4,7 @@ import random
 import pytest
 
 from seamfall import lowbridge, paths, save, settings
-from seamfall.lowbridge import EXPLORE, GOODS, PLACES, QUESTS, REGIONS, ROADS, Story, chapter2
+from seamfall.lowbridge import EXITS, EXPLORE, GOODS, PLACES, QUESTS, REGIONS, ROADS, Story, chapter2
 from seamfall.party import new_party
 from test_chapter2 import DONE, play, squad
 from test_menus import app, press  # noqa: F401
@@ -47,7 +47,7 @@ def test_walking_from_one_map_to_the_other(app):
     app.map()
     sc = app.scene
     sc.draw()
-    assert sc.region == "high" and "To Lowbridge Hills" in [w for w in (REGIONS["high"][3],)]
+    assert sc.region == "high" and EXITS["high", "low"]
     sc.go("pass")
     for _ in range(600):
         sc.update(.05)
@@ -201,7 +201,7 @@ def test_somebody_you_beat_comes_along_to_the_letter_house(app, walter, who):
 
 def test_joss_asks_about_earth_round_the_fire():
     for place, lines in chapter2.FIRES.items():
-        assert place in PLACES and {w for w, *_ in lines} <= {"joss", "tarek", "freja", "pasang"}
+        assert place in PLACES and {w for w, *_ in lines} <= {"joss", "tarek", "freja", "pasang", "salvador", "jory"}
 
 
 def test_enemies_keep_up_but_a_few_levels_below():

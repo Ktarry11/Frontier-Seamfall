@@ -215,6 +215,11 @@ CAMPFIRE = [
     ("wyatt", "Oliver, what do you write in that thing every night? Is it about the soup?"),
     ("oliver", "It's for my dad. He went blind when I was fifteen, so I used to describe things for him. I've never really stopped."),
     ("oliver", "I've got eight years of it now. Tonight he gets the pines, and the rain, and you two arguing about an onion."),
+    ("wyatt", "Why'd you start it? You could've just remembered it all."),
+    ("oliver", "I didn't think that this was real, at the beginning. I thought I was ill, and I'd made you all up. I took a man's bread off him, on the second day. He was old, and I just took it. It didn't seem to matter."),
+    ("hugo", "You? You say sorry to trees."),
+    ("oliver", "His granddaughter was behind the door. She didn't cry, or shout at me. She only looked. And I thought, I couldn't have made that up."),
+    ("oliver", "So I went back, and I asked them their names, and I wrote them down. I write down everybody's. Then I can't forget that they're people."),
     ("hugo", "Am I in it?"),
     ("oliver", "You're on page one. I said you were very tall and you shout."),
     ("hugo", "Good. That's correct."),
@@ -332,6 +337,13 @@ TOWN = {
             ("freja", "I could have a look at them for you."),
             ("abel", "That's kind. They're fine, though. They're perfect. I can see everything."),
         ], [("abel", "I can see every leaf on those trees.")]),
+        "maud": ([
+            ("maud", "You're going north? Would you look out for somebody? He's called Edwin. He's tall, and he's got a red hat. I knitted it, so it's a bit big."),
+            ("joss", "When did he go?"),
+            ("maud", "In October, to sell the wool. It's three weeks there and back. He's always been slow. He stops and talks to everybody."),
+            ("tarek", "We'll look."),
+            ("maud", "He'll be so embarrassed that I asked you."),
+        ], [("maud", "It's a very bright red. You'd see it from a long way off.")]),
     },
 }
 FRIDAY = [
@@ -389,10 +401,14 @@ ROADS = {                       # where the road bends on the way
     ("hill", "road"): ((262, 204),),
 }
 
-# each map: (name, picture, where the road leaves it, what it says there)
-REGIONS = {"low": ("Lowbridge Hills", "lowbridge", (652, 96), "To the High Country"), "high": ("The High Country", "highcountry", (640, 676), "To Lowbridge Hills")}
-TOWNS = ("town", "halfway", "press", "newhalifax")         # with a shop, and people to hire
+# each map: (name, picture)
+REGIONS = {"low": ("Lowbridge Hills", "lowbridge"), "high": ("The High Country", "highcountry"), "sea": ("The Petrified Sea", "stonesea")}
+# from one map to the next: where the road leaves it, and which way that is
+EXITS = {("low", "high"): ((652, 96), (0, -1)), ("high", "low"): ((640, 676), (0, 1)), ("high", "sea"): ((1206, 96), (1, 0)), ("sea", "high"): ((66, 130), (-1, 0))}
+AFLOAT = set()                      # places you sail between
+TOWNS = ("town", "halfway", "press", "newhalifax", "saltstair", "coral", "wrecks", "whitecity")         # with a shop, and people to hire
 GOODS = {}                          # town -> things nobody else sells
+AFTER = {}                          # place -> what changes the first time you win there
 CHANGES = {}                        # fight -> what earlier choices do to it
 
 
@@ -402,7 +418,7 @@ def road(a, b):
     first, last = (b, a) if back else (a, b)
     pts = [PLACES[first].pos, *ROADS[first, last], PLACES[last].pos]
     if PLACES[a].region != PLACES[b].region:            # off one map and onto the other. The gap is where the map changes
-        go, come = REGIONS[PLACES[a].region][2], REGIONS[PLACES[b].region][2]
+        go, come = (EXITS[r][0] for r in ((PLACES[a].region, PLACES[b].region), (PLACES[b].region, PLACES[a].region)))
         line = lambda p, q: [(p[0] + (q[0] - p[0]) * i / 20, p[1] + (q[1] - p[1]) * i / 20) for i in range(1, 21)]
         return [*line(PLACES[a].pos, go), None, *line(come, PLACES[b].pos)]
     pts, out = [pts[0], *pts, pts[-1]], []
@@ -434,13 +450,22 @@ LOOKS = {               # ground, height, chance of each solid thing, patches of
     "spring": ("n", 3, {"b": .05, "P": .05}, ("!", "!", "!", "w", "w", "m", "m"), "d"),
     "garden": ("g", 3, {"t": .05, "A": .05, "X": .02}, ("w", "w", "w", "p", ",", ",", "m"), "d"),
     "road": ("g", 3, {"R": .015, "b": .03, "P": .04, "t": .02}, ("=", "=", ",", "p", "m", "x"), "="),
+    "sea": ("z", 4, {"b": .04, "X": .015, "c": .008}, ("x", "v", "v", "~"), "z"),
+    "shore": ("v", 3, {"b": .04, "c": .02, "o": .012}, ("z", "z", "d", "="), "d"),
+    "whale": ("z", 4, {"b": .06, "X": .03}, ("v", "v", "p", "x", "x", "!"), "v"),
+    "coral": ("z", 6, {"X": .06, "b": .04}, ("x", "x", "x", "w", "~"), "v"),
+    "thaw": ("z", 3, {"b": .03, "c": .015}, ("~",) * 9, "z"),
+    "city": ("W", 3, {"$": .02, "R": .02, "A": .02}, ("=", "=", "w", "w", ","), "="),
+    "library": ("W", 2, {"c": .035, "o": .01, "$": .015}, ("=", "=", "x"), "="),
+    "tombs": ("=", 4, {"$": .02, "b": .03, "R": .025}, ("W", "W", "p", "x"), "W"),
 }
 
 # one big thing to fight around: always the same one in some places, and now and then something from Earth, or older
 LANDMARK = {"house": ("walter",), "steps": ("lodge",), "paper": ("papermill",), "tents": ("tent",), "bridge": ("bridge",), "chapel": ("chapel",), "sheds": ("papermill", "barn"), "night": ("tent",),
             "letters": ("store",), "street": ("bus", "phonebox"), "gate": ("lodge",), "school": ("cottage",), "busstop": ("bus",), "sled": ("crate",)}
 FOUND = {"hills": ("phonebox", "skull", "stones"), "road": ("bus", "phonebox"), "river": ("bus", "stones"), "orchard": ("phonebox",), "pines": ("stones", "skull", "bus"), "snow": ("skull", "towerdown", "bus"),
-         "marsh": ("stones", "skull"), "cave": ("skull",), "graves": ("stones",), "quarry": ("skull", "towerdown")}
+         "marsh": ("stones", "skull"), "cave": ("skull",), "graves": ("stones",), "quarry": ("skull", "towerdown"),
+         "sea": ("ship", "skull", "bus", "phonebox"), "shore": ("ship", "crane"), "coral": ("ship", "skull"), "city": ("statue", "chapel"), "tombs": ("stones", "statue"), "thaw": ("ship",)}
 
 
 def put_landmark(tiles, place, look, seed, taken):
@@ -459,8 +484,29 @@ def put_landmark(tiles, place, look, seed, taken):
             tiles[y][x].under, tiles[y][x].kind = tiles[y][x].kind, kind
 
 
+def _decks(r, w, d):
+    """Two ships side by side, with boards across the gap. Fall in and there's one place to climb out."""
+    gap, out = d // 2 - 1, []
+    ways = (r.randrange(2, 5), r.randrange(w - 6, w - 3))
+    for y in range(d):
+        row = []
+        for x in range(w):
+            h, kind = 2, "planks"
+            if y == gap:
+                h, kind = (2, "planks") if any(x in (a, a + 1) for a in ways) else (1 if x in (w // 2, w // 2 - 1) else 0, "seastone")
+            elif x >= w - 3 and y < gap or x < 3 and y > gap:
+                h = 4 if x in (0, w - 1) else 3 if x in (1, w - 2) else 2          # up to where the captain stands
+            elif y not in (gap - 1, gap + 1) and r.random() < .07:
+                kind = r.choice(("barrels", "crate", "crate", "logs"))
+            row.append(Tile(h, kind, "planks"))
+        out.append(row)
+    return out
+
+
 def _try_map(r, look, w, d):
     """Hills, a flat-topped rise with steps up to it, a path through the middle, and patches of other ground."""
+    if look == "deck":
+        return _decks(r, w, d)
     ground, top, things, patches, way = LOOKS[look]
     bumps = [(r.uniform(0, w - 1), r.uniform(0, d * .6), r.uniform(.4, 1), r.uniform(2.5, 5)) for _ in range(4)]
     px, py, pw, pd = r.randrange(0, w - 5), r.randrange(0, d // 2), r.randrange(4, 7), r.randrange(3, 5)
@@ -692,7 +738,7 @@ class Story:
             return self.part == 1 and f"found {place}" in self.talked
         return {**dict.fromkeys(PLACES, False), "town": "ford" in self.done, "orchard": "nell0" in self.talked, "pines": "joss0" in self.talked,
                 "quarry": "pines" in self.done, "hill": "pines" in self.done, "road": self.part == 1,
-                **chapter2.opens(self),
+                **chapter2.opens(self), **chapter3.opens(self),
                 "pass": self.part == 1 and "road" in self.done, "mast": "pass" in self.done, "house": "mast" in self.done}[place]
 
     def route(self, to):
@@ -808,7 +854,7 @@ class Story:
     def goal(self):
         if self.part:
             for place, words in (("road", "Find out what happened on the Copper Hill"), ("pass", "Follow the signal north, over the Snow Gate"), ("mast", "Find the next mast"),
-                                 ("house", "Go to the house at the end of the signal"), *chapter2.goals(self)):
+                                 ("house", "Go to the house at the end of the signal"), *chapter2.goals(self), *chapter3.goals(self)):
                 if place not in self.done:
                     return words
             return "That's the story so far. There are still quests and hidden places."
@@ -868,7 +914,7 @@ class Story:
         """Somebody joins, or comes back as good as the rest of you."""
         level = round(sum(p.level for p in self.party) / len(self.party))
         p = next((p for p in self.away if p.id == id), None)
-        if not self.room or any(o.id == id for o in self.party + self.rest):
+        if any(o.id == id for o in self.party + self.rest):        # there's always room for somebody with a story
             return []
         if p:
             self.away.remove(p)
@@ -914,7 +960,7 @@ class Story:
 
     def stock(self, place="town"):
         """What's in the shop. Some towns have things that nobody else sells."""
-        return [ITEMS[i] for i in GOODS.get(place, ())] + [i for i in ITEMS.values() if i.sold and i.part <= self.part + ("halfway" in self.done)]
+        return [ITEMS[i] for i in GOODS.get(place, ())] + [i for i in ITEMS.values() if i.sold and i.part <= self.part + ("halfway" in self.done) + ("whitecity" in self.done)]
 
     def spoils(self, place, b, first):
         """Gold for the fight, and anything worth keeping. Gives back what to say about it."""
@@ -954,4 +1000,5 @@ class Story:
         self.trouble.clear()
 
 
-from . import side, chapter1, highroad, highside, chapter2  # noqa: E402, F401      they add the quests, the side places and the rest of the chapter
+from . import side, chapter1, highroad, highside, chapter2, chapter3, seaside  # noqa: E402, F401      they add the quests, the side places and the rest of the chapter
+CHAPTERS = (chapter2, chapter3)

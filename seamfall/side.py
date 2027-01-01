@@ -2,7 +2,7 @@
 from dataclasses import dataclass
 
 from . import lowbridge as low
-from .party import hireling
+from .party import HEROES, hireling
 from .rules import FOG
 from .scenario import LOOKS_LIKE
 
@@ -46,6 +46,10 @@ def person(name, level):
 
 
 def guest(name):
+    from .chapter1 import guest as hero
+    if name.lower() in HEROES:
+        return hero(name.lower())
+
     def make(level, at):
         u = person(name, level).unit(at)
         u.id, u.guest, u.art = name.lower(), True, ART.get(name, u.art)

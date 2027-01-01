@@ -37,9 +37,12 @@ USES.update({
 })
 WEARS.update(dict.fromkeys(("Legionnaire", "Warsaint", "Lionheart", "Valkyrie", "Highlander", "Captain", "Inquisitor", "Dark Knight"), "heavy"))
 WEARS.update(dict.fromkeys(("Falseface", "Sky Corsair", "Thornwarden", "Pathfinder", "Deadeye"), "light"), **dict.fromkeys(("Oracle", "Tideweaver", "Void Sage", "Truthspeaker"), "robe"))
+USES.update({"Corsair": ("sword", "gun", "dagger", "axe"), "Huntsman": ("bow", "rifle", "dagger"), "Cartographer": ("tome", "rod", "staff"), "Warden": ("sword", "axe", "mace", "greatsword"),
+             "Marshal": ("hammer", "mace", "sword", "halberd"), "Collector": ("dagger", "sword", "fists"), "Ferrywoman": ("staff", "tome", "spear")})
+WEARS.update({"Corsair": "light", "Huntsman": "light", "Cartographer": "robe", "Warden": "heavy", "Marshal": "heavy", "Collector": "light", "Ferrywoman": "robe"})
 USES.update(dict.fromkeys(("Skeleton", "Bone Knight"), ("sword", "axe", "mace")), **dict.fromkeys(("Minotaur", "Bull Warlord"), ("greataxe", "hammer")))      # monsters with hands
 WEARS.update({"Skeleton": "heavy", "Bone Knight": "heavy", "Minotaur": "light", "Bull Warlord": "light"})
-SHIELDS = ("Knight", "Cleric", "Oathbearer", "Skylancer", "Skeleton", "Bone Knight", "Legionnaire", "Lionheart", "Valkyrie", "Captain", "Inquisitor")
+SHIELDS = ("Knight", "Cleric", "Oathbearer", "Skylancer", "Skeleton", "Bone Knight", "Legionnaire", "Lionheart", "Valkyrie", "Captain", "Inquisitor", "Corsair", "Warden", "Marshal")
 SLOTS = ("weapon", "shield", "armor", "accessory")
 WORDS = {"hp": "Health", "atk": "Attack", "mag": "Magic", "dfn": "Defense", "res": "Resistance", "speed": "Speed", "move": "Move", "climb": "Climb"}
 
@@ -101,8 +104,8 @@ def _skills():
 
 
 TAUGHT = _skills()
-METAL, WOOD = ("Iron", "Steel", "Silver"), ("Ash", "Yew", "Oak")
-MADE = {"staff": WOOD, "rod": WOOD, "bow": WOOD, "fists": ("Leather", "Studded", "Plated"), "tome": ("Worn", "Bound", "Gilded")}
+METAL, WOOD = ("Iron", "Steel", "Silver", "Royal"), ("Ash", "Yew", "Oak", "Royal")
+MADE = {"staff": WOOD, "rod": WOOD, "bow": WOOD, "fists": ("Leather", "Studded", "Plated", "Royal"), "tome": ("Worn", "Bound", "Gilded", "Royal")}
 SPECIAL = {"sword": ("Rusk's Cleaver", {"atk": 5}, False), "dagger": ("Pickpocket's Knife", {"atk": 4, "speed": 1}, True), "spear": ("Long Pike", {"atk": 5}, True),
            "hammer": ("Quarry Hammer", {"atk": 5}, False), "staff": ("Lantern Staff", {"mag": 5, "atk": 1}, True), "rod": ("Frost Rod", {"mag": 5}, True),
            "axe": ("Mooring Axe", {"atk": 6, "dfn": -2}, True), "mace": ("Bell Mace", {"atk": 4, "res": 5}, True), "greatsword": ("Old Warsword", {"atk": 8, "speed": -1}, True),
@@ -115,15 +118,15 @@ def _all():
         main, other = ("mag", "atk") if kind in ("staff", "rod", "tome") else ("atk", None)
         more = {"axe": (1, {"dfn": -2}), "mace": (0, {"res": 3}), "greatsword": (3, {"speed": -1}), "greataxe": (5, {"speed": -2}), "hammer": (3, {"speed": -1}), "halberd": (2, {"speed": -1}),
                 "tome": (-1, {"res": 4}), "rifle": (2, {"speed": -1})}.get(kind, (0, {}))           # what makes each kind different
-        for i, (made, up, price) in enumerate(zip(MADE.get(kind, METAL), (3, 7, 12), (120, 420, 980))):
+        for i, (made, up, price) in enumerate(zip(MADE.get(kind, METAL), (3, 7, 12, 18), (120, 420, 980, 2100))):
             stats = {main: up + more[0], **({other: i + 1} if other else {}), **more[1]}
             yield Item(f"{kind}{i + 1}", f"{made} {name}", "weapon", kind, price, stats, part=i, tint=made.lower())
         name, stats, sold = SPECIAL[kind]
         yield Item(f"{kind}_s", name, "weapon", kind, 300, stats, TAUGHT[kind], 1, "special", sold)
-    for kind, rows in {"heavy": (("Iron Armor", {"hp": 8, "dfn": 5}), ("Steel Armor", {"hp": 18, "dfn": 10}), ("Silver Armor", {"hp": 32, "dfn": 14})),
-                       "light": (("Leather Armor", {"hp": 7, "dfn": 3}), ("Studded Armor", {"hp": 14, "dfn": 5, "speed": 1}), ("Scaled Armor", {"hp": 24, "dfn": 8, "speed": 2})),
-                       "robe": (("Wool Robe", {"hp": 5, "mag": 1, "res": 5}), ("Silk Robe", {"hp": 10, "mag": 3, "res": 10}), ("Starlit Robe", {"hp": 18, "mag": 6, "res": 14}))}.items():
-        for i, ((name, stats), price) in enumerate(zip(rows, (110, 400, 950))):
+    for kind, rows in {"heavy": (("Iron Armor", {"hp": 8, "dfn": 5}), ("Steel Armor", {"hp": 18, "dfn": 10}), ("Silver Armor", {"hp": 32, "dfn": 14}), ("Royal Armor", {"hp": 50, "dfn": 18})),
+                       "light": (("Leather Armor", {"hp": 7, "dfn": 3}), ("Studded Armor", {"hp": 14, "dfn": 5, "speed": 1}), ("Scaled Armor", {"hp": 24, "dfn": 8, "speed": 2}), ("Royal Leathers", {"hp": 38, "dfn": 11, "speed": 3})),
+                       "robe": (("Wool Robe", {"hp": 5, "mag": 1, "res": 5}), ("Silk Robe", {"hp": 10, "mag": 3, "res": 10}), ("Starlit Robe", {"hp": 18, "mag": 6, "res": 14}), ("Royal Robe", {"hp": 30, "mag": 10, "res": 18}))}.items():
+        for i, ((name, stats), price) in enumerate(zip(rows, (110, 400, 950, 2000))):
             yield Item(f"{kind}{i + 1}", name, "armor", kind, price, stats, part=i, tint=name.split()[0].lower())
     for id, name, price, stats, part in (("boots", "Travel Boots", 350, {"move": 1}, 0), ("rope", "Climbing Rope", 180, {"climb": 1}, 0), ("scarf", "Warm Scarf", 120, {"hp": 10}, 0),
                                          ("ring", "Iron Ring", 160, {"atk": 2}, 0), ("charm", "Glass Charm", 160, {"mag": 2}, 0), ("belt", "Thick Belt", 260, {"dfn": 5}, 1),
@@ -131,6 +134,7 @@ def _all():
         yield Item(id, name, "accessory", id, price, stats, part=part, tint="cloth")
     for id, name, price, stats, skill, part, tint in (
             ("shield1", "Wooden Shield", 110, {"dfn": 4}, None, 0, "yew"), ("shield2", "Iron Shield", 300, {"dfn": 8, "res": 4}, None, 1, "iron"),
+            ("shield3", "Royal Shield", 1400, {"dfn": 14, "res": 9}, None, 3, "royal"),
             ("shield_s", "Tower Shield", 420, {"dfn": 14, "speed": -1}, Skill("g_wall", "Shield Wall", "guard", "self", "Adjacent allies take 30% less damage until your next turn."), 1, "steel")):
         yield Item(id, name, "shield", "shield", price, stats, skill, part, tint)
     yield Item("pasangs_rope", "Pasang's Rope", "accessory", "rope", 400, {"move": 1, "climb": 2, "hp": 10}, part=1, tint="gold", sold=False)
@@ -139,7 +143,13 @@ def _all():
             ("tome_p", "Anselm's Blank Book", "weapon", "tome", 720, {"mag": 10, "atk": 2, "res": 6}, "tome", "scaled"), ("hammer_p", "Boiler Hammer", "weapon", "hammer", 720, {"atk": 14, "speed": -1}, "hammer", "gold"),
             ("light_p", "Printer's Apron", "armor", "light", 640, {"hp": 20, "dfn": 7, "res": 8}, None, "oak"), ("ink", "Bottle of Blue Ink", "accessory", "charm", 480, {"mag": 4, "speed": 1}, None, "starlit"),
             ("mace_n", "Mayor's Gavel", "weapon", "mace", 720, {"atk": 10, "res": 10}, "mace", "oak"), ("spear_n", "Tent Pole", "weapon", "spear", 720, {"atk": 11, "hp": 10}, "spear", "yew"),
-            ("robe_n", "Patchwork Robe", "armor", "robe", 640, {"hp": 24, "mag": 3, "res": 10}, None, "yew"), ("tulip", "Pressed Tulip", "accessory", "veil", 480, {"hp": 16, "speed": 1, "res": 5}, None, "yew")):
+            ("robe_n", "Patchwork Robe", "armor", "robe", 640, {"hp": 24, "mag": 3, "res": 10}, None, "yew"), ("tulip", "Pressed Tulip", "accessory", "veil", 480, {"hp": 16, "speed": 1, "res": 5}, None, "yew"),
+            ("spear_c", "Coral Spear", "weapon", "spear", 1600, {"atk": 16, "hp": 14}, "spear", "oak"), ("staff_c", "Driftwood Staff", "weapon", "staff", 1600, {"mag": 16, "atk": 2, "hp": 14}, "staff", "yew"),
+            ("light_c", "Sharkskin Coat", "armor", "light", 1500, {"hp": 34, "dfn": 12, "speed": 2}, None, "scaled"), ("pearl", "Black Pearl", "accessory", "charm", 1100, {"mag": 5, "hp": 14}, None, "steel"),
+            ("rifle_w", "Whaling Gun", "weapon", "rifle", 1600, {"atk": 20, "speed": -1}, "rifle", "gold"), ("axe_w", "Fire Axe", "weapon", "axe", 1600, {"atk": 19, "dfn": -2}, "axe", "yew"),
+            ("heavy_w", "Ship's Plate", "armor", "heavy", 1500, {"hp": 46, "dfn": 16}, None, "gold"), ("watch", "Captain's Watch", "accessory", "bracelet", 1100, {"speed": 3, "hp": 10}, None, "gold"),
+            ("dagger_k", "Clerk's Knife", "weapon", "dagger", 1500, {"atk": 16, "speed": 2}, "dagger", "starlit"), ("crown", "Crown With No Name", "accessory", "ring", 1500, {"atk": 4, "mag": 4, "hp": 12}, None, "gold"),
+            ("dev_rope", "Dev's Half of the Rope", "accessory", "rope", 900, {"climb": 2, "speed": 1, "hp": 14}, None, "starlit"), ("quill", "Maren's Spare Pen", "accessory", "charm", 900, {"mag": 4, "speed": 1, "res": 6}, None, "gold")):
         yield Item(id, name, slot, kind, price, stats, TAUGHT.get(taught), 1, tint, False)
     yield Item("whistle", "Hunter's Whistle", "accessory", "charm", 240, {"speed": 1}, TAME, 1, "gold")
 
@@ -155,7 +165,7 @@ def name_of(kinds):
 
 # ---- pictures. The second of everything is the first one in another colour.
 TINTS = {"steel": ((150, 186, 255), 24), "yew": ((255, 150, 110), 0), "studded": ((150, 130, 140), 0), "gold": ((255, 196, 84), 0), "silver": ((214, 232, 255), 52), "oak": ((214, 160, 92), 0), "plated": ((190, 200, 220), 20), "gilded": ((255, 214, 130), 18),
-         "scaled": ((140, 190, 170), 10), "starlit": ((150, 160, 255), 20)}
+         "scaled": ((140, 190, 170), 10), "starlit": ((150, 160, 255), 20), "royal": ((196, 160, 255), 34)}
 _drawn = {}
 
 

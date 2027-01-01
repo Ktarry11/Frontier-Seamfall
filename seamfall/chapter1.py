@@ -125,6 +125,9 @@ MAST_WON = (
     ("gunnar", "Go. I'll stay with Mina and make soup. Real soup, with beer in it."),
     ("pasang", "And Tom?"),
     ("sophia", "He went on, two weeks ago. There's a house, up at the end of the ridge. He said he'd wave."),
+    ("gunnar", "And be careful on the road. There are some young ones from Earth out there who've decided that this isn't a real place. They killed a shepherd for his coat. I found them eating his lunch, and they were joking about it."),
+    ("freja", "Joking?"),
+    ("gunnar", "They weren't cruel. That was the worst thing. They were like children with a toy. One of them asked me what I was worth."),
     ("joss", "If you're right about the radio, then Hugo and Wyatt and Oliver..."),
     ("freja", "Don't. Not yet. Let's go and see."),
 )
@@ -137,6 +140,9 @@ HOUSE_TALK = [
     ("saoirse", "I know what you want. You want to know if it's real. Then you'll go home and tell everybody."),
     ("saoirse", "I've twenty-two young ones down in the valley. Every morning they stop messing for two whole minutes and listen to the weather. It's the only time they're ever quiet. You're not taking that off them."),
     ("sophia", "Even if it isn't true?"),
+    ("saoirse", "I'd one lad who got it into his head that none of this was real. None of us. He set light to the shed, with two little ones asleep in it, to see what would happen. He was eleven, and he wasn't even angry."),
+    ("freja", "Were they hurt?"),
+    ("saoirse", "We got them out. Do you know what fixed it? The weather. He thought, nobody would bother dreaming up drizzle. He's in goal for me now."),
     ("saoirse", "Eleven of them have nobody. That voice is the only thing in their day that's the same as it was before the worlds joined. So no. Even if it isn't true."),
     ("tarek", "We've come a long way. We're going in."),
     ("saoirse", "You're going through me, then. I'm sorry. I don't want to do this."),
@@ -202,6 +208,7 @@ AFTER = {
              "secret": (("nell", "Did you find him?"), ("joss", "We did."), ("nell", "And?"), ("joss", "He says hello. And it's sunny until four."), ("nell", "They'd have liked that."))},
     "ruth": {"truth": (("ruth", "I cried, and then I was cross, and then it was time for the weather and I put it on anyway."), ("ruth", "He read out something new last night. It was about an onion. I laughed so much that I burned a tray."), ("joss", "That's one of Oliver's.")),
              "secret": (("ruth", "He read out something new last night, after the weather. It was about an onion. I laughed so much that I burned a tray."), ("joss", "That's one of Oliver's."), ("ruth", "I know, love. I could tell."))},
+    "maud": {k: (("maud", "Did you see him? The hat?"), ("joss", "Not yet. We'll keep looking."), ("maud", "He'll have found somebody to talk to. He once took four hours to buy a stamp.")) for k in ("truth", "secret")},
     "abel": {k: (("abel", "I've put the radio out in the orchard. The trees like it."), ("joss", "Did they say so?"), ("abel", "They look happier. I can see that now.")) for k in ("truth", "secret")},
 }
 

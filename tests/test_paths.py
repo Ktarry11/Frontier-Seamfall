@@ -11,7 +11,7 @@ def test_every_choice_counts_and_none_of_them_decides_it_alone():
     assert set(paths.LEANS) == endings.KNOWN | {k for a in along for k in a}, "A choice that doesn't lean anywhere isn't a real choice"
     assert paths.leading(set()) is None
     assert all(set(leans) <= set(paths.ENDINGS) and len(leans) > 1 for _, leans in paths.LEANS.values())
-    chapters = [[f"chose {k}" for k, (c, _) in paths.LEANS.items() if c == n and k in endings.KNOWN] for n in (1, 2)] + [[f"chose {k}" for k in a] for a in along]
+    chapters = [[f"chose {k}" for k, (c, _) in paths.LEANS.items() if c == n and k in endings.KNOWN] for n in (1, 2, 3)] + [[f"chose {k}" for k in a] for a in along]
     found = {paths.leading(set(way)) for way in itertools.product(*chapters)}
     assert len(found) >= 4, found
     assert {e for _, leans in paths.LEANS.values() for e in leans} == set(paths.ENDINGS)

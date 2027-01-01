@@ -260,7 +260,12 @@ EARTH_FIRE = [
     ("tarek", "And you, Joss? Nobody ever asks your people what it was like."),
     ("joss", "I was nineteen. I was feeding the hens. There was a noise like a door closing, and then there was a train in the river."),
     ("joss", "We pulled people out all day. They kept on thanking us, and asking where they were, and I didn't know what to say. I said 'Lowbridge'."),
-    ("tarek", "That's what somebody said to me. It helped, you know. It was the first thing that anybody had been sure about."),
+    ("freja", "I didn't think it was real. Did I ever tell you that, Tarek? The first morning, there was a woman having a baby at the side of the road. She called out to me. And I walked past her."),
+    ("tarek", "No. You never told me."),
+    ("freja", "I'd just come off a night shift, and I thought, I'm asleep on the bus. I'll wake up in a minute. Four hundred babies, and I walked straight past. I got as far as the next bend."),
+    ("joss", "And then what?"),
+    ("freja", "I went back. They're both fine. She called him William, because I'd been shouting for him. But I know how easy it was, Joss. It was the easiest thing that I've ever done."),
+    ("tarek", "'Lowbridge'. That's what somebody said to me. It helped, you know. It was the first thing that anybody had been sure about."),
 ]
 OURS_FIRE = [
     ("tarek", "Was it better here, before we came? You can say so."),

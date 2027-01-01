@@ -147,24 +147,25 @@ The Old Mill (Wren, and Dana's forty people), the Drowned Chapel (Odile), the Hu
 - The camera turns four ways and zooms.
 - Bonds, like Fire Emblem's supports.
 
-## Five chapters that branch (Kyle, 1 Jan 2027)
+## Six chapters that branch (Kyle, 1 Jan 2027; five until he asked for the time skip)
 Every chapter has two or three endings, the story branches, and it's meant to be played more than once. The shape that keeps this possible to build: **what you decided last time changes who you meet and where you go in the middle, then the roads meet again at the big fight, which ends its own two or three ways.** Every choice stays remembered, so later chapters can bring it back. The title screen has an Endings page that fills in over every game you play.
 
 | Chapter | How you travel | What changes on the way | Endings |
 |---|---|---|---|
 | 1. The Weatherman (built) | On foot | | Tell everybody, or keep Walter's secret |
 | 2. Black Ink (built) | On foot, in the mountains | The Paper Mill and Fiona if you told, the Quiet Tents and Graham if you didn't | Let Pasang go, send Isla after him, or ask him to come back (only if somebody's close to him) |
-| 3. The Forgotten Kingdom (plan) | **By ship**, over the Petrified Sea | Who takes you across: an honest captain, Isla's signal fire, or somebody who knows Pasang's knots | Take the last record, hide it again, or give it to the people it's about |
-| 4. Caelora (plan) | **By airship** | Which of the three peoples will talk to you, after what you did with the record | Which of them you stand with |
-| 5. Thunvald (plan) | By airship | Who's still with you, and whether Pasang is there | One of five, picked by everything you've chosen |
+| 3. Stone and Salt (built) | **By ship**, over the Petrified Sea | How you left Pasang: Hester's fleet, Isla's signal fire, or the line of knots | Take the last record, hide it again, or give it to the people it's about |
+| 4. Wanted (plan) | Alone, then together | Six months later. Who's hunting you, who's hiding you, and who turns up at Nell's on a Friday | To come |
+| 5. Caelora (plan) | **By airship** | Which of the three peoples will talk to you, after what you did with the record | Which of them you stand with |
+| 6. Thunvald (plan) | By airship | Who's still with you, and whether Pasang is there | One of five, picked by everything you've chosen |
 
 - **Not every story is a betrayal.** Pasang's is the big one. Most people who leave just leave, and most come back.
 - **People come and go.** When somebody leaves, their gear goes back in the bag, and they keep their levels for when they return.
 - **Bonds stay after a betrayal**, and nothing in the game warns you. He holds back against whoever he's closest to.
-- Ships and airships aren't built yet.
+- Ships are built. Airships aren't.
 
 ## Five final endings (Kyle, 1 Jan 2027)
-There's no ultimate ending. There are **five endings with five different final fights**, and the one you get is picked by a score from your choices in all five chapters. Chapters still end in two or three ways, and those choices are what add to the score.
+There's no ultimate ending. There are **five endings with five different final fights**, and the one you get is picked by a score from your choices in all six chapters. Chapters still end in two or three ways, and those choices are what add to the score.
 
 **How the score works (built, in `paths.py`):** every choice leans strongly towards one ending and a little towards another. Chapters 3, 4 and 5 count for more. If two are level, the one you leaned towards last wins. The game never shows any of it.
 
@@ -219,6 +220,42 @@ Enemies keep up with you, minus a few levels, so you can't ever walk over anythi
 - **Enemies can turn into allies for a while.** Whoever you beat at the Drying Sheds or the Long Night comes along to the Letter House.
 - **What the Redactor hides:** the worlds are coming apart again, and everybody on his list saw it happen and told somebody. The squad works that out after Where the Street Was. This is what the whole story is heading for.
 
+## Everybody has a different idea (Kyle, 1 Jan 2027)
+The worlds are coming apart, and nobody knows what happens then. What somebody believes decides what they're capable of, and that explains the terrible things that ordinary people do.
+
+| They think | Who | What it makes them do |
+|---|---|---|
+| We go home | Mateo, Yusuf's camp | Walk towards any sign of Earth |
+| I get them back | Edric | Break whatever came from Earth, to hurry it along |
+| We die | Bastian | Hold it together at any cost |
+| This place isn't real, only our friends are | Colin's people, and Kieran | Anything at all to everybody else |
+| It's worse if people know | The Redactor | Keeps it quiet, one name at a time |
+| Nobody knows | The squad | Look after whoever's there |
+
+**It's a game to some of them (Kyle).** People pulled out of their own world can decide that nothing here is real, and then murder isn't murder. This runs through the whole game: Oliver stole an old man's bread in his first week, and started his journal because of it. Freja walked past a woman in labour. One of Saoirse's boys set a shed alight to see what would happen. Kieran was 16, everybody told him it wasn't real, and he kept a tally on a wall.
+
+**Linked chapters (Kyle: "a good story has linked chapters, not disjointed").** Threads that cross chapters:
+- **The red hat:** Maud in Lowbridge asks after Edwin in Chapter 1. His hat's on a pole in Chapter 2. Kieran's wall is in Chapter 3.
+- **Dev:** his wall in Chapter 1, his cave in Chapter 2, and the ducks in Chapter 3.
+- **Edric and Jory** are both mentioned round the fire in Chapter 2, before you meet them.
+- **Friday:** Wyatt owed a drink on one, and it's where the squad agrees to meet again.
+- **The first name in the Redactor's book** is found in Chapter 2 and explained in Chapter 3.
+
+## Chapter 3: Stone and Salt (built 1 Jan 2027)
+Ten main fights out of twelve written, four towns (you find three), eight quests and seven hidden places. **Spoilers.**
+
+- **Under the Ice:** Jory brings people through. He's local, his wife's from Lisbon, and their daughter's half of each.
+- **The sea stopped in one morning,** eight years ago, with sixty boats on it. Salvador's ship sails over the stone on runners.
+- **Choices:** the villagers or Colin's people (one town each), and handing Lucan over or bringing him along (one hidden place each).
+- **Jory leaves,** and he says so to everybody's faces. Later he's standing next to Bastian. Nobody in it is a traitor.
+- **The sea starts to move.** It's the first thing that's ever come back, and it means there isn't long.
+- **What the kingdom did:** its people understood what had happened, wrote it down, and four thousand of them read it. Within a month there were nine hundred. They asked their clerk to make them forget. He's the Redactor, and the first name he crossed out was his own. Nobody tells the player what it says.
+- **Three endings,** and somebody different joins for each: Bastian, Lucan or Hester.
+- **Then he ruins you instead of killing you.** Posters in black ink say that the squad broke the sea. They split up so that they can't be followed, and agree to meet at Nell's on a Friday. Nobody says which one.
+
+## Chapter 4: Wanted (plan, Kyle's idea)
+A time skip of six months. The party's broken up, everybody knows their faces, and they're the villains now. Play them in small groups before they find each other again. Joss gets a new look: a long black coat, Wyatt's torn red cloak as a half cape, and his green scarf round his sword grip. One clean shape, no clutter (Kyle). Art prompts are in `docs/art_prompts.md`.
+
 ## Choices open and close places (Kyle, 1 Jan 2027)
 Choices can lock you out of towns, cities, shops and secrets, or open different ones. **Choices must matter.** So every chapter from here on needs at least one town or shop that only exists on one side of a choice, and a secret on each side too.
 
@@ -250,8 +287,8 @@ Sophia stays at Walter's to catch whoever brings the notes, and Saoirse comes in
 - **Six bosses** that can't be tamed: Broodmother, Crystal Golem, Bone King, Sea Serpent, Kraken and Ember Fiend. Each moves into a place you've cleared once the squad's strong enough.
 
 ## Still to come
-- Ship and airship travel, and a map for each part of the world.
-- Chapters 3 to 5.
+- Airship travel, and maps for Caelora and Thunvald.
+- Chapters 4 to 6.
 
 ## Levels, classes and gear (built 31 Dec 2026)
 - People go up to level 99. Classes go up to level 20, because 24 classes at 99 each would take thousands of fights.

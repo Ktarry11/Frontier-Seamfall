@@ -9,7 +9,7 @@ MAX_SIDE = 6
 DIRS = {"down": (0, 1), "left": (-1, 0), "right": (1, 0), "up": (0, -1)}
 MOVE_COST = {"water": 2, "mud": 2}
 HOUSES = ("inn", "cottage", "hut", "barn", "mill", "store")
-LANDMARKS = ("towerdown", "walter", "papermill", "tent", "lodge", "bridge", "bridgecut", "bus", "phonebox", "chapel", "skull", "stones", "crane")
+LANDMARKS = ("towerdown", "walter", "papermill", "tent", "lodge", "bridge", "bridgecut", "bus", "phonebox", "chapel", "skull", "stones", "crane", "ship", "airship", "statue")
 COVER = ("pine", "aspen", "boulder", "stump", "crystals", "ruin", "logs", "wall", "rock", "crate", "tree", "ore", "barrels", "fire", *HOUSES, *LANDMARKS)
 # these are parts of max health, so they matter at every level
 FALL = .18           # for each level fallen
@@ -769,6 +769,18 @@ class Battle:
             if u.has("burden") and u.hp < u.max_hp:
                 amount *= 1 + .5 * (1 - u.hp / u.max_hp)
                 why.append("burden")
+            if u.has("crowd"):
+                near = sum(1 for o in self.units if o.up and o.side != u.side and dist(o.pos, frm) <= 2)
+                amount *= 1 + .1 * min(4, near)
+            if u.has("alone") and not any(o.up and o.side == u.side and o is not u and dist(o.pos, frm) <= 2 for o in self.units):
+                amount *= 1.25
+                why.append("alone")
+            if u.has("fresh") and target.hp >= target.max_hp:
+                amount *= 1.35
+                why.append("fresh")
+            if u.has("scale") and skill.area:
+                amount *= 1.2
+                why.append("scale")
             if u.has("listen") and any(s in target.status for s in HARMFUL):
                 amount *= 1.3
                 why.append("in trouble")
@@ -815,6 +827,8 @@ class Battle:
         if any(o.has("bulwark") and o is not target for o in near):
             amount = round(amount * .8)
             why.append("covered")
+        if target.has("rank") and any(o.up and o.side == target.side and o is not target and dist(o.pos, target.pos) == 1 for o in self.units):
+            amount *= .75
         if target.has("summit") and self.tile(frm).h < self.tile(target.pos).h:
             amount = round(amount * .75)
             why.append("from below")

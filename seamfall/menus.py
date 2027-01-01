@@ -113,7 +113,7 @@ class Endings(Scene):
         r, seen = pygame.Rect(W // 2 - 480, 110, 960, 520), endings.seen()
         self.frame(r, 22, corners=True)
         for i, (name, title, some) in enumerate(endings.CHAPTERS):
-            y = r.y + 34 + i * 94
+            y = r.y + 26 + i * 79
             self.text(name, r.x + 44, y + 8, 21, GOLD if some else DIM, True)
             self.text(title or "Not made yet", r.x + 44, y + 38, 15, PALE if title else DIM)
             for j, (key, words) in enumerate(some):

@@ -34,7 +34,8 @@ KINDS = {"g": "grass", "d": "dirt", "s": "stone", "~": "water", "#": "wall", "*"
          "t": "tree", "r": "rock", "c": "crate", "B": "barn", "I": "inn", "H": "cottage", "h": "hut", "M": "mill", "S": "store",
          ",": "tall", "m": "mud", "v": "gravel", "x": "crystal", "w": "flowers", "p": "spores", "=": "paving", "!": "vent",
          "n": "snow", "i": "ice", "P": "pine", "A": "aspen", "b": "boulder", "u": "stump", "X": "crystals", "R": "ruin", "l": "logs",
-         "T": "tent", "O": "ore", "o": "barrels", "f": "fire"}
+         "T": "tent", "O": "ore", "o": "barrels", "f": "fire",
+         "z": "seastone", "W": "marble", "k": "planks", "$": "statue", "Y": "ship", "y": "crane"}
 COPPER = 9
 
 

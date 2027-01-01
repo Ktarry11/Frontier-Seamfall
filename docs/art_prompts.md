@@ -12,6 +12,113 @@ Cut sheets up with `tools/slice_sheet.py` (see the README). Hero outfits go in `
 
 **Nothing's waiting.** The six local heroes straight below are made and in the game (1 Jan 2027).
 
+## Waiting for art: the time skip (Chapter 4)
+
+Kyle, 1 Jan 2027: "joss gets new outfit in ch4 bro. That's fucking iconic." Chapter 4 is six months after Chapter 3. Everybody's scattered and wanted, and Joss has to look like a legend: one clean shape, black and red. Wyatt's torn red cloak is the half cape, and his own green scarf is wound round the sword. (Claude's first try had him carrying five keepsakes. Kyle: "Make him look cool. Not like a sears display rack.")
+
+Do the portraits first. Then attach your new portrait sheet to the other two, so the faces stay the same.
+
+### 1. Six portraits (attach time_skip_people.png)
+```
+Create ONE sheet of six character portraits for a fantasy tactics game. Landscape canvas, 3072 x 2048.
+
+LAYOUT
+- A strict grid of 3 columns and 2 rows, one person per cell.
+- Head and shoulders, turned slightly to the viewer's left, eyes on the viewer. Every head is the same size and centred in its cell, with empty space all round it. Nothing crosses into another cell.
+
+STYLE
+- Match the painted faces in the attached image exactly: semi-realistic hand-painted fantasy portraits, soft brushwork, warm light from the upper left, clean edges.
+
+THE PEOPLE
+Six months have passed, and the first three have been hunted the whole time. Keep the faces of Joss, Tarek and Freja exactly as they are in the attached image, so that anybody would know them. Only what's described below has changed.
+
+TOP ROW
+1. JOSS, 27, the hero, and the best-looking person on the sheet. The same handsome face, but leaner and harder, and the easy smile is gone. His wavy dark brown hair is longer and swept back, with a few loose strands across his forehead. Short, sharp stubble. One thin scar through his left eyebrow. A long black coat with a high, turned-up collar, open at the throat, and a torn deep red cloak over his left shoulder only. Calm, dangerous, looking straight at you. No scarf, no fur, no bags, no straps.
+2. TAREK, late 30s, Egyptian. The same face, with a fuller, untidy black beard and a little grey at the temples. Tired, steady eyes. A heavy charcoal cloak over plain black iron armor, with one red sash.
+3. FREJA, early 30s, Danish. The same face, with her blonde braids cut off: her hair is now short, rough and chin length. A graze on one cheek. A fitted slate grey coat with the collar up and a deep blue lining.
+
+BOTTOM ROW
+4. SALVADOR, about 50, Mexican ship's captain. Exactly the man in the bottom right of the attached image: neat black moustache, swept-back black hair with grey at the sides, navy blue captain's coat with gold buttons, white neckcloth. Proud, warm, amused.
+5. DEV, early 40s, British Indian climber. Lean and weathered, short black hair going grey, stubble, laughter lines, sunburnt nose. An old orange climbing jacket patched with leather, and a coil of worn rope over one shoulder.
+6. KIERAN, 24, English. Pale and thin, shaved light brown hair, dark circles under his eyes, no beard. He looks as if he hasn't slept and has just understood something terrible. A plain dark grey coat that's too big for him, buttoned wrong.
+
+BACKGROUND
+- One flat, solid magenta, exactly #FF00FF, everywhere behind the art. No gradient, no floor, no shadows on the ground, no glow spilling onto the background.
+- Don't use magenta, hot pink or bright purple on the people.
+
+DON'T ADD
+- No text, labels, numbers, grid lines, borders, frames, or extra characters.
+- Everything is an original design. Don't copy any existing game, film or brand.
+```
+
+### 2. Joss and Tarek, three outfits each (attach style.png first, then your new portrait sheet, then time_skip_people.png)
+```
+Create ONE sprite sheet for a fantasy tactics game. Portrait canvas, 2048 x 3072.
+
+LAYOUT
+- A strict grid of 4 columns and 6 rows, 24 sprites in total. One outfit per row.
+- Columns, left to right: 1) front view, facing the viewer. 2) side view, facing LEFT. 3) side view, facing RIGHT. 4) back view, facing away.
+- All four views in a row are the same person, in the same outfit and colours, at the same size. Everybody on the sheet is drawn to the same scale, so nobody looks tiny.
+- Every sprite is centred in its own cell with its feet on the same line, and plenty of empty space around it. Nothing touches or crosses into another cell, including weapons and cloaks.
+
+STYLE
+- Match the first attached image exactly: detailed hand-painted retro fantasy sprites with a clean dark outline, soft shading, and light from the upper left.
+- Full body, standing calmly, seen from very slightly above.
+
+THE PEOPLE
+The second attached image shows the new portraits. Keep each face, hair, beard, scar, skin tone and build exactly the same in every row that person appears in. Only the clothes and weapons change. Faces must be visible: no helmets, masks, or hoods up.
+
+ROWS
+1. JOSS, on the run. The coolest person in any room. Tall and lean, with a strong, simple shape that you'd know from its shadow: a long, fitted black coat that flares below the waist, with a high turned-up collar, over a dark open-necked shirt, slim black trousers and tall boots. One torn, deep red half cape hangs from his left shoulder only. Black fingerless gloves. A slim curved sword held low in his right hand, with a strip of dark green cloth wound round the grip. Black and red, and nothing else. No fur, no rope, no bags, no pouches, no extra belts.
+2. JOSS, second outfit. The same man and the same shape, sharper. The black coat now has clean dark steel edging and one sleek, dark steel shoulder plate on the right. The red half cape is longer and better made. The sword is longer, with the same green grip. Still no bags, pouches or clutter.
+3. JOSS, final outfit. The same man and the same shape at its most striking. A long black coat with thin gold lines along every edge and a deep red lining that shows as it moves, a sleek black and gold breastplate under it, a full, flowing red half cape from the left shoulder, and a beautiful long curved sword with the same green grip. He looks like a legend, and simple enough to draw in five lines.
+4. TAREK, on the run. A big man, exactly as tall as Joss and much broader, solid and quiet. Plain black iron armor with clean lines, a heavy charcoal cloak, one red sash, a mace, and a large round shield of scarred black iron with nothing painted on it.
+5. TAREK, second outfit. The same man, still as tall as Joss. The black iron is thicker and edged with bronze, the same red sash, a taller shield with a bronze rim, and a heavier mace.
+6. TAREK, final outfit. The same man, still as tall as Joss, and he should fill the cell. Full black and bronze plate with a lion's head on the shield, a deep red cloak, and a great bronze mace.
+
+BACKGROUND
+- One flat, solid magenta, exactly #FF00FF, everywhere behind the art. No gradient, no floor, no shadows on the ground, no glow spilling onto the background.
+- Don't use magenta, hot pink or bright purple on the people.
+
+DON'T ADD
+- No text, labels, numbers, grid lines, borders, frames, or extra characters.
+- Everything is an original design. Don't copy any existing game, film or brand.
+```
+
+### 3. Freja's three outfits, and Dev, Kieran and Maud (attach style.png first, then your new portrait sheet, then time_skip_people.png)
+```
+Create ONE sprite sheet for a fantasy tactics game. Portrait canvas, 2048 x 3072.
+
+LAYOUT
+- A strict grid of 4 columns and 6 rows, 24 sprites in total. One outfit per row.
+- Columns, left to right: 1) front view, facing the viewer. 2) side view, facing LEFT. 3) side view, facing RIGHT. 4) back view, facing away.
+- All four views in a row are the same person, in the same outfit and colours, at the same size. Everybody on the sheet is drawn to the same scale, so nobody looks tiny.
+- Every sprite is centred in its own cell with its feet on the same line, and plenty of empty space around it. Nothing touches or crosses into another cell, including weapons and cloaks.
+
+STYLE
+- Match the first attached image exactly: detailed hand-painted retro fantasy sprites with a clean dark outline, soft shading, and light from the upper left.
+- Full body, standing calmly, seen from very slightly above.
+
+THE PEOPLE
+The second attached image shows the new portraits. Keep each face, hair, beard, scar, skin tone and build exactly the same in every row that person appears in. Only the clothes and weapons change. Faces must be visible: no helmets, masks, or hoods up.
+
+ROWS
+1. FREJA, on the run. Short blonde hair. A long, fitted slate grey coat, belted at the waist and split for riding, tall boots, a deep blue lining, and a plain dark staff. Graceful and tough.
+2. FREJA, second outfit. The same woman. The same shape in white with the deep blue lining, slim silver shoulder guards, a short blue cape, and a silver-tipped staff.
+3. FREJA, final outfit. The same woman. White and silver armor over a long white coat, a full deep blue cloak with gold stitching, and a tall staff with a bright sun-shaped head.
+4. DEV, one outfit. Lean climber in his early 40s, short greying black hair. Old orange jacket patched with leather, a harness with metal clips, half a rope coiled on his shoulder, a short bow, and a small duck painted on his pack.
+5. KIERAN, one outfit. Thin man of 24, shaved light brown hair. A dark grey coat that's too big for him, buttoned wrong, empty hands, and two full water buckets on a yoke across his shoulders.
+6. MAUD, one outfit. Small woman of 71 with white hair in a bun, a grey wool dress, a thick knitted shawl, and a bright red knitted hat held in both hands.
+
+BACKGROUND
+- One flat, solid magenta, exactly #FF00FF, everywhere behind the art. No gradient, no floor, no shadows on the ground, no glow spilling onto the background.
+- Don't use magenta, hot pink or bright purple on the people.
+
+DON'T ADD
+- No text, labels, numbers, grid lines, borders, frames, or extra characters.
+- Everything is an original design. Don't copy any existing game, film or brand.
+```
+
 ## Local heroes: Edric and Jory (attach style.png first, then edric_and_jory.png)
 ```
 Create ONE sprite sheet for a fantasy tactics game. Portrait canvas, 2048 x 3072.

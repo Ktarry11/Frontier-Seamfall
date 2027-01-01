@@ -297,9 +297,22 @@ def outcome(st, key):
     return []
 
 
+TITLE, FROM, LAST_FIGHT = ("Chapter 2", "Black Ink"), "house", "bridge"
+
+
 def due(st):
     """Chapter 1's over, and nobody's said anything about what's next."""
     return "house" in st.done and "chapter 2" not in st.talked
+
+
+def begin(st):
+    """Who stays behind, and who comes instead."""
+    st.talked.add("chapter 2")
+    return st.leave("sophia") + st.comes("saoirse")
+
+
+def after(st, key):
+    return THEN[key] + ALONG[middle(st)] + LAST[key]
 
 
 def middle(st):

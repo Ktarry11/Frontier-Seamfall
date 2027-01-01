@@ -21,8 +21,8 @@ def test_the_wheel_is_finished():
 
 
 def test_nobody_else_can_be_a_heros_own_class(app):
-    assert set(masters.ONLY) == set(masters.UNIQUE) and len(masters.UNIQUE) == 9
-    squad = new_party(10) + [HEROES[i].person(10) for i in ("pasang", "sophia", "saoirse", "isla", "fiona", "graham")]
+    assert set(masters.ONLY) == set(masters.UNIQUE) and len(masters.UNIQUE) == 16
+    squad = new_party(10) + [HEROES[i].person(10) for i in ("pasang", "sophia", "saoirse", "isla", "fiona", "graham", "salvador", "jory", "maren", "edric", "bastian", "lucan", "hester")]
     for p in squad:
         assert p.own and p.can(p.own) and [j for j in masters.ONLY if p.can(j)] == [p.own]
         p.become(p.own)

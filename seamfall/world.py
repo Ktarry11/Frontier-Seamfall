@@ -1,5 +1,6 @@
 """Getting about: the world map, the town, people talking, and title cards."""
 import math
+import re
 
 import pygame
 
@@ -42,7 +43,7 @@ class WorldMap(Scene):
         while self.steps and left > 0:
             if self.steps[0] is None:               # onto the next map
                 self.region = PLACES[self.stops[0]].region
-                self.at, self.steps = lowbridge.REGIONS[self.region][2], self.steps[1:]
+                self.at, self.steps = lowbridge.EXITS[self.region, PLACES[self.story.at].region][0], self.steps[1:]
             (x, y), (tx, ty) = self.at, self.steps[0]
             far = math.dist(self.at, self.steps[0])
             if abs(tx - x) > .3:
@@ -116,7 +117,7 @@ class WorldMap(Scene):
         pygame.draw.rect(self.s, (38, 62, 120), (x - 2, y + 3, 5, 7))
 
     def paint(self):
-        title, picture, edge, words = lowbridge.REGIONS[self.region]
+        _, picture = lowbridge.REGIONS[self.region]
         self.s.blit(art.world_map(picture, (W, H)), (0, 0))
         st, over = self.story, None
         here = lambda p: PLACES[p].region == self.region and st.open(p)
@@ -153,22 +154,26 @@ class WorldMap(Scene):
         x, y = round(self.at[0]), round(self.at[1])
         who = st.party[0]
         hop = abs(math.sin(self.t * 11)) * 3 if self.steps else 0
-        im = art.sprite(who.art, who.job, self.way, (84, 66))
+        sailing = self.steps and {st.at, self.stops[0]} <= lowbridge.AFLOAT
+        im = art.prop("ship", (74, 76)) if sailing else art.sprite(who.art, who.job, self.way, (84, 66))
+        if sailing:                         # it rocks, and it points the way it's going
+            im = pygame.transform.rotate(pygame.transform.flip(im, True, False) if self.way == "right" else im, 3 * math.sin(self.t * 5))
+            hop = 0
         side = 0 if self.steps else -20
         pygame.draw.ellipse(self.s, (10, 12, 10), (x + side - 14, y - 6, 28, 13))
         self.s.blit(im, im.get_rect(midbottom=(x + side, y + 4 - hop)))
         wanted = {q.place for q in lowbridge.QUESTS.values() if st.quest(q) == "open"}
         for a, b in lowbridge.ROADS:            # the way to the other map
-            if st.open(a) and st.open(b) and PLACES[a].region != PLACES[b].region:
+            if st.open(a) and st.open(b) and self.region in (PLACES[a].region, PLACES[b].region) and PLACES[a].region != PLACES[b].region:
                 there = b if here(a) else a
-                x, y = edge
+                (x, y), (ax, ay) = lowbridge.EXITS[self.region, PLACES[there].region]
+                words = f"To {lowbridge.REGIONS[PLACES[there].region][0]}".replace("To The", "To the")
                 r = pygame.Rect(x - 90, y - 24, 180, 48)
                 hop = abs(math.sin(self.t * 3)) * 3
-                up = -1 if self.region == "low" else 1
-                pts = [(x, y + up * (16 + hop)), (x - 15, y + up * hop), (x + 15, y + up * hop)]
-                pygame.draw.polygon(self.s, INK, [(px + (px - x) * .25, py + (3 if up > 0 else -3)) for px, py in pts])
-                pygame.draw.polygon(self.s, GOLD, pts)
-                self.outlined(words, x, y - 22 if up > 0 else y + 4, 15, GOLD if r.collidepoint(self.mouse) else PALE)
+                arrow = lambda grow: [(x + ax * (16 + hop + grow), y + ay * (16 + hop + grow)), *((x + ax * (hop - grow) + ay * k * (15 + grow * 1.3), y + ay * (hop - grow) + ax * k * (15 + grow * 1.3)) for k in (-1, 1))]
+                pygame.draw.polygon(self.s, INK, arrow(3))
+                pygame.draw.polygon(self.s, GOLD, arrow(0))
+                self.outlined(words, min(W - 100, max(100, x)), y - 22 if ay > 0 else y + 4 if ay else y + 20, 15, GOLD if r.collidepoint(self.mouse) else PALE)
                 if not self.steps:
                     self.buttons.append((r, lambda there=there: self.go(there)))
         for p in [p for p in PLACES.values() if here(p.id)]:           # names go over everything
@@ -595,7 +600,8 @@ class Card(Scene):
         k = min(1, max(0, (self.t - .5) / 1.6))
         col = lambda c: tuple(round(v * k / .1) // 10 for v in c)
         self.text(self.title, W // 2, 284, 64, col(GOLD), True, True)
-        self.text(self.more, W // 2, 372, 26, col(PALE), False, True)
+        for i, words in enumerate(re.split(r"(?<=\.) (?=[A-Z])", self.more)):          # a sentence to a line
+            self.text(words, W // 2, 372 + i * 38, 26, col(PALE), False, True)
 
 
 class Evolving(Scene):

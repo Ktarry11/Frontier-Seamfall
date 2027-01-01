@@ -21,7 +21,7 @@ low.WHEN.update({
     "tobias": lambda st: "chose safe" in st.talked,
 })
 low.FOLK["halfway"] = {
-    "ivor": ((("ivor", "I was born in this inn. My father's fields were out the back. One morning I got up, and there was a road across them, and a hundred people standing on it in their nightclothes."), ("tarek", "What did you do?"), ("ivor", "I put the soup on. What else do you do? Half of them died that first winter anyway. We didn't know how to feed them all."), ("joss", "And now?"), ("ivor", "Now I make more soup.")),
+    "ivor": ((("ivor", "I was born in this inn. My father's fields were out the back. One morning I got up, and there was a road across them, and a hundred people standing on it in their nightclothes."), ("tarek", "What did you do?"), ("ivor", "I put the soup on. What else do you do? One fellow wouldn't wear his boots, because it was only a dream. He lost four toes, and then he believed it. Another one broke my brother's arm, and he laughed, because it wasn't really happening. Half of them died that first winter anyway. We didn't know how to feed them all."), ("joss", "And now?"), ("ivor", "Now I make more soup.")),
              (("ivor", "Shut the door behind you."),)),
     "lucia": ((("lucia", "My brother and I run the sleds. We're from Valparaíso. We'd never seen snow before we got here."), ("joss", "What's it like there?"), ("lucia", "It's all hills, and every house is a different colour, and you can see the sea from the kitchen."), ("joss", "I'd like to see that."), ("lucia", "So would I.")),
               (("lucia", "Everything you've eaten in this town came in on one of my sleds. So tell people to stop shooting at them."),)),
@@ -345,7 +345,7 @@ side.HANDS["post"] = "Give letter"
 
 low.EXPLORE.update({
     "steps": ((("freja", "There are initials cut into every step. Two or three on each one."), ("joss", "All the way up?"), ("freja", "All the way. I think that everybody who climbed it cut the next one. For whoever came after."), ("tarek", "Then let's do ours.")), 0, ("axe_s",), None),
-    "white": ((("joss", "There's another line of poles. It goes off that way."), ("tarek", "Where does it go?"), ("freja", "There's a sign on it. It says 'Request Stop'.")), 40, (), "busstop"),
+    "white": ((("freja", "There's a hat on that pole. A red one. It's hand-knitted."), ("joss", "Maud's husband has got a red hat."), ("tarek", "It hasn't blown there. Somebody's hung it up. And there's a line scratched on the wood, under it. Just the one line."), ("joss", "There's another line of poles. It goes off that way."), ("tarek", "Where does it go?"), ("freja", "There's a sign on it. It says 'Request Stop'.")), 40, (), "busstop"),
     "sheds": ((("joss", "He's pressed flowers into some of these. Right into the paper."), ("freja", "They're in a box marked 'not for sale'."), ("tarek", "There's one for each of the people who work here. They've got their names on.")), 120, (), None),
     "night": ((("tarek", "They've left us some firewood. They hardly had any."), ("joss", "There's a tulip bulb in with it, in a sock."), ("freja", "I'll look after it.")), 0, ("mace_s",), None),
     "letters": ((("freja", "There's a back door, and a path. Somebody used to smoke out here."), ("joss", "You can see a cave from here. There's something hanging up outside it."), ("tarek", "It looks like washing.")), 90, (), "rope"),

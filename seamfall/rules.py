@@ -452,10 +452,13 @@ class Battle:
     # ---- moving
     def _paths(self, u, budget, through_units=False):
         best, prev, heap = {u.pos: 0}, {}, [(0, u.pos)]
+        gates = [] if through_units or u.has("slip") or u.untouchable else [o for o in self.units if o.up and o.side != u.side and o.has("gate")]
         while heap:
             c, p = heapq.heappop(heap)
             if c > best[p]:
                 continue
+            if gates and p != u.pos and any(dist(p, o.pos) == 1 for o in gates):
+                continue                        # they can get this far, and no further
             for dx, dy in DIRS.values():
                 q = (p[0] + dx, p[1] + dy)
                 if not self.inside(q) or self.tile(q).solid:
@@ -974,6 +977,31 @@ class Battle:
                 target.pos = (-9, -9)
 
     def use(self, skill, p):
+        u = self.active
+        before = {o.id: (o, o.pos, o.hp, o.hp + o.ward) for o in self.units if o.up} if u.has("song") else None
+        self._use(skill, p)
+        if before:
+            self._sing(u, before)
+
+    def _sing(self, u, before):
+        """Hurting heals whoever's next to it, and healing hurts whoever's next to that."""
+        heal, hurt = {}, {}
+        for o, was, hp, both in before.values():
+            at = o.pos if o.up else was         # whoever falls leaves the map
+            for n in self.units:
+                if not n.up or dist(n.pos, at) != 1:
+                    continue
+                if o.side != u.side and n.side == u.side and o.hp + o.ward < both:
+                    heal[n.id] = heal.get(n.id, 0) + (both - o.hp - o.ward) * .35
+                elif o.side == u.side and n.side != u.side and not n.untouchable and o.hp > hp:
+                    hurt[n.id] = hurt.get(n.id, 0) + (o.hp - hp) * .4
+        for n in list(self.units):
+            if n.up and n.hp < n.max_hp and heal.get(n.id):
+                self._restore(n, max(1, round(heal[n.id])))
+            if n.up and hurt.get(n.id):
+                self._hurt(n, max(1, round(hurt[n.id])), ("song",))
+
+    def _use(self, skill, p):
         u = self.active
         if self.acted or not self.ready(u, skill) or p not in self.targets(u, skill):
             raise ValueError("Can't use that there")

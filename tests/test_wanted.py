@@ -221,5 +221,29 @@ def test_the_new_fights_are_hard_but_fair(place):
         alone = {"buckets": ("joss", "kieran"), "dam": ("tarek", "henrik"), "ward": ("freja", "graham"), "friday": ("joss", "kieran")}.get(place)
         if alone:
             st.switch(*alone)
+        chapter4.learned(st)
         won += play(lowbridge.stocked(choices.fight_at(st, place), place, st.party, 1, True, story=st), st.party, seed).result == "won"
     assert won >= 1, place
+
+
+def test_tarek_and_freja_come_back_as_somebody_else(app):
+    from seamfall.party import LATE
+    st = app.story = later()
+    tarek, freja = (next(p for p in st.party if p.id == i) for i in ("tarek", "freja"))
+    assert not LATE["on"] and not tarek.can("Ironclad") and not freja.can("Nightingale"), "Not before Chapter 4"
+    tarek.gear = {"weapon": "sword4", "shield": "shield3", "armor": "heavy4"}
+    was = {p.id: p.job for p in (tarek, freja)}
+    chapter4.begin(st)
+    assert not [p for p in st.party if p.job in ("Ironclad", "Nightingale")]
+    for place, p, job in (("dam", tarek, "Ironclad"), ("ward", freja, "Nightingale")):
+        told = chapter4.turn_to(st, next(x for x in chapter4.PARTS if x.at == place))
+        assert told == [f"New class, only for {p.name}: {job}"] and p.job == job and p.second == was[p.id]
+        assert {"weapon", "armor"} <= set(p.gear) and p.class_level() >= 9 and len(p.skills()) > 8
+        assert not chapter4.learned(st), "It only happens once"
+    assert tarek.gear["shield"] == "shield3" and st.bag["sword4"] and not freja.can("Ironclad") and not tarek.can("Nightingale")
+    app.pictures.clear()
+    app.camp()
+    app.scene.draw()
+    assert "Nightingale" in app.scene.all and "Ironclad" not in app.scene.all
+    app.keep()
+    assert next(p for p in save.load().party if p.id == "freja").job == "Nightingale"

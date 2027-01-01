@@ -21,7 +21,7 @@ def test_the_wheel_is_finished():
 
 
 def test_nobody_else_can_be_a_heros_own_class(app):
-    assert set(masters.ONLY) == set(masters.UNIQUE) and len(masters.UNIQUE) == 16
+    assert set(masters.ONLY) == set(masters.UNIQUE) and len(masters.UNIQUE) == 18
     squad = new_party(10) + [HEROES[i].person(10) for i in ("pasang", "sophia", "saoirse", "isla", "fiona", "graham", "salvador", "jory", "maren", "edric", "bastian", "lucan", "hester")]
     for p in squad:
         assert p.own and p.can(p.own) and [j for j in masters.ONLY if p.can(j)] == [p.own]
@@ -131,3 +131,31 @@ def test_the_rest_of_them():
     assert not b.ready(u, BY_ID["dk_cut"])
     # Highlanders don't move
     assert somebody("Highlander").has("heavy") and somebody("Sky Corsair").climb == 9
+
+
+def test_nothing_gets_past_an_ironclad():
+    wall, runner = somebody("Ironclad", at=(4, 4)), foe("cutter", 1, (4, 2))
+    b = Battle(flat(9, 9), [wall, runner])
+    runner.move = 8
+    b.active = runner
+    reach = b.reachable(runner)
+    assert (4, 3) in reach and (3, 4) in reach and (4, 5) not in reach or len(b.path_to((4, 5), reach[(4, 5)])) > 6
+    for p, prev in reach.items():
+        assert not any(abs(x - 4) + abs(y - 4) == 1 for x, y in b.path_to(p, prev)[1:-1]), "Everybody stops next to him"
+    wall.hp = 0
+    assert (4, 5) in b.reachable(runner)
+
+
+def test_nightingales_heal_by_hurting_and_hurt_by_healing():
+    u, pal, t = somebody("Nightingale", at=(1, 4)), somebody("Mage", at=(4, 4)), foe("cutter", 1, (5, 4))
+    b = Battle(flat(9, 9), [u, pal, t])
+    b.active, pal.hp = u, 5
+    t.hp = t.max_hp = 500
+    b.use(next(s for s in u.skills if s.id == "ng_bolt"), t.pos)
+    assert t.hp < t.max_hp and pal.hp > 5
+    b.acted, hp, pal.hp = False, t.hp, 5
+    b.use(next(s for s in u.skills if s.id == "ng_mend"), pal.pos)
+    assert pal.hp > 5 and t.hp < hp
+    b.acted, t.hp, pal.hp = False, 1, 5
+    b.use(next(s for s in u.skills if s.id == "ng_bolt"), t.pos)
+    assert not t.up and pal.hp > 5, "The last hit counts as well"

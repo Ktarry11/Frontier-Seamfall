@@ -5,7 +5,7 @@ need you and only enough days for four of them, and whoever you don't get to doe
 Nobody here is lying, apart from the poster. They're frightened, and somebody's offered to make it stop."""
 from dataclasses import dataclass
 
-from . import bonds, chapter1, highroad, side
+from . import chapter1, gear, highroad, masters, side
 from . import lowbridge as low
 from .chapter1 import OTHERS, chapter_fight, leader
 from .choices import AFTERWARDS, ALL, BEFORE, DOES, PRICES, Pick, _ask, _hurt, _less, _more, other, remembered
@@ -78,6 +78,8 @@ _ask(AFTERWARDS, "buckets", [
 DAM_START = [
     ("henrik", "You've been at it since three. What is it this time?"),
     ("tarek", "The left gate sticks. If it goes in the night, there's forty houses down there with the river in their kitchens."),
+    ("henrik", "You held it on your own in April. Eleven hours. I timed it. I watched a river try to get past you, and give up."),
+    ("tarek", "You learn how to stand. Nothing gets by, if you stand right."),
     ("henrik", "They don't know that they've got a dam. I told the baker this morning. He was very polite about it. I told him yesterday, too."),
     ("tarek", "How many of them went up to have it done?"),
     ("henrik", "All but six. They stood in a line with their hats off. He sat at a little table and they each told him what it was that they couldn't carry, and he wrote it down, and then he crossed it out. They came home singing."),
@@ -150,6 +152,8 @@ WARD_START = [
     ("freja", "That's nine new ones since Monday. They've all got the same look. Like they've had a good night's sleep."),
     ("PAL", "And how are you, Anna?"),
     ("freja", "Don't. I nearly didn't turn round the other day, when somebody said it. And then I did, and that was worse."),
+    ("PAL", "You did it again last night. The man with the knife. You put your hands up, and he went through a door."),
+    ("freja", "I know. I've only ever used it to mend people. It turns out that it's the same light. It just depends which way round you hold it."),
     ("PAL", "Who's the little one?"),
     ("freja", "I don't know. Somebody left him on the step. His whole street went up to the table, and I think they took him along, because there wasn't anybody to leave him with. He doesn't know his name. He's about seven."),
     ("freja", "There was a label in the blanket. It said William, so that's what I've been calling him."),
@@ -225,6 +229,7 @@ FRIDAY_TALK = [
 FRIDAY_MOMENTS = (
     (("with", "tarek", 2), [("tarek", "You started without us!"), ("joss", "You're late!"), ("tarek", "I had to mend a dam!"), ("henrik", "He really did!")]),
     (("with", "freja", 5), [("freja", "Joss! Get away from that ledge! What have you done to your face?"), ("joss", "Freja! That's three! Kieran, that's three!"), ("freja", "I can count! I've been counting for six months!")]),
+    (("with", "freja", 9), [("tarek", "Freja, did you just set fire to that man?"), ("freja", "He was standing on you! How many of them have tried to get past you?"), ("tarek", "All of them!")]),
     (("hurt", "hollis", .5), [("hollis", "Somebody has to have done it!"), ("joss", "Nobody did! I'd tell you! I'd tell you if it was me!")]),
 )
 FRIDAY_WON = (
@@ -741,7 +746,32 @@ def turn_to(st, part):
     st.talked.add(f"part {part.at}")
     st.switch(*part.who(st))
     st.at = part.at
-    return []
+    return learned(st)
+
+
+def learned(st):
+    """Six months is long enough to turn into somebody else. They come back as good at it as they were at whatever they did before."""
+    told = []
+    for job, id in masters.LATER.items():
+        p = next((p for p in st.party if p.id == id), None)
+        if not p or job in p.classes:
+            continue
+        before = p.job
+        p.classes[job] = [max(9, p.class_level()), 0]
+        p.become(job)
+        p.second = before
+        st.tidy(p)
+        mine = {"Ironclad": "dam_mace", "Nightingale": "lamp"}[job]
+        st.put(mine)
+        st.wear(p, mine)
+        if "armor" not in p.gear:               # the old one doesn't suit what they do now
+            kind = gear.WEARS[job]
+            have = [i for i in st.bag if low.ITEMS[i].kind == kind and low.ITEMS[i].slot == "armor"]
+            if not have:
+                st.put(f"{kind}4")
+            st.wear(p, max(have, key=lambda i: low.ITEMS[i].price) if have else f"{kind}4")
+        told.append(f"New class, only for {p.name}: {job}")
+    return told
 
 
 def shut(st, place):
@@ -795,7 +825,7 @@ def reunion(st):
         p.level = max(p.level, st.party[0].level - 1)
         (st.party if len(st.party) < low.MAX_SIDE else st.rest).append(p)
     st.party.sort(key=lambda p: ("joss", "tarek", "freja").index(p.id) if p.id in ("joss", "tarek", "freja") else 9)
-    return told
+    return told + learned(st)
 
 
 def outcome(st, key):
@@ -931,12 +961,12 @@ def _friday(b, story):
 
 
 low.CHANGES["friday"] = _friday
-STRONG = {"buckets": 1.2, "ward": 1.35, "press4": 1.5, "orchard4": 1.2, "cadets": 1.88, "hill4": 1.4, "deerwood": 0.9, "ashby": 2.24, "night4": 2.24, "watch4 hide": 0.82, "dam": 1.4, "friday": 1.6, "hunters": 1.92,
-          "ridge": 1.0, "pines4": 1.88, "toproad": 1.2, "table": 1.2, "lock4": 1.2, "watch4 take": 1.88, "watch4 give": 1.5}
+STRONG = {"buckets": 1.2, "ward": 1.57, "press4": 2.09, "orchard4": 1.66, "cadets": 2.18, "hill4": 1.62, "deerwood": 1.25, "ashby": 2.2, "night4": 2.2, "watch4 hide": 0.91,
+          "dam": 1.62, "friday": 1.85, "hunters": 2.2, "ridge": 1.22, "pines4": 2.18, "toproad": 1.66, "table": 1.39, "lock4": 1.39, "watch4 take": 2.18, "watch4 give": 2.2}
 
 
 def _strong(place):
-    """By now you're good at this, so they have to be as well. Worked out by playing each one a lot of times."""
+    """By now you're good at this, so they have to be as well. Worked out by playing each one a lot of times, with Tarek and Freja in their new classes."""
     def change(b, story):
         k = STRONG.get(f"{place} {ended(story)}" if place == "watch4" else place, 1)
         for u in b.side("foe"):

@@ -40,12 +40,14 @@ WEARS.update(dict.fromkeys(("Falseface", "Sky Corsair", "Thornwarden", "Pathfind
 USES.update({"Corsair": ("sword", "gun", "dagger", "axe"), "Huntsman": ("bow", "rifle", "dagger"), "Cartographer": ("tome", "rod", "staff"), "Warden": ("sword", "axe", "mace", "greatsword"),
              "Marshal": ("hammer", "mace", "sword", "halberd"), "Collector": ("dagger", "sword", "fists"), "Ferrywoman": ("staff", "tome", "spear")})
 WEARS.update({"Corsair": "light", "Huntsman": "light", "Cartographer": "robe", "Warden": "heavy", "Marshal": "heavy", "Collector": "light", "Ferrywoman": "robe"})
+USES.update({"Ironclad": ("mace", "hammer", "axe", "greataxe"), "Nightingale": ("staff", "tome", "rod")})
+WEARS.update({"Ironclad": "heavy", "Nightingale": "robe"})
 USES.update({"Goalkeeper": ("fists", "mace", "hammer"), "Weatherman": ("rod", "staff", "tome"), "Clerk": ("tome", "rod", "dagger"), "Gambler": ("gun", "dagger", "sword"),
              "Mimic": ("sword", "dagger", "staff", "spear"), "Stray": ("fists", "dagger", "axe")})
 WEARS.update({"Goalkeeper": "light", "Weatherman": "robe", "Clerk": "robe", "Gambler": "light", "Mimic": "light", "Stray": "light"})
 USES.update(dict.fromkeys(("Skeleton", "Bone Knight"), ("sword", "axe", "mace")), **dict.fromkeys(("Minotaur", "Bull Warlord"), ("greataxe", "hammer")))      # monsters with hands
 WEARS.update({"Skeleton": "heavy", "Bone Knight": "heavy", "Minotaur": "light", "Bull Warlord": "light"})
-SHIELDS = ("Knight", "Cleric", "Oathbearer", "Skylancer", "Skeleton", "Bone Knight", "Legionnaire", "Lionheart", "Valkyrie", "Captain", "Inquisitor", "Corsair", "Warden", "Marshal")
+SHIELDS = ("Knight", "Cleric", "Oathbearer", "Skylancer", "Skeleton", "Bone Knight", "Legionnaire", "Lionheart", "Ironclad", "Valkyrie", "Captain", "Inquisitor", "Corsair", "Warden", "Marshal")
 SLOTS = ("weapon", "shield", "armor", "accessory")
 WORDS = {"hp": "Health", "atk": "Attack", "mag": "Magic", "dfn": "Defense", "res": "Resistance", "speed": "Speed", "move": "Move", "climb": "Climb"}
 
@@ -155,6 +157,7 @@ def _all():
             ("dagger_k", "Clerk's Knife", "weapon", "dagger", 1500, {"atk": 16, "speed": 2}, "dagger", "starlit"), ("crown", "Crown With No Name", "accessory", "ring", 1500, {"atk": 4, "mag": 4, "hp": 12}, None, "gold"),
             ("winter", "The Last Winter", "weapon", "greatsword", 4000, {"atk": 30, "res": 10}, "greatsword", "starlit"), ("anchor", "Ship's Anchor", "weapon", "hammer", 5000, {"atk": 36, "hp": 30, "speed": -2}, "hammer", "gold"),
             ("fivecrown", "Crown of Five Kings", "accessory", "ring", 7000, {"atk": 10, "mag": 10, "hp": 40, "res": 10}, None, "royal"), ("friday", "Friday's Drink", "accessory", "charm", 9999, {"atk": 8, "mag": 8, "speed": 4, "move": 1, "hp": 40}, None, "gold"),
+            ("dam_mace", "Lock Keeper's Hammer", "weapon", "mace", 2600, {"atk": 21, "hp": 20, "res": 3}, "mace", "steel"), ("lamp", "Night Lamp", "weapon", "staff", 2600, {"mag": 21, "atk": 3, "hp": 14, "res": 8}, "staff", "gold"),
             ("redcoat", "The Last Red", "accessory", "scarf", 2400, {"hp": 30, "res": 20, "speed": 2}, None, "scarlet"), ("biscuit", "Dog Whistle", "accessory", "charm", 1600, {"speed": 3, "atk": 5}, None, "oak"),
             ("hat", "One of Maud's Hats", "accessory", "veil", 1500, {"hp": 44, "res": 8}, None, "scarlet"), ("spade", "Tenth Spade", "weapon", "halberd", 3600, {"atk": 30, "hp": 20}, "halberd", "oak"),
             ("hook_b", "Lock Keeper's Hook", "weapon", "spear", 3200, {"atk": 23, "hp": 24}, "spear", "gold"), ("bow_b", "Eel Bow", "weapon", "bow", 3200, {"atk": 24, "speed": 2}, "bow", "scaled"),

@@ -154,7 +154,34 @@ HEROES = {
     "lucan": ("Collector", "Fast melee damage. His first hit is always the worst one."),
     "hester": ("Ferrywoman", "Healer and mage. Brings the water with her."),
 }
+# what they learned in the six months they were apart. Nobody can be these before Chapter 4
+LATER = {"Ironclad": "tarek", "Nightingale": "freja"}
+LATER_TEXT = {"Ironclad": "Tank. Nothing gets past him.", "Nightingale": "Magic damage and healing, both at the same time."}
 UNIQUE = {
+    "Ironclad": ((74, 20, 8, 20, 12, 9, 4, 2), "gate", "Enemies have to stop when they step next to you.", _row(
+        L_HERO,
+        ("ic_slam", "Hammer Down", "hit", "foe", STRONG, 1.35, dict(cooldown=1, look="heavy")),
+        ("ic_stay", "Stay There", "pin", "foe", STUCK, 1.0, 1, 2, dict(cooldown=2, look="blunt")),
+        ("ic_pull", "Get Over Here", "pull", "foe", PULL, 1.1, 2, 5, dict(cooldown=1, look="blunt")),
+        ("ic_shut", "Shut the Gate", "brace", "self", BRACED, dict(cooldown=1)),
+        ("ic_open", "Open the Gate", "blast", "tile", "Runs down everything ahead, 3 tiles wide and 3 long.", 1.5, dict(cooldown=3, area=3, shape="road", look="water")),
+        ("ic_ward", "Stand Behind Me", "ward", "ally", SHIELD, 2.4, 1, 3, dict(cooldown=2)),
+        ("ic_shove", "Shoulder First", "shove", "foe", PUSH, 1.7, dict(cooldown=2, look="blunt")),
+        ("ic_slow", "Nobody Gets Past", "blast", "self", "Enemies within 2 tiles have 2 less Move on their next turn.", 1.3, dict(cooldown=3, area=2, also="soaked", look="bomb")),
+        ("ic_rest", "Up Since Three", "wind", "self", REST, dict(cooldown=4)),
+        ("ic_end", "Let It All Go", "blast", "self", ROUND, 2.7, dict(cooldown=5, area=1, shape="square", look="water"))), (5, 1, 0)),
+    "Nightingale": ((54, 10, 20, 8, 16, 12, 5, 2), "song", "Hurting an enemy heals allies next to it. Healing an ally hurts enemies next to them.", _row(
+        L_HERO,
+        ("ng_bolt", "Bright Bolt", "hit", "foe", "Ranged magic attack.", 1.05, 1, 5, True, dict(magic=True, look="light")),
+        ("ng_mend", "Hold Still", "heal", "ally", MEND, 1.7, 1, 5, dict(cooldown=1, magic=True)),
+        ("ng_cross", "Lamplight", "blast", "tile", CROSS, 1.25, 1, 5, dict(cooldown=2, magic=True, area=1, shape="cross", look="light")),
+        ("ng_round", "Night Round", "healarea", "tile", "Heals allies in a 3x3 square.", 1.5, 0, 4, dict(cooldown=2, magic=True, area=1, shape="square")),
+        ("ng_ward", "Stay With Me", "ward", "ally", SHIELD, 2.2, 1, 5, dict(cooldown=2, magic=True)),
+        ("ng_blind", "Look at the Light", "disarm", "foe", ARMS, 1.2, 1, 4, dict(cooldown=4, magic=True, look="light")),
+        ("ng_clean", "Clean Bandages", "cleanse", "ally", CLEAN, 1.8, 1, 5, dict(cooldown=2, magic=True)),
+        ("ng_burn", "Burning Light", "blast", "tile", SQUARE, 1.9, 1, 5, dict(cooldown=3, magic=True, area=1, shape="square", look="fire")),
+        ("ng_up", "Not on My Ward", "raise", "down", UP, 0, 1, 5, dict(cooldown=2)),
+        ("ng_all", "Everybody Lives", "healarea", "tile", "Heals you and allies within 4 tiles.", 2.6, 0, 0, dict(cooldown=5, magic=True, area=4))), (3, 0, 2)),
     "Lionheart": ((68, 18, 10, 20, 10, 9, 4, 1), "bulwark", "Adjacent allies take 20% less damage.", _row(
         L_HERO,
         ("lh_cut", "Steady Blow", "hit", "foe", STRONG, 1.3, dict(cooldown=1, look="heavy")),
@@ -349,5 +376,5 @@ UNIQUE = {
         ("fe_end", "The Tide Comes Back", "blast", "tile", "Runs down everything ahead, 3 tiles wide and 5 long.", 2.1, dict(cooldown=5, magic=True, area=5, shape="road", look="water"))), (4, 0, 1)),
 }
 OPENS = 10                                      # the level a hero finds their own class
-ONLY = {job: who for who, (job, _) in HEROES.items()}
-TEXT = {job: text for job, text in HEROES.values()}
+ONLY = {**{job: who for who, (job, _) in HEROES.items()}, **LATER}
+TEXT = {**{job: text for job, text in HEROES.values()}, **LATER_TEXT}

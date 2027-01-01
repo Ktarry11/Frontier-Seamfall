@@ -97,6 +97,8 @@ class Person:
         """Starters are open to everybody. The next ones need two classes at the right level."""
         if job not in JOBS or self.beast:
             return False
+        if job in masters.LATER:
+            return masters.LATER[job] == self.id and (LATE["on"] or job in self.classes)
         if job in masters.ONLY:
             return masters.ONLY[job] == self.id and (self.level >= masters.OPENS or job in self.classes)
         if job in secrets.SECRET:
@@ -250,12 +252,14 @@ def first_party():
 LOOKS = {"joss": ("wanderer", "joss2"), "tarek": ("tarek", "tarek2"), "freja": ("freja", "freja2")}
 
 
+LATE = {"on": False}            # has it been six months yet?
 KNOWN_SECRETS = set()           # Story.dress() fills this in
 FACES = {who: two[0] for who, two in LOOKS.items()}
 
 
 def dress(late, people=()):
     """Changes what they wear and their portraits, everywhere at once."""
+    LATE["on"] = bool(late)
     FACES.update({who: two[late] for who, two in LOOKS.items()})
     for p in people:
         if p.id in LOOKS:

@@ -265,6 +265,14 @@ Six months later. Ten main fights out of fifteen written, three towns (you find 
 - **Three endings:** cross out the ones who asked (Lowbridge forgets you, and Gunnar joins), burn the book (nobody can ever do it again, and nobody gets anything back, and Jory joins), or read every name out on the radio (only if somebody kept Walter on the air, and Pasang comes back).
 - **Dissociation again, from the other side:** a name on a poster stops being a person. Helen in Ashby was killed because she looked a bit like Freja.
 
+### Tarek and Freja come back different (Kyle, 1 Jan 2027)
+Kyle: "I want Tarek and freja to come back with new classes." Each has a second class that nobody else can be. They're already in it, at the level they'd reached in their old one, when you find them in Chapter 4, and they bring their old class along as the second one. The ring doesn't show either of them before that.
+
+| Hero | Class | What's special |
+|---|---|---|
+| Tarek | Ironclad | Enemies have to stop when they step next to him |
+| Freja | Nightingale | Hurting an enemy heals allies next to it, and healing an ally hurts enemies next to them |
+
 ## Choices (Kyle, 1 Jan 2027: "That's a hallway with like 2 doors")
 Nearly every main fight now has something to decide before it or after it. There are about 50 in four chapters. Some change which side you're on, some skip the fight, and the People page in the quest log shows who remembers what. Shops charge more or less because of it, and old choices change later fights.
 

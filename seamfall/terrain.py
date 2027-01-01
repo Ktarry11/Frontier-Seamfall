@@ -32,7 +32,7 @@ HOMES = {
 
 HOMES |= {**dict.fromkeys(("Legionnaire", "Warsaint", "Lionheart", "Inquisitor"), "paving"), **dict.fromkeys(("Oracle", "Valkyrie"), "flowers"), "Tideweaver": "water", "Falseface": "spores",
           **dict.fromkeys(("Void Sage", "Truthspeaker"), "crystal"), **dict.fromkeys(("Sky Corsair", "Captain"), "gravel"), **dict.fromkeys(("Thornwarden", "Pathfinder", "Deadeye"), "tall"),
-          "Highlander": "snow", "Dark Knight": "spores", "Warden": "paving", "Huntsman": "tall", "Marshal": "marble", "Collector": "marble", "Ferrywoman": "water", "Cartographer": "marble", "Corsair": "planks", "Goalkeeper": "grass", "Weatherman": "grass", "Clerk": "marble", "Gambler": "paving", "Mimic": "spores", "Stray": "dirt"}
+          "Highlander": "snow", "Dark Knight": "spores", "Warden": "paving", "Huntsman": "tall", "Marshal": "marble", "Collector": "marble", "Ferrywoman": "water", "Cartographer": "marble", "Corsair": "planks", "Ironclad": "paving", "Nightingale": "flowers", "Goalkeeper": "grass", "Weatherman": "grass", "Clerk": "marble", "Gambler": "paving", "Mimic": "spores", "Stray": "dirt"}
 HOMES |= {"Ram": "gravel", "Snow Leopard": "snow", "Snapper": "mud", "Bramble": "tall", "Treant": "tall", "Toadstool": "spores", "Nightbloom": "flowers",
           "Young Red Dragon": "gravel", "Young White Dragon": "ice", "Young Black Dragon": "spores", "Young Gold Dragon": "crystal", "Young Royal Dragon": "paving"}
 for _old, _new in EVOLVE.items():

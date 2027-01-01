@@ -5,7 +5,7 @@ import pygame
 
 from . import art, bonds, classes, gear, secrets
 from .beasts import evolves_at
-from .masters import OPENS
+from .masters import LATER, ONLY, OPENS
 from .hud import BLUE, DIM, GOLD, GREEN, INK, PALE, RED, H, W
 from .menus import Scene
 from .world import NameIt
@@ -74,7 +74,7 @@ class Camp(Scene):
     @property
     def all(self):
         """Everybody's 24, and one more for anybody with a class of their own."""
-        return WHEEL + ([self.person.own] if self.person.own else []) + [c for c in secrets.SECRET if c in KNOWN_SECRETS]
+        return WHEEL + ([self.person.own] if self.person.own else []) + [c for c in LATER if LATER[c] == self.person.id and self.person.can(c)] + [c for c in secrets.SECRET if c in KNOWN_SECRETS]
 
     @property
     def job(self):
@@ -290,7 +290,7 @@ class Camp(Scene):
             k = (front + 1) / 2
             h = round(84 + 56 * k)
             free = p.can(job)
-            if job == p.own:
+            if ONLY.get(job) == p.id:
                 im = art.sprite(p.art, job, "down", (h, h)).copy()
                 c = 255 - round((1 - k) * 85) if free else 0
                 im.fill((c, c, c, 255), special_flags=pygame.BLEND_RGBA_MULT)

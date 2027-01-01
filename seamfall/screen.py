@@ -4,7 +4,7 @@ import random
 
 import pygame
 
-from . import ai, art
+from . import ai, art, settings
 from .hud import BLUE, GOLD, GREEN, INK, PALE, RED, H, Hud, W
 from .rules import COVER, DIRS, direction
 from .scenario import AMBUSH, ENDINGS, INTRO, copper_hill, start_ambush
@@ -15,8 +15,10 @@ SKY, BASE = 96, 2                               # room above the map for heads, 
 
 
 class Screen(Hud):
-    def __init__(self, surface, quick=False):
+    def __init__(self, surface, quick=False, leave=None):
         self.s = surface
+        self.leave = leave or self.quit          # where "Quit" goes
+        self.plain = False                      # a picture, with no health bars
         self.quick = quick                      # tools use this to skip the waiting
         self.shades, self.words, self.marks = {}, {}, {}
         self.mouse = (0, 0)
@@ -32,7 +34,7 @@ class Screen(Hud):
         self.shown_copper = self.b.copper
         self.mode, self.skill, self.hover = "talk", None, None
         self.lines, self.line = INTRO, 0
-        self.pause, self.menu = 0, False
+        self.pause, self.menu, self.sheet = 0, None, None
         self.buttons, self.blocks = [], []
         self.reach, self.aims, self.guess, self.told, self.point = {}, [], None, None, None
         self.cam, self.cam_to = [0.0, 0.0], [0.0, 0.0]
@@ -112,15 +114,18 @@ class Screen(Hud):
         elif e.type == pygame.MOUSEWHEEL:
             self.scroll(-e.y * 60)
         elif e.type == pygame.MOUSEBUTTONDOWN and e.button == 3:
-            self.back()
+            if self.sheet:
+                self.close_sheet()
+            elif not self.menu:
+                self.back()
         elif e.type == pygame.MOUSEBUTTONDOWN and e.button == 1:
             self.mouse, self.hover = e.pos, self.pick(e.pos)
-            if self.mode == "talk" and not self.menu:
+            if self.mode == "talk" and not self.menu and not self.sheet:
                 return self.talk_on()
             for r, act in reversed(self.buttons):
                 if r.collidepoint(e.pos):
                     return act()
-            if self.hover and not self.menu:
+            if self.hover and not self.menu and not self.sheet:
                 self.click(self.hover)
         elif e.type == pygame.KEYDOWN:
             self.key(e.key)
@@ -128,6 +133,9 @@ class Screen(Hud):
             self.held = False
 
     def key(self, k):
+        if self.sheet:
+            self.sheet = None if k in (pygame.K_ESCAPE, pygame.K_c) else self.sheet
+            return
         if self.menu:
             return self.close_menu() if k == pygame.K_ESCAPE else None
         if k == pygame.K_f:
@@ -141,6 +149,8 @@ class Screen(Hud):
             return
         if k == pygame.K_r and self.mode == "over":
             return self.restart()
+        if k == pygame.K_c:
+            return self.open_sheet(self.looking_at() or self.b.active)
         if k == pygame.K_t:
             return self.flip_view()
         if k == pygame.K_ESCAPE:
@@ -173,10 +183,19 @@ class Screen(Hud):
         self.fast = not self.fast
 
     def open_menu(self):
-        self.menu = True
+        self.menu = "pause"
+
+    def open_controls(self):
+        self.menu = "controls"
 
     def close_menu(self):
-        self.menu = False
+        self.menu = "pause" if self.menu == "controls" else None
+
+    def open_sheet(self, u):
+        self.sheet = u
+
+    def close_sheet(self):
+        self.sheet = None
 
     def quit(self):
         pygame.event.post(pygame.event.Event(pygame.QUIT))
@@ -239,10 +258,10 @@ class Screen(Hud):
         if self.quick:
             dt = 10
         self.t += dt
-        if self.menu:
+        if self.menu or self.sheet:
             return
         self.cam = [a + (b - a) * min(1, dt * 9) for a, b in zip(self.cam, self.cam_to)]
-        dt *= 3 if self.fast or self.held else 1
+        dt *= 3 if self.fast or self.held else settings.now["speed"]
         self.glows = [[t + dt, who] for t, who in self.glows if t + dt < 1.4]
         self.pops = [(t - dt, *rest) for t, *rest in self.pops if t - dt > 0]
         if self.mode == "talk":
@@ -366,6 +385,8 @@ class Screen(Hud):
             self.draw_talk()
         if self.mode == "over":
             self.draw_over()
+        if self.sheet:
+            self.draw_sheet(self.sheet)
         if self.menu:
             self.draw_pause()
 
@@ -456,7 +477,7 @@ class Screen(Hud):
         if self.mode == "facing":
             self.draw_ways(u)
         for o in b.units:
-            if o.id not in self.gone and not o.untouchable and (o.up or self.hp[o.id] > 0):
+            if o.id not in self.gone and not o.untouchable and not self.plain and (o.up or self.hp[o.id] > 0):
                 cx, cy = self.middle(*self.view[o.id])
                 half = self.size[0] // 2
                 r = (pygame.Rect(cx - half + 5, cy + half - 10, half * 2 - 10, 7) if self.flat
@@ -502,7 +523,10 @@ class Screen(Hud):
         light = (255, 244, 214) if t.h > 1 else (0, 10, 40)
         self.mark(cx, cy, light, min(70, 16 * (t.h - 1)) if t.h > 1 else 34 * (1 - t.h), False)
         top, right, low, left = self.diamond(cx, cy)
-        pygame.draw.aalines(self.s, (70, 78, 78), True, [top, right, low, left]) if not self.flat else pygame.draw.polygon(self.s, (40, 48, 50), [top, right, low, left], 1)
+        if self.flat:
+            pygame.draw.polygon(self.s, (40, 48, 50), [top, right, low, left], 1)
+        elif settings.now["grid"]:
+            pygame.draw.aalines(self.s, (70, 78, 78), True, [top, right, low, left])
         for q, line in (((x, y + 1), (left, low)), ((x + 1, y), (right, low)), ((x, y - 1), (top, right)), ((x - 1, y), (left, top))):
             if self.flat:
                 line = {(0, 1): (left, low), (1, 0): (right, low), (0, -1): (top, right), (-1, 0): (left, top)}[q[0] - x, q[1] - y]
@@ -563,7 +587,10 @@ class Screen(Hud):
         for way, (dx, dy) in DIRS.items():
             lit = way == (direction(u.pos, self.hover) if self.hover and self.hover != u.pos else u.facing)
             x, y, h = self.view[u.id]
-            self.arrow(*self.middle(x + dx * .9, y + dy * .9, h), way, 20 if lit else 13, GOLD)
+            cx, cy = self.middle(x + dx * .9, y + dy * .9, h)
+            self.arrow(cx, cy, way, 20 if lit else 13, GOLD)
+            cx, cy = self.middle(x + dx * 1.45, y + dy * 1.45, h)
+            self.outlined({"up": "Up", "down": "Down", "left": "Left", "right": "Right"}[way], cx, cy - 10, 14, GOLD if lit else PALE)
 
     def draw_token(self, u):
         """Somebody on the flat map."""
@@ -591,18 +618,19 @@ class Screen(Hud):
         if point:
             ring.inflate_ip(8, 4)
         self.s.blit(self.shadow(ring.size), ring)
-        pygame.draw.ellipse(self.s, GOLD if u is self.b.active or point else team, ring, max(2, round(3 * z)))
+        if not self.plain:
+            pygame.draw.ellipse(self.s, GOLD if u is self.b.active or point else team, ring, max(2, round(3 * z)))
         facing = u.facing
         if self.play and self.play[0] == "move" and self.play[1] is u:
             path, i = self.play[2], int(self.play[3])
             facing = direction(path[i], path[min(i + 1, len(path) - 1)], facing)
         dx, dy = DIRS[facing]
         tip = self.middle(x + dx * .43, y + dy * .43, h)
-        if facing in ("up", "left"):
+        if facing in ("up", "left") and not self.plain:
             self.arrow(*tip, facing, 9 * z, team)
         im = art.sprite(u.art, u.job, facing, big)
         self.s.blit(im, (cx - im.get_width() // 2, cy + round(7 * z) - im.get_height()))
-        if facing in ("down", "right"):
+        if facing in ("down", "right") and not self.plain:
             self.arrow(*tip, facing, 9 * z, team)
         for t, who in self.glows:
             if who == u.id:

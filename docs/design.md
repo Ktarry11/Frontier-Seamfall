@@ -122,6 +122,7 @@ Laid out the way tactics games have settled on, in Frontier's blue and gold fram
 - Your card is bottom left, whoever you're looking at is bottom right, and what the hit will do is between them.
 - The map is isometric, with real height you can see: blocks, cliffs and waterfalls.
 - Skills say what they do and how much, in plain words.
+- There is a title screen, the class wheel, settings, controls, and a character sheet (C).
 - T flips to a flat map with every height on it, and you can play from there.
 - Moves can be taken back until you act. F speeds things up.
 

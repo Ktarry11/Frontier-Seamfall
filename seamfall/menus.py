@@ -1,0 +1,185 @@
+"""The title, the class wheel, the settings and the controls."""
+import math
+
+import pygame
+
+from . import classes, settings
+from .hud import BLUE, DIM, GOLD, GREEN, INK, PALE, H, Hud, W
+
+CONTROLS = (("Walk", "Click a blue tile"), ("Use a skill", "Click it, or 1 to 4"), ("Go back", "Right-click or Esc"),
+            ("Undo your move", "U"), ("End your turn", "E or Space"), ("Pick a direction", "Arrow keys or click"),
+            ("See an enemy's reach", "Put the mouse on them"), ("Character sheet", "C"), ("Flat map", "T"),
+            ("Speed up", "Hold F"), ("Look around", "Mouse wheel or arrow keys"))
+
+
+class Scene(Hud):
+    """Anything that fills the screen and isn't the fight."""
+
+    def __init__(self, app):
+        self.app, self.s = app, app.s
+        self.shades, self.words, self.marks = {}, {}, {}
+        self.buttons, self.blocks = [], []
+        self.mouse, self.t = pygame.mouse.get_pos(), 0.0
+        self.picked = -1            # which button the keyboard is on
+
+    def handle(self, e):
+        if e.type == pygame.MOUSEMOTION:
+            self.mouse, self.picked = e.pos, -1
+        elif e.type == pygame.MOUSEBUTTONDOWN and e.button == 1:
+            self.mouse = e.pos
+            for r, act in reversed(self.buttons):
+                if r.collidepoint(e.pos):
+                    return act()
+        elif e.type == pygame.KEYDOWN:
+            self.key(e.key)
+
+    def key(self, k):
+        if k == pygame.K_ESCAPE:
+            self.app.title()
+        elif k in (pygame.K_UP, pygame.K_DOWN) and self.buttons:
+            self.picked = (self.picked + (1 if k == pygame.K_DOWN else -1)) % len(self.buttons) if self.picked >= 0 else 0
+            self.mouse = self.buttons[self.picked][0].center
+        elif k in (pygame.K_RETURN, pygame.K_SPACE) and 0 <= self.picked < len(self.buttons):
+            self.buttons[self.picked][1]()
+
+    def update(self, dt):
+        self.t += dt
+
+    def draw(self):
+        self.app.backdrop.show(self.s, self.t)
+        self.buttons, self.blocks = [], []
+        self.paint()
+
+    def heading(self, words):
+        self.shade(pygame.Rect(0, 0, W, H), (6, 10, 24), 150)
+        self.text(words, 48, 26, 36, GOLD, True)
+        self.button(pygame.Rect(W - 180, 26, 140, 42), self.app.title, True, False, 17, "Back")
+
+
+class Title(Scene):
+    def paint(self):
+        for dx, dy in ((-2, 0), (2, 0), (0, -2), (0, 2), (3, 4)):
+            self.text("Frontier", 70 + dx, 108 + dy, 46, INK, True)
+            self.text("Seamfall", 66 + dx, 152 + dy, 92, INK, True)
+        self.text("Frontier", 70, 108, 46, PALE, True)
+        self.text("Seamfall", 66, 152, 92, GOLD, True)
+        pygame.draw.line(self.s, GOLD, (72, 276), (440, 276), 2)
+        for x in (72, 440):
+            pygame.draw.polygon(self.s, GOLD, [(x - 6, 276), (x, 270), (x + 6, 276), (x, 282)])
+        for i, (words, act) in enumerate((("New Game", self.app.fight), ("Classes", self.app.wheel), ("Settings", self.app.options),
+                                          ("Controls", self.app.controls), ("Quit", self.app.quit))):
+            self.button(pygame.Rect(72, 312 + i * 62, 280, 50), act, True, False, 21, words)
+        self.text("An early version. Only the first fight is ready.", 74, H - 44, 15, DIM)
+
+    def key(self, k):
+        if k != pygame.K_ESCAPE:
+            super().key(k)
+
+
+class Controls(Scene):
+    def paint(self):
+        self.heading("Controls")
+        draw_controls(self, pygame.Rect(W // 2 - 340, 110, 680, 520))
+
+
+def draw_controls(h, r):
+    h.frame(r, 22, corners=True)
+    for i, (what, how) in enumerate(CONTROLS):
+        y = r.y + 36 + i * ((r.h - 70) // len(CONTROLS))
+        h.text(what, r.x + 50, y, 18, PALE, True)
+        h.text(how, r.right - 50, y, 18, GOLD, False, False, True)
+
+
+class Settings(Scene):
+    def paint(self):
+        self.heading("Settings")
+        r = pygame.Rect(W // 2 - 340, 170, 680, 320)
+        self.frame(r, 22, corners=True)
+        now = settings.now
+        rows = (("Battle speed", "How fast people move and hit", f"{now['speed']}x", self.speed),
+                ("Grid lines", "Lines between the tiles", "On" if now["grid"] else "Off", lambda: self.flip("grid")),
+                ("Full screen", "F11 does this too", "On" if now["fullscreen"] else "Off", self.app.flip_full))
+        for i, (what, more, value, act) in enumerate(rows):
+            y = r.y + 42 + i * 84
+            self.text(what, r.x + 50, y, 21, PALE, True)
+            self.text(more, r.x + 50, y + 30, 15, DIM)
+            self.button(pygame.Rect(r.right - 200, y + 2, 150, 46), act, True, False, 19, value)
+
+    def speed(self):
+        settings.now["speed"] = settings.SPEEDS[(settings.SPEEDS.index(settings.now["speed"]) + 1) % len(settings.SPEEDS)]
+        settings.save()
+
+    def flip(self, k):
+        settings.now[k] = not settings.now[k]
+        settings.save()
+
+
+class Wheel(Scene):
+    """All 24 classes. Point at one to see what it needs."""
+    MIDDLE, RADII, WIDE = (440, 396), ((150, 120), (262, 202), (362, 288)), (98, 112, 118)
+
+    def __init__(self, app):
+        super().__init__(app)
+        self.chosen = (0, 0)
+        self.over = None
+
+    def where(self, ring, i):
+        a = math.radians(i * 45 + (22.5 if ring == 1 else 0) - 90)
+        rx, ry = self.RADII[ring]
+        return round(self.MIDDLE[0] + rx * math.cos(a)), round(self.MIDDLE[1] + ry * math.sin(a))
+
+    def key(self, k):
+        ring, i = self.chosen
+        if k in (pygame.K_LEFT, pygame.K_RIGHT):
+            self.chosen = ring, (i + (1 if k == pygame.K_RIGHT else -1)) % 8
+        elif k in (pygame.K_UP, pygame.K_DOWN):
+            self.chosen = max(0, min(2, ring + (1 if k == pygame.K_UP else -1))), i
+        else:
+            super().key(k)
+
+    def pick(self, c):
+        self.chosen = c
+
+    def paint(self):
+        self.shade(pygame.Rect(0, 0, W, H), (6, 10, 24), 190)
+        self.heading("Classes")
+        look = self.over or self.chosen
+        lit = classes.chain(*look)
+        up = set(classes.leads(*look))
+        for ring in (1, 2):
+            for i in range(8):
+                for n in classes.needs(ring, i):
+                    on = (ring, i) in lit and n in lit
+                    after = (ring, i) in up and n == look
+                    pygame.draw.line(self.s, GOLD if on else GREEN if after else (62, 78, 120), self.where(*n), self.where(ring, i), 4 if on else 3 if after else 1)
+        self.over = None
+        for ring, (_, row) in enumerate(classes.RINGS):
+            for i, (name, _) in enumerate(row):
+                r = pygame.Rect(0, 0, self.WIDE[ring], 36)
+                r.center = self.where(ring, i)
+                c = (ring, i)
+                if self.button(r, lambda c=c: self.pick(c), True, c == look, 14, name):
+                    self.over = c
+                if c not in lit and c not in up:
+                    self.shade(r.inflate(-4, -4), INK, 95)
+                elif c == look or c in lit:
+                    pygame.draw.rect(self.s, GOLD, r.inflate(4, 4), 2)
+        self.details(look, pygame.Rect(886, 110, 366, 570))
+
+    def details(self, c, r):
+        self.frame(r, 22, corners=True)
+        x, wide = r.x + 34, r.w - 68
+        self.text(classes.name(*c), x, r.y + 34, 32, GOLD, True)
+        self.text(classes.RINGS[c[0]][0] + " class", x, r.y + 76, 17, BLUE)
+        y = self.wrap(classes.text(*c), x, r.y + 118, wide, 20) + 22
+        for title, cs, none in (("Needs", classes.needs(*c), "Nothing. You can start as this."),
+                                ("Leads to", classes.leads(*c), "Nothing. This is the top.")):
+            self.text(title, x, y, 18, GOLD, True)
+            y += 30
+            for o in cs:
+                self.text(classes.name(*o), x + 4, y, 18, PALE, True)
+                y = self.wrap(classes.text(*o), x + 4, y + 24, wide - 4, 15, DIM) + 8
+            if not cs:
+                self.text(none, x + 4, y, 16, DIM)
+                y += 26
+            y += 12

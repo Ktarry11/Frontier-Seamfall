@@ -16,7 +16,9 @@ You need Python 3.10 or newer. On Windows, double-click `play.bat`. Anywhere els
 | See where an enemy can hit | Put the mouse on them |
 | Flat map with every height on it | T (you can give orders from it) |
 | Speed things up | Hold F |
-| Look around | Mouse wheel, or up and down |
+| Look around | Mouse wheel, or the arrow keys |
+| Character sheet | C, or click a card |
+| Full screen | F11 |
 | Go back, or open the menu | Right-click or Esc |
 | Take back a move | U |
 | End the turn | E or Space, then an arrow key for the way to face |

@@ -1,24 +1,21 @@
 """Frontier: Seamfall. Run this file to play."""
 import pygame
 
-from seamfall.screen import H, W, Screen
+from seamfall.app import App
 
 
 def main():
     pygame.init()
     pygame.display.set_caption("Frontier: Seamfall")
-    window = pygame.display.set_mode((W, H), pygame.SCALED | pygame.RESIZABLE)
-    game, clock = Screen(window), pygame.time.Clock()
-    while True:
+    app, clock = App(), pygame.time.Clock()
+    while not app.done:
         dt = min(.05, clock.tick(60) / 1000)
         for e in pygame.event.get():
-            if e.type == pygame.QUIT:
-                pygame.quit()
-                return
-            game.handle(e)
-        game.update(dt)
-        game.draw()
+            app.handle(e)
+        app.scene.update(dt)
+        app.scene.draw()
         pygame.display.flip()
+    pygame.quit()
 
 
 if __name__ == "__main__":

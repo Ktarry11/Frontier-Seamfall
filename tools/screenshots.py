@@ -49,6 +49,15 @@ def run(folder=None, shots=True):
 
     tick()
     snap("talk")
+    if folder and shots:
+        from seamfall.app import App
+        app = App(s)
+        for name, go in (("title", app.title), ("classes", app.wheel), ("settings", app.options), ("controls", app.controls)):
+            go()
+            if name == "classes":
+                app.scene.chosen = (2, 2)
+            app.scene.draw()
+            pygame.image.save(s, str(pathlib.Path(folder) / f"0_{name}.png"))
     while g.mode == "talk":
         key(pygame.K_SPACE)
     for _ in range(6000):
@@ -70,6 +79,9 @@ def run(folder=None, shots=True):
                 key(pygame.K_ESCAPE)
                 snap("paused")
                 key(pygame.K_ESCAPE)
+                key(pygame.K_c)
+                snap("sheet")
+                key(pygame.K_c)
             if frm != u.pos:
                 point(frm)
                 snap("walk")

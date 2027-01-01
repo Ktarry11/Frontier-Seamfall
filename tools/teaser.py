@@ -9,22 +9,11 @@ os.environ.setdefault("SDL_VIDEODRIVER", "dummy")
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
 import pygame
 
-from seamfall import art, hud, screen
+from seamfall import art, screen
+from seamfall.diorama import battle, unit
 from seamfall.hud import GOLD, GREEN, INK, PALE
-from seamfall.rules import Battle, Tile, Unit
-from seamfall.scenario import KINDS
 
-HEIGHTS = ["777665556655", "777665556654", "676655555544", "666554434443", "655555333433", "444333333222",
-           "443333312221", "333322212111", "322222111110", "222111101100", "211111000000"]
-GROUND = ["tddggggsggtg", "dd*dgggsgggg", "gddggrg~gggg", "ggdgggg~ggcg", "tgddddg~gggt", "ggggddg~gggg",
-          "gg##dds~sggg", "rggddgg~gggg", "gggddgg~ggrg", "tggddgs~sggt", "ggdddgg~gggg"]
 W, H = 1920, 1080
-
-
-def unit(id, name, job, side, pos, hp, facing, left=None):
-    u = Unit(id, name, job, side, {"joss": "wanderer"}.get(id, id.rstrip("12")), pos, hp, 14, 4, 10, (), facing)
-    u.hp = left or hp
-    return u
 
 
 class Shot(screen.Screen):
@@ -32,7 +21,7 @@ class Shot(screen.Screen):
 
     def __init__(self, surface, units, middle, zoom=1.82):
         super().__init__(surface)
-        self.b = Battle([[Tile(int(h), KINDS[k]) for h, k in zip(hs, ks)] for hs, ks in zip(HEIGHTS, GROUND)], units, 8)
+        self.b = battle(units)
         self.zoom, self.area = zoom, pygame.Rect(0, 0, W, H)
         self.sync()
         self.mode = "wait"

@@ -1,7 +1,7 @@
 """The frames, cards and menus that sit on top of the map."""
 import pygame
 
-from . import art
+from . import art, classes
 from .scenario import ENDINGS, GOAL, NAME, last_words
 
 W, H = 1280, 720
@@ -169,6 +169,7 @@ class Hud:
     def draw_card(self, u, r, right=False):
         b = self.b
         self.frame(r, 16, corners=True)
+        self.buttons.append((pygame.Rect(r), lambda: self.open_sheet(u)))
         box = pygame.Rect(r.right - 132 if right else r.x + 12, r.y - 2, 122, 116)
         self.face(u, box.inflate(-18, -18))
         self.s.blit(art.piece("portrait_frame", (box.w, box.h)), box)
@@ -293,10 +294,65 @@ class Hud:
 
     def draw_over(self):
         lost = self.b.result != "ambush"
-        r = self.window(200, ENDINGS[self.b.result][0] if lost else "There's nobody left on the hill", "" if lost else last_words(self.b))
-        self.button(pygame.Rect(W // 2 - 115, r.bottom - 76, 230, 44), self.restart, True, False, 17, "Play Again  (R)")
+        r = self.window(250, ENDINGS[self.b.result][0] if lost else "There's nobody left on the hill", "" if lost else last_words(self.b))
+        self.button(pygame.Rect(W // 2 - 115, r.bottom - 130, 230, 44), self.restart, True, False, 17, "Play Again  (R)")
+        self.button(pygame.Rect(W // 2 - 115, r.bottom - 76, 230, 44), self.leave, True, False, 17, "Back to Title")
 
     def draw_pause(self):
-        r = self.window(300, "Paused", "Wheel or up and down to look around")
-        for i, (words, act) in enumerate((("Back to the Fight", self.close_menu), ("Start Over", self.restart), ("Quit", self.quit))):
-            self.button(pygame.Rect(W // 2 - 115, r.y + 112 + i * 54, 230, 44), act, True, False, 17, words)
+        if self.menu == "controls":
+            from .menus import draw_controls
+            self.shade(pygame.Rect(0, 0, W, H), (4, 6, 14), 170)
+            self.buttons = []
+            draw_controls(self, pygame.Rect(W // 2 - 340, 70, 680, 510))
+            self.button(pygame.Rect(W // 2 - 115, 604, 230, 46), self.close_menu, True, False, 17, "Back")
+            return
+        r = self.window(340, "Paused")
+        for i, (words, act) in enumerate((("Back to the Fight", self.close_menu), ("Controls", self.open_controls),
+                                          ("Start Over", self.restart), ("Back to Title", self.leave))):
+            self.button(pygame.Rect(W // 2 - 115, r.y + 92 + i * 54, 230, 44), act, True, False, 17, words)
+
+    def draw_sheet(self, u):
+        """Everything about one person."""
+        self.shade(pygame.Rect(0, 0, W, H), (4, 6, 14), 170)
+        self.buttons = []
+        r = pygame.Rect(150, 70, 980, 580)
+        self.frame(r, 24, corners=True)
+        box = pygame.Rect(r.x + 36, r.y + 40, 280, 264)
+        self.face(u, box.inflate(-56, -54))
+        self.s.blit(art.piece("portrait_frame", box.size), box)
+        team = BLUE if u.side == "squad" else RED
+        x = box.x + 10
+        self.text(u.name, box.centerx, box.bottom + 8, 30, PALE, True, True)
+        self.text(u.job, box.centerx, box.bottom + 46, 18, GOLD, False, True)
+        if not u.untouchable:
+            self.bar(pygame.Rect(x, box.bottom + 82, 260, 18), self.hp[u.id] / u.max_hp, GREEN if u.side == "squad" else RED)
+            rows = (("Health", f"{self.hp[u.id]} / {u.max_hp}"), ("Attack", u.atk), ("Move", u.move), ("Speed", u.speed))
+            for i, (what, n) in enumerate(rows):
+                y = box.bottom + 110 + i * 26
+                self.text(what, x, y, 17, DIM)
+                self.text(str(n), x + 260, y, 17, PALE, True, False, True)
+        sx, wide = r.x + 370, r.w - 410
+        self.text("Skills", sx, r.y + 36, 22, GOLD, True)
+        y = r.y + 76
+        for sk in u.skills:
+            if sk.id in u.crossed and not self.b.saved:
+                pygame.draw.rect(self.s, PAPER, (sx, y, wide, 24))
+                pygame.draw.rect(self.s, INK, (sx + 3, y + 3, wide - 6, 18))
+                pygame.draw.rect(self.s, INK, (sx, y + 30, wide * 3 // 4, 14))
+                y += 62
+                continue
+            self.text(sk.name, sx, y, 18, PALE, True)
+            if sk.cooldown:
+                self.text(f"{sk.cooldown} turn cooldown", sx + wide, y + 2, 14, DIM, False, False, True)
+            y = self.wrap(self.says(sk, u), sx, y + 25, wide, 15, DIM) + 12
+        spot = classes.find(u.job)
+        ups = classes.leads(*spot) if spot else []
+        if ups:
+            y = max(y + 6, r.bottom - 176)
+            pygame.draw.line(self.s, (70, 88, 136), (sx, y), (sx + wide, y))
+            self.text("Can become", sx, y + 12, 18, GOLD, True)
+            for i, o in enumerate(ups):
+                other = next(classes.name(*n) for n in classes.needs(*o) if n != spot)
+                w = self.text(classes.name(*o), sx, y + 42 + i * 27, 17, PALE, True)
+                self.text(f"with {other}", sx + w + 10, y + 43 + i * 27, 16, DIM)
+        self.button(pygame.Rect(r.right - 176, r.bottom - 66, 140, 42), self.close_sheet, True, False, 17, "Close")

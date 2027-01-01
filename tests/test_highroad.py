@@ -3,7 +3,7 @@ import random
 
 import pytest
 
-from seamfall import lowbridge, paths, save
+from seamfall import lowbridge, paths, save, settings
 from seamfall.lowbridge import EXPLORE, GOODS, PLACES, QUESTS, REGIONS, ROADS, Story, chapter2
 from seamfall.party import new_party
 from test_chapter2 import DONE, play, squad
@@ -202,3 +202,36 @@ def test_somebody_you_beat_comes_along_to_the_letter_house(app, walter, who):
 def test_joss_asks_about_earth_round_the_fire():
     for place, lines in chapter2.FIRES.items():
         assert place in PLACES and {w for w, *_ in lines} <= {"joss", "tarek", "freja", "pasang"}
+
+
+def test_enemies_keep_up_but_a_few_levels_below():
+    from seamfall.scenario import match, scavengers
+    for level in (1, 3, 5):
+        assert {u.level for u in match(scavengers(), squad(4, level))} <= {level}, "Nothing's different early on"
+    last = 0
+    for level in (9, 20, 50, 99):
+        foes = match(scavengers(), squad(6, level))
+        assert foes[0].level == level and all(1 <= level - u.level <= 3 for u in foes[1:])
+        assert foes[1].hp > last
+        last = foes[1].hp
+    party = squad(6, 30)
+    party[5].level = party[4].level = 1                 # bringing somebody new doesn't make it easy
+    assert match(scavengers(), party)[0].level == 30
+
+
+def test_difficulty_only_changes_the_enemies(app):
+    st, was = far(), []
+    fight = lowbridge.stocked(PLACES["gate"].fight, "gate", st.party, 1, True, story=st)
+    for hard in range(4):
+        settings.now["hard"] = hard
+        b = fight.build(None, st.party)
+        was.append((sum(u.hp for u in b.side("foe")), sum(u.atk for u in b.side("foe")), sum(u.hp for u in b.side("squad")), len(b.units)))
+    assert [w[0] for w in was] == sorted({w[0] for w in was}) and [w[1] for w in was] == sorted({w[1] for w in was})
+    assert len({w[2:] for w in was}) == 1
+    app.options()
+    press(app, "Unbound")
+    assert settings.now["hard"] == 0
+    settings.now["hard"] = 7
+    settings.save()
+    settings.load()
+    assert settings.now["hard"] == 1

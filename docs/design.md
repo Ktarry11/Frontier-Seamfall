@@ -206,6 +206,11 @@ There's no ultimate ending. There are **five endings with five different final f
 ## How long it should be (Kyle, 1 Jan 2027)
 About **75 hours**. That's about 15 hours a chapter: roughly 12 story fights, 8 side fights, and the rest is random fights, hunting, bosses and time at camp. So it needs about 100 fights made by hand. Kyle: about **10 main fights a chapter**, and lots of the hours come from side quests and hidden places. There are about 45 so far, counting every branch.
 
+## Enemy levels (Kyle, 1 Jan 2027)
+Enemies keep up with you, minus a few levels, so you can't ever walk over anything. They go by your four strongest, and show as one to three levels below you. Whoever leads them is level with you. Their real strength also grows as your gear gets better, because levels alone weren't enough: a well-geared squad played by the computer used to win everything from level 9 on. Up to level 5 nothing changed, so the Copper Hill is as it was on Normal.
+
+**Easy, Normal, Hard and Unbound** (Kyle asked for difficulty levels). You pick one when you start, and can change it in Settings at any time. Only the enemies' health and damage change, and the two harder ones pay more gold.
+
 ## How people talk (Kyle, 1 Jan 2027)
 - **People are trying to survive.** They're cold, hungry, frightened and tired, and they talk like it. Every scene says what somebody needs or stands to lose.
 - **Jokes are fine, but not from everybody.** At most one light moment in a scene, and only from somebody it suits. No town full of comedians, and no silly reasons for serious fights. Hugo, Wyatt and Oliver stay as warm as they are.

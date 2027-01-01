@@ -3,7 +3,7 @@ import random
 from dataclasses import dataclass, replace
 
 from .party import CORE, EVERY, HEROES, MOST_RESERVE, first_party, hireling, new_party, tamed
-from . import bonds
+from . import bonds, settings
 from .bosses import BOSSES, turn_into
 from .beasts import BEASTS, EVOLVE, evolves_at, NAMES, SIZES, art_of, family
 from .gear import ITEMS, TWO
@@ -522,7 +522,7 @@ def wild_fight(place, seed, gang=None, guest=None, boss=None, look=None, weather
             spots = sorted(r.sample(high, len(who)), key=lambda q: -q[1])      # fighters stand nearest to you
             who.sort(key=lambda k: ("front", "back", "help").index(k[1]))
             squad = [one.unit(at) for one, at in zip(party, mine)]
-            foes = match([foe(k, i, at) for i, ((k, _), at) in enumerate(zip(who, spots))], party[:4])
+            foes = match([foe(k, i, at) for i, ((k, _), at) in enumerate(zip(who, spots))], sorted(party, key=lambda p: -p.level)[:4])
             for u in foes:                      # they learn skills as they level up, like you
                 j = EVERY.get(u.job) or BEASTS.get(u.breed or u.name)
                 if j:
@@ -623,6 +623,14 @@ def place_zone(b, r, wild, ambush):
         u.pos = at                  # the toughest ones in front, until you say otherwise
 
 
+def toughen(b):
+    """Easy, Normal, Hard or Unbound. It's only ever the enemies that change."""
+    _, _, hp, hit, _ = settings.HARD[settings.now["hard"]]
+    for u in [*b.side("foe"), *(t for t in b.traitor[:1] if t)] if b.traitor else b.side("foe"):
+        u.hp = u.max_hp = max(1, round(u.max_hp * hp))
+        u.atk, u.mag = round(u.atk * hit), round(u.mag * hit)
+
+
 def stocked(fight, seed, party, part, drops, ambush=False, story=None):
     """The same fight with chests to find and a zone to start in. In story fights, whoever falls leaves a chest too."""
     def build(saved=None, squad=None):
@@ -639,6 +647,8 @@ def stocked(fight, seed, party, part, drops, ambush=False, story=None):
             CHANGES[fight.id](b, story)
         if story and b.traitor:             # as they are now, and whoever left earlier on
             b.traitor = tuple(next((p.unit((0, 0)) for p in story.party + story.rest + story.away if u and p.id == u.id), u) for u in b.traitor)
+        if story:
+            toughen(b)
         place_zone(b, r, not drops, ambush)
         b.chests = {p: loot for p, loot in b.chests.items() if p not in b.zone}
         b.hidden = ambush
@@ -908,7 +918,7 @@ class Story:
 
     def spoils(self, place, b, first):
         """Gold for the fight, and anything worth keeping. Gives back what to say about it."""
-        gold = sum(18 + 4 * u.level for u in b.side("foe")) + b.gold
+        gold = round((sum(18 + 4 * u.level for u in b.side("foe")) + b.gold) * settings.HARD[settings.now["hard"]][4])
         found = [{"quarry": "hammer_s", "road": "sword_s"}[place]] if first and place in ("quarry", "road") else []
         if first:
             gold, found = gold + PLACES[place].reward[0], found + list(PLACES[place].reward[1])

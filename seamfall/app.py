@@ -58,6 +58,11 @@ class App:
         def go(name):
             names.call(name)
             self.story = Story(first_party())
+            self.scene = Choose(self, self.backdrop, "How hard should it be?", [(w + (f", {round(gold * 100 - 100)}% more gold" if gold > 1 else ""), i) for i, (w, *_, gold) in enumerate(settings.HARD)], begin)
+
+        def begin(hard):
+            settings.now["hard"] = hard
+            settings.save()
             self.fight("ford")
         names.call(names.DEFAULT)
         self.scene = NameIt(self, "What's your name?", "This is you. You come into the story a little later.", names.DEFAULT, go, lambda size: art.face(new_party()[2].unit((0, 0)), size))

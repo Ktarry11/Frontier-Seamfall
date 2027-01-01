@@ -211,7 +211,7 @@ low.PLACES.update({p.id: p for p in (
           fight=chapter_fight("pass", "The Snow Gate", "Defeat Pasang", 6, ("guard", "thrower", "axeman", "lookout", "spearman", "healer"), PASS_TALK, PASS_WON, PASS_MOMENTS, "pasang", "Juggernaut", 1.1)),
     Place("mast", "The Second Mast", (306, 100), "You can see the top of it from the pass.", look="snow", foes=low.GANG, wild=(("Ram", 1), ("Spinewolf", 3), ("Gargoyle", 6), ("Wraith", 7)), weather=FOG, reward=(200, ("staff2",)),
           fight=chapter_fight("mast", "The Second Mast", "Defeat Sophia before the mast comes down", 8, ("fire", "axeman", "guard", "cutthroat", "spearman", "healer"), MAST_TALK, MAST_WON, MAST_MOMENTS,
-                              "sophia", "Mage", 2.0, ("gunnar", "Oathbearer", 1.2), None, mast=6)),
+                              "sophia", "Mage", 2.0, ("gunnar", "Oathbearer", 1.2), None, mast=8)),
     Place("house", "The House on the Ridge", (132, 122), "There's a light in the window.", look="snow", foes=low.GANG, wild=(("Ram", 1), ("Spinewolf", 3), ("Gargoyle", 6), ("Wraith", 7)), reward=(300, ("sword2", "robe2")),
           fight=chapter_fight("house", "The House on the Ridge", "Defeat Saoirse. Keep Sophia up.", 3, ("guard", "thrower", "spearman", "healer", "axeman", "cultist"), HOUSE_TALK, HOUSE_WON, HOUSE_MOMENTS, "saoirse", "Skylancer", 1.9, None, "sophia")),
 )})

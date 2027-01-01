@@ -5,7 +5,9 @@ import pathlib
 FILE = pathlib.Path(__file__).resolve().parents[1] / "settings.json"
 SPEEDS = (1, 2, 3)
 TEXT = ("Instant", "Normal", "Fast")         # how quickly people's words appear
-DEFAULTS = {"speed": 1, "grid": True, "fullscreen": False, "pixels": True, "light": True, "text": 1}
+HARD = (("Easy", "For the story", .78, .82, 1), ("Normal", "A fair fight", 1, 1, 1), ("Hard", "For people who like to plan. 25% more gold", 1.2, 1.12, 1.25),
+        ("Unbound", "You'll lose a lot. 50% more gold", 1.4, 1.25, 1.5))        # name, what it says, enemy health, enemy damage, gold
+DEFAULTS = {"speed": 1, "grid": True, "fullscreen": False, "pixels": True, "light": True, "text": 1, "hard": 1}
 now = dict(DEFAULTS)
 
 
@@ -19,6 +21,8 @@ def load():
         now["speed"] = 1
     if now["text"] not in range(len(TEXT)):
         now["text"] = 1
+    if now["hard"] not in range(len(HARD)):
+        now["hard"] = 1
 
 
 def save():

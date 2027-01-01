@@ -93,6 +93,7 @@ def test_the_ones_who_stay_behind_still_learn_a_little(app, placing):
 def test_story_fights_let_you_place_too(app):
     app.new_game()
     app.scene.done()
+    app.scene.then(1)
     while app.scene.mode == "talk":
         app.scene.talk_on()
     assert app.scene.mode == "place" and len(app.scene.b.zone) > 5

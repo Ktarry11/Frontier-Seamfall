@@ -1,6 +1,7 @@
 """The Copper Hill: the map, the people and what they say."""
 from dataclasses import dataclass, field
 
+from .gear import ITEMS
 from .party import first_party, new_party
 from .rules import Battle, Tile, Unit
 from .skills import *  # noqa: F403
@@ -234,18 +235,28 @@ def line_up(tiles, party, spots, others):
     return out
 
 
+KEEP_UP = (2.9, .85, .3)           # from level 5 on: health and attack for each level, and the most they get for what you're wearing
+
+
 def match(foes, party):
-    """Enemies keep up with the squad's average level, and get tougher against a bigger squad."""
+    """Enemies keep up with you, so nobody ever gets walked over. They go by your four strongest, and get tougher against a bigger squad.
+
+    Their level shows as one to three below yours, except for whoever's leading them. Early on, they're level with you."""
     more = max(0, len(party) - 3)
-    up = round(sum(p.level for p in party) / len(party)) - 1
-    for u in foes:
-        u.level += up
-        u.hp += round(2.5 * up)
-        u.hp = round(u.hp * (1 + .2 * more))
+    best = sorted((p.level for p in party), reverse=True)[:4]
+    level = round(sum(best) / len(best))
+    early, late = min(level - 1, 4), max(0, level - 5)
+    hp, atk, most = KEEP_UP
+    worn = sum(min(2400, sum(ITEMS[i].price for i in p.gear.values())) for p in party) / len(party) / 2400
+    extra = 1 + most * worn * min(1, late / 4)          # the better your gear is, the better theirs is
+    for i, u in enumerate(foes):
+        below = 0 if i == 0 or level <= 5 else 1 + (i * 2 + level) % 3
+        u.level += level - 1 - below
+        u.hp = round((u.hp + round(2.5 * early) + hp * late) * extra * (1 + .2 * more))
         u.max_hp = u.hp
-        u.atk = round((u.atk + round(.6 * up)) * (1 + .08 * more))
+        u.atk = round((u.atk + round(.6 * early) + atk * late) * extra * (1 + .08 * more))
         if u.mag:
-            u.mag = round((u.mag + round(.6 * up)) * (1 + .08 * more))
+            u.mag = round((u.mag + round(.6 * early) + atk * late) * extra * (1 + .08 * more))
     return foes
 
 

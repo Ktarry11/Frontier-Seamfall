@@ -138,6 +138,7 @@ def test_the_story_from_the_start_to_chapter_1(app):
     app.new_game()
     app.scene.name = "Robin"
     app.scene.done()
+    app.scene.then(1)
     said = []
 
     def skip():

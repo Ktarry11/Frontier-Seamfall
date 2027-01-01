@@ -385,6 +385,8 @@ def _joins_in(b, story):
     squad = b.side("squad")
     near = squad[0].pos
     at = min((p for p in b._paths(squad[0], 999, through_units=True)[0] if not b.at(p) and b.tile(p).kind != "water"), key=lambda p: (abs(p[0] - near[0]) + abs(p[1] - near[1]), p))
+    for u in b.side("foe"):                 # there's one more of you, so they're ready for it
+        u.hp = u.max_hp = round(u.max_hp * 1.18)
     b.units.append(side.guest(name)(round(sum(u.level for u in squad) / len(squad)), at))
 
 

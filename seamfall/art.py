@@ -58,3 +58,58 @@ def ground(name, x, y, w, h, grey=False):
             out.blit(sheet, (0, oy), (x % 3 * w, (y % 3 * w + oy) % (w * 3), w, w))
         _cache[key] = pygame.transform.grayscale(out) if grey else out
     return _cache[key]
+
+
+def face(u, size):
+    """A portrait, or the head off the sprite for anyone who hasn't got one."""
+    key = ("face", u.id, u.art, size)
+    if key not in _cache:
+        w, h = size
+        im = portrait(u.portrait, (900, 900)) if u.portrait else None
+        if im is None:
+            im = pygame.image.load(str(sprite_path(u.art, u.job, "down"))).convert_alpha()
+            box = im.get_bounding_rect()
+            tall = round(box.h * .34)
+            wide = min(box.w, round(tall * max(1, w / h)))
+            crown = im.subsurface((box.x, box.y, box.w, max(4, box.h // 14))).get_bounding_rect()
+            left = max(box.x, min(box.right - wide, box.x + crown.centerx - wide // 2))
+            im = im.subsurface((left, box.y, wide, tall))
+        k = max(h / im.get_height(), min(w / im.get_width(), 1.4 * h / im.get_height()))
+        im = pygame.transform.smoothscale(im, (round(im.get_width() * k), max(h, round(im.get_height() * k))))
+        out = pygame.Surface(size, pygame.SRCALPHA)
+        out.blit(im, ((w - im.get_width()) // 2, 0))
+        _cache[key] = out
+    return _cache[key]
+
+
+def frame(name, size, edge, cut):
+    """Stretches a frame without stretching its corners."""
+    key = ("frame", name, size, edge)
+    if key not in _cache:
+        src = pygame.image.load(str(ROOT / "ui" / f"{name}.png")).convert_alpha()
+        sw, sh = src.get_size()
+        w, h = size
+        out = pygame.Surface(size, pygame.SRCALPHA)
+        xs, ys = ((0, cut), (cut, sw - cut), (sw - cut, sw)), ((0, cut), (cut, sh - cut), (sh - cut, sh))
+        xd, yd = ((0, edge), (edge, w - edge), (w - edge, w)), ((0, edge), (edge, h - edge), (h - edge, h))
+        for (sy0, sy1), (dy0, dy1) in zip(ys, yd):
+            for (sx0, sx1), (dx0, dx1) in zip(xs, xd):
+                if dx1 > dx0 and dy1 > dy0:
+                    out.blit(pygame.transform.smoothscale(src.subsurface((sx0, sy0, sx1 - sx0, sy1 - sy0)), (dx1 - dx0, dy1 - dy0)), (dx0, dy0))
+        _cache[key] = out
+    return _cache[key]
+
+
+def piece(name, size, flip=(False, False)):
+    key = ("piece", name, size, flip)
+    if key not in _cache:
+        _cache[key] = pygame.transform.flip(
+            pygame.transform.smoothscale(pygame.image.load(str(ROOT / "ui" / f"{name}.png")).convert_alpha(), size), *flip)
+    return _cache[key]
+
+
+def font(size, bold):
+    key = ("font", size, bold)
+    if key not in _cache:
+        _cache[key] = pygame.font.Font(str(ROOT / "fonts" / f"Lora-{'Bold' if bold else 'Regular'}.ttf"), size)
+    return _cache[key]

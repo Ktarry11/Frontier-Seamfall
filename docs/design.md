@@ -116,6 +116,13 @@ Each advanced class sits between two starters. Each master sits between two adva
 ## Outfits (proposal)
 A character gets one new outfit per tier: starter, advanced and master. That's 12 sprites a character. All 24 classes would be 96 each, which is far too many. The portrait never changes.
 
+## The screen
+Laid out the way tactics games have settled on, in Frontier's blue and gold frames:
+- The turn order runs down the left, and moves as you think about what to do. Doing less brings your next turn sooner.
+- Your card is bottom left, whoever you're looking at is bottom right, and what the hit will do is between them.
+- T flips to a flat map with every height on it, and you can play from there.
+- Moves can be taken back until you act. F speeds things up.
+
 ## Combat
 - A square grid with height, facing and terrain. Turn order comes from speed, and everybody can see it.
 - Tiles matter: they burn, flood, break and get built on.
@@ -144,6 +151,6 @@ A character gets one new outfit per tier: starter, advanced and master. That's 1
 ## Still open
 - The world's name (Averrow is a placeholder)
 - Whether the revised class names are final (Thornwarden and Warsaint are the shakiest)
-- The new character: name, face and class (proposal: a local, and a Wanderer)
+- The new character: his face is picked. Still to settle: name and class (proposal: a local, and a Wanderer)
 - How Tarek and Freja differ from the ones in Frontier
 - Four-direction sprites for the first six characters. Until they're in, everyone faces front and an arrow shows which way they're looking

@@ -138,17 +138,23 @@ class Battle:
             ct[u.id] += ticks * u.speed
         return max(ready, key=lambda u: (round(ct[u.id], 6), u.speed, -self.units.index(u)))
 
-    def order(self, n=8):
+    def order(self, n=8, cost=100):
+        """Who goes next. Cost is what the turn in progress will use up."""
         ct = {u.id: u.ct for u in self.units}
         out = []
         if self.active and self.active.up:
             out.append(self.active)
-            ct[self.active.id] -= 100
+            ct[self.active.id] -= cost
         while len(out) < n:
             u = self._next(ct)
             out.append(u)
             ct[u.id] -= 100
         return out
+
+    @staticmethod
+    def turn_cost(moved, acted):
+        """Do less and you go again sooner."""
+        return 100 if moved and acted else 80 if moved or acted else 60
 
     def next_turn(self):
         ct = {u.id: u.ct for u in self.units}
@@ -171,7 +177,7 @@ class Battle:
         u = self.active
         if facing:
             u.facing = facing
-        u.ct -= 100 if self.moved and self.acted else 80 if self.moved or self.acted else 60
+        u.ct -= self.turn_cost(self.moved, self.acted)
         for s in ("pinned", "soaked", "challenged", "marked"):
             u.status.pop(s, None)
         self.active = None

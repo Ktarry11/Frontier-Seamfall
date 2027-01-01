@@ -10,7 +10,8 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
 import pygame
 
 from seamfall import ai
-from seamfall.screen import H, TS, W, Screen
+from seamfall.screen import Screen
+from seamfall.hud import H, W
 
 
 def run(folder=None, shots=True):
@@ -31,9 +32,17 @@ def run(folder=None, shots=True):
             pygame.image.save(s, str(pathlib.Path(folder) / f"{len(seen)}_{name}.png"))
 
     def click(p):
+        g.look_at(p, True)
+        g.draw()
         x, y = g.top(*p, g.b.tile(p).h)
-        # the front edge of a tile is never hidden by the one behind it
-        g.handle(pygame.event.Event(pygame.MOUSEBUTTONDOWN, button=1, pos=(x + TS // 2, y + TS // 2)))
+        g.handle(pygame.event.Event(pygame.MOUSEBUTTONDOWN, button=1, pos=(x + g.size[0] // 2, y + g.size[0] // 2)))
+
+    def point(p):
+        g.look_at(p, True)
+        g.draw()
+        x, y = g.top(*p, g.b.tile(p).h)
+        g.handle(pygame.event.Event(pygame.MOUSEMOTION, pos=(x + g.size[0] // 2, y + g.size[0] // 2), rel=(0, 0), buttons=(0, 0, 0)))
+        g.draw()
 
     def key(k):
         g.handle(pygame.event.Event(pygame.KEYDOWN, key=k))
@@ -51,7 +60,19 @@ def run(folder=None, shots=True):
                 continue
             snap("last_stand" if u.skills is b.last_stand else f"ambush_{b.crossings}" if b.ambush else "move")
             frm, skill, p, facing = ai.plan(b, u)
+            if "danger" not in seen and not b.ambush:
+                point(next(o for o in b.foes_of(u)).pos)
+                snap("danger")
+                key(pygame.K_t)
+                snap("flat_map")
+                click(u.pos)
+                key(pygame.K_t)
+                key(pygame.K_ESCAPE)
+                snap("paused")
+                key(pygame.K_ESCAPE)
             if frm != u.pos:
+                point(frm)
+                snap("walk")
                 click(frm)
                 assert b.moved, f"clicking {frm} didn't move {u.name}"
                 tick(60)
@@ -60,8 +81,7 @@ def run(folder=None, shots=True):
                 key(pygame.K_1 + u.skills.index(skill))
                 if skill.target != "self":
                     target = u.pos if p == frm else p
-                    g.hover = target
-                    tick()
+                    point(target)
                     if skill.target == "foe":
                         snap("aim_" + skill.id)
                     click(target)

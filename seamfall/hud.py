@@ -1,0 +1,298 @@
+"""The frames, cards and menus that sit on top of the map."""
+import pygame
+
+from . import art
+from .scenario import ENDINGS, GOAL, NAME, last_words
+
+W, H = 1280, 720
+NAVY, EDGE, GOLD, PALE, DIM = (13, 20, 38), (40, 56, 98), (226, 186, 98), (240, 236, 222), (164, 172, 196)
+RED, GREEN, BLUE, INK = (226, 92, 78), (120, 204, 120), (104, 166, 242), (8, 8, 12)
+PAPER = (226, 222, 210)
+
+LINE = pygame.Rect(12, 40, 96, 520)             # turn order
+MENU = pygame.Rect(120, 306, 212, 256)          # what you can do
+CARD_L = pygame.Rect(12, 572, 440, 138)         # whoever's turn it is
+CARD_R = pygame.Rect(828, 572, 440, 138)        # whoever you're looking at
+MIDDLE = pygame.Rect(460, 590, 360, 120)        # what'll happen
+BANNER = pygame.Rect(428, 8, 744, 40)
+STATES = (("braced", "Braced", BLUE), ("marked", "Marked", GOLD), ("pinned", "Pinned", RED), ("soaked", "Soaked", BLUE),
+          ("challenged", "Challenged", RED))
+
+
+class Hud:
+    # ---- drawing tools
+    def text(self, t, x, y, size=16, col=PALE, bold=False, mid=False, right=False):
+        k = (t, size, col, bold)
+        if k not in self.words:
+            if len(self.words) > 600:
+                self.words.clear()
+            self.words[k] = art.font(size, bold).render(t, True, col)
+        im = self.words[k]
+        self.s.blit(im, (x - im.get_width() // 2 if mid else x - im.get_width() if right else x, y))
+        return im.get_width()
+
+    def outlined(self, t, x, y, size, col):
+        for dx, dy in ((-2, 0), (2, 0), (0, -2), (0, 2), (1, 1), (-1, -1)):
+            self.text(t, x + dx, y + dy, size, INK, True, True)
+        self.text(t, x, y, size, col, True, True)
+
+    def wrap(self, t, x, y, width, size=15, col=PALE):
+        f, line = art.font(size, False), ""
+        for word in t.split():
+            if f.size(line + word)[0] > width:
+                self.text(line, x, y, size, col)
+                y += f.get_linesize()
+                line = ""
+            line += word + " "
+        self.text(line, x, y, size, col)
+        return y + f.get_linesize()
+
+    def shade(self, r, col, alpha):
+        k = (r.size, col, alpha)
+        if k not in self.shades:
+            im = pygame.Surface(r.size)
+            im.fill(col)
+            im.set_alpha(alpha)
+            self.shades[k] = im
+        self.s.blit(self.shades[k], r)
+
+    def frame(self, r, edge=14, corners=False, solid=True):
+        """Frontier's gold frame. Anything under it can't be clicked through."""
+        self.s.blit(art.frame("button", r.size, edge, 30), r)
+        if corners:
+            w, h = 62, 58
+            for fx, fy, x, y in ((0, 0, r.x - 5, r.y - 5), (1, 0, r.right - w + 5, r.y - 5)):
+                self.s.blit(art.piece("corner", (w, h), (bool(fx), bool(fy))), (x, y))
+        if solid:
+            self.blocks.append(pygame.Rect(r))
+
+    def bar(self, r, part, col, after=None):
+        """Health. With after, the bit that's about to go (or come back) blinks."""
+        pygame.draw.rect(self.s, INK, r)
+        inner = r.inflate(-4, -4)
+        fill = lambda p: pygame.Rect(inner.x, inner.y, round(inner.w * max(0, min(1, p))), inner.h)
+        pygame.draw.rect(self.s, col, fill(part))
+        if after is not None:
+            a, b = fill(min(part, after)), fill(max(part, after))
+            bit = pygame.Rect(a.right, inner.y, b.right - a.right, inner.h)
+            hot = (255, 236, 200) if after < part else (200, 255, 200)
+            pygame.draw.rect(self.s, hot if self.t % .7 < .42 else tuple(c // 2 for c in col), bit)
+        pygame.draw.line(self.s, (255, 255, 255), inner.topleft, (fill(part).right - 1, inner.y)) if part > .02 else None
+        pygame.draw.rect(self.s, (120, 94, 48), r, 1)
+
+    def button(self, r, act, on=True, lit=False, size=16, words="", key=""):
+        hot = on and r.collidepoint(self.mouse)
+        self.frame(r, 10)
+        if lit or hot:
+            self.shade(r.inflate(-10, -10), (120, 160, 240) if lit else (255, 255, 255), 70 if lit else 26)
+        if not on:
+            self.shade(r.inflate(-4, -4), INK, 130)
+        y = r.centery - art.font(size, True).get_height() // 2
+        if key:
+            self.text(key, r.x + 14, y, size, GOLD if on else DIM, True)
+            self.text(words, r.x + 34, y, size, PALE if on else DIM, True)
+        else:
+            self.text(words, r.centerx, y, size, PALE if on else DIM, True, True)
+        if on:
+            self.buttons.append((r, act))
+        return hot
+
+    def face(self, u, r, blank=False):
+        pygame.draw.rect(self.s, PAPER if blank else (30, 46, 90) if u.side == "squad" else (92, 34, 32), r)
+        if blank:
+            pygame.draw.rect(self.s, INK, (r.x + 4, r.centery - 5, r.w - 8, 10))
+        else:
+            self.s.blit(art.face(u, r.size), r)
+
+    # ---- the pieces
+    def draw_hud(self):
+        self.draw_banner()
+        self.draw_line()
+        u = self.b.active
+        if u:
+            self.draw_card(u, CARD_L)
+        if u and u.side == "squad":
+            self.draw_menu(u)
+        other = self.looking_at()
+        if other and other is not u:
+            self.draw_card(other, CARD_R, right=True)
+        self.draw_middle()
+        for i, (words, act, lit) in enumerate((("Map  T", self.flip_view, self.flat), ("Fast  F", self.flip_fast, self.fast or self.held),
+                                               ("Menu", self.open_menu, False))):
+            self.button(pygame.Rect(1184, 8 + i * 36, 86, 32), act, True, lit, 13, words)
+
+    def draw_banner(self):
+        b = self.b
+        self.frame(BANNER, 12)
+        if b.ambush:
+            self.text("The Copper Hill, tonight", BANNER.x + 22, 17, 17, GOLD, True)
+            for i, u in enumerate(b.side("squad")):
+                r = pygame.Rect(BANNER.right - 158 + i * 48, 11, 42, 34)
+                self.face(u, r, u.id in self.gone)
+                pygame.draw.rect(self.s, GOLD, r, 1)
+            return
+        w = self.text(NAME, BANNER.x + 22, 17, 17, GOLD, True)
+        self.text(GOAL, BANNER.x + 38 + w, 19, 15)
+        for i in range(b.max_copper):
+            r = pygame.Rect(BANNER.right - 24 - (b.max_copper - i) * 18, 18, 14, 20)
+            pygame.draw.rect(self.s, INK, r)
+            pygame.draw.rect(self.s, (222, 138, 72) if i < self.shown_copper else (50, 48, 56), r.inflate(-4, -4))
+
+    def draw_line(self):
+        """Who goes next, top to bottom. It moves as you think about what to do."""
+        b, u = self.b, self.b.active
+        self.text("Turn order", LINE.centerx, 14, 14, GOLD, True, True)
+        mine = u and u.side == "squad" and self.mode in ("act", "aim", "facing")
+        moved = b.moved or (self.mode == "act" and self.hover in self.reach)
+        acted = b.acted or self.mode == "aim"
+        y, seen = LINE.y, 0
+        for i, o in enumerate(b.order(9, b.turn_cost(moved, acted) if mine else 100)):
+            r = pygame.Rect(LINE.x, y, LINE.w, 68 if i == 0 else 52)
+            y = r.bottom + 4
+            self.blocks.append(r)
+            self.face(o, r)
+            again = mine and o is u and i and not seen
+            seen += bool(again)
+            hot = r.collidepoint(self.mouse)
+            if hot:
+                self.point = o
+                self.buttons.append((r, lambda o=o: self.look_at(o.pos)))
+            edge = GOLD if i == 0 and o is u or again else BLUE if o.side == "squad" else RED
+            pygame.draw.rect(self.s, INK, r, 4)
+            pygame.draw.rect(self.s, edge, r, 3 if i == 0 or again or hot or o is self.looking_at() else 1)
+            pygame.draw.rect(self.s, edge, (r.x, r.y, 5, r.h))
+            if again:
+                tag = pygame.Rect(r.x + 5, r.bottom - 17, r.w - 8, 15)
+                self.shade(tag, INK, 190)
+                self.text("Again here", tag.centerx, tag.y - 1, 12, GOLD, True, True)
+
+    def draw_card(self, u, r, right=False):
+        b = self.b
+        self.frame(r, 16, corners=True)
+        box = pygame.Rect(r.right - 132 if right else r.x + 12, r.y - 2, 122, 116)
+        self.face(u, box.inflate(-18, -18))
+        self.s.blit(art.piece("portrait_frame", (box.w, box.h)), box)
+        x, wide = (r.x + 30 if right else box.right + 14), r.w - 132 - 62
+        team = BLUE if u.side == "squad" else RED
+        w = self.text(u.name, x, r.y + 14, 23, PALE, True)
+        self.text(u.job, x + w + 10, r.y + 23, 15, GOLD)
+        if u.untouchable:
+            self.text("You can't find anything to aim at.", x, r.y + 54, 15, DIM)
+            return
+        after = None
+        if self.guess and self.guess[0] is u:
+            after = self.guess[1] / u.max_hp
+        self.bar(pygame.Rect(x, r.y + 49, wide, 18), self.hp[u.id] / u.max_hp, GREEN if u.side == "squad" else RED, after)
+        self.text(f"{self.hp[u.id]} / {u.max_hp}", x, r.y + 69, 16, PALE, True)
+        stats = f"Attack {u.atk}   Move {b.walk_range(u)}" + (f"   Height {b.tile(u.pos).h}" if b.inside(u.pos) else "")
+        self.text(stats, x + wide, r.y + 71, 13, DIM, False, False, True)
+        cx = x
+        chips = [(n, c) for k, n, c in STATES if k in u.status] + ([(f"Ward {u.ward}", BLUE)] if u.ward else [])
+        for n, c in chips:
+            chip = pygame.Rect(cx, r.y + 96, art.font(13, True).size(n)[0] + 14, 20)
+            pygame.draw.rect(self.s, INK, chip)
+            pygame.draw.rect(self.s, c, chip, 1)
+            self.text(n, chip.x + 7, chip.y + 1, 13, c, True)
+            cx = chip.right + 6
+        if not chips and u is b.active:
+            self.text("Their turn" if u.side == "foe" else "Your turn", x, r.y + 96, 14, team)
+
+    def draw_menu(self, u):
+        b, yours = self.b, self.mode in ("act", "aim")
+        self.told = None
+        y = MENU.bottom - 42 * (len(u.skills) + 2)
+        for i, sk in enumerate(u.skills):
+            r = pygame.Rect(MENU.x, y, MENU.w, 38)
+            gone = sk.id in u.crossed and not b.saved
+            use = yours and not b.acted and b.ready(u, sk)
+            if gone:
+                self.frame(r, 10)
+                pygame.draw.rect(self.s, PAPER, (r.x + 10, r.y + 9, r.w - 20, 20))
+                pygame.draw.rect(self.s, INK, (r.x + 12, r.y + 11, r.w - 24, 16))
+            else:
+                if self.button(r, lambda sk=sk: self.choose(sk), use, sk is self.skill, 15, sk.name, str(i + 1)) or (
+                        r.collidepoint(self.mouse)):
+                    self.told = sk
+                if sk.id in u.cooldowns:
+                    self.text(f"{u.cooldowns[sk.id]}", r.right - 16, r.y + 8, 16, GOLD, True, False, True)
+            y += 42
+        self.button(pygame.Rect(MENU.x, y, MENU.w, 38), self.undo, yours and b.moved and not b.acted, False, 15, "Undo Move", "U")
+        self.button(pygame.Rect(MENU.x, y + 42, MENU.w, 38), self.start_facing, yours, self.mode == "facing", 15, "End Turn", "E")
+
+    def draw_middle(self):
+        """What the skill does, what the hit will do, or what's under the mouse."""
+        b, u, r = self.b, self.b.active, MIDDLE
+        self.frame(r, 14)
+        x, wide = r.x + 20, r.w - 40
+        o = b.at(self.hover) if self.hover else None
+        sk = self.skill
+        if self.mode == "aim" and o and self.hover in self.aims:
+            self.text(sk.name, r.centerx, r.y + 9, 15, GOLD, True, True)
+            if sk.kind == "heal" or sk.target == "foe" and sk.kind not in ("challenge", "mark"):
+                n, why = (self.guess[2], self.guess[3]) if self.guess else (0, [])
+                self.outlined(f"{n}", r.x + 72, r.y + 38, 38, GREEN if sk.kind == "heal" else RED)
+                self.text("healed" if sk.kind == "heal" else "damage", r.x + 72, r.y + 84, 13, DIM, False, True)
+                left = self.guess[1] if self.guess else o.hp
+                self.text(f"{o.hp} to {left}" if left else f"{o.hp} to 0, down", x + 118, r.y + 34, 18, PALE, True)
+                for i, w in enumerate(why[:3]):
+                    self.text(w[0].upper() + w[1:], x + 118, r.y + 58 + i * 17, 14, GOLD)
+            else:
+                self.wrap(sk.text, x, r.y + 38, wide, 15)
+            return
+        if self.mode == "aim" or self.told:
+            sk = self.told or sk
+            self.text(sk.name, x, r.y + 12, 18, GOLD, True)
+            self.wrap(sk.text, x, r.y + 40, wide, 15)
+            n = u.cooldowns.get(sk.id, 0)
+            self.text(f"Ready in {n} turn{'s' if n > 1 else ''}" if n else "Click a target, or right-click to go back" if self.mode == "aim" else "",
+                      x, r.bottom - 28, 13, DIM)
+            return
+        tip = ""
+        if u and u.side == "squad":
+            tip = {"act": "Walk somewhere or pick a skill" if not b.moved and not b.acted else "Pick a skill or end the turn" if not b.acted
+                   else "Walk somewhere or end the turn", "facing": "Which way should they face?"}.get(self.mode, "")
+            if b.ambush and u.skills is b.last_stand and not b.saved:
+                tip = "You won't get out of this. Pick what does."
+        elif u:
+            tip = "He's moving" if b.ambush else "The scavengers are moving"
+        self.text(tip, r.centerx, r.y + 14, 16, GOLD, True, True)
+        if self.hover:
+            t = b.tile(self.hover)
+            name = {"grass": "Grass", "dirt": "Old road", "stone": "Ford", "water": "Stream, slow to cross", "mast": "The relay mast"}.get(
+                t.kind, "Cover: 40% less from shots across it")
+            self.text(name, r.centerx, r.y + 48, 15, PALE, False, True)
+            self.text(f"Height {t.h}", r.centerx, r.y + 70, 14, DIM, False, True)
+
+    def draw_talk(self):
+        self.shade(pygame.Rect(0, 0, W, H), (4, 6, 14), 120)
+        who, words = self.lines[min(self.line, len(self.lines) - 1)]
+        r = pygame.Rect(170, 520, W - 340, 172)
+        self.frame(r, 18, corners=True)
+        im = art.portrait(who, (320, 330))
+        x = r.x + 44
+        if im:
+            self.s.blit(im, (r.x + 24, r.bottom - 12 - im.get_height()))
+            x = r.x + 360
+        self.text({"redactor": "???", "radio": "The radio"}.get(who, who.capitalize()), x, r.y + 22, 23, GOLD, True)
+        self.wrap(words, x, r.y + 60, r.right - x - 40, 20)
+        self.text("Click to go on", r.right - 34, r.bottom - 34, 13, DIM, False, False, True)
+
+    def window(self, h, title, more=""):
+        """A window in the middle with only its own buttons."""
+        self.shade(pygame.Rect(0, 0, W, H), (4, 6, 14), 160)
+        r = pygame.Rect(W // 2 - 270, H // 2 - h // 2, 540, h)
+        self.buttons = []
+        self.frame(r, 22, corners=True)
+        self.text(title, W // 2, r.y + 30, 28, GOLD, True, True)
+        self.text(more, W // 2, r.y + 74, 16, PALE, False, True)
+        return r
+
+    def draw_over(self):
+        lost = self.b.result != "ambush"
+        r = self.window(200, ENDINGS[self.b.result][0] if lost else "There's nobody left on the hill", "" if lost else last_words(self.b))
+        self.button(pygame.Rect(W // 2 - 115, r.bottom - 76, 230, 44), self.restart, True, False, 17, "Play Again  (R)")
+
+    def draw_pause(self):
+        r = self.window(300, "Paused", "Wheel or up and down to look around")
+        for i, (words, act) in enumerate((("Back to the Fight", self.close_menu), ("Start Over", self.restart), ("Quit", self.quit))):
+            self.button(pygame.Rect(W // 2 - 115, r.y + 112 + i * 54, 230, 44), act, True, False, 17, words)

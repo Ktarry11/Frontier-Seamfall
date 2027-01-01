@@ -88,6 +88,8 @@ def copper_hill():
     return Battle(tiles, squad() + scavengers(), COPPER)
 
 
+NAME = "The Copper Hill"
+GOAL = "Clear the hill before they strip the mast"
 INTRO = [
     ("wyatt", "There's four of them, and two are already up at the mast pulling the copper out."),
     ("oliver", "If that relay comes down, we lose the broadcast, and I don't know how we'd find it again."),

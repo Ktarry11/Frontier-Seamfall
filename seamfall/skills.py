@@ -3,6 +3,7 @@
 The screen writes range, potency, damage and cooldown from the numbers here, so text only says what else a skill does."""
 from dataclasses import dataclass
 
+from . import masters
 from .rules import AIMED, Skill
 
 # what a skill can be used with
@@ -316,6 +317,8 @@ JOBS.update({j.name: j for j in (
         ("s_gust", "Downdraft", "shove", "foe", "Pushes the enemy back 2 tiles. Falls and crashes add damage.", 1.3, 1, 2, dict(cooldown=2, look="blunt")),
         ("s_star", "Falling Star", "leap", "foe", "Jumps next to the enemy, then attacks.", 2.7, 1, 7, dict(cooldown=5, look="heavy"))), (3, 1, 0)),
 )})
+# ---- the master classes, and the ones only one person can be
+JOBS.update({n: Job(n, *stats, trait, text, skills, grow) for n, (stats, trait, text, skills, grow) in {**masters.MASTERS, **masters.UNIQUE}.items()})
 BY_ID = {s.id: s for j in JOBS.values() for _, s in j.skills}
 # ---- Passives you can take to any class. Reactions happen when you're hit.
 @dataclass(frozen=True)
@@ -374,6 +377,8 @@ def facts(sk, u):
         n = round((u.mag if sk.magic else u.atk) * sk.power)
         out.append(f"Potency {round(sk.power * 100)}")
         out.append(f"Heal {n}" if sk.kind in ("heal", "healarea", "cleanse", "chi", "rewind") else f"Shield {n}" if sk.kind in ("ward", "aegis") else f"{'Magic damage' if sk.magic else 'Damage'} {n}")
+    if sk.cost:
+        out.append(f"HP -{round(u.max_hp * sk.cost)}")
     if sk.cooldown:
         out.append(f"Cooldown {sk.cooldown}")
     return out

@@ -29,6 +29,9 @@ HOMES = {
     **dict.fromkeys(("Necromancer", "Spider", "Wraith", "hexer", "cultist"), "spores"),
 }
 
+HOMES |= {**dict.fromkeys(("Legionnaire", "Warsaint", "Lionheart", "Inquisitor"), "paving"), **dict.fromkeys(("Oracle", "Valkyrie"), "flowers"), "Tideweaver": "water", "Falseface": "spores",
+          **dict.fromkeys(("Void Sage", "Truthspeaker"), "crystal"), **dict.fromkeys(("Sky Corsair", "Captain"), "gravel"), **dict.fromkeys(("Thornwarden", "Pathfinder", "Deadeye"), "tall"),
+          "Highlander": "snow", "Dark Knight": "spores"}
 HOMES |= {"Ram": "gravel", "Snow Leopard": "snow", "Snapper": "mud", "Bramble": "tall", "Treant": "tall", "Toadstool": "spores", "Nightbloom": "flowers",
           "Young Red Dragon": "gravel", "Young White Dragon": "ice", "Young Black Dragon": "spores", "Young Gold Dragon": "crystal", "Young Royal Dragon": "paving"}
 for _old, _new in EVOLVE.items():

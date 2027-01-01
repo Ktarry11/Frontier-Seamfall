@@ -5,6 +5,7 @@ import pygame
 
 from . import art, bonds, classes, gear
 from .beasts import evolves_at
+from .masters import OPENS
 from .hud import BLUE, DIM, GOLD, GREEN, INK, PALE, RED, H, W
 from .menus import Scene
 from .world import NameIt
@@ -14,7 +15,7 @@ from .rules import MAX_SIDE
 from .skills import BASICS, JOBS, PASSIVES, needs_words
 from . import terrain
 
-RING = [n for _, row in classes.RINGS for n, _ in row]          # all 24, starters first
+WHEEL = [n for _, row in classes.RINGS for n, _ in row]          # all 24, starters first
 STATS = (("hp", "Health", ""), ("atk", "Attack", ""), ("mag", "Magic", ""), ("dfn", "Defense", "%"), ("res", "Resistance", "%"),
          ("speed", "Speed", ""), ("move", "Move", ""), ("climb", "Climb", ""))
 MIDDLE, WIDE, DEEP = (660, 372), 500, 124                       # the ring on the floor
@@ -28,7 +29,7 @@ class Camp(Scene):
         self.who, self.page = 0, "ring"
         self.part = "skills"                                    # the skills page: a class's skills, or second, reaction, support, movement
         self.slot, self.look, self.top = "weapon", None, 0      # the gear page: which slot, what's under the mouse, how far down
-        self.turn = self.to = float(RING.index(party[0].job))
+        self.turn = self.to = float(self.all.index(party[0].job))
         self.floor = app.picture("floor", self.make_floor)
 
     @staticmethod
@@ -71,9 +72,14 @@ class Camp(Scene):
         return self.party[self.who]
 
     @property
+    def all(self):
+        """Everybody's 24, and one more for anybody with a class of their own."""
+        return WHEEL + [self.person.own] if self.person.own else WHEEL
+
+    @property
     def job(self):
         """The class at the front of the ring."""
-        return RING[round(self.to) % len(RING)]
+        return self.all[round(self.to) % len(self.all)]
 
     @property
     def open(self):
@@ -93,11 +99,13 @@ class Camp(Scene):
 
     def face_job(self, job):
         """Turn the short way round."""
-        gap = (RING.index(job) - self.to) % len(RING)
-        self.to += gap if gap <= len(RING) / 2 else gap - len(RING)
+        gap = (self.all.index(job) - self.to) % len(self.all)
+        self.to += gap if gap <= len(self.all) / 2 else gap - len(self.all)
 
     def pick_person(self, i):
+        near = self.job
         self.who = i % len(self.party)
+        self.to = self.turn = float(self.all.index(near) if near in self.all else 0)
         if not self.person.beast:
             self.face_job(self.person.job)
         elif self.page == "ring":
@@ -265,9 +273,9 @@ class Camp(Scene):
 
     def ring(self):
         """Everybody stands in a circle, with your person in the middle. Whoever's at the front is the class you're looking at."""
-        (cx, cy), n, p = MIDDLE, len(RING), self.person
+        (cx, cy), n, p = MIDDLE, len(self.all), self.person
         spots = []
-        for i, job in enumerate(RING):
+        for i, job in enumerate(self.all):
             a = (i - self.turn) * 2 * math.pi / n
             spots.append((cy + math.cos(a) * DEEP, math.cos(a), i, job, cx + math.sin(a) * WIDE))
         spots.append((cy - 22, 0, -1, None, cx))
@@ -282,7 +290,12 @@ class Camp(Scene):
             k = (front + 1) / 2
             h = round(84 + 56 * k)
             free = p.can(job)
-            im = art.class_figure(job, (h, h), round((1 - k) * (5 if free else 2)), p.look, not free)
+            if job == p.own:
+                im = art.sprite(p.art, job, "down", (h, h)).copy()
+                c = 255 - round((1 - k) * 85) if free else 0
+                im.fill((c, c, c, 255), special_flags=pygame.BLEND_RGBA_MULT)
+            else:
+                im = art.class_figure(job, (h, h), round((1 - k) * (5 if free else 2)), p.look, not free)
             r = im.get_rect(midbottom=(round(x), round(y) + 8))
             if job == self.job:
                 pygame.draw.ellipse(self.s, GOLD, (x - 46, y - 20, 92, 44), 3)
@@ -310,6 +323,12 @@ class Camp(Scene):
         if not self.open:
             self.text("Locked", x + w + 16, r.y + 29, 16, DIM)
             self.text("Requires", x, r.y + 66, 16, GOLD, True)
+            if self.job == p.own:
+                self.text(f"{p.name} level {OPENS}", x, r.y + 90, 17, PALE, True)
+                self.text(f"{p.level} / {OPENS}", x + 250, r.y + 90, 17, DIM, True, False, True)
+                self.text(f"Nobody but {p.name} can be this.", x + 300, r.y + 66, 16, PALE)
+                self.wrap(classes.about(self.job), x + 300, r.y + 92, 500, 15, DIM)
+                return
             spot = classes.find(self.job)
             top = classes.unlock(spot[0])
             for i, c in enumerate(classes.needs(*spot)):
@@ -326,7 +345,7 @@ class Camp(Scene):
         known, same = self.job in p.classes, self.job == p.job
         w += self.text(f"Level {p.class_level(self.job) if known else 1}", x + w + 16, r.y + 28, 17, PALE, True)
         self.text(f"Home ground: {terrain.name(terrain.HOMES[self.job])}", x + w + 40, r.y + 29, 16, GREEN)
-        self.text(classes.text(*classes.find(self.job)), x, r.y + 60, 16)
+        self.text(classes.about(self.job), x, r.y + 60, 16)
         w = self.text("Passive", x, r.y + 86, 15, GOLD, True)
         self.text(job.trait_text, x + w + 10, r.y + 86, 15)
         has = sum(p.knows(sk.id) for _, sk in job.skills)
@@ -363,7 +382,7 @@ class Camp(Scene):
             self.text(title, b.x + 20, b.y + 8, 13, DIM)
             self.text(name, b.x + 20, b.y + 24, 19, PALE if name != "None" else (104, 116, 150), True)
             self.text(text, b.x + 20, b.y + 50, 13, BLUE)
-        self.text(f"{p.job}'s own passive is always on: {JOBS[p.job].trait_text}", r.x + 30, r.bottom - 40, 12, DIM)
+        self.wrap(f"{p.job}'s own passive is always on: {JOBS[p.job].trait_text}", r.x + 30, r.bottom - 52, r.w - 60, 12, DIM)
 
     def choices(self, r):
         """Everything that could go in the slot you clicked."""

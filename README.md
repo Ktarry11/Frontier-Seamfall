@@ -41,7 +41,8 @@ Every skill lists its range, potency, damage and cooldown. Potency 100 is a norm
 
 ## Classes
 - Spin the ring at camp to change class (left and right, the mouse wheel, or click somebody). The stats show what would change.
-- There are 16 classes so far, with 12 skills each. An intermediate class opens when the two classes next to it are both at level 8.
+- There are 24 classes with 12 skills each. An intermediate class opens when the two classes next to it are both at level 8, and a master class at level 15.
+- Some heroes have a class of their own that nobody else can be. It opens when they reach level 10.
 - People go up to level 99. Classes go up to level 20, and each level teaches something.
 - You bring every skill from your class, and every skill from one other class you've learned.
 - Then there are three passives: a reaction, a support and a movement. Classes teach them, and you keep them for good.

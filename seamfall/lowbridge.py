@@ -134,6 +134,8 @@ LOCAL = {"ford": ("lizard",), "pines": ("goblin",), "quarry": ("brute", "goblin"
 CLASSES = {"front": ("Knight", "Wanderer", "Assassin", "Monk"), "back": ("Mage", "Engineer", "Ranger"), "help": ("Cleric",)}
 CLASSES_2 = {"front": ("Oathbearer", "Veildancer", "Juggernaut", "Beastmaster", "Skylancer"), "back": ("Tidecaller", "Necromancer", "Hourwright"), "help": ("Cleric",)}
 
+CLASSES_3 = {"front": ("Legionnaire", "Falseface", "Sky Corsair", "Warsaint", "Thornwarden"), "back": ("Tideweaver", "Void Sage"), "help": ("Oracle",)}
+
 
 def group(r, p, n, part, level):
     """Who turns up. Gives back (who, front, back or help) for each."""
@@ -150,7 +152,7 @@ def group(r, p, n, part, level):
                 kind = old = EVOLVE[old]
             out.append((kind, "front"))
         elif part and r.random() < .3:
-            out.append((r.choice((CLASSES_2 if level >= 9 and r.random() < .6 else CLASSES)[row]), row))
+            out.append((r.choice((CLASSES_3 if level >= 18 and r.random() < .5 else CLASSES_2 if level >= 9 and r.random() < .6 else CLASSES)[row]), row))
         else:
             out.append((r.choice({"front": FRONT + LOCAL.get(p.id, ()) * 3, "back": BACK, "help": HELP}[row]), row))
     return out

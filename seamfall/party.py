@@ -8,6 +8,7 @@ from .beasts import BEASTS, EVOLVE, evolves_at, NAMES, SIZES, art_of
 from .gear import ITEMS, USES, CAST, WEAPONS
 from .rules import Unit
 from .terrain import HOMES
+from . import masters
 from .skills import BASICS, JOBS, KNOWN, PASSIVES, STARTERS
 
 EVERY = {**JOBS, **BEASTS}
@@ -84,10 +85,17 @@ class Person:
                     out[k] += v
         return out
 
+    @property
+    def own(self):
+        """The class that only they can be, if they've got one."""
+        return masters.HEROES.get(self.id, ("",))[0]
+
     def can(self, job):
         """Starters are open to everybody. The next ones need two classes at the right level."""
         if job not in JOBS or self.beast:
             return False
+        if job in masters.ONLY:
+            return masters.ONLY[job] == self.id and (self.level >= masters.OPENS or job in self.classes)
         spot = wheel.find(job)
         return all(self.classes.get(wheel.name(*c), [0])[0] >= wheel.unlock(spot[0]) for c in wheel.needs(*spot))
 
@@ -158,6 +166,8 @@ class Person:
             self.xp -= NEXT
             self.level += 1
             news.append(f"Reached level {self.level}")
+            if self.own and self.level == masters.OPENS:
+                news.append(f"New class, only for {self.name}: {self.own}")
         c = self.classes[self.job]
         c[1] += amount
         while c[1] >= NEXT and c[0] < CLASS_TOP:
@@ -182,8 +192,8 @@ class Person:
         extra = tuple(i for i in self.passives.values() if i != j.trait)
         both = (j.trait, *extra)
         return Unit(self.id, self.name, self.job, "squad", self.art, pos, s["hp"], s["atk"], s["move"] + ("move1" in extra), s["speed"],
-                    self.skills(), facing, weapon=self.weapon, portrait=self.art, climb=9 if "fly" in both else s["climb"] + 2 * ("climb2" in extra), extra=extra, sets=self.sets(), ct=50 if "early" in extra else 0, mag=s["mag"], dfn=s["dfn"], res=s["res"],
-                    trait=j.trait, sure_footed=bool({"sure", "fly", "wade"} & set(both)), size=SIZES.get(self.job, 1.0), home=HOMES.get(self.job, ""), ward=round(s["hp"] * .25) if "ready" in both else 0, level=self.level)
+                    self.skills(), facing, weapon=self.weapon, portrait=self.art, climb=9 if {"fly", "sky"} & set(both) else s["climb"] + 2 * ("climb2" in extra), extra=extra, sets=self.sets(), ct=50 if "early" in extra else 0, mag=s["mag"], dfn=s["dfn"], res=s["res"],
+                    trait=j.trait, sure_footed=bool({"sure", "fly", "wade", "sky", "deep"} & set(both)), size=SIZES.get(self.job, 1.0), home=HOMES.get(self.job, ""), ward=round(s["hp"] * .25) if "ready" in both else 0, level=self.level)
 
 
 @dataclass(frozen=True)

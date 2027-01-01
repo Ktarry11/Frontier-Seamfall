@@ -1,7 +1,7 @@
 """The rules of a battle. Nothing in here knows about pygame."""
 import heapq
 import random
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 
 from .bonds import BONUS, pair
 
@@ -51,6 +51,8 @@ class Skill:
     also: str = ""            # what else happens to everybody it hits: see ALSO
     shape: str = ""           # the pattern it makes: see area() below. Left empty, it's a diamond
     look: str = ""            # how it's drawn: see effects.py
+    cost: float = 0           # how much of your own health it takes
+    gives: bool = False       # adds all the damage you've stored
     needs: tuple = ()         # the kinds of weapon it works with, or nothing for any
 
 
@@ -122,7 +124,7 @@ class Unit:
         return self.side == "squad" and not self.guest
 
     def has(self, passive):
-        return passive == self.trait or passive in self.extra
+        return passive == self.trait or passive in self.extra or passive in IMPLIES.get(self.trait, ())
 
 
 def dist(a, b):
@@ -161,6 +163,9 @@ def pattern(skill):
         "": abs(x) + abs(y) <= n, "cross": not x or not y, "x": abs(x) == abs(y), "square": True, "ring": max(abs(x), abs(y)) == n}[skill.shape]]
 
 
+IMPLIES = {"sky": ("fly", "drop"), "summit": ("heavy",), "deep": ("tide",)}         # passives that come with others
+
+
 class Battle:
     def __init__(self, tiles, units, copper=0, leader=None, weather=None):
         """With a leader, the fight's won when they go down."""
@@ -193,6 +198,7 @@ class Battle:
         self.steam = VENTS * len(units)     # the turn they go off next
         self.traitor = None         # (somebody who's about to change sides, somebody who turns up to warn you)
         self.turned = ""            # who did
+        self.gave = False           # did they just give back what they'd stored?
         self.zone = []              # where you can place your squad
         self.closer = {}            # pair -> how much closer they got in this fight
         self.protect = ""           # a guest who has to stay up
@@ -384,6 +390,8 @@ class Battle:
             self._hurt(u, round(u.max_hp * SPORES), ("mushrooms",))
             if not u.up:
                 return
+        if u.has("deep") and kind == "water" and u.hp < u.max_hp:
+            self._restore(u, round(u.max_hp * AURA))
         if u.has("aura"):
             for o in self.units:
                 if o.side == u.side and o.up and o is not u and dist(o.pos, u.pos) == 1 and o.hp < o.max_hp:
@@ -414,6 +422,9 @@ class Battle:
                 self._near(u, o, 1)
         if u.has("steps") and (self.moved or self.walked) and u.up and u.hp < u.max_hp:
             self._restore(u, round(u.max_hp * .08))
+        if self.gave:
+            u.status.pop("stored", None)
+        self.gave = False
         u.ct -= self.turn_cost(self.moved or self.walked, self.acted)
         for s in ("pinned", "soaked", "challenged", "marked", "blessed", "disarmed"):
             if s == "blessed" and self.rallied is u:
@@ -517,11 +528,22 @@ class Battle:
             return False
         if "disarmed" in u.status and (skill.target in ("foe", "tile") or skill.kind == "sweep"):
             return False
-        return skill.id not in u.cooldowns and skill.id not in u.crossed
+        return skill.id not in u.cooldowns and skill.id not in u.crossed and u.hp > u.max_hp * skill.cost
 
     def _react(self, u, skill, t, amount, close=False):
         """What somebody does about being hit."""
         t.status["stepped"] = True
+        if amount and u.has("grace"):
+            hurt = [o for o in self.units if o.side == u.side and o.up and o.hp < o.max_hp and dist(o.pos, u.pos) <= 2]
+            if hurt:
+                self._restore(min(hurt, key=lambda o: o.hp / o.max_hp), max(1, round(amount * .3)))
+        if amount and u.has("case"):
+            who, n = u.status.get("case", ("", 0))
+            u.status["case"] = t.id, n + 1 if who == t.id else 1
+        if amount and skill.magic and u.has("void") and t.up:
+            t.ct -= 10
+        if amount and close and t.has("thorns") and dist(u.pos, t.pos) == 1:
+            self._hurt(u, max(1, round(amount * .3)), ("thorns",))
         if not t.up:
             return
         if t.has("guardup"):
@@ -557,7 +579,7 @@ class Battle:
 
     def strength(self, u, skill):
         power = skill.power + (.25 * min(4, self.fallen) if skill.kind == "grave" else 0)
-        return (u.mag if skill.magic else u.atk) * power
+        return (u.mag if skill.magic else u.atk) * power + (u.status.get("stored", 0) if skill.gives else 0)
 
     def behind(self, t):
         dx, dy = DIRS[t.facing]
@@ -727,14 +749,34 @@ class Battle:
             if u.has("web") and ("pinned" in target.status or "soaked" in target.status):
                 amount *= 1.3
                 why.append("trapped")
-            if u.bond:
+            if u.bond or u.has("friend"):
                 best = max((u.bond.get(o.id, 0) for o in self.units if o.up and o.side == u.side and o is not u and dist(o.pos, frm) == 1), default=0)
+                if u.has("friend") and any(o.up and o.side == u.side and o is not u and dist(o.pos, frm) == 1 for o in self.units):
+                    best = max(1, best) * 2
                 if best:
                     amount *= 1 + BONUS * best
                     why.append("bond")
             if u.id == self.turned and target.bond.get(u.id):
                 amount *= 1 - .1 * target.bond[u.id]
                 why.append("holding back")
+            if u.has("momentum") and len(u.trail) > 1:
+                amount *= 1 + .08 * min(5, len(u.trail) - 1)
+                why.append("momentum")
+            if u.has("still") and u is self.active and not (self.moved or self.walked) and frm == u.pos:
+                amount *= 1.3
+                why.append("steady")
+            if u.has("burden") and u.hp < u.max_hp:
+                amount *= 1 + .5 * (1 - u.hp / u.max_hp)
+                why.append("burden")
+            if u.has("listen") and any(s in target.status for s in HARMFUL):
+                amount *= 1.3
+                why.append("in trouble")
+            if u.has("case") and u.status.get("case", ("", 0))[0] == target.id:
+                amount *= 1 + .1 * min(5, u.status["case"][1])
+                why.append("same enemy")
+            if any(o.up and o.side == u.side and o is not u and o.has("coach") and dist(o.pos, frm) == 1 for o in self.units):
+                amount *= 1.15
+                why.append("coached")
             if "blessed" in u.status:
                 amount *= 1.25
                 why.append("blessed")
@@ -765,6 +807,16 @@ class Battle:
         if "guarded" in target.status:
             amount = round(amount * .7)
             why.append("protected")
+        near = [o for o in self.units if o.up and o.side == target.side and dist(o.pos, target.pos) <= 1]
+        if any(o.has("foresight") for o in near):
+            amount = round(amount * .85)
+            why.append("foreseen")
+        if any(o.has("bulwark") and o is not target for o in near):
+            amount = round(amount * .8)
+            why.append("covered")
+        if target.has("summit") and self.tile(frm).h < self.tile(target.pos).h:
+            amount = round(amount * .75)
+            why.append("from below")
         if "braced" in target.status:
             amount = round(amount * .5)
             why.append("braced")
@@ -855,7 +907,16 @@ class Battle:
             self.events.append(("note", target, "Hung on"))
         target.hp = max(0, target.hp - (amount - soaked_up))
         self.events.append(("hurt", target, amount - soaked_up, soaked_up, target.hp, tuple(why)))
+        if target.up and target.has("store"):
+            target.status["stored"] = min(target.max_hp, target.status.get("stored", 0) + round(amount * .5))
         if not target.up:
+            for o in self.units:
+                if o.has("mask") and o.up and o is not target and o.status.get("masks", 0) < 3:
+                    new = next((s for s in target.skills[::-1] if s.cooldown and s.id not in {x.id for x in o.skills} and s.kind not in ("strip", "summon", "tame", "cross") and s.target != "mast"), None)
+                    if new:
+                        o.skills = (*o.skills, replace(new, needs=()))
+                        o.status["masks"] = o.status.get("masks", 0) + 1
+                        self.events.append(("note", o, f"Learned {new.name}"))
             target.status.clear()
             target.ward = 0
             target.ct = 0
@@ -880,6 +941,11 @@ class Battle:
             raise ValueError("Can't use that there")
         self.acted = True
         self._undo = None
+        if skill.cost:
+            n = round(u.max_hp * skill.cost)
+            u.hp -= n
+            self.events.append(("hurt", u, n, 0, u.hp, ()))
+        self.gave = skill.gives
         if u.id in self.earned:
             self.earned[u.id] += 10
         if skill.cooldown:

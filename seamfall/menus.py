@@ -239,15 +239,18 @@ class Wheel(Scene):
         y = self.wrap(classes.text(*c), x, r.y + 118, wide, 18) + 18
         if job:
             self.text("Skills", x, y, 18, GOLD, True)
+            step = 23 if c[0] == 0 else 20
             for i, (need, sk) in enumerate(job.skills):
-                self.text(sk.name, x + 4, y + 28 + i * 23, 16, PALE)
-                self.text(f"Level {need}", r.right - 34, y + 29 + i * 23, 14, DIM, False, False, True)
-            y += 28 + 23 * len(job.skills) + 12
+                self.text(sk.name, x + 4, y + 28 + i * step, 16, PALE)
+                self.text(f"Level {need}", r.right - 34, y + 29 + i * step, 14, DIM, False, False, True)
+            y += 28 + step * len(job.skills) + 12
         if c[0]:
             self.text("Requires", x, y, 18, GOLD, True)
             for i, o in enumerate(classes.needs(*c)):
                 self.text(f"{classes.name(*o)} level {classes.unlock(c[0])}", x + 4, y + 28 + i * 24, 16, PALE, True)
             y += 84
+        if c[0] == 2:
+            return
         self.text("Unlocks", x, y, 18, GOLD, True)
         for i, o in enumerate(classes.leads(*c)):
             other = next(classes.name(*n) for n in classes.needs(*o) if n != c)

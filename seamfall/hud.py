@@ -28,7 +28,7 @@ STATES = (("braced", "Braced", BLUE), ("marked", "Marked", GOLD), ("pinned", "Ca
           ("saver", "Hugo has you", GOLD), ("oath", "Oath", GOLD))
 
 WHY = {"from behind": "Back attack", "from the side": "Side attack", "uphill": "Low ground", "in cover": "Target in cover",
-       "under half health": "Target below 50% health", "in water": "Target in water", "marked": "Target marked", "rain": "Rain", "oath": "Oath bonus", "tide": "Water bonus", "steam": "Steam vent", "tall grass": "Target in tall grass", "crystal ground": "Crystal ground", "sidestep": "Sidestep", "home ground": "Home ground", "their home ground": "Target on home ground", "bond": "Bond bonus", "holding back": "Holding back", "pack": "Pack bonus", "trapped": "Trapped bonus"}
+       "under half health": "Target below 50% health", "in water": "Target in water", "marked": "Target marked", "rain": "Rain", "oath": "Oath bonus", "tide": "Water bonus", "steam": "Steam vent", "tall grass": "Target in tall grass", "crystal ground": "Crystal ground", "sidestep": "Sidestep", "home ground": "Home ground", "their home ground": "Target on home ground", "bond": "Bond bonus", "momentum": "Momentum", "steady": "Steady", "burden": "Burden", "in trouble": "Target in trouble", "same enemy": "Same enemy", "coached": "Coached", "foreseen": "Foreseen", "covered": "Covered", "from below": "From below", "thorns": "Thorns", "holding back": "Holding back", "pack": "Pack bonus", "trapped": "Trapped bonus"}
 
 
 class Hud:
@@ -253,7 +253,7 @@ class Hud:
         stats = f"Attack {u.atk}   Move {b.walk_range(u)}" + (f"   Height {b.tile(u.pos).h}" if b.inside(u.pos) else "")
         self.text(stats, x + wide, r.y + 71, 13, DIM, False, False, True)
         cx = x
-        chips = [(f"Oath +{8 * u.status[k]}%" if k == "oath" else n, c) for k, n, c in STATES if k in u.status] + ([(f"Shield {u.ward}", BLUE)] if u.ward else []) + ([("Home ground", GREEN)] if b.at_home(u) else [])
+        chips = [(f"Oath +{8 * u.status[k]}%" if k == "oath" else n, c) for k, n, c in STATES if k in u.status] + ([(f"Shield {u.ward}", BLUE)] if u.ward else []) + ([("Home ground", GREEN)] if b.at_home(u) else []) + ([(f"Stored {u.status['stored']}", GOLD)] if u.status.get("stored") else [])
         for n, c in chips:
             chip = pygame.Rect(cx, r.y + 96, art.font(13, True).size(n)[0] + 14, 20)
             pygame.draw.rect(self.s, INK, chip)

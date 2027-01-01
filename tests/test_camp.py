@@ -7,6 +7,7 @@ from seamfall import save
 from seamfall.party import new_party, pack, unpack
 from seamfall.lowbridge import ALL as FIGHTS
 from seamfall.lowbridge import FOES, PLACES, Story, wild_fight
+from seamfall.masters import ONLY
 from seamfall.skills import BY_ID, JOBS, STARTERS
 from test_menus import app, press  # noqa: F401
 
@@ -20,13 +21,13 @@ def camp(app):
 
 def test_the_ring_has_every_class_and_locked_ones_cannot_be_picked(camp):
     first, seen = camp.scene.job, []
-    for _ in range(24):
+    for _ in range(25):                     # the wheel, and his own
         seen.append(camp.scene.job)
         camp.scene.draw()
         if not camp.scene.open:
             camp.scene.become()
         press(camp, ">")
-    assert len(set(seen)) == 24 and camp.scene.job == first
+    assert len(set(seen)) == 25 and camp.scene.job == first
     assert camp.story.party[0].job == "Knight"
 
 
@@ -76,7 +77,7 @@ def test_the_old_class_comes_along_as_the_second_one():
 
 def test_every_class_teaches_twelve_skills():
     for j in JOBS.values():
-        assert len(j.skills) == 12 and len({s.id for _, s in j.skills}) == 12 and j.skills[-1][0] == 20
+        assert len(j.skills) == (10 if j.name in ONLY else 12) and len({s.id for _, s in j.skills}) == len(j.skills) and j.skills[-1][0] == 20
 
 
 def test_a_party_survives_being_saved():

@@ -187,6 +187,22 @@ There's no ultimate ending. There are **five endings with five different final f
 - Mostly white, **with Middle Eastern and Latino men and women too**. It isn't exclusive.
 - The heroes so far lean towards women, so most of the next ones should be men.
 
+## Master classes and heroes' own classes (built 1 Jan 2027)
+- **All 24 classes work.** The eight masters need both neighbours at level 15, and have 12 skills and a mechanic each. Recruits wear their intermediate outfit until the new art is in.
+- **Some heroes have a class that nobody else can ever be** (Kyle: like Tactics' dark knight and holy knight). It's the 25th place on their own ring, opens when they reach level 10, and has 10 skills. New heroes from Chapter 3 on can join already in theirs.
+
+| Hero | Class | What's special |
+|---|---|---|
+| Tarek | Lionheart | Adjacent allies take 20% less damage |
+| Freja | Valkyrie | Hurting enemies heals friends |
+| You | Pathfinder | Bonds count double |
+| Pasang | Highlander | Can't be moved, and tougher from above |
+| Sophia | Truthspeaker | Hits harder when somebody's already in trouble |
+| Saoirse | Captain | Adjacent allies hit harder |
+| Isla | Deadeye | Stand still, then shoot |
+| Fiona | Inquisitor | Each hit on the same person is stronger |
+| Graham | Dark Knight | Spends his own health, and hits harder the more he's hurt |
+
 ## How long it should be (Kyle, 1 Jan 2027)
 About **75 hours**. That's about 15 hours a chapter: roughly 12 story fights, 8 side fights, and the rest is random fights, hunting, bosses and time at camp. So it needs about 100 fights made by hand. There are about 24 so far, and Chapter 2's main road is only 3 fights long.
 
@@ -200,7 +216,7 @@ Sophia stays at Walter's to catch whoever brings the notes, and Saoirse comes in
 
 ## Still to come
 - Ship and airship travel, and a map for each part of the world.
-- Master classes (the outfits for Tarek, Freja and Joss are ready).
+- Outfits for recruits in the master classes, and landmarks (Kyle has the prompts).
 - Chapters 3 to 5.
 
 ## Levels, classes and gear (built 31 Dec 2026)

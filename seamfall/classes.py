@@ -1,5 +1,7 @@
 """The class wheel. Each ring sits between the two below it."""
 
+from .masters import TEXT
+
 STARTERS = (("Knight", "Tank. High Health and Defense."),
             ("Cleric", "Healer. Heals, shields and revives allies."),
             ("Wanderer", "Fast melee fighter. High Speed and Move."),
@@ -53,6 +55,12 @@ def name(ring, i):
 
 def text(ring, i):
     return RINGS[ring][1][i][1]
+
+
+def about(job):
+    """What a class is like, whether or not it's on the wheel."""
+    spot = find(job)
+    return text(*spot) if spot else TEXT[job]
 
 
 def find(job):

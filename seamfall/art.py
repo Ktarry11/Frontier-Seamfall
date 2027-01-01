@@ -11,6 +11,7 @@ import pathlib
 import pygame
 
 from . import classes, settings
+from .masters import ONLY
 
 ROOT = pathlib.Path(__file__).resolve().parents[1] / "assets"
 _cache = {}
@@ -77,7 +78,7 @@ def sprite_path(who, job, facing):
     if who[:5] in ("folk_", "raide") and not (home / job.lower()).exists():
         job = classes.name(*classes.needs(*classes.find(job))[0])
     spot = classes.find(job)                # heroes get better clothes for an intermediate class, and again for a master one
-    for tier in range(spot[0] if spot and who[:5] not in ("folk_", "raide") else 0, 0, -1):
+    for tier in range((spot[0] if spot else 1 if job in ONLY else 0) if who[:5] not in ("folk_", "raide") else 0, 0, -1):
         for p in (home / f"tier{tier + 1}" / f"{facing}.png", home / f"tier{tier + 1}" / "down.png"):
             if p.exists():
                 return p

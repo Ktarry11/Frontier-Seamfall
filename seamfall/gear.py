@@ -28,9 +28,18 @@ WEARS = {
     **dict.fromkeys(("Wanderer", "Assassin", "Engineer", "Monk", "Ranger", "Veildancer", "Beastmaster"), "light"),
     **dict.fromkeys(("Cleric", "Mage", "Tidecaller", "Necromancer", "Hourwright"), "robe"),
 }
+USES.update({
+    "Legionnaire": ("sword", "mace", "axe", "spear"), "Oracle": ("staff", "tome", "rod"), "Tideweaver": ("staff", "rod", "tome"), "Falseface": ("dagger", "sword", "axe"), "Void Sage": ("staff", "tome", "rod"),
+    "Sky Corsair": ("sword", "gun", "dagger", "rifle"), "Warsaint": ("greatsword", "greataxe", "hammer", "sword"), "Thornwarden": ("halberd", "spear", "staff"),
+    "Lionheart": ("mace", "sword", "axe", "spear"), "Valkyrie": ("sword", "spear", "greatsword", "staff"), "Pathfinder": ("sword", "dagger", "axe", "gun", "bow", "spear"),
+    "Highlander": ("hammer", "greataxe", "mace", "axe"), "Truthspeaker": ("staff", "tome", "rod"), "Captain": ("spear", "halberd", "sword"), "Deadeye": ("rifle", "bow", "gun"),
+    "Inquisitor": ("mace", "hammer", "axe", "sword"), "Dark Knight": ("greatsword", "halberd", "greataxe", "sword", "staff"),
+})
+WEARS.update(dict.fromkeys(("Legionnaire", "Warsaint", "Lionheart", "Valkyrie", "Highlander", "Captain", "Inquisitor", "Dark Knight"), "heavy"))
+WEARS.update(dict.fromkeys(("Falseface", "Sky Corsair", "Thornwarden", "Pathfinder", "Deadeye"), "light"), **dict.fromkeys(("Oracle", "Tideweaver", "Void Sage", "Truthspeaker"), "robe"))
 USES.update(dict.fromkeys(("Skeleton", "Bone Knight"), ("sword", "axe", "mace")), **dict.fromkeys(("Minotaur", "Bull Warlord"), ("greataxe", "hammer")))      # monsters with hands
 WEARS.update({"Skeleton": "heavy", "Bone Knight": "heavy", "Minotaur": "light", "Bull Warlord": "light"})
-SHIELDS = ("Knight", "Cleric", "Oathbearer", "Skylancer", "Skeleton", "Bone Knight")
+SHIELDS = ("Knight", "Cleric", "Oathbearer", "Skylancer", "Skeleton", "Bone Knight", "Legionnaire", "Lionheart", "Valkyrie", "Captain", "Inquisitor")
 SLOTS = ("weapon", "shield", "armor", "accessory")
 WORDS = {"hp": "Health", "atk": "Attack", "mag": "Magic", "dfn": "Defense", "res": "Resistance", "speed": "Speed", "move": "Move", "climb": "Climb"}
 

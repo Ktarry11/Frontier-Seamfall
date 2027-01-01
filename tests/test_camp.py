@@ -97,8 +97,8 @@ def test_every_class_can_fight():
             assert all(u.skills for u in b.units)
 
 
-def test_nobody_from_the_squad_or_the_class_ring_is_ever_an_enemy():
-    """Frontier's recruits are never enemies. Their art is in assets/classes and on the squad."""
+def test_the_opening_fights_only_use_enemy_art():
+    """The squad's own art and the class art stay off everyday enemies here. Named people can be opponents later on."""
     ours = {"hugo", "wyatt", "oliver", "tarek", "freja", "wanderer"}
     for f in FIGHTS:
         for u in f.build(None, new_party()).units:

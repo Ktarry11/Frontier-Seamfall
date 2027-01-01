@@ -112,18 +112,17 @@ Each advanced class sits between two starters. Each master sits between two adva
 | Thornwarden | Beastmaster + Skylancer | Grows trees that block, feed and heal |
 
 - Starting numbers to test: advanced classes at class level 5 in two starters. Masters come later.
-- Built 31 Dec 2026: all eight starters, with six skills and a passive each. People start at class level 3 in their first class, and skills unlock up to class level 5.
-- You keep the skills you learn and bring six. Classes are picked at camp, on one ring with all 24 on it and your person in the middle. Stars mark classes with every skill learned, and locked ones are black outlines.
-- Old skills are kept, and only a few can be equipped at once.
+- Built 31 Dec 2026: all eight starters, and the eight intermediate ones, with 12 skills each. People start at class level 3 in their first class.
+- You bring every skill from your class, every skill from one other class you've learned, and three passives (reaction, support, movement). Passives are kept for good. Classes are picked at camp, on one ring with all 24 on it and your person in the middle. Stars mark classes with every skill learned, and locked ones are black outlines.
 - Possible secret classes that link opposite sides of the wheel: Fire Sage, Dark Knight.
 - The names haven't been checked against other games.
 
 ## Special and filler characters
 Kyle: filler characters can be anything, and special characters are special.
 
-- **Special characters** have a name, a portrait, a story and lines in fights. They look the same whatever class they are, so a new one only needs their own art.
+- **Special characters** have a name, a portrait, a story and lines in fights. They look the same in every starter class. They get one better outfit at the intermediate tier and another at the master tier, and always keep their face and portrait.
 - **Filler characters** are hired in town from Chapter 1, and can be any class. They fill the squad up to 6 and can be dismissed. Each class has one generic outfit, with separate male and female sprites, and fillers change outfit when they change class.
-- Generic class art can be used for enemies too, because it's nobody in particular. Frontier's recruits still can't.
+- Generic class art can be used for enemies too, because it's nobody in particular.
 
 ## The look
 Retro but modern, and still Frontier: everybody and everything on the map is turned into pixel art by the game, with glow, soft edges and light in the air on top. Portraits and gold frames stay as they are. Settings can turn off the pixels or the lighting.
@@ -155,12 +154,12 @@ The Old Mill (Wren, and Dana's forty people), the Drowned Chapel (Odile), the Hu
 
 ## Levels, classes and gear (built 31 Dec 2026)
 - People go up to level 99. Classes go up to level 20, because 24 classes at 99 each would take thousands of fights.
-- **Starters:** twelve skills each, at class levels 1, 1, 2, 3, 4, 5, 8, 11, 15 and 20.
+- **Starters:** twelve skills each, at class levels 1, 1, 2, 3, 4, 5, 7, 9, 11, 13, 16 and 20.
 - **Intermediate:** twelve skills each, and one mechanic. They open when both neighbours on the wheel are at level 8. Oathbearer builds up damage while nobody falls. Tidecaller makes water and hits harder in it. Veildancer cuts everyone along the path they walked. Necromancer heals when anyone falls. Hourwright undoes turns and stops enemies. Juggernaut can't be moved and breaks the ground. Beastmaster calls a wolf or a boar. Skylancer climbs anything and leaps from high up.
 - **Masters** come later (Kyle), at level 15.
-- **Gear:** a weapon, armor and an accessory. Weapon types have their own range, some skills need certain weapons, and nine special weapons teach a skill while they're held.
+- **Gear:** a weapon, a shield, armor and an accessory. Weapon types have their own range, some skills need certain weapons, and nine special weapons teach a skill while they're held.
 - Poison, fire, falls and crashes take a part of max health, so they matter at every level.
-- **Monster allies:** 15 monsters, on either side, Ogre Battle style. Tame works on beasts below 40% health (a whistle teaches it, and Beastmasters know it), and a Necromancer can bind undead. They keep one class, learn six skills and wear accessories only. Six in the squad and twelve waiting at camp.
+- **Monster allies:** 15 monsters, on either side, Ogre Battle style. Tame works on beasts below 40% health (a whistle teaches it, and Beastmasters know it), and a Necromancer can bind undead. They keep one class, learn six skills, can be named, and mostly wear accessories only. The ones with hands can use more, like a skeleton with a sword and shield. Taming is a chance that grows as the beast weakens. Six in the squad and twelve waiting at camp.
 - **Everyday enemies** have a job each: tank, melee, ranged, caster, healer or support. Random fights always mix fighters with people further back, and often a healer. The same outfits in other colours make different enemies.
 - No Blizzard icons. The item pictures are from Kyle's own sheet.
 

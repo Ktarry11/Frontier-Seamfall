@@ -155,7 +155,7 @@ def test_everything_in_the_grey_can_be_found():
         assert ("william" in st.people("town")) == (boy == "boy taken")
 
 
-def test_everybody_has_a_face_and_nobody_says_too_much():
+def test_everybody_has_a_face_and_nobody_says_too_much(app):
     said = {}
 
     def hear(lines):

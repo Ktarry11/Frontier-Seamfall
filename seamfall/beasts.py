@@ -80,6 +80,34 @@ BEASTS = {j.name: j for j in (
         ("g_tail", "Tail Swing", "sweep", "self", ALL_NEAR, 1.2, dict(cooldown=2)),
         ("g_drag", "Drag Under", "pull", "foe", "Pulls the enemy 2 tiles towards you.", 1.3, 1, 3, dict(cooldown=3, look="water")),
         ("g_surge", "Surge", "blast", "tile", IN_AREA, 1.7, 1, 4, dict(cooldown=5, area=2, look="water"))), (5, 1, 1)),
+    Job("Minotaur", 74, 22, 4, 5, 0, 9, 4, 1, "oath", "Deal 8% more damage for each turn that nobody in your squad falls, up to 40%.", _six(
+        ("m_chop", "Chop", "hit", "foe", "Basic attack.", 1.0, dict(look="slash")),
+        ("m_horns", "Horn Charge", "shove", "foe", FALLS, 1.0, dict(cooldown=2, look="blunt")),
+        ("m_wide", "Wide Chop", "sweep", "self", ALL_NEAR, 1.1, dict(cooldown=2)),
+        ("m_bellow", "Bellow", "rally", "self", "You and allies within 2 tiles deal 25% more damage next turn.", dict(cooldown=4)),
+        ("m_throw", "Throw", "toss", "foe", "Throws the enemy behind you. Falling deals extra damage.", 1.4, dict(cooldown=3, look="blunt")),
+        ("m_split", "Skull Splitter", "hit", "foe", "The strongest axe attack.", 2.5, dict(cooldown=5, look="heavy"))), (5, 1, 0)),
+    Job("Gargoyle", 58, 19, 12, 20, 5, 10, 5, 9, "fly", FLIES, _six(
+        ("y_claw", "Claw", "hit", "foe", "Basic attack.", 1.0, dict(look="bite")),
+        ("y_drop", "Drop", "leap", "foe", "Jumps next to the enemy, then attacks.", 1.2, 1, 4, dict(cooldown=2, look="heavy")),
+        ("y_stone", "Turn to Stone", "brace", "self", BRACED, dict(cooldown=1)),
+        ("y_wings", "Wing Blast", "shove", "foe", FALLS, 1.0, 1, 2, dict(cooldown=2, look="sand")),
+        ("y_dark", "Dark Bolt", "hit", "foe", "Ranged magic attack.", 1.4, 1, 5, True, dict(cooldown=2, magic=True, look="dark")),
+        ("y_crash", "Crash Down", "blast", "tile", IN_AREA, 1.8, 1, 3, dict(cooldown=5, area=1, look="bomb"))), (4, 1, 1)),
+    Job("Skeleton", 48, 19, 4, 5, 10, 11, 4, 1, "counter", "Counterattack adjacent enemies for 40% damage.", _six(
+        ("q_cut", "Rusty Sword", "hit", "foe", "Basic attack.", 1.0, dict(look="slash")),
+        ("q_bone", "Throw Bone", "hit", "foe", "Ranged attack.", .8, 2, 4, True, dict(cooldown=1, look="knife")),
+        ("q_trip", "Trip", "trip", "foe", "Delays the enemy's next turn.", .7, dict(cooldown=2, look="blunt")),
+        ("q_guard", "Bone Guard", "guard", "self", "Adjacent allies take 30% less damage until your next turn.", dict(cooldown=1)),
+        ("q_twin", "Double Cut", "hit", "foe", "A strong attack.", 1.7, dict(cooldown=3, look="flurry")),
+        ("q_grave", "Grave Strike", "grave", "foe", "Adds 25 potency for everyone who has fallen, up to 4.", 1.9, dict(cooldown=5, look="heavy"))), (4, 1, 0)),
+    Job("Zombie", 78, 18, 4, 5, 0, 7, 3, 1, "soul", "Heal 20% of your health whenever anyone falls.", _six(
+        ("a_grab", "Scratch", "hit", "foe", "Basic attack.", 1.0, dict(look="bite")),
+        ("a_hold", "Grab", "pin", "foe", STUCK, .8, dict(cooldown=2, look="blunt")),
+        ("a_bite", "Infected Bite", "poison", "foe", VENOM, .9, dict(cooldown=3, look="poison")),
+        ("a_moan", "Moan", "challenge", "foe", "The enemy can only attack you on its next turn.", 0, 1, 3, dict(cooldown=2)),
+        ("a_eat", "Eat", "drain", "foe", "Heals you for half the damage.", 1.5, dict(cooldown=3, look="bite")),
+        ("a_maul", "Maul", "hit", "foe", "A strong attack.", 2.3, dict(cooldown=5, look="heavy"))), (6, 1, 0)),
     Job("Ghoul", 58, 20, 4, 0, 0, 12, 4, 2, "soul", "Heal 20% of your health whenever anyone falls.", _six(
         ("z_claw", "Claw", "hit", "foe", "Basic attack.", 1.0, dict(look="bite")),
         ("z_lunge", "Lunge", "leap", "foe", "Jumps next to the enemy, then attacks.", 1.0, 1, 3, dict(cooldown=2, look="bite")),
@@ -95,8 +123,8 @@ BEASTS = {j.name: j for j in (
         ("x_scare", "Fear", "disarm", "foe", NO_ARMS, .6, 1, 4, dict(cooldown=3, magic=True, look="dark")),
         ("x_wail", "Wail", "blast", "tile", IN_AREA, 1.7, 1, 4, dict(cooldown=5, magic=True, area=1, look="dark"))), (3, 0, 1)),
 )}
-UNDEAD = ("Ghoul", "Wraith")
-SIZES = {"Wolf": .74, "Boar": .76, "Bear": 1.0, "Hawk": .84, "Spinewolf": .95, "Spider": .84, "Scorpion": .92, "Drake": 1.1, "Bog Drake": 1.1, "Ghoul": .94, "Wraith": 1.0}
+UNDEAD = ("Skeleton", "Zombie", "Ghoul", "Wraith")
+SIZES = {"Wolf": .74, "Boar": .76, "Bear": 1.0, "Hawk": .84, "Spinewolf": .95, "Spider": .84, "Scorpion": .92, "Drake": 1.1, "Bog Drake": 1.1, "Ghoul": .94, "Minotaur": 1.14, "Gargoyle": 1.16, "Skeleton": 1.0, "Zombie": 1.0, "Wraith": 1.0}
 NAMES = ("Ash", "Bramble", "Thistle", "Copper", "Moss", "Pepper", "Biscuit", "Acorn", "Nettle", "Rusty", "Clover", "Soot", "Pudding", "Burr", "Turnip",
          "Duchess", "Gravy", "Button", "Crumb", "Mister Teeth")
 BY_ID.update({s.id: s for j in BEASTS.values() for _, s in j.skills})

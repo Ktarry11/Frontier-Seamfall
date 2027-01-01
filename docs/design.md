@@ -91,10 +91,10 @@ Each advanced class sits between two starters. Each master sits between two adva
 | Oathbearer | Knight + Cleric | Swears a promise each fight and gains power for keeping it |
 | Tidecaller | Cleric + Wanderer | Draws water out of the ground to push and pull |
 | Veildancer | Wanderer + Assassin | Leaves a thread along their path and snaps it tight |
-| Necromancer | Assassin + Mage | Uses the last skill of anyone who fell |
+| Necromancer | Assassin + Mage | Feeds on the fallen, and binds undead |
 | Hourwright | Mage + Engineer | Marks a tile, then rewinds it |
 | Juggernaut | Engineer + Monk | Smashes terrain and launches people |
-| Beastmaster | Monk + Ranger | Herds beasts, and enemies |
+| Beastmaster | Monk + Ranger | Tames beasts and fights beside them |
 | Skylancer | Ranger + Knight | Climbs anything, then drops on a target |
 
 **Masters (own resource, 2 or 3 specs)**
@@ -121,7 +121,7 @@ Each advanced class sits between two starters. Each master sits between two adva
 Kyle: filler characters can be anything, and special characters are special.
 
 - **Special characters** have a name, a portrait, a story and lines in fights. They look the same whatever class they are, so a new one only needs their own art.
-- **Filler characters** are hired in town from Chapter 1, and can be any class. They fill the squad up to 6 and can be dismissed. Each class has one generic outfit, with separate male and female sprites, and fillers change outfit when they change class (until the art's made, they wear townsfolk art).
+- **Filler characters** are hired in town from Chapter 1, and can be any class. They fill the squad up to 6 and can be dismissed. Each class has one generic outfit, with separate male and female sprites, and fillers change outfit when they change class.
 - Generic class art can be used for enemies too, because it's nobody in particular. Frontier's recruits still can't.
 
 ## The look
@@ -134,8 +134,9 @@ Retro but modern, and still Frontier: everybody and everything on the map is tur
 - **Masters** come later (Kyle), at level 15.
 - **Gear:** a weapon, armor and an accessory. Weapon types have their own range, some skills need certain weapons, and nine special weapons teach a skill while they're held.
 - Poison, fire, falls and crashes take a part of max health, so they matter at every level.
-- **Planned:** monster allies, Ogre Battle style. One sprite a monster, on either side.
-- No Blizzard icons. The item pictures are drawn in code until Kyle's sheet is in.
+- **Monster allies:** 15 monsters, on either side, Ogre Battle style. Tame works on beasts below 40% health (a whistle teaches it, and Beastmasters know it), and a Necromancer can bind undead. They keep one class, learn six skills and wear accessories only. Six in the squad and twelve waiting at camp.
+- **Everyday enemies** have a job each: tank, melee, ranged, caster, healer or support. Random fights always mix fighters with people further back, and often a healer. The same outfits in other colours make different enemies.
+- No Blizzard icons. The item pictures are from Kyle's own sheet.
 
 ## The screen
 Laid out the way tactics games have settled on, in Frontier's blue and gold frames:

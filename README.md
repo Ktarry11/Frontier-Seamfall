@@ -12,7 +12,7 @@ You need Python 3.10 or newer. On Windows, double-click `play.bat`. Anywhere els
 | | |
 |---|---|
 | Walk | Click a blue tile |
-| Use a skill | Click it or press 1 to 6, then click a target |
+| Use a skill | Click it or press its number, then click a target |
 | See where an enemy can hit | Put the mouse on them |
 | Flat map with every height on it | T (you can give orders from it) |
 | Speed things up | Hold F |
@@ -47,6 +47,13 @@ Every skill lists its range, potency, damage and cooldown. Potency 100 is a norm
 - Do less and your next turn comes sooner. The turn order shows you where.
 - There are no dice. The number you see before you hit is the number you get.
 
+## Monsters
+- Put on a Hunter's Whistle (the shop sells them from Chapter 1) and use Tame on a beast that's below 40% health. It changes sides there and then, and it's yours to keep if you win.
+- Beastmasters can tame without a whistle. Undead don't listen to one, but a Necromancer can bind them.
+- Monsters keep the class they were born with. They learn six skills as they level, and they wear accessories.
+- Your squad is six at most, and twelve more can wait at camp. Everybody waiting gets a little experience after each win.
+- The world map says which monsters live where. New ones turn up as you level.
+
 ## Gear
 - Buy weapons, armor and accessories in town, and put them on at camp. Everything says who can use it.
 - Your basic attack uses your weapon's range. A spear reaches 2 tiles, and a bow reaches 2 to 5.
@@ -56,6 +63,7 @@ Every skill lists its range, potency, damage and cooldown. Potency 100 is a norm
 The pixel art and the lighting can each be turned off in Settings. Turning off the lighting helps on a slow computer.
 
 ## For whoever's building it
+- `seamfall/beasts.py` has the monsters. `FOES` and `group` in `lowbridge.py` have the everyday enemies and who turns up together.
 - `seamfall/gear.py` has the items, and `effects.py` has the attack animations.
 - `seamfall/skills.py` has the classes and skills, `party.py` levels and who knows what, `camp.py` the ring, and `save.py` the save.
 - `seamfall/lowbridge.py` has the places, the story fights, what people say and the random maps. `world.py` draws the world map and the town, and `diorama.py` builds the pictures behind them. `light.py` is the glow and soft edges. `tools/paint_map.py` paints the world map.
@@ -63,7 +71,9 @@ The pixel art and the lighting can each be turned off in Settings. Turning off t
 - The font is Lora, under the Open Font License (`assets/fonts/Lora-OFL.txt`).
 - `python -m pytest` runs the tests (install pytest first). `python tools/sim.py` plays each fight 200 times and counts who wins. `python tools/journey.py` plays the whole story in order, levelling up on the way.
 - `python tools/screenshots.py` plays a fight through the real screen and saves pictures in `shots/`.
-- `tools/slice_sheet.py` cuts up a four-way sprite sheet.
+- `tools/slice_sheet.py` cuts up a four-way sprite sheet, `slice_icons.py` a sheet of item pictures, and `slice_effects.py` a sheet of battle effects.
+- Battle effects: put a strip of six frames in `assets/effects/<name>.png` and it replaces the drawn one. The names are in `effects.py`.
+- A colour after a colon dyes an enemy's clothes, such as `mage_m:green`. The colours are in `art.py`.
 - Sprites: `assets/sprites/<who>/<down, left, right or up>.png`. An outfit goes in `assets/sprites/<who>/<job>/`. Anything missing falls back to `down.png`.
 
 The story and class plans are in `docs/design.md`, with spoilers.

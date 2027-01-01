@@ -2,6 +2,7 @@
 
 assets/sprites/folk_m/<job>/<direction>.png   the men's outfit for a class, worn by anybody hired (folk_f for women)
 raider_m and raider_f are the same outfits in red, for enemies
+A colour after a colon dyes the blue parts, such as mage_m:green
 assets/sprites/<who>/<direction>.png          their everyday look
 assets/sprites/<who>/down.png                 always there"""
 import pathlib
@@ -64,6 +65,7 @@ def forget():
 
 def sprite_path(who, job, facing):
     """Facing can be a pose too, like strike_left. It falls back to just standing that way."""
+    who = who.split(":")[0]
     if "_" in facing:
         home = ROOT / "sprites" / who.replace("raider_", "folk_")
         for p in (home / job.lower() / f"{facing}.png", home / f"{facing}.png"):
@@ -77,6 +79,22 @@ def sprite_path(who, job, facing):
         if p.exists():
             return p
     return home / "down.png"
+
+
+DYES = {"cream": (1.5, 1.38, 1.12), "green": (.48, .88, .46), "ochre": (1.35, .92, .42), "grey": (.78, .76, .8)}
+
+
+def dye(im, name):
+    """Turns blue cloth another colour, so one outfit does for a few different enemies."""
+    if name == "red":
+        return redden(im)
+    out, k = im.copy(), DYES[name]
+    for y in range(im.get_height()):
+        for x in range(im.get_width()):
+            r, g, b, a = im.get_at((x, y))
+            if a and b > r + 6 and b >= g:
+                out.set_at((x, y), (*(min(255, round(b * c)) for c in k), a))
+    return out
 
 
 def redden(im):
@@ -99,6 +117,8 @@ def sprite(who, job, facing, size):
         im = _load(p, size)
         if who.startswith("raider_"):
             im = redden(im)
+        elif ":" in who:
+            im = dye(im, who.split(":")[1])
         if settings.now["pixels"]:
             im = pixels(im, 2)
         # one picture looks down and to the left, so turn it round for the other two ways
@@ -172,12 +192,14 @@ def face(u, size):
             tall = round(box.h * .34)
             wide = min(box.w, round(tall * max(1, w / h)))
             crown = im.subsurface((box.x, box.y, box.w, max(4, box.h // 14))).get_bounding_rect()
-            if "folk_" in u.art or "raider_" in u.art:
+            if sprite_path(u.art, u.job, "left").stem == "left":      # cut out with their feet in the middle
                 crown.centerx = im.get_width() // 2 - box.x
             left = max(box.x, min(box.right - wide, box.x + crown.centerx - wide // 2))
             im = im.subsurface((left, box.y, wide, tall))
             if u.art.startswith("raider_"):
                 im = redden(im)
+            elif ":" in u.art:
+                im = dye(im, u.art.split(":")[1])
         k = max(h / im.get_height(), min(w / im.get_width(), 1.4 * h / im.get_height()))
         im = pygame.transform.smoothscale(im, (round(im.get_width() * k), max(h, round(im.get_height() * k))))
         out = pygame.Surface(size, pygame.SRCALPHA)

@@ -5,11 +5,13 @@ from dataclasses import dataclass
 from .party import EVERY, MOST_RESERVE, first_party, hireling, new_party, tamed
 from .beasts import BEASTS, NAMES, SIZES, art_of, family
 from .gear import ITEMS
-from .rules import MAX_SIDE, RAIN, SUMMONS, WIND, Battle, Tile, Unit
+from .rules import MAX_SIDE, RAIN, SUMMONS, WIND, Battle, Skill, Tile, Unit
 from .scenario import FIGHTS as HILL_AND_ROAD
 from .scenario import KINDS, Fight, line_up, make_tiles, match
-from .skills import (JOBS, STARTERS, BITE, BOLT, CHARGE, DRAG, GORE, KICK, POISON, RUN, SHOVE, SNIPE, STRIKE, SWING, TRIP)
+from .skills import (BASH, BRACE, BY_ID, CHALLENGE, CRY, JOBS, MEND, STAFF, STARTERS, BITE, BOLT, CHARGE, DRAG, GORE, KICK, POISON, RUN, SHOVE, SNIPE, STRIKE, SWING, TRIP)
 
+THROWN = Skill("thrown", "Throw Knife", "hit", "foe", "Basic ranged attack.", 1.0, 2, 4, True, look="knife")
+ICE = Skill("icebolt", "Ice Bolt", "hit", "foe", "Basic ranged attack.", 1.0, 1, 4, True, magic=True, look="ice")
 # ---- who you fight. Never one of Frontier's recruits.
 #            name         job          art        hp atk move speed climb skills
 FOES = {
@@ -19,6 +21,20 @@ FOES = {
     "bandit": ("Bandit", "Bandit", "bandit", 32, 12, 4, 11, 1, (STRIKE, TRIP)),
     "looter": ("Looter", "Bandit", "looter", 27, 12, 5, 13, 2, (STRIKE, RUN)),
     "lookout": ("Lookout", "Bandit", "lookout", 26, 12, 3, 9, 1, (SNIPE, KICK)),
+    # everyday enemies, one for each job. {} is m or f, and the word after the colon dyes their clothes.
+    "guard": ("Guard", "Tank", "soldier_{}:red", 40, 11, 3, 8, 1, (STRIKE, BRACE, CHALLENGE, BASH), dict(dfn=20)),
+    "axeman": ("Raider", "Melee", "axe_{}", 34, 13, 4, 10, 1, (STRIKE, BY_ID["heavy"], BY_ID["wide"], CRY)),
+    "spearman": ("Spearman", "Melee", "spear_{}", 32, 11, 4, 10, 1, (BY_ID["s_thrust"], BY_ID["s_pin"], SHOVE, BY_ID["s_gust"])),
+    "cutthroat": ("Cutthroat", "Melee", "thief_{}:grey", 26, 12, 5, 13, 2, (BY_ID["stab"], BY_ID["backstab"], BY_ID["poison"], BY_ID["vanish"])),
+    "thrower": ("Knife Thrower", "Ranged", "thief_{}:ochre", 25, 11, 4, 12, 2, (THROWN, BY_ID["sand"], BY_ID["cripple"], BY_ID["volley"])),
+    "fire": ("Fire Mage", "Caster", "mage_{}:red", 23, 7, 3, 9, 1, (BY_ID["firebolt"], BY_ID["burn"], BY_ID["blast"], BY_ID["focus"]), dict(mag=11, res=15)),
+    "frost": ("Frost Mage", "Caster", "mage_{}", 24, 7, 3, 9, 1, (BY_ID["frost"], ICE, BY_ID["spike"], BY_ID["barrier"]), dict(mag=11, res=15)),
+    "hexer": ("Hexer", "Caster", "mage_{}:green", 24, 7, 3, 10, 1, (BY_ID["n_bolt"], BY_ID["n_rot"], BY_ID["n_wither"], BY_ID["n_fear"]), dict(mag=10, res=15)),
+    "healer": ("Healer", "Healer", "mage_{}:cream", 26, 9, 4, 10, 1, (STAFF, MEND, BY_ID["cleanse"], BY_ID["circle"]), dict(mag=9, res=10)),
+    "cultist": ("Cultist", "Support", "cultist", 28, 9, 4, 10, 1, (BY_ID["n_bolt"], BY_ID["bless"], BY_ID["aegis"], BY_ID["n_drain"]), dict(mag=9, res=10)),
+    "goblin": ("Goblin", "Melee", "goblin", 24, 11, 5, 14, 3, (BY_ID["slash"], RUN, BY_ID["sand"], TRIP)),
+    "lizard": ("Lizardkin", "Melee", "lizard", 32, 12, 4, 11, 2, (BY_ID["s_thrust"], BY_ID["s_leap"], BY_ID["cripple"], BY_ID["s_pin"]), dict(sure_footed=True)),
+    "brute": ("Brute", "Tank", "brute", 50, 14, 3, 7, 1, (STRIKE, SHOVE, SWING, BY_ID["j_crush"]), dict(dfn=5, size=1.08)),
     "wolf": ("Wolf", "Beast", "wolf", 27, 11, 5, 13, 2, (BITE, DRAG)),
     "boar": ("Boar", "Beast", "boar", 40, 12, 4, 8, 1, (GORE, CHARGE)),
 }
@@ -43,7 +59,9 @@ def foe(kind, n, pos, facing="down", **change):
         return raider(kind, n, pos, facing)
     if kind in BEASTS:
         return monster(kind, n, pos, facing)
-    name, job, art, hp, atk, move, speed, climb, skills = FOES[kind]
+    name, job, art, hp, atk, move, speed, climb, skills, *more = FOES[kind]
+    art = art.replace("{}", "mf"[(n + pos[0]) % 2])
+    change = {**(more[0] if more else {}), **change}
     u = Unit(f"{kind}{n}", name, job, "foe", art, pos, hp, atk, move, speed, skills, facing, climb=climb, size=SIZES.get(name, 1.0), portrait=art if job == "Beast" else "")
     for k, v in change.items():
         setattr(u, k, v)
@@ -104,6 +122,32 @@ QUARRY = _build(
     ((5, 8), (3, 9), (6, 9)),
     (("breaker", (6, 3), dict(name="Corrin", job="Gang Leader", hp=52, skills=(STRIKE, SWING, SHOVE))), ("lookout", (1, 2), {}),
      ("bandit", (4, 5), {}), ("looter", (9, 4), {})), WIND, "breaker0")
+
+# ---- random groups: somebody in front, somebody further back, and now and then somebody helping
+FRONT = ("cutter", "bandit", "breaker", "looter", "guard", "axeman", "spearman", "cutthroat")
+BACK = ("crossbow", "lookout", "thrower", "fire", "frost", "hexer")
+HELP = ("healer", "healer", "cultist")
+LOCAL = {"ford": ("lizard",), "pines": ("goblin",), "quarry": ("brute", "goblin"), "road": ("brute", "lizard")}       # people only seen there
+CLASSES = {"front": ("Knight", "Wanderer", "Assassin", "Monk"), "back": ("Mage", "Engineer", "Ranger"), "help": ("Cleric",)}
+CLASSES_2 = {"front": ("Oathbearer", "Veildancer", "Juggernaut", "Beastmaster", "Skylancer"), "back": ("Tidecaller", "Necromancer", "Hourwright"), "help": ("Cleric",)}
+
+
+def group(r, p, n, part, level):
+    """Who turns up. Gives back (who, front, back or help) for each."""
+    beasts = [k for k in p.foes if k in ("wolf", "boar")] + ([k for k, at in p.wild if at <= level] if part else [])
+    out = []
+    for i in range(n):
+        row = ("front", "back", "front", "help", "back", "front")[i]
+        if row == "help" and r.random() < .35:
+            row = "front"
+        if p.look == "orchard" and not part or beasts and row == "front" and r.random() < (.55 if part else .7):
+            out.append((r.choice(beasts), "front"))
+        elif part and r.random() < .3:
+            out.append((r.choice((CLASSES_2 if level >= 9 and r.random() < .6 else CLASSES)[row]), row))
+        else:
+            out.append((r.choice({"front": FRONT + LOCAL.get(p.id, ()) * 3, "back": BACK, "help": HELP}[row]), row))
+    return out
+
 
 # ---- what they say
 FORD_TALK = [
@@ -316,13 +360,13 @@ ALL = HILL_AND_ROAD + FIGHTS
 _F = {f.id: f for f in ALL}
 GANG, GANG2 = ("cutter", "crossbow", "breaker", "cutter"), ("bandit", "looter", "lookout", "bandit")
 PLACES = {p.id: p for p in (
-    Place("ford", "The Ford", (170, 440), "A shallow crossing on the Lowbridge road.", fight=_F["ford"], foes=GANG, look="river", wild=(("Spider", 1), ("Bog Drake", 7))),
+    Place("ford", "The Ford", (170, 440), "A shallow crossing on the Lowbridge road.", fight=_F["ford"], foes=GANG, look="river", wild=(("Spider", 1), ("Zombie", 4), ("Bog Drake", 7))),
     Place("town", "Lowbridge", (400, 486), "An inn, a bakery and a few houses.", "town"),
     Place("orchard", "Abel's Orchard", (640, 566), "Boars are breaking Abel's fences. Optional.", fight=_F["orchard"], foes=("boar", "wolf", "boar"), look="orchard", wild=(("Hawk", 1), ("Spider", 4), ("Bear", 6))),
     Place("pines", "The Pines", (560, 340), "The path to the Copper Hill goes through here.", fight=_F["pines"], foes=("wolf", "wolf", "bandit", "looter"), weather=RAIN, look="pines", wild=(("Bear", 1), ("Spider", 1), ("Spinewolf", 5), ("Ghoul", 7))),
-    Place("quarry", "The Old Quarry", (842, 308), "Bandits are camping here. Optional.", fight=_F["quarry"], foes=GANG2, weather=WIND, look="quarry", wild=(("Scorpion", 1), ("Hawk", 3), ("Drake", 8))),
-    Place("hill", "The Copper Hill", (380, 196), "The radio mast is at the top.", fight=_F["hill"], foes=GANG, look="hills", wild=(("Hawk", 1), ("Ghoul", 3), ("Wraith", 6))),
-    Place("road", "The Lower Road", (176, 262), "The way down from the Copper Hill.", fight=_F["road"], foes=GANG + GANG2, look="hills", wild=(("Scorpion", 2), ("Spinewolf", 6), ("Drake", 10))),
+    Place("quarry", "The Old Quarry", (842, 308), "Bandits are camping here. Optional.", fight=_F["quarry"], foes=GANG2, weather=WIND, look="quarry", wild=(("Scorpion", 1), ("Hawk", 3), ("Gargoyle", 6), ("Drake", 8))),
+    Place("hill", "The Copper Hill", (380, 196), "The radio mast is at the top.", fight=_F["hill"], foes=GANG, look="hills", wild=(("Hawk", 1), ("Skeleton", 1), ("Ghoul", 4), ("Wraith", 6))),
+    Place("road", "The Lower Road", (176, 262), "The way down from the Copper Hill.", fight=_F["road"], foes=GANG + GANG2, look="hills", wild=(("Scorpion", 2), ("Skeleton", 3), ("Minotaur", 5), ("Drake", 10))),
 )}
 ROADS = {                       # where the road bends on the way
     ("ford", "town"): ((270, 474),),
@@ -396,12 +440,8 @@ def wild_fight(place, seed):
         party = party or first_party()
         r = random.Random(seed)
         weather = p.weather if p.weather and r.random() < .6 else None
-        who = list(p.foes)
-        if party[0].id != "hugo" and p.look != "orchard":       # from Chapter 1, some of them have classes too
-            level = sum(p.level for p in party) / len(party)
-            who += r.sample(STARTERS, 4) + (r.sample([j for j in JOBS if j not in STARTERS], 3) if level >= 9 else [])
-            who += [k for k, at in p.wild if at <= level] * 2
-        kinds = [r.choice(who) for _ in range(min(6, r.choice((0, 0, 1)) + max(3, len(party))))]
+        part, level = party[0].id != "hugo", sum(p.level for p in party) / len(party)
+        who = group(r, p, min(6, r.choice((0, 0, 1)) + max(3, len(party))), part, level)
         while True:
             tiles = _try_map(r, p.look)
             free = lambda rows: [(x, y) for y in rows for x in range(12) if not tiles[y][x].solid and tiles[y][x].kind != "water"]
@@ -409,15 +449,18 @@ def wild_fight(place, seed):
             start = r.choice(low)
             mine = sorted(low, key=lambda q: abs(q[0] - start[0]) + abs(q[1] - start[1]))[:len(party)]
             high = free((0, 1, 2, 3))
-            if len(high) < len(kinds) or len(mine) < len(party):
+            if len(high) < len(who) or len(mine) < len(party):
                 continue
-            spots = r.sample(high, len(kinds))
+            spots = sorted(r.sample(high, len(who)), key=lambda q: -q[1])      # fighters stand nearest to you
+            who.sort(key=lambda k: ("front", "back", "help").index(k[1]))
             squad = [one.unit(at) for one, at in zip(party, mine)]
-            gang = match([foe(k, i, at) for i, (k, at) in enumerate(zip(kinds, spots))], party[:4])
+            gang = match([foe(k, i, at) for i, ((k, _), at) in enumerate(zip(who, spots))], party[:4])
             for u in gang:                      # they learn skills as they level up, like you
                 j = EVERY.get(u.job) or BEASTS.get(u.name)
                 if j:
                     u.skills = tuple(s for need, s in j.skills if need <= max(2, min(20, u.level)))[-6:]
+                elif u.mag or u.job in ("Tank", "Melee", "Ranged"):
+                    u.skills = u.skills[:2 + (u.level >= 4) + (u.level >= 8)]
             b = Battle(tiles, squad + gang, weather=weather)
             # everybody has to be able to walk to everybody, both ways
             if all({o.pos for o in b.units} <= set(b._paths(u, 999, through_units=True)[0]) for u in b.units):

@@ -169,3 +169,22 @@ def test_painted_effects_are_used_when_they_are_there(app, tmp_path, monkeypatch
         act.draw(s, (100, 150), (200, 150), [], 1)
         assert s.get_at((200, 140))[0] > 230
     art.forget()
+
+
+def test_random_groups_have_a_mix_of_jobs():
+    from seamfall.lowbridge import BACK, FRONT, HELP, LOCAL
+    jobs, groups = set(), 0
+    for p in ("ford", "pines", "quarry", "hill", "road"):
+        for s in range(40):
+            gang = wild_fight(p, s).build(None, new_party(6) + [hireling(i, 6) for i in range(3)]).side("foe")
+            jobs |= {u.job for u in gang}
+            help_ = [u for u in gang if u.job in ("Healer", "Support", "Cleric")]
+            groups += bool(help_)
+            assert len(help_) <= 4 and any(u.job not in ("Healer", "Support", "Cleric") for u in gang)
+    assert {"Tank", "Melee", "Ranged", "Caster", "Healer", "Support", "Beast", "Undead"} <= jobs and groups > 60
+    for k in {*FRONT, *BACK, *HELP, *(k for ks in LOCAL.values() for k in ks)}:
+        for at in ((1, 1), (2, 1)):
+            u = foe(k, 0, at)
+            assert art.sprite_path(u.art, u.job, "down").exists()
+            for s in u.skills:
+                assert art.font(13, False).size(s.text)[0] <= 394

@@ -240,6 +240,8 @@ def match(foes, party):
         u.hp = round(u.hp * (1 + .2 * more))
         u.max_hp = u.hp
         u.atk = round((u.atk + round(.6 * up)) * (1 + .08 * more))
+        if u.mag:
+            u.mag = round((u.mag + round(.6 * up)) * (1 + .08 * more))
     return foes
 
 

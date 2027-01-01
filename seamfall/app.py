@@ -10,7 +10,7 @@ from .lowbridge import PLACES, Story
 from .menus import Controls, Settings, Title, Wheel
 from .party import FOR_WINNING, first_party
 from .screen import Screen
-from .world import Card, Hire, Talk, Town, WorldMap
+from .world import Card, Hire, Shop, Talk, Town, WorldMap
 
 
 class App:
@@ -64,8 +64,9 @@ class App:
         if self.story.done:
             save.store(self.story)
 
-    def map(self, news=()):
+    def map(self, news=(), found=()):
         self.scene = WorldMap(self, news)
+        self.scene.found = list(found)
 
     def camp(self):
         self.scene = Camp(self, self.story.party)
@@ -81,6 +82,10 @@ class App:
 
     def hire(self):
         self.scene = Hire(self, self.picture("town1", lambda: diorama.town((W, H), 1)))
+
+    def shop(self):
+        st = self.story
+        self.scene = Shop(self, self.picture(f"town{st.part}", lambda: diorama.town((W, H), st.part)))
 
     def say(self, still, lines, then):
         self.scene = Talk(self, still, lines, then)
@@ -100,6 +105,7 @@ class App:
     def won(self, saved):
         b, st, place = self.scene.b, self.story, self.place
         first = place not in st.done
+        found = st.spoils(place, b, first)
         st.win(place)
         st.at = place
         if first and place == "hill":
@@ -116,8 +122,8 @@ class App:
                 news.append((p.name, amount, p.gain(amount)))
         self.keep()
         if first and place == "pines":
-            return self.say(self.picture("fire", lambda: diorama.Campfire((W, H))), lowbridge.CAMPFIRE, lambda: self.map(news))
-        self.map(news)
+            return self.say(self.picture("fire", lambda: diorama.Campfire((W, H))), lowbridge.CAMPFIRE, lambda: self.map(news, found))
+        self.map(news, found)
 
     def quit(self):
         self.done = True

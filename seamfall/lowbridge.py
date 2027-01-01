@@ -3,10 +3,11 @@ import random
 from dataclasses import dataclass
 
 from .party import first_party, hireling, new_party
-from .rules import RAIN, WIND, Battle, Tile, Unit
+from .gear import ITEMS
+from .rules import RAIN, SUMMONS, WIND, Battle, Tile, Unit
 from .scenario import FIGHTS as HILL_AND_ROAD
 from .scenario import KINDS, Fight, line_up, make_tiles, match
-from .skills import (JOBS, BITE, BOLT, CHARGE, DRAG, GORE, KICK, POISON, RUN, SHOVE, SNIPE, STRIKE, SWING, TRIP)
+from .skills import (JOBS, STARTERS, BITE, BOLT, CHARGE, DRAG, GORE, KICK, POISON, RUN, SHOVE, SNIPE, STRIKE, SWING, TRIP)
 
 # ---- who you fight. Never one of Frontier's recruits.
 #            name         job          art        hp atk move speed climb skills
@@ -38,6 +39,18 @@ def foe(kind, n, pos, facing="down", **change):
         setattr(u, k, v)
     u.max_hp = u.hp
     return u
+
+
+def _pal(kind):
+    def make(level):
+        u = foe(kind, 0, (0, 0))
+        u.level, u.hp, u.atk = level, u.hp + 5 + 3 * (level - 1), u.atk + 1 + level - 1
+        u.max_hp = u.hp
+        return u
+    return make
+
+
+SUMMONS.update(b_wolf=_pal("wolf"), b_boar=_pal("boar"))
 
 
 def _build(heights, ground, spots, foes, weather=None, leader=None):
@@ -374,7 +387,7 @@ def wild_fight(place, seed):
         weather = p.weather if p.weather and r.random() < .6 else None
         who = list(p.foes)
         if party[0].id != "hugo" and p.look != "orchard":       # from Chapter 1, some of them have classes too
-            who += r.sample(list(JOBS), 4)
+            who += r.sample(STARTERS, 4)
         kinds = [r.choice(who) for _ in range(min(6, r.choice((0, 0, 1)) + max(3, len(party))))]
         while True:
             tiles = _try_map(r, p.look)
@@ -409,10 +422,14 @@ class Story:
     done: set = None
     talked: set = None
     fights: int = 0             # how many you've won
+    gold: int = 100
+    bag: dict = None            # item -> how many spare
+    packs: list = None          # what Hugo, Wyatt and Oliver were wearing
     trouble: dict = None        # place -> which random fight is waiting there
 
     def __post_init__(self):
         self.done, self.talked, self.trouble = self.done or set(), self.talked or set(), self.trouble or {}
+        self.bag, self.packs = self.bag or {}, self.packs or []
 
     def open(self, place):
         if place in self.done or place == "ford":
@@ -466,6 +483,44 @@ class Story:
             return "Talk to Joss in Lowbridge"
         return "Go through the Pines" if "pines" not in self.done else "Climb the Copper Hill"
 
+    def put(self, item, n=1):
+        self.bag[item] = self.bag.get(item, 0) + n
+        if self.bag[item] <= 0:
+            del self.bag[item]
+
+    def wear(self, p, item):
+        """Put something on, and the old one goes back in the bag."""
+        if self.bag.get(item) and ITEMS[item].fits(p.job):
+            self.strip(p, ITEMS[item].slot)
+            self.put(item, -1)
+            p.gear[ITEMS[item].slot] = item
+
+    def strip(self, p, slot):
+        if slot in p.gear:
+            self.put(p.gear.pop(slot))
+
+    def tidy(self, p):
+        """After a change of class, anything that doesn't fit goes back in the bag."""
+        for slot, item in list(p.gear.items()):
+            if not ITEMS[item].fits(p.job):
+                self.strip(p, slot)
+
+    def stock(self):
+        return [i for i in ITEMS.values() if i.sold and i.part <= self.part]
+
+    def spoils(self, place, b, first):
+        """Gold for the fight, and anything worth keeping. Gives back what to say about it."""
+        gold = sum(18 + 4 * u.level for u in b.side("foe")) + b.gold
+        found = [{"quarry": "hammer_s", "road": "sword_s"}[place]] if first and place in ("quarry", "road") else []
+        out = [f"Gold +{gold}"] + [f"Found {ITEMS[i].name}" for i in found]
+        if first and place == "road" and self.packs:
+            out.append("You also keep what Hugo, Wyatt and Oliver were carrying.")
+            found, self.packs = found + self.packs, []
+        self.gold += gold
+        for i in found:
+            self.put(i)
+        return out
+
     def win(self, place):
         self.fights += 1
         self.trouble.pop(place, None)
@@ -476,6 +531,7 @@ class Story:
     def move_on(self):
         """The Copper Hill is over. Somebody else picks it up from here."""
         level = round(sum(p.level for p in self.party) / len(self.party))
+        self.packs = [i for p in self.party for i in p.gear.values()]
         self.party, self.part, self.at = new_party(level), 1, "town"
         self.done |= {"ford", "town", "orchard", "pines", "quarry", "hill"}
         self.trouble.clear()

@@ -1,9 +1,11 @@
 """The people you keep between fights: their levels, classes and skills."""
 import random
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 
+from . import classes as wheel
+from .gear import ITEMS, USES, WEAPONS
 from .rules import Unit
-from .skills import BY_ID, JOBS
+from .skills import BASICS, BY_ID, JOBS, STARTERS
 
 MOST_SKILLS = 6
 NEXT = 100                      # experience for a level, for people and classes both
@@ -23,6 +25,7 @@ class Person:
     xp: int = 0
     classes: dict = field(default_factory=dict)     # class -> [level, experience]
     picked: list = field(default_factory=list)      # ids of the skills they bring
+    gear: dict = field(default_factory=dict)        # slot -> item id
 
     @property
     def look(self):
@@ -47,13 +50,45 @@ class Person:
                    speed=j.speed, move=j.move, climb=j.climb)
         for k, v in self.extra.items():
             out[k] += v
+        for i in self.gear.values():
+            if ITEMS[i].fits(job or self.job):
+                for k, v in ITEMS[i].stats.items():
+                    out[k] += v
         return out
+
+    def can(self, job):
+        """Starters are open to everybody. The next ones need two classes at the right level."""
+        if job not in JOBS:
+            return False
+        spot = wheel.find(job)
+        return all(self.classes.get(wheel.name(*c), [0])[0] >= wheel.unlock(spot[0]) for c in wheel.needs(*spot))
+
+    @property
+    def weapon(self):
+        """The kind of weapon they're holding. Everybody has an old one to fall back on."""
+        i = self.gear.get("weapon")
+        return ITEMS[i].kind if i and ITEMS[i].fits(self.job) else USES[self.job][0]
+
+    def skills(self):
+        """What they bring to a fight: the ones they picked, then whatever their gear teaches."""
+        out = []
+        for i in self.picked:
+            sk = BY_ID[i]
+            if i in BASICS:                 # a basic attack does whatever the weapon does
+                _, near, far, shot, look = WEAPONS[self.weapon]
+                sk = replace(sk, rmin=near, rmax=far, ranged=shot, look=look, needs=())
+            out.append(sk)
+        return tuple(out) + tuple(ITEMS[i].skill for i in self.gear.values() if ITEMS[i].skill and ITEMS[i].fits(self.job))
 
     def become(self, job):
         """Change class. That class's skills go first, and old ones fill what's left."""
         self.classes.setdefault(job, [1, 0])
         before, self.job = self.picked, job
         mine = [s.id for need, s in JOBS[job].skills if need <= self.class_level(job)]
+        if any(i in BASICS for i in mine):          # one basic attack is enough
+            before = [i for i in before if i not in BASICS]
+        if job not in STARTERS:                     # these don't come with one, so keep it
+            mine = [i for i in before if i in BASICS][:1] + mine
         self.picked = (mine + [i for i in before if i not in mine])[:MOST_SKILLS]
 
     def toggle(self, skill_id):
@@ -63,6 +98,9 @@ class Person:
             if any(BY_ID[i].target in ("foe", "tile") and BY_ID[i].power for i in rest):
                 self.picked = rest
                 return True
+        elif skill_id in BASICS and self.knows(skill_id):
+            self.picked = [skill_id] + [i for i in self.picked if i not in BASICS][:MOST_SKILLS - 1]
+            return True
         elif self.knows(skill_id) and len(self.picked) < MOST_SKILLS:
             self.picked.append(skill_id)
             return True
@@ -96,7 +134,7 @@ class Person:
     def unit(self, pos, facing="up"):
         s, j = self.stats(), JOBS[self.job]
         return Unit(self.id, self.name, self.job, "squad", self.art, pos, s["hp"], s["atk"], s["move"], s["speed"],
-                    tuple(BY_ID[i] for i in self.picked), facing, portrait=self.art, climb=s["climb"], mag=s["mag"], dfn=s["dfn"], res=s["res"],
+                    self.skills(), facing, weapon=self.weapon, portrait=self.art, climb=s["climb"], mag=s["mag"], dfn=s["dfn"], res=s["res"],
                     trait=j.trait, sure_footed=j.trait == "sure", ward=round(s["hp"] * .25) if j.trait == "ready" else 0, level=self.level)
 
 
@@ -129,7 +167,7 @@ def hireling(seed, level):
     """Somebody looking for work. The same seed is always the same person."""
     r = random.Random(seed)
     look = r.choice("mf")
-    p = Person(f"hire{seed}", r.choice(MEN if look == "m" else WOMEN), f"folk_{look}", r.choice(list(JOBS)), {})
+    p = Person(f"hire{seed}", r.choice(MEN if look == "m" else WOMEN), f"folk_{look}", r.choice(STARTERS), {})
     p.level = max(1, level)
     p.classes[p.job] = [max(2, min(5, level)), 0]
     p.become(p.job)
@@ -137,7 +175,7 @@ def hireling(seed, level):
 
 
 def pack(party):
-    return [dict(id=p.id, job=p.job, level=p.level, xp=p.xp, classes=p.classes, picked=p.picked) for p in party]
+    return [dict(id=p.id, job=p.job, level=p.level, xp=p.xp, classes=p.classes, picked=p.picked, gear=p.gear) for p in party]
 
 
 def unpack(rows, start=None):
@@ -157,6 +195,8 @@ def unpack(rows, start=None):
         except (StopIteration, KeyError, TypeError, ValueError, AttributeError, IndexError):
             continue
         p.classes, p.job, p.level, p.xp = classes, d["job"], level, xp
+        worn = d.get("gear") if isinstance(d.get("gear"), dict) else {}
+        p.gear = {s: i for s, i in worn.items() if isinstance(i, str) and i in ITEMS and ITEMS[i].slot == s and ITEMS[i].fits(p.job)}
         p.picked = [i for i in picked if p.knows(i)][:MOST_SKILLS]
         if not any(BY_ID[i].power and BY_ID[i].target in ("foe", "tile") for i in p.picked):
             p.become(p.job)

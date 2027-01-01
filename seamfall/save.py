@@ -2,6 +2,7 @@
 import json
 import pathlib
 
+from .gear import ITEMS
 from .lowbridge import PLACES, Story
 from .party import first_party, new_party, pack, unpack
 from .scenario import SAVED
@@ -23,7 +24,11 @@ def load():
     if part not in (0, 1) or at not in PLACES or saved not in (None, *SAVED) or not done:
         return None
     fights = d.get("fights", 0)
-    st = Story(party, part, at, saved, done, talked, fights if type(fights) is int and fights >= 0 else 0, trouble)
+    st = Story(party, part, at, saved, done, talked, fights if type(fights) is int and fights >= 0 else 0, trouble=trouble)
+    gold, bag, packs = d.get("gold", 100), d.get("bag"), d.get("packs")
+    st.gold = gold if type(gold) is int and gold >= 0 else 100
+    st.bag = {i: n for i, n in bag.items() if i in ITEMS and type(n) is int and 0 < n < 1000} if isinstance(bag, dict) else {}
+    st.packs = [i for i in packs if isinstance(i, str) and i in ITEMS] if isinstance(packs, list) else []
     if not st.open(at):
         st.at = "town" if "town" in done else "ford"
     return st
@@ -32,6 +37,6 @@ def load():
 def store(st):
     try:
         FILE.write_text(json.dumps(dict(part=st.part, at=st.at, saved=st.saved, done=sorted(st.done), talked=sorted(st.talked),
-                                        trouble=st.trouble, fights=st.fights, party=pack(st.party))))
+                                        trouble=st.trouble, fights=st.fights, gold=st.gold, bag=st.bag, packs=st.packs, party=pack(st.party))))
     except OSError:
         pass

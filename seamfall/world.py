@@ -3,7 +3,7 @@ import math
 
 import pygame
 
-from . import art, lowbridge
+from . import art, gear, lowbridge
 from .hud import BLUE, DIM, GOLD, GREEN, INK, PALE, RED, H, W
 from .lowbridge import PLACES, TOWN
 from .menus import Scene
@@ -220,7 +220,7 @@ class Town(Scene):
         self.still.show(self.s, self.t)
         st = self.story
         who = st.people()
-        r = pygame.Rect(W - 372, 90, 340, 186 + 86 * len(who) + 52 * st.part)
+        r = pygame.Rect(W - 372, 90, 340, 238 + 86 * len(who))
         self.frame(r, 20, corners=True)
         self.text("Lowbridge", r.centerx, r.y + 24, 30, GOLD, True, True)
         for i, w in enumerate(who):
@@ -235,8 +235,9 @@ class Town(Scene):
             self.text(w.capitalize(), box.right + 16, b.y + 14, 20, PALE, True)
             new = f"{w}{st.part}" not in st.talked
             self.text("New" if new else "Talk", box.right + 16, b.y + 42, 15, GREEN if new else DIM, new)
+        self.button(pygame.Rect(r.x + 26, r.bottom - 144, 138 if st.part else r.w - 52, 46), self.app.shop, True, False, 16, "Shop")
         if st.part:
-            self.button(pygame.Rect(r.x + 26, r.bottom - 144, r.w - 52, 46), self.app.hire, True, False, 16, "Hire")
+            self.button(pygame.Rect(r.right - 164, r.bottom - 144, 138, 46), self.app.hire, True, False, 16, "Hire")
         self.button(pygame.Rect(r.x + 26, r.bottom - 92, 138, 46), self.app.camp, True, False, 16, "Camp")
         self.button(pygame.Rect(r.right - 164, r.bottom - 92, 138, 46), self.app.map, True, False, 16, "World Map")
 
@@ -254,8 +255,13 @@ class Hire(Scene):
         else:
             super().key(k)
 
+    @staticmethod
+    def cost(p):
+        return 60 + 40 * p.level
+
     def take(self, p):
-        if len(self.story.party) < MAX_SIDE:
+        if len(self.story.party) < MAX_SIDE and self.story.gold >= self.cost(p):
+            self.story.gold -= self.cost(p)
             self.story.party.append(p)
             self.app.keep()
 
@@ -265,6 +271,7 @@ class Hire(Scene):
         r = pygame.Rect(W - 592, 60, 560, 600)
         self.frame(r, 20, corners=True)
         self.text("Hire", r.x + 34, r.y + 22, 30, GOLD, True)
+        self.text(f"{self.story.gold} gold", r.centerx, r.y + 32, 18, GOLD, True, True)
         self.text(f"Squad {len(party)} of {MAX_SIDE}", r.right - 34, r.y + 34, 17, PALE, False, False, True)
         full = len(party) >= MAX_SIDE
         here = self.story.for_hire()
@@ -279,11 +286,81 @@ class Hire(Scene):
             self.text(f"{p.job}   Level {p.level}", box.right + 16, b.y + 37, 16, GOLD)
             s = p.stats()
             self.text(f"Health {s['hp']}   Attack {s['atk']}   Magic {s['mag']}   Speed {s['speed']}", box.right + 16, b.y + 64, 14, DIM)
-            self.button(pygame.Rect(b.right - 104, b.y + 14, 92, 38), lambda p=p: self.take(p), not full, False, 15, "Hire")
+            self.button(pygame.Rect(b.right - 104, b.y + 14, 92, 38), lambda p=p: self.take(p), not full and self.story.gold >= self.cost(p), False, 15, "Hire")
+            self.text(f"{self.cost(p)} gold", b.right - 58, b.y + 62, 15, GOLD if self.story.gold >= self.cost(p) else RED, True, True)
         if not here:
             self.text("Nobody's looking for work. Come back after a fight.", r.centerx, r.y + 200, 17, DIM, False, True)
         self.text("Your squad is full. You can dismiss people at camp." if full else "New people turn up after each fight.", r.x + 34, r.bottom - 54, 15, DIM)
         self.button(pygame.Rect(r.right - 150, r.bottom - 66, 120, 44), self.app.town, True, False, 16, "Back")
+
+
+class Shop(Scene):
+    """Weapons, armor and accessories. Everything says who can use it."""
+    TABS = ("weapon", "armor", "accessory", "sell")
+    WORDS = {"weapon": "Weapons", "armor": "Armor", "accessory": "Accessories", "sell": "Sell"}
+
+    def __init__(self, app, still):
+        super().__init__(app)
+        self.still, self.story, self.tab, self.at = still, app.story, "weapon", 0
+
+    def key(self, k):
+        if k == pygame.K_ESCAPE:
+            self.app.town()
+        else:
+            super().key(k)
+
+    def turn(self, tab):
+        self.tab, self.at = tab, 0
+
+    def page(self, by):
+        self.at = max(0, self.at + by)
+
+    def buy(self, item):
+        if self.story.gold >= item.price:
+            self.story.gold -= item.price
+            self.story.put(item.id)
+            self.app.keep()
+
+    def sell(self, item):
+        if self.story.bag.get(item.id):
+            self.story.put(item.id, -1)
+            self.story.gold += item.price // 2
+            self.app.keep()
+
+    def paint(self):
+        self.still.show(self.s, self.t)
+        self.shade(pygame.Rect(0, 0, W, H), (6, 10, 24), 120)
+        st, r = self.story, pygame.Rect(170, 30, 940, 660)
+        self.frame(r, 22, corners=True)
+        self.text("Shop", r.x + 40, r.y + 24, 32, GOLD, True)
+        self.text(f"{st.gold} gold", r.right - 44, r.y + 34, 21, GOLD, True, False, True)
+        for i, tab in enumerate(self.TABS):
+            self.button(pygame.Rect(r.x + 190 + i * 136, r.y + 26, 130, 42), lambda tab=tab: self.turn(tab), True, tab == self.tab, 16, self.WORDS[tab])
+        selling = self.tab == "sell"
+        rows = [gear.ITEMS[i] for i in st.bag] if selling else [i for i in st.stock() if i.slot == self.tab]
+        if not rows:
+            self.text("You have nothing spare to sell." if selling else "Nothing today.", r.centerx, r.y + 260, 18, DIM, False, True)
+        for i, item in enumerate(rows[self.at:self.at + 6]):
+            b = pygame.Rect(r.x + 30, r.y + 88 + i * 82, r.w - 60, 76)
+            self.shade(b, (255, 255, 255), 30 if b.collidepoint(self.mouse) else 12)
+            self.s.blit(gear.icon(item), (b.x + 14, b.y + 12))
+            w = self.text(item.name, b.x + 80, b.y + 6, 19, PALE, True)
+            self.text(item.text, b.x + 96 + w, b.y + 11, 14, BLUE, True)
+            who = ", ".join(p.name for p in st.party if item.fits(p.job))
+            self.text(f"Fits {who}" if who else "Nobody in your squad can use this", b.x + 80, b.y + 32, 14, GREEN if who else DIM)
+            if item.skill:
+                self.text(f"Teaches {item.skill.name}: {item.skill.text}", b.x + 80, b.y + 52, 14, GOLD)
+            own = st.bag.get(item.id, 0)
+            if own:
+                self.text(f"You have {own}", b.right - 236, b.y + 28, 14, DIM, False, False, True)
+            price = item.price // 2 if selling else item.price
+            ok = selling or st.gold >= price
+            self.text(f"{price} gold", b.right - 124, b.y + 27, 17, GOLD if ok else RED, True, False, True)
+            self.button(pygame.Rect(b.right - 110, b.y + 18, 98, 40), lambda item=item: (self.sell if selling else self.buy)(item), ok, False, 16, "Sell" if selling else "Buy")
+        if len(rows) > 6:
+            self.button(pygame.Rect(r.x + 40, r.bottom - 62, 120, 42), lambda: self.page(-6), self.at > 0, False, 15, "Previous")
+            self.button(pygame.Rect(r.x + 170, r.bottom - 62, 120, 42), lambda: self.page(6), self.at + 6 < len(rows), False, 15, "Next")
+        self.button(pygame.Rect(r.right - 164, r.bottom - 62, 124, 42), self.app.town, True, False, 16, "Back")
 
 
 class Card(Scene):

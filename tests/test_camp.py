@@ -7,7 +7,7 @@ from seamfall import save
 from seamfall.party import MOST_SKILLS, new_party, pack, unpack
 from seamfall.lowbridge import ALL as FIGHTS
 from seamfall.lowbridge import FOES, PLACES, Story, wild_fight
-from seamfall.skills import JOBS
+from seamfall.skills import JOBS, STARTERS
 from test_menus import app, press  # noqa: F401
 
 
@@ -23,7 +23,7 @@ def test_the_ring_has_every_class_and_locked_ones_cannot_be_picked(camp):
     for _ in range(24):
         seen.append(camp.scene.job)
         camp.scene.draw()
-        if camp.scene.job not in JOBS:
+        if not camp.scene.open:
             camp.scene.become()
         press(camp, ">")
     assert len(set(seen)) == 24 and camp.scene.job == first
@@ -36,7 +36,7 @@ def test_skills_can_be_swapped_on_their_own_page(camp):
     was = p.picked[-1]
     camp.scene.toggle(was)
     assert was not in save.load().party[0].picked
-    for _ in range(8):
+    for _ in range(16):
         press(camp, ">")
         assert camp.scene.job in JOBS
     press(camp, "Classes")
@@ -76,6 +76,7 @@ def test_every_class_can_fight():
     for job in JOBS:
         party = new_party()
         for p in party:
+            p.classes[job] = [20, 0]
             p.become(job)
         for f in FIGHTS[1:]:
             b = f.build(None, party)
@@ -180,6 +181,7 @@ def test_hired_people_fill_the_squad_fight_save_and_leave(app):
     app.hire()
     while len(st.party) < 6:
         app.scene.draw()
+        st.gold = 5000
         for p in st.for_hire():
             app.scene.take(p)
         st.fights += 1
@@ -201,7 +203,7 @@ def test_hired_people_fill_the_squad_fight_save_and_leave(app):
 def test_every_class_has_an_outfit_for_men_and_women_all_four_ways():
     from seamfall import art
     for look in "mf":
-        for job in [*JOBS, "Oathbearer"]:
+        for job in [*STARTERS, "Oathbearer"]:
             for way in ("up", "down", "left", "right"):
                 assert art.sprite_path(f"folk_{look}", job, way) == art.ROOT / "sprites" / f"folk_{look}" / job.lower() / f"{way}.png"
 
@@ -211,7 +213,7 @@ def test_hired_people_change_outfit_and_special_ones_do_not():
     from seamfall.party import hireling
     p, tarek = hireling(7, 2), new_party()[0]
     look = p.art
-    for job in JOBS:
+    for job in STARTERS:
         p.become(job)
         tarek.become(job)
         assert p.art == look and job.lower() in str(art.sprite_path(p.art, p.job, "down"))
@@ -222,3 +224,76 @@ def test_bandits_with_classes_turn_up_from_chapter_1():
     first = {u.art for s in range(30) for u in wild_fight("road", s).build(None, None).side("foe")}
     later = {u.art for s in range(30) for u in wild_fight("road", s).build(None, new_party()).side("foe")}
     assert not any("raider" in a for a in first) and {"raider_m", "raider_f"} <= later
+
+
+def test_intermediate_classes_open_at_level_8_in_both(camp):
+    p = camp.story.party[0]
+    assert not p.can("Oathbearer")
+    p.classes.update(Knight=[8, 0], Cleric=[7, 0])
+    assert not p.can("Oathbearer")
+    p.classes["Cleric"] = [8, 0]
+    camp.scene.face_job("Oathbearer")
+    press(camp, "Change to Oathbearer")
+    assert p.job == "Oathbearer" and save.load().party[0].job == "Oathbearer"
+    assert sum(s.name == "Attack" for s in p.skills()) == 1
+
+
+def test_gear_changes_stats_range_and_skills(camp):
+    st, p = camp.story, camp.story.party[0]
+    before = p.stats()["atk"]
+    for i in ("sword1", "spear_s", "robe1", "boots"):
+        st.put(i)
+    st.wear(p, "sword1")
+    assert p.stats()["atk"] == before + 3
+    st.wear(p, "spear_s")                       # the sword goes back in the bag
+    assert st.bag["sword1"] == 1 and "spear_s" not in st.bag
+    u = p.unit((0, 0))
+    attack = next(s for s in u.skills if s.id == "strike")
+    assert attack.rmax == 2 and any(s.name == "Skewer" for s in u.skills)
+    st.wear(p, "robe1")
+    assert "armor" not in p.gear, "Knights don't wear robes"
+    p.become("Mage")
+    st.tidy(p)
+    assert "weapon" not in p.gear and st.bag["spear_s"] == 1 and not any(s.name == "Skewer" for s in p.skills())
+
+
+def test_some_skills_need_the_right_weapon():
+    from seamfall.gear import ITEMS
+    from seamfall.rules import Battle, Tile
+    p = new_party()[0]
+    p.classes["Ranger"] = [5, 0]
+    p.picked = ["strike", "volley"]
+    b = Battle([[Tile(1) for _ in range(5)] for _ in range(5)], [p.unit((0, 0))])
+    u = b.units[0]
+    assert b.ready(u, u.skills[0]) and not b.ready(u, u.skills[1])
+    u.weapon = "bow"
+    assert b.ready(u, u.skills[1])
+    assert all(i.fits(j) is not None for i in ITEMS.values() for j in JOBS)
+
+
+def test_the_shop_takes_gold_and_gives_half_back(camp):
+    from seamfall.gear import ITEMS
+    st = camp.story
+    st.gold = 130
+    camp.shop()
+    camp.scene.draw()
+    camp.scene.buy(ITEMS["sword1"])
+    camp.scene.buy(ITEMS["sword1"])
+    assert st.gold == 10 and st.bag == {"sword1": 1}
+    press(camp, "Sell")
+    camp.scene.sell(ITEMS["sword1"])
+    assert st.gold == 70 and not st.bag and save.load().gold == 70
+    for tab in camp.scene.TABS:
+        camp.scene.turn(tab)
+        camp.scene.draw()
+
+
+def test_what_the_first_three_wore_turns_up_on_the_lower_road(camp):
+    from seamfall.party import first_party
+    st = Story(first_party(), 0, "hill", None, {"ford", "town", "pines"})
+    st.put("sword1")
+    st.wear(st.party[0], "sword1")
+    st.move_on()
+    b = PLACES["road"].fight.build(None, st.party)
+    st.spoils("road", b, True)
+    assert st.bag == {"sword_s": 1, "sword1": 1} and not st.packs

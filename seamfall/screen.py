@@ -383,7 +383,7 @@ class Screen(Hud):
             self.pop(a[0], a[1].name, GOLD)
             self.look_at(a[2] if a[2] != self.b.mast else a[0].pos)
             u, sk, p = a
-            sweep = [o.pos for o in self.b.units if o.side != u.side and o.up and abs(o.pos[0] - u.pos[0]) + abs(o.pos[1] - u.pos[1]) == 1] if sk.kind == "sweep" else []
+            sweep = [o.pos for o in self.b.units if o.side != u.side and o.up and abs(o.pos[0] - u.pos[0]) + abs(o.pos[1] - u.pos[1]) == 1] if sk.kind == "sweep" else [o.pos for o in self.b.threaded(u)] if sk.kind == "snap" else []
             tiles = sweep or ([q for q in self.b.area(sk, p) if not self.b.tile(q).solid] if sk.area else [])
             self.act = effects.Act(sk, u, p, math.dist(u.pos, p), tiles)
             self.pause = self.act.lands
@@ -403,6 +403,12 @@ class Screen(Hud):
         elif kind == "note":
             self.pop(a[0], a[1], BLUE, .2)
             self.pause = .4
+        elif kind == "join":
+            u = a[0]
+            self.view[u.id] = [*map(float, u.pos), float(self.b.tile(u.pos).h)]
+            self.hp[u.id] = u.hp
+            self.glows.append([0.0, u.id])
+            self.pause = .6
         elif kind == "strip":
             self.shown_copper = a[1]
             self.pause = .5
@@ -412,7 +418,7 @@ class Screen(Hud):
             self.grey.add((round(x), round(y)))
             self.pause = .8
         elif kind == "down":
-            if a[0].side == "foe":
+            if a[0].side == "foe" or a[0].pal:
                 self.fading[a[0].id] = 0.0
             self.pause = .5
 
@@ -581,6 +587,8 @@ class Screen(Hud):
                 pygame.draw.circle(self.s, GOLD, (cx, cy), 5)
             if p in b.fire:
                 self.draw_fire(cx, cy, p)
+            if u and u.trait == "thread" and p in u.trail and len(u.trail) > 1:
+                self.mark(cx, cy, (214, 130, 240), 60)
             if not self.flat:
                 self.draw_thing(*p)
             for o in sorted(where.get(p, []), key=lambda o: (o.up, sum(self.view[o.id][:2]))):

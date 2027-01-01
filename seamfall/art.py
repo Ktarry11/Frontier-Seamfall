@@ -8,7 +8,7 @@ import pathlib
 
 import pygame
 
-from . import settings
+from . import classes, settings
 
 ROOT = pathlib.Path(__file__).resolve().parents[1] / "assets"
 _cache = {}
@@ -71,6 +71,8 @@ def sprite_path(who, job, facing):
                 return p
         facing = facing.split("_")[1]
     home = ROOT / "sprites" / who.replace("raider_", "folk_")
+    if who[:5] in ("folk_", "raide") and not (home / job.lower()).exists():
+        job = classes.name(*classes.needs(*classes.find(job))[0])
     for p in (home / job.lower() / f"{facing}.png", home / job.lower() / "down.png", home / f"{facing}.png"):
         if p.exists():
             return p
@@ -238,12 +240,12 @@ def iso_side(name, i, w, h, drop, left, grey=False):
     return _cache[key]
 
 
-def class_figure(job, size, dim=0, look="m"):
+def class_figure(job, size, dim=0, look="m", locked=True):
     """Somebody dressed for a class, or a black outline if it's locked. Dim goes from 0 to 10."""
-    key = ("figure", job, size, dim, look)
+    key = ("figure", job, size, dim, look, locked)
     if key not in _cache:
-        locked = ROOT / "classes" / f"{job.lower().replace(' ', '_')}.png"
-        im = _load(locked if locked.exists() else sprite_path(f"folk_{look}", job, "down"), size).copy()
+        outline = ROOT / "classes" / f"{job.lower().replace(' ', '_')}.png"
+        im = _load(outline if locked and outline.exists() else sprite_path(f"folk_{look}", job, "down"), size).copy()
         if settings.now["pixels"]:
             im = pixels(im, 2)
         k = 255 - dim * 17

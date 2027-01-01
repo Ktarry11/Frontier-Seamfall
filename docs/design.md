@@ -127,6 +127,16 @@ Kyle: filler characters can be anything, and special characters are special.
 ## The look
 Retro but modern, and still Frontier: everybody and everything on the map is turned into pixel art by the game, with glow, soft edges and light in the air on top. Portraits and gold frames stay as they are. Settings can turn off the pixels or the lighting.
 
+## Levels, classes and gear (built 31 Dec 2026)
+- People go up to level 99. Classes go up to level 20, because 24 classes at 99 each would take thousands of fights.
+- **Starters:** ten skills each, at class levels 1, 1, 2, 3, 4, 5, 8, 11, 15 and 20.
+- **Intermediate:** eight skills each, and one mechanic. They open when both neighbours on the wheel are at level 8. Oathbearer builds up damage while nobody falls. Tidecaller makes water and hits harder in it. Veildancer cuts everyone along the path they walked. Necromancer heals when anyone falls. Hourwright undoes turns and stops enemies. Juggernaut can't be moved and breaks the ground. Beastmaster calls a wolf or a boar. Skylancer climbs anything and leaps from high up.
+- **Masters** come later (Kyle), at level 15.
+- **Gear:** a weapon, armor and an accessory. Weapon types have their own range, some skills need certain weapons, and nine special weapons teach a skill while they're held.
+- Poison, fire, falls and crashes take a part of max health, so they matter at every level.
+- **Planned:** monster allies, Ogre Battle style. One sprite a monster, on either side.
+- No Blizzard icons. The item pictures are drawn in code until Kyle's sheet is in.
+
 ## The screen
 Laid out the way tactics games have settled on, in Frontier's blue and gold frames:
 - The turn order runs down the left, and moves as you think about what to do. Doing less brings your next turn sooner.

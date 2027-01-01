@@ -22,6 +22,7 @@ class Scene(Hud):
         self.buttons, self.blocks = [], []
         self.mouse, self.t = pygame.mouse.get_pos(), 0.0
         self.picked = -1            # which button the keyboard is on
+        self.found = []             # gold and items from it
         self.news = []              # what everybody got out of the last fight
 
     def handle(self, e):
@@ -60,16 +61,19 @@ class Scene(Hud):
         self.shade(pygame.Rect(0, 0, W, 720), (4, 6, 14), 170)
         self.buttons = []
         most = max(len(lines) for _, _, lines in self.news)
-        h = 190 + most * 28
+        rows = -(-len(self.news) // 3)
+        h = 190 + (most * 28 + 62) * rows - 62 + 26 * len(self.found)
         r = pygame.Rect(W // 2 - 400, 340 - h // 2, 800, h)
         self.frame(r, 22, corners=True)
         self.text("Results", W // 2, r.y + 24, 27, GOLD, True, True)
         for i, (name, amount, lines) in enumerate(self.news):
-            x = r.x + 40 + i * 245
-            self.text(name, x, r.y + 76, 21, PALE, True)
-            self.text(f"+{amount} XP", x, r.y + 104, 15, BLUE)
+            x, top = r.x + 40 + i % 3 * 245, r.y + 76 + i // 3 * (most * 28 + 62)
+            self.text(name, x, top, 21, PALE, True)
+            self.text(f"+{amount} XP", x, top + 28, 15, BLUE)
             for j, words in enumerate(lines):
-                self.text(words, x, r.y + 130 + j * 26, 16, GREEN if words.startswith("Learned") else PALE, words.startswith("Learned"))
+                self.text(words, x, top + 54 + j * 26, 16, GREEN if words.startswith("Learned") else PALE, words.startswith("Learned"))
+        for i, words in enumerate(self.found):
+            self.text(words, W // 2, r.bottom - 66 - 26 * (len(self.found) - i), 16, GOLD, True, True)
         self.button(pygame.Rect(W // 2 - 90, r.bottom - 58, 180, 42), self.close_news, True, False, 17, "Close")
 
     def heading(self, words):
@@ -202,7 +206,8 @@ class Wheel(Scene):
         self.frame(r, 22, corners=True)
         x, wide = r.x + 34, r.w - 68
         self.text(classes.name(*c), x, r.y + 34, 32, GOLD, True)
-        self.text(classes.RINGS[c[0]][0] + " class" + ("" if c[0] == 0 else ", locked"), x, r.y + 76, 17, BLUE)
+        job = JOBS.get(classes.name(*c))
+        self.text(classes.RINGS[c[0]][0] + " class" + ("" if c[0] == 0 else ", locked" if not job else ""), x, r.y + 76, 17, BLUE)
         job = JOBS.get(classes.name(*c))
         if not job:
             im = art.class_figure(classes.name(*c), (230, 230))
@@ -219,6 +224,11 @@ class Wheel(Scene):
                 self.text(sk.name, x + 4, y + 28 + i * 23, 16, PALE)
                 self.text(f"Level {need}", r.right - 34, y + 29 + i * 23, 14, DIM, False, False, True)
             y += 28 + 23 * len(job.skills) + 12
+        if c[0]:
+            self.text("Requires", x, y, 18, GOLD, True)
+            for i, o in enumerate(classes.needs(*c)):
+                self.text(f"{classes.name(*o)} level {classes.unlock(c[0])}", x + 4, y + 28 + i * 24, 16, PALE, True)
+            y += 84
         self.text("Unlocks", x, y, 18, GOLD, True)
         for i, o in enumerate(classes.leads(*c)):
             other = next(classes.name(*n) for n in classes.needs(*o) if n != c)

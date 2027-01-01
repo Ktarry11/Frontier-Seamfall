@@ -15,7 +15,20 @@ def _score(b, u, skill, p, frm):
         return (30 if t.hp < t.max_hp * .6 else 0) if "saver" not in t.status and "hidden" not in t.status else 0
     if skill.kind == "light":
         return 20 if any(o.side == u.side and o.hp < o.max_hp * .6 for o in b.units if o.up) else 0
-    if skill.kind in ("build", "lift", "swap", "focus"):
+    if skill.kind == "snap":
+        _, prev = b._paths(u, b.walk_range(u))
+        hits = [(o, b.damage(u, skill, o, frm)[0]) for o in b.threaded(u, frm, b.path_to(frm, prev))]
+        return sum(min(n, o.hp + o.ward) + (18 if n >= o.hp + o.ward else 0) for o, n in hits)
+    if skill.kind == "summon":
+        return 16
+    if skill.kind in ("haste", "hasteall"):
+        return 6
+    if skill.kind == "rewind":
+        t = u if p == frm else b.at(p)
+        return min(t.max_hp - t.hp, max(0, t.started[1] - t.hp) + b.strength(u, skill)) * .8 if t.started else 0
+    if skill.kind == "reoath":
+        return 12 if u.status.get("oath", 0) < 2 else 0
+    if skill.kind in ("build", "lift", "swap", "focus", "flood", "sink"):
         return 0                    # needs a person with a plan
     if skill.kind in ("wind", "chi"):
         n = u.max_hp * .3 if skill.kind == "wind" else b.strength(u, skill)
@@ -55,7 +68,7 @@ def _score(b, u, skill, p, frm):
     s = min(amount, t.hp + t.ward) + (18 if amount >= t.hp + t.ward else 0) + 8 * (1 - t.hp / t.max_hp)
     if skill.kind == "mark":
         s += 7 if "marked" not in t.status else -5
-    if skill.kind in ("pin", "trip", "poison", "slow", "disarm"):
+    if skill.kind in ("pin", "trip", "poison", "slow", "disarm", "stop", "drain"):
         s += 4
     if skill.kind == "run":
         s += 2

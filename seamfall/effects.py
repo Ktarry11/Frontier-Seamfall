@@ -12,10 +12,11 @@ import random
 import pygame
 
 CLOSE = ("slash", "stab", "blunt", "heavy", "flurry", "bite", "ink")
-FLIES = ("arrow", "knife", "sand", "poison", "fire", "ice", "light", "bomb")
+FLIES = ("dark", "arrow", "knife", "sand", "poison", "fire", "ice", "light", "bomb")
 COLOURS = {"fire": ((255, 236, 150), (255, 140, 40), (190, 50, 30)), "ice": ((240, 252, 255), (120, 210, 255), (50, 110, 200)),
            "light": ((255, 255, 236), (255, 226, 130), (210, 150, 50)), "bolt": ((255, 255, 255), (170, 210, 255), (90, 110, 240)),
            "poison": ((220, 255, 170), (120, 210, 70), (50, 110, 40)), "sand": ((240, 220, 170), (200, 168, 110), (130, 100, 60)),
+           "dark": ((226, 190, 255), (140, 80, 210), (50, 24, 90)),
            "ink": ((90, 90, 110), (20, 20, 30), (0, 0, 0)), "bomb": ((255, 236, 150), (255, 140, 40), (110, 90, 80)),
            "meteor": ((255, 246, 190), (255, 120, 40), (160, 30, 30))}
 STEEL = ((255, 255, 255), (200, 220, 245), (110, 140, 190))
@@ -24,9 +25,9 @@ STEEL = ((255, 255, 255), (200, 220, 245), (110, 140, 190))
 def look(skill):
     if skill.look:
         return skill.look
-    if skill.target in ("self", "ally", "other", "down") and skill.kind != "sweep":
+    if skill.target in ("self", "ally", "other", "down") and skill.kind not in ("sweep", "snap") or skill.kind == "summon":
         return "cast"
-    if skill.kind == "sweep":
+    if skill.kind in ("sweep", "snap"):
         return "slash"
     if skill.magic or skill.kind == "fire":
         return "fire"
@@ -99,7 +100,7 @@ class Act:
             return
         k = (t - self.lands) / (self.ends - self.lands)
         if self.name in ("slash", "heavy", "ink", "bite", "flurry", "stab", "blunt"):
-            marks = spots if self.skill.kind == "sweep" else [b]
+            marks = spots if self.skill.kind in ("sweep", "snap") else [b]
             for n, p in enumerate(marks):
                 self.cut(s, p, a, c, max(0, k + .3) / 1.3, z, n)
         elif self.name == "bolt":

@@ -4,7 +4,7 @@ import pygame
 from . import art, classes
 from .rules import WEATHER
 from .scenario import FACES, SPEAKERS, last_words
-from .skills import JOBS, facts
+from .skills import JOBS, facts, needs_words
 
 W, H = 1280, 720
 NAVY, EDGE, GOLD, PALE, DIM = (13, 20, 38), (40, 56, 98), (226, 186, 98), (240, 236, 222), (164, 172, 196)
@@ -20,10 +20,10 @@ BANNER = pygame.Rect(428, 8, 744, 40)
 STATES = (("braced", "Braced", BLUE), ("marked", "Marked", GOLD), ("pinned", "Can't move", RED), ("soaked", "Slowed", BLUE),
           ("challenged", "Challenged", RED), ("poison", "Poisoned", GREEN), ("disarmed", "Can't attack", RED), ("blessed", "Blessed", GOLD),
           ("focused", "Focused", BLUE), ("guarded", "Protected", BLUE), ("hidden", "Hidden", DIM),
-          ("saver", "Hugo has you", GOLD))
+          ("saver", "Hugo has you", GOLD), ("oath", "Oath", GOLD))
 
 WHY = {"from behind": "Back attack", "from the side": "Side attack", "uphill": "Low ground", "in cover": "Target in cover",
-       "under half health": "Target below 50% health", "in water": "Target in water", "marked": "Target marked", "rain": "Rain"}
+       "under half health": "Target below 50% health", "in water": "Target in water", "marked": "Target marked", "rain": "Rain", "oath": "Oath bonus", "tide": "Water bonus", "pack": "Pack bonus"}
 
 
 class Hud:
@@ -201,7 +201,7 @@ class Hud:
         stats = f"Attack {u.atk}   Move {b.walk_range(u)}" + (f"   Height {b.tile(u.pos).h}" if b.inside(u.pos) else "")
         self.text(stats, x + wide, r.y + 71, 13, DIM, False, False, True)
         cx = x
-        chips = [(n, c) for k, n, c in STATES if k in u.status] + ([(f"Shield {u.ward}", BLUE)] if u.ward else [])
+        chips = [(f"Oath +{8 * u.status[k]}%" if k == "oath" else n, c) for k, n, c in STATES if k in u.status] + ([(f"Shield {u.ward}", BLUE)] if u.ward else [])
         for n, c in chips:
             chip = pygame.Rect(cx, r.y + 96, art.font(13, True).size(n)[0] + 14, 20)
             pygame.draw.rect(self.s, INK, chip)
@@ -277,6 +277,9 @@ class Hud:
             self.facts(sk, u, x, r.y + 33, room=wide + 14)
             self.wrap(sk.text, x, r.y + 51, wide, 14)
             n = u.cooldowns.get(sk.id, 0)
+            if sk.needs and u.weapon and u.weapon not in sk.needs:
+                self.text(needs_words(sk), x, r.bottom - 27, 13, RED, True)
+                return
             self.text(f"Ready in {n} turn{'s' if n > 1 else ''}" if n else "Choose a target. Right-click to cancel." if self.mode == "aim" else "",
                       x, r.bottom - 27, 12, DIM)
             return

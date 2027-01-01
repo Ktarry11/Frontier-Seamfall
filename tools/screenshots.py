@@ -34,14 +34,14 @@ def run(folder=None, shots=True):
     def click(p):
         g.look_at(p, True)
         g.draw()
-        x, y = g.top(*p, g.b.tile(p).h)
-        g.handle(pygame.event.Event(pygame.MOUSEBUTTONDOWN, button=1, pos=(x + g.size[0] // 2, y + g.size[0] // 2)))
+        at = g.middle(*p, g.b.tile(p).h)
+        g.handle(pygame.event.Event(pygame.MOUSEBUTTONDOWN, button=1, pos=at))
 
     def point(p):
         g.look_at(p, True)
         g.draw()
-        x, y = g.top(*p, g.b.tile(p).h)
-        g.handle(pygame.event.Event(pygame.MOUSEMOTION, pos=(x + g.size[0] // 2, y + g.size[0] // 2), rel=(0, 0), buttons=(0, 0, 0)))
+        at = g.middle(*p, g.b.tile(p).h)
+        g.handle(pygame.event.Event(pygame.MOUSEMOTION, pos=at, rel=(0, 0), buttons=(0, 0, 0)))
         g.draw()
 
     def key(k):

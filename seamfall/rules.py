@@ -314,7 +314,7 @@ class Battle:
     def damage(self, u, skill, target, frm=None):
         frm = frm or u.pos
         if target.untouchable:
-            return 0, ["it doesn't touch him"]
+            return 0, ["no effect"]
         if skill.kind == "cross":
             return self.cross_damage(target), []
         amount, why = u.atk * skill.power, []
@@ -376,7 +376,7 @@ class Battle:
             left = [s for s in o.skills if s.id not in o.crossed]
             if o.up and len(left) > 1 and not self.saved:
                 o.crossed.add(left[-1].id)
-                self.events.append(("note", o, f"{left[-1].name} is gone"))
+                self.events.append(("note", o, f"Lost {left[-1].name}"))
         self._hurt(target, self.cross_damage(target))
         self.crossings += 1
         if not target.up:
@@ -424,7 +424,7 @@ class Battle:
         t = self.at(p)
         self.events.append(("use", u, skill, p))
         if t and t.untouchable and t is not u:
-            self.events.append(("note", t, "Nothing happens"))
+            self.events.append(("note", t, "No effect"))
             return
         if skill.kind == "strip":
             self.copper -= 1
@@ -434,7 +434,7 @@ class Battle:
         elif skill.kind == "throw":
             self.saved = skill.id
             u.crossed = {s.id for s in u.skills}
-            self.events.append(("note", u, "It's clear"))
+            self.events.append(("note", u, "Saved"))
         elif skill.kind == "brace":
             u.status["braced"] = True
             self.events.append(("note", u, "Braced"))
@@ -444,7 +444,7 @@ class Battle:
             self.events.append(("heal", t, got, t.hp))
         elif skill.kind == "ward":
             t.ward = round(u.atk * skill.power)
-            self.events.append(("note", t, f"Ward {t.ward}"))
+            self.events.append(("note", t, f"Shield {t.ward}"))
         elif skill.kind == "raise":
             t.hp = round(t.max_hp * RAISE_PCT)
             t.ct = 0

@@ -120,6 +120,8 @@ A character gets one new outfit per tier: starter, advanced and master. That's 1
 Laid out the way tactics games have settled on, in Frontier's blue and gold frames:
 - The turn order runs down the left, and moves as you think about what to do. Doing less brings your next turn sooner.
 - Your card is bottom left, whoever you're looking at is bottom right, and what the hit will do is between them.
+- The map is isometric, with real height you can see: blocks, cliffs and waterfalls.
+- Skills say what they do and how much, in plain words.
 - T flips to a flat map with every height on it, and you can play from there.
 - Moves can be taken back until you act. F speeds things up.
 

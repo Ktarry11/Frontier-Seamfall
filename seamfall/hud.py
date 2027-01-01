@@ -164,7 +164,7 @@ class Hud:
             if again:
                 tag = pygame.Rect(r.x + 5, r.bottom - 17, r.w - 8, 15)
                 self.shade(tag, INK, 190)
-                self.text("Again here", tag.centerx, tag.y - 1, 12, GOLD, True, True)
+                self.text("Next turn", tag.centerx, tag.y - 1, 12, GOLD, True, True)
 
     def draw_card(self, u, r, right=False):
         b = self.b
@@ -177,7 +177,7 @@ class Hud:
         w = self.text(u.name, x, r.y + 14, 23, PALE, True)
         self.text(u.job, x + w + 10, r.y + 23, 15, GOLD)
         if u.untouchable:
-            self.text("You can't find anything to aim at.", x, r.y + 54, 15, DIM)
+            self.text("Attacks don't work on him.", x, r.y + 54, 15, DIM)
             return
         after = None
         if self.guess and self.guess[0] is u:
@@ -187,7 +187,7 @@ class Hud:
         stats = f"Attack {u.atk}   Move {b.walk_range(u)}" + (f"   Height {b.tile(u.pos).h}" if b.inside(u.pos) else "")
         self.text(stats, x + wide, r.y + 71, 13, DIM, False, False, True)
         cx = x
-        chips = [(n, c) for k, n, c in STATES if k in u.status] + ([(f"Ward {u.ward}", BLUE)] if u.ward else [])
+        chips = [(n, c) for k, n, c in STATES if k in u.status] + ([(f"Shield {u.ward}", BLUE)] if u.ward else [])
         for n, c in chips:
             chip = pygame.Rect(cx, r.y + 96, art.font(13, True).size(n)[0] + 14, 20)
             pygame.draw.rect(self.s, INK, chip)
@@ -219,6 +219,10 @@ class Hud:
         self.button(pygame.Rect(MENU.x, y, MENU.w, 38), self.undo, yours and b.moved and not b.acted, False, 15, "Undo Move", "U")
         self.button(pygame.Rect(MENU.x, y + 42, MENU.w, 38), self.start_facing, yours, self.mode == "facing", 15, "End Turn", "E")
 
+    @staticmethod
+    def says(skill, u):
+        return skill.text.replace("{n}", str(round(u.atk * skill.power)))
+
     def draw_middle(self):
         """What the skill does, what the hit will do, or what's under the mouse."""
         b, u, r = self.b, self.b.active, MIDDLE
@@ -237,12 +241,12 @@ class Hud:
                 for i, w in enumerate(why[:3]):
                     self.text(w[0].upper() + w[1:], x + 118, r.y + 58 + i * 17, 14, GOLD)
             else:
-                self.wrap(sk.text, x, r.y + 38, wide, 15)
+                self.wrap(self.says(sk, u), x, r.y + 38, wide, 15)
             return
         if self.mode == "aim" or self.told:
             sk = self.told or sk
             self.text(sk.name, x, r.y + 12, 18, GOLD, True)
-            self.wrap(sk.text, x, r.y + 40, wide, 15)
+            self.wrap(self.says(sk, u), x, r.y + 40, wide, 15)
             n = u.cooldowns.get(sk.id, 0)
             self.text(f"Ready in {n} turn{'s' if n > 1 else ''}" if n else "Click a target, or right-click to go back" if self.mode == "aim" else "",
                       x, r.bottom - 28, 13, DIM)
@@ -252,7 +256,7 @@ class Hud:
             tip = {"act": "Walk somewhere or pick a skill" if not b.moved and not b.acted else "Pick a skill or end the turn" if not b.acted
                    else "Walk somewhere or end the turn", "facing": "Which way should they face?"}.get(self.mode, "")
             if b.ambush and u.skills is b.last_stand and not b.saved:
-                tip = "You won't get out of this. Pick what does."
+                tip = "You can't win. Save one thing."
         elif u:
             tip = "He's moving" if b.ambush else "The scavengers are moving"
         self.text(tip, r.centerx, r.y + 14, 16, GOLD, True, True)

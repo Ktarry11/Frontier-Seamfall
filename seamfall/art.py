@@ -52,7 +52,7 @@ def ground(name, x, y, w, h, grey=False):
     """A piece of a 3 by 3 tile texture, so the ground doesn't repeat every square."""
     key = (name, x % 3, y % 3, w, h, grey)
     if key not in _cache:
-        sheet = _load(ROOT / "tiles" / f"{name}.png", (w * 3, w * 3))
+        sheet = _load(ROOT / "tiles" / f"{name}.jpg", (w * 3, w * 3))
         out = pygame.Surface((w, h))
         for oy in range(0, h, w):
             out.blit(sheet, (0, oy), (x % 3 * w, (y % 3 * w + oy) % (w * 3), w, w))
@@ -112,4 +112,31 @@ def font(size, bold):
     key = ("font", size, bold)
     if key not in _cache:
         _cache[key] = pygame.font.Font(str(ROOT / "fonts" / f"Lora-{'Bold' if bold else 'Regular'}.ttf"), size)
+    return _cache[key]
+
+
+def iso_top(name, x, y, tw, th, grey=False):
+    """The top of a tile: the square texture turned an eighth and squashed."""
+    key = ("top", name, x % 3, y % 3, tw, th, grey)
+    if key not in _cache:
+        s = tw + 2
+        im = pygame.Surface((s, s), pygame.SRCALPHA)
+        im.blit(ground(name, x, y, s, s, grey), (0, 0))
+        _cache[key] = pygame.transform.smoothscale(pygame.transform.rotate(im, -45), (tw + 2, th + 2))
+    return _cache[key]
+
+
+def iso_side(name, i, w, h, drop, left, grey=False):
+    """A side of a block. Drop is how far its top edge slopes down across its width."""
+    key = ("side", name, i % 3, w, h, drop, left, grey)
+    if key not in _cache:
+        flat = ground(name, i, 0, w, h, grey)
+        out = pygame.Surface((w, h + drop), pygame.SRCALPHA)
+        for cx in range(w):
+            down = cx * drop / w if left else drop - cx * drop / w
+            out.blit(flat, (cx, round(down)), (cx, 0, 1, h))
+        dark = pygame.Surface(out.get_size(), pygame.SRCALPHA)
+        dark.fill((225, 235, 255, 255) if name == "water" else (150, 156, 178, 255) if left else (92, 96, 122, 255))
+        out.blit(dark, (0, 0), special_flags=pygame.BLEND_RGBA_MULT)
+        _cache[key] = out
     return _cache[key]

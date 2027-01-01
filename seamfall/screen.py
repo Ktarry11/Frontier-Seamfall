@@ -9,9 +9,9 @@ from .hud import BLUE, GOLD, GREEN, INK, PALE, RED, H, Hud, W
 from .rules import COVER, DIRS, direction
 from .scenario import AMBUSH, ENDINGS, INTRO, copper_hill, start_ambush
 
-TS, HS = 62, 28                                 # tile size, and how far up one level of height is
+TW, TH, HS = 76, 38, 30                         # a tile's width and depth, and one level of height
 VIEW = pygame.Rect(340, 52, 840, 516)           # the part of the screen that the map has to itself
-SKY = 54                                        # room above the top row for heads and the mast
+SKY, BASE = 96, 2                               # room above the map for heads, and how thick the ground is
 
 
 class Screen(Hud):
@@ -22,6 +22,7 @@ class Screen(Hud):
         self.mouse = (0, 0)
         self.fast = self.held = self.flat = False
         self.t = 0.0
+        self.zoom, self.area = 1.0, VIEW
         self.sky = self.make_sky()
         self.restart()
 
@@ -34,7 +35,7 @@ class Screen(Hud):
         self.pause, self.menu = 0, False
         self.buttons, self.blocks = [], []
         self.reach, self.aims, self.guess, self.told, self.point = {}, [], None, None, None
-        self.cam = self.cam_to = 0.0
+        self.cam, self.cam_to = [0.0, 0.0], [0.0, 0.0]
         self.look_at(self.b.units[0].pos, True)
 
     def sync(self):
@@ -42,48 +43,62 @@ class Screen(Hud):
         self.view = {u.id: [*map(float, u.pos), float(self.b.tile(u.pos).h)] for u in self.b.units}
         self.hp = {u.id: u.hp for u in self.b.units}
         self.gone, self.pops, self.play, self.grey = set(), [], None, set(self.b.grey)
+        self.glows = []
 
     # ---- where things are
     @property
     def size(self):
-        """Tile size and height step. The flat map fits all of it on the screen."""
+        """Width and depth of a tile, and the height of a step. The flat map fits on the screen."""
         if self.flat:
-            return min(50, (VIEW.h - 10) // self.b.d, VIEW.w // self.b.w), 0
-        return TS, HS
+            ts = min(50, (self.area.h - 10) // self.b.d, self.area.w // self.b.w)
+            return ts, ts, 0
+        return tuple(round(v * self.zoom) for v in (TW, TH, HS))
 
-    def top(self, x, y, h):
-        ts, hs = self.size
-        left = VIEW.centerx - self.b.w * ts // 2
+    def spot(self, x, y, h):
+        """Where the middle of a tile is, before the camera."""
+        tw, th, hs = self.size
+        return (x - y) * tw / 2, (x + y + 1) * th / 2 - h * hs
+
+    def middle(self, x, y, h):
+        """Where the middle of a tile is on the screen."""
         if self.flat:
-            return round(left + x * ts), round(VIEW.centery - self.b.d * ts / 2 + y * ts)
-        return round(left + x * ts), round(VIEW.y + SKY + self.b_high * hs + y * ts - h * hs - self.cam)
+            ts = self.size[0]
+            return (round(self.area.centerx + (x + .5 - self.b.w / 2) * ts), round(self.area.centery + (y + .5 - self.b.d / 2) * ts))
+        wx, wy = self.spot(x, y, h)
+        return round(self.area.centerx + wx - self.cam[0]), round(self.area.centery + wy - self.cam[1])
 
-    @property
-    def b_high(self):
-        """How far above the first row the map sticks up."""
-        return max(0, *(t.h - y * TS // HS for y, row in enumerate(self.b.tiles) for t in row))
+    def point_cam(self, x, y):
+        """Keep the map on the screen, and in the middle if all of it fits."""
+        tw, th, hs = (round(v * self.zoom) for v in (TW, TH, HS))
+        b = self.b
+        high = min((x + y) * th / 2 - b.tile((x, y)).h * hs for y in range(b.d) for x in range(b.w)) - SKY * self.zoom
+        for i, (want, low, top, room) in enumerate(((x, -b.d * tw / 2, b.w * tw / 2, self.area.w),
+                                                    (y, high, (b.w + b.d) * th / 2 + BASE * hs, self.area.h))):
+            spare = (top - low - room) / 2
+            mid = (top + low) / 2
+            self.cam_to[i] = mid if spare <= 0 else max(mid - spare, min(mid + spare, want))
 
     def look_at(self, p, now=False):
         if not self.b.inside(p):
             return
-        down = SKY + self.b_high * HS + p[1] * TS - self.b.tile(p).h * HS + TS / 2
-        most = SKY + self.b_high * HS + self.b.d * TS + HS - VIEW.h
-        self.cam_to = max(0, min(most, down - VIEW.h / 2))
+        flat, self.flat = self.flat, False
+        self.point_cam(*self.spot(*p, self.b.tile(p).h))
+        self.flat = flat
         if now:
-            self.cam = self.cam_to
+            self.cam = list(self.cam_to)
 
-    def scroll(self, by):
-        most = SKY + self.b_high * HS + self.b.d * TS + HS - VIEW.h
-        self.cam_to = max(0, min(most, self.cam_to + by))
+    def scroll(self, down, across=0):
+        self.point_cam(self.cam_to[0] + across, self.cam_to[1] + down)
 
     def pick(self, m):
         if any(r.collidepoint(m) for r in self.blocks):
             return None
-        ts = self.size[0]
-        for y in reversed(range(self.b.d)):
-            for x in range(self.b.w):
-                if pygame.Rect(*self.top(x, y, self.b.tile((x, y)).h), ts, ts).collidepoint(m):
-                    return x, y
+        tw, th, _ = self.size
+        for x, y in sorted(((x, y) for x in range(self.b.w) for y in range(self.b.d)), key=lambda p: -sum(p)):
+            cx, cy = self.middle(x, y, self.b.tile((x, y)).h)
+            dx, dy = abs(m[0] - cx) / (tw / 2), abs(m[1] - cy) / (th / 2)
+            if (max(dx, dy) if self.flat else dx + dy) <= 1:
+                return x, y
         return None
 
     def looking_at(self):
@@ -138,9 +153,11 @@ class Screen(Hud):
             if k in (pygame.K_SPACE, pygame.K_RETURN):
                 return self.finish(self.b.active.facing)
         elif k in (pygame.K_UP, pygame.K_w):
-            return self.scroll(-TS)
+            return self.scroll(-60)
         elif k in (pygame.K_DOWN, pygame.K_s):
-            return self.scroll(TS)
+            return self.scroll(60)
+        if k in (pygame.K_LEFT, pygame.K_RIGHT) and self.mode != "facing":
+            return self.scroll(0, 60 if k == pygame.K_RIGHT else -60)
         if self.mode in ("act", "aim"):
             if pygame.K_1 <= k <= pygame.K_9 and k - pygame.K_1 < len(self.b.active.skills):
                 self.choose(self.b.active.skills[k - pygame.K_1])
@@ -224,8 +241,9 @@ class Screen(Hud):
         self.t += dt
         if self.menu:
             return
-        self.cam += (self.cam_to - self.cam) * min(1, dt * 9)
+        self.cam = [a + (b - a) * min(1, dt * 9) for a, b in zip(self.cam, self.cam_to)]
         dt *= 3 if self.fast or self.held else 1
+        self.glows = [[t + dt, who] for t, who in self.glows if t + dt < 1.4]
         self.pops = [(t - dt, *rest) for t, *rest in self.pops if t - dt > 0]
         if self.mode == "talk":
             return
@@ -276,13 +294,14 @@ class Screen(Hud):
         elif kind == "hurt":
             u, amount, soaked, left, why = a
             self.hp[u.id] = left
-            self.pop(u, f"-{amount}" if amount else "Warded", RED if amount else BLUE)
+            self.pop(u, f"-{amount}" if amount else "Blocked", RED if amount else BLUE)
             if why:
                 self.pop(u, why[0][0].upper() + why[0][1:], PALE, .25)
             self.pause = .6
         elif kind in ("heal", "rise"):
             self.hp[a[0].id] = a[-1]
             self.pop(a[0], f"+{a[1]}", GREEN)
+            self.glows.append([0.0, a[0].id])
             self.pause = .5
         elif kind == "note":
             self.pop(a[0], a[1], BLUE, .2)
@@ -322,6 +341,7 @@ class Screen(Hud):
         b, u = self.b, self.b.active
         mine = u and u.side == "squad"
         self.reach = b.reachable(u) if mine and self.mode == "act" and not b.moved else {}
+        self.path = b.path_to(self.hover, self.reach[self.hover]) if self.hover in self.reach else []
         self.aims = b.targets(u, self.skill) if self.mode == "aim" else []
         self.guess = None
         o = b.at(self.hover) if self.hover else None
@@ -364,16 +384,25 @@ class Screen(Hud):
             pygame.draw.aalines(s, (44, 58, 96), False, [stars[i], *near])
         return s
 
-    def mark(self, r, col, alpha=80):
-        """A coloured tile with a brighter edge."""
-        k = (r.size, col, alpha)
+    def diamond(self, cx, cy, grow=0):
+        tw, th, _ = self.size
+        if self.flat:
+            r = tw / 2 + grow
+            return [(cx - r, cy - r), (cx + r, cy - r), (cx + r, cy + r), (cx - r, cy + r)]
+        return [(cx, cy - th / 2 - grow / 2), (cx + tw / 2 + grow, cy), (cx, cy + th / 2 + grow / 2), (cx - tw / 2 - grow, cy)]
+
+    def mark(self, cx, cy, col, alpha=80, edge=True):
+        """Colour over a tile, with a brighter edge."""
+        tw, th, _ = self.size
+        k = (tw, th, col, alpha, edge)
         if k not in self.marks:
-            im = pygame.Surface(r.size, pygame.SRCALPHA)
-            box = im.get_rect().inflate(-4, -4)
-            pygame.draw.rect(im, (*col, alpha), box)
-            pygame.draw.rect(im, (*col, min(255, alpha + 110)), box, 2)
+            im = pygame.Surface((tw + 2, th + 2), pygame.SRCALPHA)
+            shape = self.diamond(tw / 2 + 1, th / 2 + 1, -3 if edge else 0)
+            pygame.draw.polygon(im, (*col, alpha), shape)
+            if edge:
+                pygame.draw.polygon(im, (*col, min(255, alpha + 120)), shape, 2)
             self.marks[k] = im
-        self.s.blit(self.marks[k], r)
+        self.s.blit(self.marks[k], (cx - tw // 2 - 1, cy - th // 2 - 1))
 
     def danger(self, o):
         """Everywhere an enemy could hit on their next turn."""
@@ -388,7 +417,7 @@ class Screen(Hud):
         return out
 
     def draw_map(self, point):
-        b, u, (ts, hs) = self.b, self.b.active, self.size
+        b, u, z = self.b, self.b.active, self.zoom
         within, threat = set(), set()
         if self.mode == "aim":
             within = {(x, y) for x in range(b.w) for y in range(b.d)
@@ -399,157 +428,218 @@ class Screen(Hud):
             if getattr(self, "threat_key", None) != key:
                 self.threat_key, self.threat = key, self.danger(o)
             threat = self.threat
-        for y in range(b.d):
-            for x in range(b.w):
-                self.draw_tile(x, y, ts, hs)
-                p, r = (x, y), pygame.Rect(*self.top(x, y, b.tile((x, y)).h), ts, ts)
-                if p in threat:
-                    self.mark(r, RED, 60)
-                elif p in self.reach:
-                    self.mark(r, BLUE, 74)
-                if p in within:
-                    self.mark(r, GOLD, 34)
-                if p in self.aims:
-                    self.mark(r, GREEN if self.skill.target in ("ally", "down") else RED, 110)
-                if p == self.hover:
-                    pygame.draw.rect(self.s, PALE, r, 2)
-            for x in range(b.w):
-                if not self.flat:
-                    self.draw_thing(x, y)
-            for o in sorted((o for o in b.units if o.id not in self.gone and round(self.view[o.id][1]) == y), key=lambda o: o.up):
+        where = {}
+        for o in b.units:
+            if o.id not in self.gone:
+                x, y, _ = self.view[o.id]
+                where.setdefault((math.ceil(x - .01), math.ceil(y - .01)), []).append(o)
+        for p in sorted(((x, y) for x in range(b.w) for y in range(b.d)), key=lambda p: (sum(p), p[0])):
+            self.draw_tile(*p)
+            cx, cy = self.middle(*p, b.tile(p).h)
+            if p in threat:
+                self.mark(cx, cy, RED, 70)
+            elif p in self.reach:
+                self.mark(cx, cy, BLUE, 90)
+            if p in within:
+                self.mark(cx, cy, GOLD, 50)
+            if p in self.aims:
+                self.mark(cx, cy, GREEN if self.skill.target in ("ally", "down") else RED, 130)
+            if p == self.hover:
+                pygame.draw.polygon(self.s, PALE, self.diamond(cx, cy, -1), 2)
+            if self.hover in self.reach and p in self.path and p != u.pos:
+                pygame.draw.circle(self.s, INK, (cx, cy), 7)
+                pygame.draw.circle(self.s, GOLD, (cx, cy), 5)
+            if not self.flat:
+                self.draw_thing(*p)
+            for o in sorted(where.get(p, []), key=lambda o: (o.up, sum(self.view[o.id][:2]))):
                 self.draw_token(o) if self.flat else self.draw_unit(o, o is point)
-        if self.hover in self.reach:
-            path = b.path_to(self.hover, self.reach[self.hover])
-            for p in path[1:]:
-                x, y = self.top(*p, b.tile(p).h)
-                pygame.draw.circle(self.s, INK, (x + ts // 2, y + ts // 2), 7)
-                pygame.draw.circle(self.s, GOLD, (x + ts // 2, y + ts // 2), 5)
         if self.mode == "facing":
             self.draw_ways(u)
         for o in b.units:
             if o.id not in self.gone and not o.untouchable and (o.up or self.hp[o.id] > 0):
-                x, y, h = self.view[o.id]
-                px, py = self.top(x, y, h)
-                r = pygame.Rect(px + 5, py + ts - 10, ts - 10, 7) if self.flat else pygame.Rect(px + ts // 2 - 23, py + ts - 96, 46, 8)
+                cx, cy = self.middle(*self.view[o.id])
+                half = self.size[0] // 2
+                r = (pygame.Rect(cx - half + 5, cy + half - 10, half * 2 - 10, 7) if self.flat
+                     else pygame.Rect(cx - 23 * z, cy - 90 * z, 46 * z, 8 * z))
                 self.bar(r, self.hp[o.id] / o.max_hp, GREEN if o.side == "squad" else RED, self.guess[1] / o.max_hp if self.guess and self.guess[0] is o else None)
                 if o.ward:
                     pygame.draw.rect(self.s, BLUE, r.inflate(4, 4), 2)
         if u and u.id not in self.gone:
-            x, y, h = self.view[u.id]
-            px, py = self.top(x, y, h)
-            cx, cy = px + ts // 2, py + (2 if self.flat else ts - 112) + round(math.sin(self.t * 4) * 3)
+            cx, cy = self.middle(*self.view[u.id])
+            cy += round(-26 if self.flat else -106 * z) + round(math.sin(self.t * 4) * 3)
             for grow, col in ((3, INK), (1, GOLD), (-2, BLUE if u.side == "squad" else RED)):
                 pygame.draw.polygon(self.s, col, [(cx, cy - 9 - grow), (cx + 7 + grow, cy), (cx, cy + 9 + grow), (cx - 7 - grow, cy)])
         for t, uid, words, col, life in self.pops:
             if t <= life:
-                x, y, h = self.view[uid]
-                px, py = self.top(x, y, h)
+                cx, cy = self.middle(*self.view[uid])
                 small = col == PALE
-                self.outlined(words, px + ts // 2, py - 54 - round((life - t) * 24) + (26 if small else 0), 15 if small else 26 if words[:1] in "+-" else 18, col)
+                self.outlined(words, cx, cy - 84 - round((life - t) * 24) + (26 if small else 0), 15 if small else 26 if words[:1] in "+-" else 18, col)
 
-    def draw_tile(self, x, y, ts, hs):
+    def sides(self, name, x, y, cx, cy, tall, grey, left=True, right=True):
+        """The two sides of a block that you can see."""
+        tw, th, _ = self.size
+        if left and tall > 0:
+            self.s.blit(art.iso_side(name, x, tw // 2, tall, th // 2, True, grey), (cx - tw // 2, cy))
+        if right and tall > 0:
+            self.s.blit(art.iso_side(name, y, tw // 2, tall, th // 2, False, grey), (cx, cy))
+
+    def draw_tile(self, x, y):
         b = self.b
         t, grey = b.tile((x, y)), (x, y) in self.grey
-        r = pygame.Rect(*self.top(x, y, t.h), ts, ts)
-        south = b.tile((x, y + 1)).h if y + 1 < b.d else -2
-        if hs and t.h > south:
-            face = pygame.Rect(r.x, r.bottom, ts, (t.h - south) * hs)
-            self.s.blit(art.ground("cliff", x, y, *face.size, grey), face)
-            self.shade(face, (0, 0, 20), 95)
+        tw, th, hs = self.size
+        cx, cy = self.middle(x, y, t.h)
         name = t.kind if t.kind in ("grass", "dirt", "stone", "water") else "dirt" if t.kind == "mast" else "grass"
-        self.s.blit(art.ground(name, x, y, ts, ts, grey), r)
+        if self.flat:
+            self.s.blit(art.ground(name, x, y, tw, tw, grey), (cx - tw // 2, cy - tw // 2))
+        else:
+            below = [b.tile(q).h if b.inside(q) else -BASE for q in ((x, y + 1), (x + 1, y))]
+            falls = [t.kind == "water" and b.inside(q) and b.tile(q).kind == "water" for q in ((x, y + 1), (x + 1, y))]
+            self.sides("water" if falls[0] else "cliff", x, y, cx, cy, (t.h - below[0]) * hs, grey, True, False)
+            self.sides("water" if falls[1] else "cliff", x, y, cx, cy, (t.h - below[1]) * hs, grey, False, True)
+            self.s.blit(art.iso_top(name, x, y, tw, th, grey), (cx - tw // 2 - 1, cy - th // 2 - 1))
         if grey:
-            self.shade(r, (16, 16, 20), 70)
-        self.shade(r, *(((255, 244, 214), 22 * (t.h - 1)) if t.h > 1 else ((0, 10, 40), 34 * (1 - t.h))))
-        k = ("grid", ts)
-        if k not in self.marks:
-            im = pygame.Surface((ts, ts), pygame.SRCALPHA)
-            pygame.draw.rect(im, (10, 14, 20, 90), im.get_rect(), 1)
-            self.marks[k] = im
-        self.s.blit(self.marks[k], r)
-        for (dx, dy), line in (((0, -1), (r.topleft, (r.right - 1, r.y))), ((-1, 0), (r.topleft, (r.x, r.bottom - 1))),
-                               ((1, 0), ((r.right - 1, r.y), (r.right - 1, r.bottom - 1))), ((0, 1), ((r.x, r.bottom - 1), (r.right - 1, r.bottom - 1)))):
-            q = (x + dx, y + dy)
+            self.mark(cx, cy, (16, 16, 20), 70, False)
+        light = (255, 244, 214) if t.h > 1 else (0, 10, 40)
+        self.mark(cx, cy, light, min(70, 16 * (t.h - 1)) if t.h > 1 else 34 * (1 - t.h), False)
+        top, right, low, left = self.diamond(cx, cy)
+        pygame.draw.aalines(self.s, (70, 78, 78), True, [top, right, low, left]) if not self.flat else pygame.draw.polygon(self.s, (40, 48, 50), [top, right, low, left], 1)
+        for q, line in (((x, y + 1), (left, low)), ((x + 1, y), (right, low)), ((x, y - 1), (top, right)), ((x - 1, y), (left, top))):
+            if self.flat:
+                line = {(0, 1): (left, low), (1, 0): (right, low), (0, -1): (top, right), (-1, 0): (left, top)}[q[0] - x, q[1] - y]
             drop = t.h - b.tile(q).h if b.inside(q) else 0
             if drop > 0:
-                pygame.draw.line(self.s, (250, 238, 200) if drop == 1 else (255, 206, 96), *line, 1 if drop == 1 else 3)
+                pygame.draw.line(self.s, (250, 238, 200) if drop == 1 else (255, 206, 96), *line, 1 if drop == 1 else 2)
         if self.flat:
             if t.solid:
-                self.shade(r.inflate(-6, -6), (20, 18, 24), 150)
-                self.text({"wall": "Wall", "mast": "Mast"}.get(t.kind, t.kind.capitalize()), r.centerx, r.y + 15, 13, GOLD if t.kind == "mast" else PALE, True, True)
+                self.shade(pygame.Rect(cx - tw // 2 + 3, cy - tw // 2 + 3, tw - 6, tw - 6), (20, 18, 24), 150)
+                self.text({"wall": "Wall", "mast": "Mast"}.get(t.kind, t.kind.capitalize()), cx, cy - 10, 13, GOLD if t.kind == "mast" else PALE, True, True)
             else:
-                self.text(str(t.h), r.right - 7, r.y + 3, 13, PALE, True, False, True)
+                self.text(str(t.h), cx + tw // 2 - 7, cy - tw // 2 + 3, 13, PALE, True, False, True)
 
     def draw_thing(self, x, y):
-        t = self.b.tile((x, y))
-        px, py = self.top(x, y, t.h)
+        t, z = self.b.tile((x, y)), self.zoom
+        tw, th, hs = self.size
+        cx, cy = self.middle(x, y, t.h)
+        grey = (x, y) in self.grey
         if t.kind == "wall":
-            self.s.blit(art.ground("wall", x, y, TS, 22), (px, py + 8))
-            self.shade(pygame.Rect(px, py + 8, TS, 22), (255, 255, 240), 50)
-            self.s.blit(art.ground("wall", x, y + 1, TS, 28), (px, py + 30))
+            up = round(hs * .95)
+            self.sides("wall", x, y, cx, cy - up, up, grey)
+            self.s.blit(art.iso_top("wall", x, y, tw, th, grey), (cx - tw // 2 - 1, cy - up - th // 2 - 1))
+            self.mark(cx, cy - up, (255, 255, 240), 60, False)
+            pygame.draw.aalines(self.s, (210, 210, 190), True, self.diamond(cx, cy - up))
         elif t.kind in COVER:
-            im = art.prop(t.kind, (TS + 26, TS + 42) if t.kind == "tree" else (TS, TS))
-            self.s.blit(im, (px + TS // 2 - im.get_width() // 2, py + TS - 4 - im.get_height()))
+            w, h = {"tree": (104, 122), "rock": (70, 66), "crate": (70, 66)}[t.kind]
+            im = art.prop(t.kind, (round(w * z), round(h * z)))
+            self.s.blit(im, (cx - im.get_width() // 2, cy + round(13 * z) - im.get_height()))
         elif t.kind == "mast":
             left = self.shown_copper / self.b.max_copper
-            col = (206, 126, 66) if left > .34 else (150, 100, 76)
-            cx, foot, tip = px + TS // 2, py + TS - 8, py - 50
-            pygame.draw.ellipse(self.s, (60, 60, 66), (cx - 24, foot - 8, 48, 14))
-            for sx in (-1, 1):
-                pygame.draw.line(self.s, col, (cx + 18 * sx, foot), (cx + 3 * sx, tip), 3)
-            for i in range(6):
-                a, c = i / 6, (i + 1) / 6
-                wa, wc = 18 - 15 * a, 18 - 15 * c
-                ya, yc = foot + (tip - foot) * a, foot + (tip - foot) * c
-                if i / 6 <= left:
-                    pygame.draw.line(self.s, col, (cx - wa, ya), (cx + wc, yc), 2)
-                    pygame.draw.line(self.s, col, (cx + wa, ya), (cx - wc, yc), 2)
-            pygame.draw.line(self.s, (90, 92, 104), (cx, tip), (cx, tip - 12), 2)
-            pygame.draw.circle(self.s, (240, 80, 60), (cx, tip - 13), 3)
+            col = (222, 138, 72) if left > .34 else (150, 100, 76)
+            dark = tuple(c * 2 // 3 for c in col)
+            tip = cy - round(118 * z)
+            feet = [(cx - 24 * z, cy), (cx, cy - 12 * z), (cx + 24 * z, cy), (cx, cy + 12 * z)]
+            ring = lambda k: [(cx + (fx - cx) * (1 - k * .9), fy + (tip - fy) * k) for fx, fy in feet]
+            for i in (1, 0, 2, 3):
+                pygame.draw.line(self.s, dark if i == 1 else col, feet[i], ring(1)[i], max(2, round(3 * z)))
+            for n in range(6):
+                if n / 6 <= left:
+                    a, c = ring(n / 6), ring((n + 1) / 6)
+                    for i, j in ((3, 0), (3, 2)):
+                        pygame.draw.line(self.s, col, a[i], c[j], max(1, round(2 * z)))
+                        pygame.draw.line(self.s, dark, a[j], c[i], max(1, round(2 * z)))
+            pygame.draw.line(self.s, (150, 152, 164), (cx, tip), (cx, tip - 16 * z), 2)
+            pygame.draw.circle(self.s, (250, 90, 66), (cx, round(tip - 17 * z)), round(4 * z))
 
     def arrow(self, cx, cy, way, size, col):
-        dx, dy = DIRS[way]
-        tip = [(cx + dx * size, cy + dy * size), (cx - dy * size - dx * size * .3, cy + dx * size - dy * size * .3),
-               (cx + dy * size - dx * size * .3, cy - dx * size - dy * size * .3)]
+        """An arrow lying on the ground, along the grid."""
+        tw, th, _ = self.size
+        gx, gy = DIRS[way]
+        on = (lambda a, b: (cx + a, cy + b)) if self.flat else (lambda a, b: (cx + (a - b) * .9, cy + (a + b) * .9 * th / tw))
+        tip = [on(gx * size, gy * size), on(-gy * size - gx * size * .4, gx * size - gy * size * .4),
+               on(gy * size - gx * size * .4, -gx * size - gy * size * .4)]
         pygame.draw.polygon(self.s, col, tip)
-        pygame.draw.polygon(self.s, INK if col == GOLD else (255, 255, 255), tip, 2 if size > 9 else 1)
+        pygame.draw.polygon(self.s, INK if col == GOLD else (255, 255, 255), tip, 2 if size > 11 else 1)
 
     def draw_ways(self, u):
-        x, y, h = self.view[u.id]
-        px, py = self.top(x, y, h)
-        ts = self.size[0]
         for way, (dx, dy) in DIRS.items():
             lit = way == (direction(u.pos, self.hover) if self.hover and self.hover != u.pos else u.facing)
-            self.arrow(px + ts // 2 + dx * ts * .85, py + ts // 2 + dy * ts * .85, way, 17 if lit else 12, GOLD)
+            x, y, h = self.view[u.id]
+            self.arrow(*self.middle(x + dx * .9, y + dy * .9, h), way, 20 if lit else 13, GOLD)
 
     def draw_token(self, u):
         """Somebody on the flat map."""
-        x, y, h = self.view[u.id]
         ts = self.size[0]
-        r = pygame.Rect(*self.top(x, y, h), ts, ts).inflate(-8, -8)
+        r = pygame.Rect(0, 0, ts - 8, ts - 8)
+        r.center = self.middle(*self.view[u.id])
         self.face(u, r, not u.up)
         pygame.draw.rect(self.s, GOLD if u is self.b.active else BLUE if u.side == "squad" else RED, r, 3)
         dx, dy = DIRS[u.facing]
         self.arrow(r.centerx + dx * ts * .44, r.centery + dy * ts * .44, u.facing, 8, BLUE if u.side == "squad" else RED)
 
     def draw_unit(self, u, point=False):
+        z = self.zoom
         x, y, h = self.view[u.id]
-        px, py = self.top(x, y, h)
-        cx, foot = px + TS // 2, py + TS - 10
+        cx, cy = self.middle(x, y, h)
         team = BLUE if u.side == "squad" else RED
+        big = (round(110 * z), round(86 * z))
         if not u.up and self.hp[u.id] <= 0:
-            im = pygame.transform.rotate(art.sprite(u.art, u.job, "down", (TS + 8, 82)), 90)
+            im = pygame.transform.rotate(art.sprite(u.art, u.job, "down", big), 90)
             im.set_alpha(190)
-            self.s.blit(im, (cx - im.get_width() // 2, foot - im.get_height() + 6))
+            self.s.blit(im, (cx - im.get_width() // 2, cy - im.get_height() // 2))
             return
-        ring = pygame.Rect(cx - 23, foot - 10, 46, 20)
-        pygame.draw.ellipse(self.s, (12, 14, 18), ring)
-        pygame.draw.ellipse(self.s, GOLD if u is self.b.active or point else team, ring.inflate(8, 4) if point else ring, 3)
+        ring = pygame.Rect(0, 0, round(48 * z), round(25 * z))
+        ring.center = cx, cy
+        if point:
+            ring.inflate_ip(8, 4)
+        self.s.blit(self.shadow(ring.size), ring)
+        pygame.draw.ellipse(self.s, GOLD if u is self.b.active or point else team, ring, max(2, round(3 * z)))
         facing = u.facing
         if self.play and self.play[0] == "move" and self.play[1] is u:
             path, i = self.play[2], int(self.play[3])
             facing = direction(path[i], path[min(i + 1, len(path) - 1)], facing)
-        im = art.sprite(u.art, u.job, facing, (TS + 16, 80))
-        self.s.blit(im, (cx - im.get_width() // 2, foot - im.get_height() + 4))
         dx, dy = DIRS[facing]
-        self.arrow(cx + dx * 29, foot + dy * 14, facing, 7, team)
+        tip = self.middle(x + dx * .43, y + dy * .43, h)
+        if facing in ("up", "left"):
+            self.arrow(*tip, facing, 9 * z, team)
+        im = art.sprite(u.art, u.job, facing, big)
+        self.s.blit(im, (cx - im.get_width() // 2, cy + round(7 * z) - im.get_height()))
+        if facing in ("down", "right"):
+            self.arrow(*tip, facing, 9 * z, team)
+        for t, who in self.glows:
+            if who == u.id:
+                self.draw_glow(cx, cy, t / 1.4)
+
+    def draw_glow(self, cx, cy, t):
+        """Healing light: a soft column and sparks going up."""
+        z, fade = self.zoom, math.sin(math.pi * min(1, .15 + t * .85))
+        w, h = round(92 * z), round(150 * z)
+        im = pygame.Surface((w, h))
+        for i in range(w // 2, 0, -2):
+            k = (1 - i / (w / 2)) ** 1.6 * fade
+            pygame.draw.rect(im, (round(70 * k), round(150 * k), round(84 * k)), (w // 2 - i, 0, i * 2, h - round(12 * z)))
+        ramp = pygame.Surface((w, h))
+        for y in range(h):
+            k = round(255 * min(1, y / (h * .75)))
+            pygame.draw.line(ramp, (k, k, k), (0, y), (w, y))
+        im.blit(ramp, (0, 0), special_flags=pygame.BLEND_RGB_MULT)
+        self.s.blit(im, (cx - w // 2, cy + round(12 * z) - h), special_flags=pygame.BLEND_RGB_ADD)
+        for n in range(2):
+            k = (t + n * .5) % 1
+            ring = pygame.Rect(0, 0, round((40 + 50 * k) * z), round((20 + 25 * k) * z))
+            ring.center = cx, cy
+            pygame.draw.ellipse(self.s, (190, 255, 180), ring, max(1, round(3 * z * (1 - k))))
+        r = random.Random(7)
+        for _ in range(26):
+            a, far, off, big = r.uniform(0, 6.28), r.uniform(8, 40), r.random(), r.uniform(1.4, 3.6)
+            k = (t * 1.1 + off) % 1
+            x, y = cx + math.cos(a + k * 2) * far * z, cy + math.sin(a + k * 2) * far * .5 * z - k * 118 * z
+            s, col = big * z * (1 - k * .6), (255, 244, 176) if off > .5 else (180, 255, 170)
+            pygame.draw.polygon(self.s, col, [(x, y - s * 2), (x + s * .7, y), (x, y + s * 2), (x - s * .7, y)])
+            pygame.draw.polygon(self.s, col, [(x - s * 2, y), (x, y - s * .7), (x + s * 2, y), (x, y + s * .7)])
+
+    def shadow(self, size):
+        k = ("shadow", size)
+        if k not in self.marks:
+            im = pygame.Surface(size, pygame.SRCALPHA)
+            pygame.draw.ellipse(im, (6, 8, 12, 150), im.get_rect())
+            self.marks[k] = im
+        return self.marks[k]

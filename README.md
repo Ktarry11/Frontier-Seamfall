@@ -1,6 +1,6 @@
 # Frontier: Seamfall
 
-A small tactics game set in a sister world to Frontier. You can play all of Chapter 1 so far: 9 story fights, 6 quests, hidden places to find, and random fights for as long as you like.
+A small tactics game set in a sister world to Frontier. You can play all of Chapter 1 so far: 9 story fights, 5 quests, hidden places to find, and random fights for as long as you like.
 
 ## Play
 You need Python 3.10 or newer. On Windows, double-click `play.bat`. Anywhere else:

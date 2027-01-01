@@ -128,7 +128,7 @@ class Campfire(Still):
 
 def view(size, place):
     """Somewhere on the map, with whoever lives there and the three of them looking round."""
-    from .lowbridge import FOLK, PLACES, _try_map
+    from .lowbridge import FOLK, LANDMARK, PLACES, _try_map
     from .party import new_party
     from .scenario import LOOKS_LIKE
     camp = place in FOLK
@@ -146,7 +146,12 @@ def view(size, place):
             for x in range(4, 9):
                 tiles[y][x].h = tiles[6][6].h
                 tiles[y][x].kind = "snow"
-        tiles[4][6].kind, tiles[3][9].kind, tiles[5][4].kind = "cottage", "mast", "logs"
+        tiles[4][6].kind, tiles[3][9].kind, tiles[5][4].kind = "walter", "mast", "logs"
+    elif place in LANDMARK:             # the bridge only gets looked at once it's down
+        tiles[4][6].under, tiles[4][6].kind = tiles[4][6].under if tiles[4][6].solid else tiles[4][6].kind, "bridgecut" if place == "bridge" else LANDMARK[place]
+        for x, y in ((5, 5), (6, 5), (7, 5), (7, 4), (5, 4)):
+            if tiles[y][x].solid:
+                tiles[y][x].kind = tiles[y][x].under
     who = [p.unit(at, way) for p, at, way in zip(new_party(), spots, ("right", "up", "left"))]
     for w, at in zip(FOLK.get(place, ()), spots[3:]):
         u = unit(w, w.capitalize(), LOOKS_LIKE[w][1], "squad", at, 50, "down")

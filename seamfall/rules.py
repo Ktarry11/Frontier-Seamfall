@@ -9,7 +9,8 @@ MAX_SIDE = 6
 DIRS = {"down": (0, 1), "left": (-1, 0), "right": (1, 0), "up": (0, -1)}
 MOVE_COST = {"water": 2, "mud": 2}
 HOUSES = ("inn", "cottage", "hut", "barn", "mill", "store")
-COVER = ("pine", "aspen", "boulder", "stump", "crystals", "ruin", "logs", "wall", "rock", "crate", "tree", "ore", "barrels", "fire", *HOUSES)
+LANDMARKS = ("towerdown", "walter", "papermill", "tent", "lodge", "bridge", "bridgecut", "bus", "phonebox", "chapel", "skull", "stones", "crane")
+COVER = ("pine", "aspen", "boulder", "stump", "crystals", "ruin", "logs", "wall", "rock", "crate", "tree", "ore", "barrels", "fire", *HOUSES, *LANDMARKS)
 # these are parts of max health, so they matter at every level
 FALL = .18           # for each level fallen
 TAME = .4            # how low a monster has to be before it will join you

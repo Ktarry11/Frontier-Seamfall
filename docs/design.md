@@ -188,7 +188,7 @@ There's no ultimate ending. There are **five endings with five different final f
 - The heroes so far lean towards women, so most of the next ones should be men.
 
 ## Master classes and heroes' own classes (built 1 Jan 2027)
-- **All 24 classes work.** The eight masters need both neighbours at level 15, and have 12 skills and a mechanic each. Recruits wear their intermediate outfit until the new art is in.
+- **All 24 classes work.** The eight masters need both neighbours at level 15, and have 12 skills and a mechanic each. Recruits have their own outfit for each one.
 - **Some heroes have a class that nobody else can ever be** (Kyle: like Tactics' dark knight and holy knight). It's the 25th place on their own ring, opens when they reach level 10, and has 10 skills. New heroes from Chapter 3 on can join already in theirs.
 
 | Hero | Class | What's special |
@@ -207,7 +207,8 @@ There's no ultimate ending. There are **five endings with five different final f
 About **75 hours**. That's about 15 hours a chapter: roughly 12 story fights, 8 side fights, and the rest is random fights, hunting, bosses and time at camp. So it needs about 100 fights made by hand. There are about 24 so far, and Chapter 2's main road is only 3 fights long.
 
 ## Chapter 2 (built 1 Jan 2027)
-Sophia stays at Walter's to catch whoever brings the notes, and Saoirse comes instead. Isla guards a hut on the Ice Steps, and Tom is alive in it. In the middle it's Fiona, who says one of you is the carrier and nobody checks, or Graham, who's protecting a dying man from the truth. At the High Bridge, Henrik won't let anybody across, and Sophia runs in: no letters have come since Pasang joined. He carries the names, and crosses out anybody he can turn round. He was a day late for Hugo, Wyatt and Oliver. He changes sides in the middle of the fight, in whatever you gave him to wear, then cuts the bridge.
+Sophia stays at Walter's to catch whoever brings the notes, and Saoirse comes instead. Isla guards a hut on the Ice Steps, and Tom is alive in it. In the middle it's Fiona, who says one of you is the carrier and nobody checks, or Graham, who's protecting a dying man from the truth. At the High Bridge, Henrik won't let anybody across, and Sophia runs in: no letters have come since Pasang joined. He carries the names, and crosses out anybody he can turn round. He was a day late for Hugo, Wyatt and Oliver. He changes sides in the middle of the fight, in whatever you gave him to wear, then cuts the bridge. Whoever you met in the middle joins you for good: Fiona if you told the truth, Graham if you kept the secret.
+- **Next hero:** Salvador, the ship's captain who takes you over the Petrified Sea in Chapter 3. Latino, about 50, moustache, telescope. His art is ready in all three outfits. (The name is Claude's, and Kyle can change it.)
 
 ## Weapons, monsters and bosses (built 1 Jan 2027)
 - **16 kinds of weapon:** sword, dagger, axe, mace, spear, fist wraps, greatsword, greataxe, great hammer, halberd, staff, wand, tome, bow, pistol and rifle. Two-handed ones leave no room for a shield. Maces and hammers ignore half of Defense. Wands and tomes attack with Magic.
@@ -216,7 +217,6 @@ Sophia stays at Walter's to catch whoever brings the notes, and Saoirse comes in
 
 ## Still to come
 - Ship and airship travel, and a map for each part of the world.
-- Outfits for recruits in the master classes, and landmarks (Kyle has the prompts).
 - Chapters 3 to 5.
 
 ## Levels, classes and gear (built 31 Dec 2026)

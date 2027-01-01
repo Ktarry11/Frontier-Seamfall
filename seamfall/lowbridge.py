@@ -421,6 +421,26 @@ LOOKS = {               # ground, height, chance of each solid thing, patches of
     "road": ("g", 3, {"R": .015, "b": .03, "P": .04, "t": .02}, ("=", "=", ",", "p", "m", "x"), "="),
 }
 
+# one big thing to fight around: always the same one in some places, and now and then something from Earth, or older
+LANDMARK = {"house": "walter", "steps": "lodge", "paper": "papermill", "tents": "tent", "bridge": "bridge", "chapel": "chapel"}
+FOUND = {"hills": ("phonebox", "skull", "stones"), "road": ("bus", "phonebox"), "river": ("bus", "stones"), "orchard": ("phonebox",), "pines": ("stones", "skull", "bus"), "snow": ("skull", "towerdown", "bus"),
+         "marsh": ("stones", "skull"), "cave": ("skull",), "graves": ("stones",), "quarry": ("skull", "towerdown")}
+
+
+def put_landmark(tiles, place, look, seed, taken):
+    """Somewhere near the middle with room to walk all the way round it."""
+    r = random.Random(f"landmark {place} {seed}")
+    kind = LANDMARK.get(place) or (r.choice(FOUND[look]) if r.random() < .4 else None)
+    w, d = len(tiles[0]), len(tiles)
+
+    def clear(x, y):
+        near = [(x + dx, y + dy) for dx in (-1, 0, 1) for dy in (-1, 0, 1)]
+        return all(q not in taken and not tiles[q[1]][q[0]].solid for q in near) and tiles[y][x].kind not in ("water", "vent")
+    spots = [(abs(x - w / 2) + abs(y - d * .4) + r.random() * 3, x, y) for y in range(1, d - 1) for x in range(1, w - 1) if kind and clear(x, y)]
+    if spots:
+        _, x, y = min(spots)
+        tiles[y][x].under, tiles[y][x].kind = tiles[y][x].kind, kind
+
 
 def _try_map(r, look, w, d):
     """Hills, a flat-topped rise with steps up to it, a path through the middle, and patches of other ground."""
@@ -496,6 +516,8 @@ def wild_fight(place, seed, gang=None, guest=None, boss=None, look=None, weather
                 boss(foes[0])
             if guest:
                 squad.append(guest(round(level), mine[-1]))
+            if part:
+                put_landmark(tiles, place, look or p.look, seed, {u.pos for u in squad + foes})
             b = Battle(tiles, squad + foes, weather=sky)
             # everybody has to be able to walk to everybody, both ways
             if all({o.pos for o in b.units} <= set(b._paths(u, 999, through_units=True)[0]) for u in b.units):

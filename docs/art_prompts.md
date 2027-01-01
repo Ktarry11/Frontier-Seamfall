@@ -2,7 +2,9 @@
 
 **Done and in the game:** outfits for all 16 classes (men and women, four ways), 36 item icons, 15 monsters, everyday enemies, and 24 painted battle effects. Skill icons are taken from the effects.
 
-**1 Jan 2027:** Kyle has made all of the sheets below, plus plants, dragons in three stages and six bosses. They're all in the game except a spare second set of black and gold dragons, and Mina and the paper maker, who only stand around so far. Graham still needs side and back views.
+**1 Jan 2027:** Kyle has made all of the sheets below, plus plants, dragons in three stages and six bosses. They're all in the game except a spare second set of black and gold dragons, and Mina and the paper maker, who only stand around so far.
+
+**Also 1 Jan 2027:** master class outfits for recruits, three outfits each for Graham and Salvador (the captain for Chapter 3), and 16 landmarks. The crane, the ship and the airship are ready for Chapters 3 and 4. Graham's sheet is done now.
 
 **Rules:** heroes keep one look and portrait in every starter class. They get one better outfit at the intermediate tier and one at the master tier. Only general recruits change look by class and gender. Monsters get evolutions later: the names below are ideas, and Kyle can change any of them.
 

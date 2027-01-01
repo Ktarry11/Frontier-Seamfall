@@ -92,7 +92,7 @@ class App:
             more = c.decide(st, key)
             endings.mark(key)
             self.keep()
-            self.say(still, c.THEN[key] + c.LAST[key], lambda: setattr(self, "scene", Card(self, "End of Chapter 2", "There's more to come.", lambda: self.map(news, [*found, *more]))))
+            self.say(still, c.THEN[key] + c.ALONG[c.middle(st)] + c.LAST[key], lambda: setattr(self, "scene", Card(self, "End of Chapter 2", "There's more to come.", lambda: self.map(news, [*found, *more]))))
         self.say(still, c.goodbye(st), lambda: setattr(self, "scene", Choose(self, still, "What do you do?", c.choices(st), chose)))
 
     def name_them(self, some, then):

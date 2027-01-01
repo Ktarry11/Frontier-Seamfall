@@ -135,7 +135,7 @@ def test_the_whole_chapter(app, walter, key):
     for back in (st, save.load()):
         who = {p.id for p in back.party + back.rest}
         assert "pasang" not in who and "sophia" in who
-        assert ("isla" in who) == (key != "after") and ("graham" in who) == (key == "after")
+        assert ("isla" in who) == (key != "after") and ("graham" in who) == (walter == "secret") and ("fiona" in who) == (walter == "truth")
         assert [p.id for p in back.away] == ["pasang"] and back.bond("joss", "pasang")
     assert ("pasangs_rope" in st.bag) == (key == "ask")
     app.camp()

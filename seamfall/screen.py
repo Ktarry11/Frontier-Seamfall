@@ -20,7 +20,9 @@ REWINDS = 10                                     # how many of your turns you ca
 DECO = {"tall": ("tuft", 58, 50), "flowers": ("bloom", 46, 34), "spores": ("toadstools", 34, 32)}       # small things on the ground
 PROPS = {"pine": (72, 132), "aspen": (78, 124), "boulder": (72, 62), "stump": (58, 56), "crystals": (76, 70), "ruin": (104, 104), "logs": (80, 58),
          "tree": (104, 122), "rock": (70, 66), "crate": (70, 66), "ore": (78, 74), "barrels": (66, 66), "fire": (70, 76), "inn": (176, 170),
-         "cottage": (160, 150), "hut": (136, 130), "barn": (170, 170), "mill": (176, 180), "store": (160, 170)}
+         "cottage": (160, 150), "hut": (136, 130), "barn": (170, 170), "mill": (176, 180), "store": (160, 170),
+         "towerdown": (150, 100), "walter": (146, 173), "papermill": (165, 183), "tent": (165, 142), "lodge": (168, 159), "bridge": (165, 154), "bridgecut": (150, 174), "bus": (168, 144),
+         "phonebox": (62, 97), "chapel": (165, 156), "skull": (128, 121), "stones": (150, 125), "crane": (150, 147)}
 SKY, BASE = 96, 2                               # room above the map for heads, and how thick the ground is
 
 
@@ -956,22 +958,11 @@ class Screen(Hud):
                 im.set_alpha(105)
             self.s.blit(im, (cx - im.get_width() // 2, cy + round(13 * z) - im.get_height()))
         elif t.kind == "mast":
-            left = self.shown_copper / (self.b.max_copper or 1)
-            col = (222, 138, 72) if left > .34 else (150, 100, 76)
-            dark = tuple(c * 2 // 3 for c in col)
-            tip = cy - round(118 * z)
-            feet = [(cx - 24 * z, cy), (cx, cy - 12 * z), (cx + 24 * z, cy), (cx, cy + 12 * z)]
-            ring = lambda k: [(cx + (fx - cx) * (1 - k * .9), fy + (tip - fy) * k) for fx, fy in feet]
-            for i in (1, 0, 2, 3):
-                pygame.draw.line(self.s, dark if i == 1 else col, feet[i], ring(1)[i], max(2, round(3 * z)))
-            for n in range(6):
-                if n / 6 <= left:
-                    a, c = ring(n / 6), ring((n + 1) / 6)
-                    for i, j in ((3, 0), (3, 2)):
-                        pygame.draw.line(self.s, col, a[i], c[j], max(1, round(2 * z)))
-                        pygame.draw.line(self.s, dark, a[j], c[i], max(1, round(2 * z)))
-            pygame.draw.line(self.s, (150, 152, 164), (cx, tip), (cx, tip - 16 * z), 2)
-            pygame.draw.circle(self.s, (250, 90, 66), (cx, round(tip - 17 * z)), round(4 * z))
+            left = self.shown_copper / (self.b.max_copper or 1) if self.b.max_copper else 1
+            im = art.prop("tower" if left > 0 else "towerdown", (round(74 * z), round(168 * z)) if left > 0 else (round(150 * z), round(100 * z))).copy()
+            k = round(120 + 135 * left)                     # it goes dull as they strip the copper off
+            im.fill((k, min(255, k + 8), min(255, k + 20), 255), special_flags=pygame.BLEND_RGBA_MULT)
+            self.s.blit(im, (cx - im.get_width() // 2, cy + round(14 * z) - im.get_height()))
 
     def arrow(self, cx, cy, way, size, col):
         """An arrow lying on the ground, along the grid."""

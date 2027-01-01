@@ -248,6 +248,13 @@ LAST = {
     "after": [("henrik", "There's another way for the rest of you, under the ice. I don't recommend it."), ("joss", "Is it safe?"), ("henrik", "No. But that's the first question, and nobody ever asks it first. So I'll draw you a map.")],
     "ask": [("henrik", "That's a good knot. I could build something with a man who ties knots like that. It's a shame."), ("joss", "Is there another way across?"), ("henrik", "Under the ice. I don't recommend it. I'll draw you a map.")],
 }
+# whoever you met in the middle comes along from here
+ALONG = {
+    "fiona": [("fiona", "I told you to check."), ("joss", "You did."), ("fiona", "That's twelve times I've been right. I'd have given anything for it to be eleven. Have you room for one more?"),
+              ("sophia", "Thank you, Fiona."), ("fiona", "What for?"), ("sophia", "For being right. Somebody should have said it before.")],
+    "graham": [("graham", "Arthur went on Tuesday morning, during the weather. Sunny, with a bit of cloud later on."), ("joss", "I'm so sorry."), ("graham", "Don't be. He was listening to it. I've no patients now, and you lot look terrible. Budge up."),
+               ("tarek", "Pasang was the one who sat with him."), ("graham", "I know, love. I worked it out when I saw him standing in the snow.")],
+}
 # Nell doesn't know yet
 NELL = {
     "": (("nell", "Where's the big fella? I've done him dumplings."), ("joss", "He isn't coming, Nell."), ("nell", "Oh, love. Not another one."), ("joss", "No. Not like that."), ("nell", "Is that better or worse?"), ("joss", "I don't know yet.")),
@@ -285,10 +292,9 @@ def decide(st, key):
     """Who comes, who goes, and what they leave behind. Gives back what to say about it."""
     st.talked.add(f"chose {key}")
     out = st.leave("pasang") + st.comes("sophia")
-    if key == "after":
-        out += st.comes(middle(st))
-    else:
+    if key != "after":
         out += st.comes("isla")
+    out += st.comes(middle(st))
     if key == "ask":
         st.put("pasangs_rope")
         out.append("Found Pasang's Rope")

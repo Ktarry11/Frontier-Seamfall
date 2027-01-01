@@ -5,7 +5,7 @@ import random
 
 import pygame
 
-from . import ai, art, settings
+from . import ai, art, light, settings
 from .hud import BLUE, GOLD, GREEN, INK, PALE, RED, H, Hud, W
 from .rules import COVER, DIRS, direction
 from .scenario import FIGHTS, beat, start_ambush
@@ -445,6 +445,8 @@ class Screen(Hud):
         point, self.point = self.point, None
         self.draw_map(point)
         self.draw_weather()
+        if settings.now["light"]:
+            light.finish(self.s, self.t)
         if self.mode != "talk":
             self.draw_hud()
         else:

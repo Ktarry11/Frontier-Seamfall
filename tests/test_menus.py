@@ -52,10 +52,12 @@ def test_a_fight_can_be_started_paused_and_left(app):
 def test_settings_are_kept(app):
     press(app, "Settings")
     press(app, "1x")
-    press(app, "On")
+    for k in ("grid", "pixels", "light"):
+        app.scene.look(k)
+        app.scene.draw()
     settings.now.update(settings.DEFAULTS)
     settings.load()
-    assert settings.now["speed"] == 2 and settings.now["grid"] is False
+    assert settings.now["speed"] == 2 and not any(settings.now[k] for k in ("grid", "pixels", "light"))
 
 
 def test_a_broken_settings_file_is_ignored(app):

@@ -18,23 +18,29 @@ def camp(app):
     return app
 
 
-def test_the_ring_spins_all_the_way_round(camp):
-    first = camp.scene.job
-    seen = []
-    for _ in JOBS:
+def test_the_ring_has_every_class_and_locked_ones_cannot_be_picked(camp):
+    first, seen = camp.scene.job, []
+    for _ in range(24):
         seen.append(camp.scene.job)
-        press(camp, ">")
-    assert sorted(seen) == sorted(JOBS) and camp.scene.job == first
-
-
-def test_locked_classes_say_what_they_need_and_cannot_be_picked(camp):
-    for tier in ("Advanced", "Master"):
-        press(camp, tier)
-        for _ in range(8):
-            camp.scene.draw()
+        camp.scene.draw()
+        if camp.scene.job not in JOBS:
             camp.scene.become()
-            press(camp, ">")
+        press(camp, ">")
+    assert len(set(seen)) == 24 and camp.scene.job == first
     assert camp.story.party[0].job == "Knight"
+
+
+def test_skills_can_be_swapped_on_their_own_page(camp):
+    p = camp.story.party[0]
+    press(camp, "Skills")
+    was = p.picked[-1]
+    camp.scene.toggle(was)
+    assert was not in save.load().party[0].picked
+    for _ in range(8):
+        press(camp, ">")
+        assert camp.scene.job in JOBS
+    press(camp, "Classes")
+    assert camp.scene.page == "ring"
 
 
 def test_changing_class_is_kept(camp):
@@ -165,3 +171,27 @@ def test_only_words_that_do_not_give_it_away():
     import pathlib
     for f in (pathlib.Path(__file__).resolve().parents[1] / "seamfall").glob("*.py"):
         assert "prologue" not in f.read_text().lower(), f.name
+
+
+def test_hired_people_fill_the_squad_fight_save_and_leave(app):
+    from seamfall.lowbridge import ALL
+    app.story = st = Story(new_party(3), 1, "town", None, {"ford", "town", "pines", "hill"})
+    app.hire()
+    while len(st.party) < 6:
+        app.scene.draw()
+        for p in st.for_hire():
+            app.scene.take(p)
+        st.fights += 1
+    app.scene.take(st.for_hire()[0])
+    assert len(st.party) == 6 and len({p.id for p in st.party}) == 6
+    for f in [f for f in ALL if f.id not in ("hill", "ford")] + [wild_fight("pines", s) for s in range(8)]:
+        b = f.build(None, st.party)
+        assert len(b.side("squad")) == 6
+    assert [(p.name, p.job, p.level) for p in save.load().party] == [(p.name, p.job, p.level) for p in st.party]
+    app.camp()
+    app.scene.pick_person(0)
+    app.scene.dismiss()
+    assert len(st.party) == 6, "Special characters stay"
+    app.scene.pick_person(5)
+    press(app, "Dismiss")
+    assert len(st.party) == 5 and len(save.load().party) == 5

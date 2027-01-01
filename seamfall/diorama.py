@@ -1,10 +1,10 @@
-"""Maps that aren't fights: the world map, the town, the campfire, and the picture behind the title."""
+"""Maps that aren't fights: the town, the campfire, and the picture behind the title."""
 import math
 import random
 
 import pygame
 
-from . import lowbridge
+from . import light, settings
 from .rules import Battle, Unit
 from .scenario import make_tiles
 from .screen import Screen
@@ -45,6 +45,8 @@ class Still(Screen):
         self.draw_map(None)
         if night:
             self.shade(self.area, (6, 10, 40), night)
+        if settings.now["light"]:
+            light.finish(self.s, 0)
 
     def show(self, s, t):
         s.blit(self.s, (0, 0))
@@ -122,59 +124,3 @@ class Campfire(Still):
             self.marks[key] = im
         im = self.marks[key]
         s.blit(im, (x - im.get_width() // 2, y - im.get_height() // 2), special_flags=pygame.BLEND_RGB_ADD)
-
-
-# ---- the world map
-WORLD = [
-    "223444333222333455",
-    "234555433222334555",
-    "345666533223334433",
-    "335565322223334433",
-    "333444322222333333",
-    "223333222222222333",
-    "222222222222222222",
-    "112221111111111111",
-    "000000000000000000",
-    "111111111111111111",
-    "111111111111111111",
-    "111111111111111111",
-    "111111111111111111",
-    "111111111111111111",
-]
-WORLD_GROUND = [
-    "rgggtgggttgtgrrdrr",
-    "ggggggggtgttgrdddr",
-    "ggg*ggggttggtddddO",
-    "gggggggtggttggdddc",
-    "tggggggttgtgtgrddr",
-    "gggggggtgggttggggg",
-    "gggggtgggtggtggggt",
-    "rggggggggggggggggg",
-    "~~~~~~~~~~~~~~~~~~",
-    "gggggggggggggtgtgt",
-    "gggoggggHgIggggggB",
-    "tgggggggggggggtgtg",
-    "ggggtgghggSggggggg",
-    "ggtgggggggggtgggtg",
-]
-
-
-class World(Still):
-    """Lowbridge and the hills round it, small enough to see all at once."""
-
-    def __init__(self, size):
-        ground = [list(row) for row in WORLD_GROUND]
-        for a, b in lowbridge.ROADS:
-            for x, y in (lowbridge.PLACES[a].pos, *lowbridge.road(a, b)):
-                ground[y][x] = "s" if ground[y][x] == "~" else "d"
-        for p in lowbridge.PLACES.values():
-            ground[p.pos[1]][p.pos[0]] = "s" if ground[p.pos[1]][p.pos[0]] == "~" else "d"
-        super().__init__(size, Battle(make_tiles(WORLD, ["".join(r) for r in ground]), [], 9), .8, (8, 6), (-6, -46))
-
-    def at(self, x, y):
-        """Where part of the way between two tiles is on the screen."""
-        x0, y0 = int(x), int(y)
-        x1, y1 = min(self.b.w - 1, math.ceil(x)), min(self.b.d - 1, math.ceil(y))
-        k = max(x - x0, y - y0)
-        h = self.b.tile((x0, y0)).h * (1 - k) + self.b.tile((x1, y1)).h * k
-        return self.middle(x, y, h)

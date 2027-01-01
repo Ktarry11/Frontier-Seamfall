@@ -117,11 +117,13 @@ def draw_controls(h, r):
 class Settings(Scene):
     def paint(self):
         self.heading("Settings")
-        r = pygame.Rect(W // 2 - 340, 170, 680, 320)
+        r = pygame.Rect(W // 2 - 340, 110, 680, 480)
         self.frame(r, 22, corners=True)
         now = settings.now
         rows = (("Battle speed", "How fast people move and hit", f"{now['speed']}x", self.speed),
                 ("Grid lines", "Lines between the tiles", "On" if now["grid"] else "Off", lambda: self.flip("grid")),
+                ("Pixel art", "Turn off for smooth, painted art", "On" if now["pixels"] else "Off", lambda: self.look("pixels")),
+                ("Lighting", "Glow, soft edges and light in the air", "On" if now["light"] else "Off", lambda: self.look("light")),
                 ("Full screen", "F11 does this too", "On" if now["fullscreen"] else "Off", self.app.flip_full))
         for i, (what, more, value, act) in enumerate(rows):
             y = r.y + 42 + i * 84
@@ -132,6 +134,12 @@ class Settings(Scene):
     def speed(self):
         settings.now["speed"] = settings.SPEEDS[(settings.SPEEDS.index(settings.now["speed"]) + 1) % len(settings.SPEEDS)]
         settings.save()
+
+    def look(self, k):
+        """Draw everything again in the new look."""
+        self.flip(k)
+        art.forget()
+        self.app.pictures.clear()
 
     def flip(self, k):
         settings.now[k] = not settings.now[k]

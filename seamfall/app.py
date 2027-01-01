@@ -10,7 +10,7 @@ from .lowbridge import PLACES, Story
 from .menus import Controls, Settings, Title, Wheel
 from .party import FOR_WINNING, first_party
 from .screen import Screen
-from .world import Card, Talk, Town, WorldMap
+from .world import Card, Hire, Talk, Town, WorldMap
 
 
 class App:
@@ -65,7 +65,7 @@ class App:
             save.store(self.story)
 
     def map(self, news=()):
-        self.scene = WorldMap(self, self.picture("world", lambda: diorama.World((W, H))), news)
+        self.scene = WorldMap(self, news)
 
     def camp(self):
         self.scene = Camp(self, self.story.party)
@@ -78,6 +78,9 @@ class App:
             self.keep()
             return self.say(still, lowbridge.ARRIVE, self.town)
         self.scene = Town(self, still)
+
+    def hire(self):
+        self.scene = Hire(self, self.picture("town1", lambda: diorama.town((W, H), 1)))
 
     def say(self, still, lines, then):
         self.scene = Talk(self, still, lines, then)

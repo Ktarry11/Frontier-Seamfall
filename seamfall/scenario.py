@@ -207,24 +207,39 @@ def road_gang():
 def lower_road(saved=None, party=None):
     """What got thrown off the hill helps whoever finds it."""
     party = party or new_party()
-    squad = [p.unit(at) for p, at in zip(party, ((6, 7), (7, 9), (5, 8)))]
+    tiles = make_tiles(ROAD_HEIGHTS, ROAD_GROUND)
+    gang = match([u for u in road_gang() if saved != "map" or u.id != "cutter2"], party)
+    squad = line_up(tiles, party, ((6, 7), (7, 9), (5, 8)), gang)
     for u in squad:
         if saved == "radio":
             u.ct = 100
         elif saved == "journal":
             u.dfn += 15
-    gang = [u for u in road_gang() if saved != "map" or u.id != "cutter2"]
-    return Battle(make_tiles(ROAD_HEIGHTS, ROAD_GROUND), squad + match(gang, party), leader="foreman")
+    return Battle(tiles, squad + gang, leader="foreman")
+
+
+def line_up(tiles, party, spots, others):
+    """The first three stand where the fight wants them. Anybody else finds a free tile close by."""
+    full, out = {u.pos for u in others} | set(spots), []
+    for i, p in enumerate(party):
+        at = spots[i] if i < len(spots) else min(
+            ((x, y) for y, row in enumerate(tiles) for x, t in enumerate(row) if not t.solid and t.kind != "water" and (x, y) not in full),
+            key=lambda q: (min(abs(q[0] - a) + abs(q[1] - b) + 2 * abs(tiles[q[1]][q[0]].h - tiles[b][a].h) for a, b in spots), -q[1], q[0]))
+        full.add(at)
+        out.append(p.unit(at))
+    return out
 
 
 def match(foes, party):
-    """Enemies keep up with the squad's average level."""
+    """Enemies keep up with the squad's average level, and get tougher against a bigger squad."""
+    more = max(0, len(party) - 3)
     up = round(sum(p.level for p in party) / len(party)) - 1
     for u in foes:
         u.level += up
         u.hp += round(2.5 * up)
+        u.hp = round(u.hp * (1 + .2 * more))
         u.max_hp = u.hp
-        u.atk += round(.6 * up)
+        u.atk = round((u.atk + round(.6 * up)) * (1 + .08 * more))
     return foes
 
 

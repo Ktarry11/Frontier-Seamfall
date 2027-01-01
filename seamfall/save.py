@@ -22,7 +22,8 @@ def load():
         return None
     if part not in (0, 1) or at not in PLACES or saved not in (None, *SAVED) or not done:
         return None
-    st = Story(party, part, at, saved, done, talked, trouble)
+    fights = d.get("fights", 0)
+    st = Story(party, part, at, saved, done, talked, fights if type(fights) is int and fights >= 0 else 0, trouble)
     if not st.open(at):
         st.at = "town" if "town" in done else "ford"
     return st
@@ -31,6 +32,6 @@ def load():
 def store(st):
     try:
         FILE.write_text(json.dumps(dict(part=st.part, at=st.at, saved=st.saved, done=sorted(st.done), talked=sorted(st.talked),
-                                        trouble=st.trouble, party=pack(st.party))))
+                                        trouble=st.trouble, fights=st.fights, party=pack(st.party))))
     except OSError:
         pass

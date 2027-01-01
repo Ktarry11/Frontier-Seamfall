@@ -112,13 +112,20 @@ Each advanced class sits between two starters. Each master sits between two adva
 
 - Starting numbers to test: advanced classes at class level 5 in two starters. Masters come later.
 - Built 31 Dec 2026: all eight starters, with six skills and a passive each. People start at class level 3 in their first class, and skills unlock up to class level 5.
-- You keep the skills you learn and bring six. Classes are picked on a ring that turns, at camp.
+- You keep the skills you learn and bring six. Classes are picked at camp, on one ring with all 24 on it and your person in the middle. Stars mark classes with every skill learned, and locked ones are black outlines.
 - Old skills are kept, and only a few can be equipped at once.
 - Possible secret classes that link opposite sides of the wheel: Fire Sage, Dark Knight.
 - The names haven't been checked against other games.
 
-## Outfits (proposal)
-A character gets one new outfit per tier: starter, advanced and master. That's 12 sprites a character. All 24 classes would be 96 each, which is far too many. The portrait never changes.
+## Special and filler characters
+Kyle: filler characters can be anything, and special characters are special.
+
+- **Special characters** have a name, a portrait, a story and lines in fights. They look the same whatever class they are, so a new one only needs their own art.
+- **Filler characters** are hired in town from Chapter 1, and can be any class. They fill the squad up to 6 and can be dismissed. They wear the generic art for their class once it's made (until then, townsfolk art).
+- Generic class art can be used for enemies too, because it's nobody in particular. Frontier's recruits still can't.
+
+## The look
+Retro but modern, and still Frontier: everybody and everything on the map is turned into pixel art by the game, with glow, soft edges and light in the air on top. Portraits and gold frames stay as they are. Settings can turn off the pixels or the lighting.
 
 ## The screen
 Laid out the way tactics games have settled on, in Frontier's blue and gold frames:
@@ -167,7 +174,7 @@ Kyle: people talking mid-fight, between turns, is how the story moves forward. E
 **The end of the Copper Hill** has its own set. Each of them has one last skill that works on him, once: Hugo's Save (he takes the hit for somebody), Wyatt's Rope and Oliver's Bright Light. Every order they can fall in has its own goodbye.
 
 ## The world map
-Travel between places on roads, not an open world to walk around. Random fights are built from each place's own ground, enemies and weather. Rain: Lightning deals 25% more and fire lasts 1 round. Strong wind: shoves push 1 tile further.
+A painted map with flags and beads along the roads (Kyle likes the node style). `tools/paint_map.py` paints it. Travel between places on roads, not an open world to walk around. Random fights are built from each place's own ground, enemies and weather. Rain: Lightning deals 25% more and fire lasts 1 round. Strong wind: shoves push 1 tile further.
 
 ## Build order
 1. The grid, movement, height and turn order, with plain shapes for art

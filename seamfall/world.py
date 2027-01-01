@@ -1,19 +1,21 @@
 """Getting about: the world map, the town, people talking, and title cards."""
+import math
+
 import pygame
 
 from . import art, lowbridge
 from .hud import BLUE, DIM, GOLD, GREEN, INK, PALE, RED, H, W
-from .lowbridge import FOES, PLACES, TOWN
+from .lowbridge import PLACES, TOWN
 from .menus import Scene
-from .rules import WEATHER
+from .rules import MAX_SIDE, WEATHER
 
-PACE = 4.2              # tiles a second on the world map
+PACE = 190              # how far you walk in a second on the world map
 
 
 class WorldMap(Scene):
-    def __init__(self, app, still, news=()):
+    def __init__(self, app, news=()):
         super().__init__(app)
-        self.still, self.story, self.news = still, app.story, list(news)
+        self.story, self.news = app.story, list(news)
         self.at = tuple(map(float, PLACES[self.story.at].pos))
         self.steps, self.stops, self.way = [], [], "down"
 
@@ -36,16 +38,16 @@ class WorldMap(Scene):
         left = dt * PACE
         while self.steps and left > 0:
             (x, y), (tx, ty) = self.at, self.steps[0]
-            dx, dy = tx - x, ty - y
-            far = abs(dx) + abs(dy)
-            self.way = "right" if dx > 0 else "left" if dx < 0 else "down" if dy > 0 else "up" if dy < 0 else self.way
+            far = math.dist(self.at, self.steps[0])
+            if abs(tx - x) > .3:
+                self.way = "right" if tx > x else "down"
             if far <= left:
                 self.at, left = (float(tx), float(ty)), left - far
                 self.steps.pop(0)
                 if not self.steps:
                     self.reach()
             else:
-                self.at, left = (x + (dx > 0) * left - (dx < 0) * left, y + (dy > 0) * left - (dy < 0) * left), 0
+                self.at, left = (x + (tx - x) * left / far, y + (ty - y) * left / far), 0
 
     def reach(self):
         st = self.story
@@ -83,42 +85,70 @@ class WorldMap(Scene):
             self.arrive()
 
     # ---- drawing
+    def flag(self, x, y, col, lit=False):
+        """A flag on a pole, waving a little."""
+        up = 42 if lit else 38
+        pygame.draw.ellipse(self.s, (16, 18, 14), (x - 9, y - 4, 20, 9))
+        pygame.draw.line(self.s, INK, (x, y), (x, y - up), 5)
+        pygame.draw.line(self.s, (226, 214, 180), (x, y), (x, y - up), 2)
+        wave = [math.sin(self.t * 4 + i * .9 + x) * 2 * i / 3 for i in range(5)]
+        top = [(x + 1 + i * 6, y - up + 1 + w) for i, w in enumerate(wave)]
+        low = [(x + 1 + i * 6, y - up + 18 + w) for i, w in enumerate(wave)]
+        shape = top + low[::-1]
+        pygame.draw.polygon(self.s, col, shape)
+        pygame.draw.polygon(self.s, INK, shape, 2)
+        pygame.draw.aalines(self.s, tuple(min(255, c + 70) for c in col), False, [(px, py + 2) for px, py in top])
+
+    def badge(self, x, y):
+        """A town: a small house on a round badge."""
+        y -= 14
+        pygame.draw.circle(self.s, INK, (x, y), 21)
+        pygame.draw.circle(self.s, (38, 62, 120), (x, y), 19)
+        pygame.draw.circle(self.s, GOLD, (x, y), 19, 2)
+        pygame.draw.polygon(self.s, (240, 232, 210), [(x - 12, y), (x, y - 11), (x + 12, y)])
+        pygame.draw.rect(self.s, (240, 232, 210), (x - 8, y, 16, 10))
+        pygame.draw.rect(self.s, (38, 62, 120), (x - 2, y + 3, 5, 7))
+
     def paint(self):
-        self.still.show(self.s, self.t)
+        self.s.blit(art.world_map("lowbridge", (W, H)), (0, 0))
         st, over = self.story, None
-        for p in PLACES.values():
+        for a, b in lowbridge.ROADS:                # beads along every road you can use
+            if st.open(a) and st.open(b):
+                run, last = 0, PLACES[a].pos
+                for p in lowbridge.road(a, b):
+                    run += math.dist(p, last)
+                    last = p
+                    if run >= 19 and min(math.dist(p, PLACES[a].pos), math.dist(p, PLACES[b].pos)) > 16:
+                        run = 0
+                        at = round(p[0]), round(p[1])
+                        pygame.draw.circle(self.s, (28, 24, 20), at, 6)
+                        pygame.draw.circle(self.s, (206, 204, 196), at, 4)
+                        pygame.draw.circle(self.s, (255, 255, 250), (at[0] - 1, at[1] - 1), 2)
+        for p in sorted(PLACES.values(), key=lambda p: p.pos[1]):
             if not st.open(p.id):
                 continue
-            x, y = self.still.at(*p.pos)
-            r = pygame.Rect(x - 46, y - 34, 92, 64)
+            x, y = p.pos
+            r = pygame.Rect(x - 40, y - 46, 80, 84)
             trouble, new = p.id in st.trouble, p.id not in st.done
-            col = BLUE if p.kind == "town" else RED if trouble else GOLD if new else GREEN
-            ring = pygame.Rect(0, 0, 62, 32)
-            ring.center = x, y
             if r.collidepoint(self.mouse):
                 over = p
-                ring.inflate_ip(10, 6)
-            pygame.draw.ellipse(self.s, INK, ring.inflate(4, 4), 5)
-            pygame.draw.ellipse(self.s, col, ring, 3)
-            if trouble and p.id != st.at:
-                im = art.sprite(FOES[p.foes[0]][2], "", "down", (80, 62))
-                self.s.blit(im, im.get_rect(midbottom=(x, y + 6)))
+            if p.kind == "town":
+                self.badge(x, y)
+            else:
+                self.flag(x, y, (214, 62, 52) if trouble else (236, 176, 52) if new else (52, 92, 206), over is p)
             if not self.steps:
                 self.buttons.append((r, lambda p=p: self.go(p.id)))
-        x, y = self.still.at(*self.at)
+        x, y = round(self.at[0]), round(self.at[1])
         who = st.party[0]
-        im = art.sprite(who.art, who.job, self.way, (110, 84))
-        pygame.draw.ellipse(self.s, (6, 8, 12), (x - 19, y - 9, 38, 20))
-        self.s.blit(im, im.get_rect(midbottom=(x, y + 7)))
+        hop = abs(math.sin(self.t * 11)) * 3 if self.steps else 0
+        im = art.sprite(who.art, who.job, self.way, (84, 66))
+        side = 0 if self.steps else -20
+        pygame.draw.ellipse(self.s, (10, 12, 10), (x + side - 14, y - 6, 28, 13))
+        self.s.blit(im, im.get_rect(midbottom=(x + side, y + 4 - hop)))
         for p in PLACES.values():           # names go over everything
             if st.open(p.id):
-                x, y = self.still.at(*p.pos)
                 new = p.id not in st.done and p.kind != "town"
-                wide = art.font(15, True).size(p.name)[0] + 22
-                tag = pygame.Rect(x - wide // 2, y + 20, wide, 25)
-                self.shade(tag, INK, 170)
-                pygame.draw.rect(self.s, GOLD if new else (92, 104, 142), tag, 1)
-                self.text(p.name, x, tag.y + 2, 15, GOLD if new else PALE, True, True)
+                self.outlined(p.name, p.pos[0], p.pos[1] + 9, 15, GOLD if new else PALE)
         self.top()
         self.card(over or PLACES[st.at])
         if self.news:
@@ -190,7 +220,7 @@ class Town(Scene):
         self.still.show(self.s, self.t)
         st = self.story
         who = st.people()
-        r = pygame.Rect(W - 372, 90, 340, 186 + 86 * len(who))
+        r = pygame.Rect(W - 372, 90, 340, 186 + 86 * len(who) + 52 * st.part)
         self.frame(r, 20, corners=True)
         self.text("Lowbridge", r.centerx, r.y + 24, 30, GOLD, True, True)
         for i, w in enumerate(who):
@@ -205,8 +235,55 @@ class Town(Scene):
             self.text(w.capitalize(), box.right + 16, b.y + 14, 20, PALE, True)
             new = f"{w}{st.part}" not in st.talked
             self.text("New" if new else "Talk", box.right + 16, b.y + 42, 15, GREEN if new else DIM, new)
+        if st.part:
+            self.button(pygame.Rect(r.x + 26, r.bottom - 144, r.w - 52, 46), self.app.hire, True, False, 16, "Hire")
         self.button(pygame.Rect(r.x + 26, r.bottom - 92, 138, 46), self.app.camp, True, False, 16, "Camp")
         self.button(pygame.Rect(r.right - 164, r.bottom - 92, 138, 46), self.app.map, True, False, 16, "World Map")
+
+
+class Hire(Scene):
+    """People with no story of their own, looking for work."""
+
+    def __init__(self, app, still):
+        super().__init__(app)
+        self.still, self.story = still, app.story
+
+    def key(self, k):
+        if k == pygame.K_ESCAPE:
+            self.app.town()
+        else:
+            super().key(k)
+
+    def take(self, p):
+        if len(self.story.party) < MAX_SIDE:
+            self.story.party.append(p)
+            self.app.keep()
+
+    def paint(self):
+        self.still.show(self.s, self.t)
+        party = self.story.party
+        r = pygame.Rect(W - 592, 60, 560, 600)
+        self.frame(r, 20, corners=True)
+        self.text("Hire", r.x + 34, r.y + 22, 30, GOLD, True)
+        self.text(f"Squad {len(party)} of {MAX_SIDE}", r.right - 34, r.y + 34, 17, PALE, False, False, True)
+        full = len(party) >= MAX_SIDE
+        here = self.story.for_hire()
+        for i, p in enumerate(here):
+            b = pygame.Rect(r.x + 26, r.y + 82 + i * 108, r.w - 52, 100)
+            self.shade(b, (255, 255, 255), 14)
+            box = pygame.Rect(b.x + 10, b.y + 10, 80, 80)
+            pygame.draw.rect(self.s, (30, 46, 90), box)
+            self.s.blit(art.face(p.unit((0, 0)), box.size), box)
+            pygame.draw.rect(self.s, GOLD, box, 1)
+            self.text(p.name, box.right + 16, b.y + 8, 20, PALE, True)
+            self.text(f"{p.job}   Level {p.level}", box.right + 16, b.y + 37, 16, GOLD)
+            s = p.stats()
+            self.text(f"Health {s['hp']}   Attack {s['atk']}   Magic {s['mag']}   Speed {s['speed']}", box.right + 16, b.y + 64, 14, DIM)
+            self.button(pygame.Rect(b.right - 104, b.y + 14, 92, 38), lambda p=p: self.take(p), not full, False, 15, "Hire")
+        if not here:
+            self.text("Nobody's looking for work. Come back after a fight.", r.centerx, r.y + 200, 17, DIM, False, True)
+        self.text("Your squad is full. You can dismiss people at camp." if full else "New people turn up after each fight.", r.x + 34, r.bottom - 54, 15, DIM)
+        self.button(pygame.Rect(r.right - 150, r.bottom - 66, 120, 44), self.app.town, True, False, 16, "Back")
 
 
 class Card(Scene):

@@ -34,6 +34,7 @@ Every skill lists its range, potency, damage and cooldown. Potency 100 is a norm
 
 ## Between fights
 - Spin the ring at camp to change class (left and right, the mouse wheel, or click somebody). The stats show what would change.
+- From Chapter 1 you can hire people in town, up to a squad of six, and dismiss them at camp.
 - There are eight classes so far, with six skills and a passive each. Fighting levels up your class, and that unlocks its skills.
 - You keep every skill you learn, whatever class you are. You can bring six.
 - The game saves by itself after a fight and whenever you change something at camp.
@@ -45,9 +46,12 @@ Every skill lists its range, potency, damage and cooldown. Potency 100 is a norm
 - Do less and your next turn comes sooner. The turn order shows you where.
 - There are no dice. The number you see before you hit is the number you get.
 
+## The look
+The pixel art and the lighting can each be turned off in Settings. Turning off the lighting helps on a slow computer.
+
 ## For whoever's building it
 - `seamfall/skills.py` has the classes and skills, `party.py` levels and who knows what, `camp.py` the ring, and `save.py` the save.
-- `seamfall/lowbridge.py` has the places, the story fights, what people say and the random maps. `world.py` draws the world map and the town, and `diorama.py` builds the pictures behind them.
+- `seamfall/lowbridge.py` has the places, the story fights, what people say and the random maps. `world.py` draws the world map and the town, and `diorama.py` builds the pictures behind them. `light.py` is the glow and soft edges. `tools/paint_map.py` paints the world map.
 - `seamfall/rules.py` has the rules, `ai.py` the enemies, `scenario.py` the map and people, `screen.py` the map, and `hud.py` the frames and menus.
 - The font is Lora, under the Open Font License (`assets/fonts/Lora-OFL.txt`).
 - `python -m pytest` runs the tests (install pytest first). `python tools/sim.py` plays each fight 200 times and counts who wins. `python tools/journey.py` plays the whole story in order, levelling up on the way.

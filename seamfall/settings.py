@@ -4,7 +4,7 @@ import pathlib
 
 FILE = pathlib.Path(__file__).resolve().parents[1] / "settings.json"
 SPEEDS = (1, 2, 3)
-DEFAULTS = {"speed": 1, "grid": True, "fullscreen": False}
+DEFAULTS = {"speed": 1, "grid": True, "fullscreen": False, "pixels": True, "light": True}
 now = dict(DEFAULTS)
 
 

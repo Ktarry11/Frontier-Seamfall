@@ -1,4 +1,5 @@
 """The people you keep between fights: their levels, classes and skills."""
+import random
 from dataclasses import dataclass, field
 
 from .rules import Unit
@@ -21,6 +22,11 @@ class Person:
     xp: int = 0
     classes: dict = field(default_factory=dict)     # class -> [level, experience]
     picked: list = field(default_factory=list)      # ids of the skills they bring
+
+    @property
+    def hired(self):
+        """Somebody with no story. They can be any class, and they can be let go."""
+        return self.id.startswith("hire")
 
     def class_level(self, job=None):
         return self.classes.get(job or self.job, [1, 0])[0]
@@ -109,6 +115,22 @@ def new_party(level=1):
     return party
 
 
+LOOKS = ("m1", "m5", "m7", "m13", "w1", "w5", "w7", "w13", "guard", "rope")
+MEN = ("Bram", "Colm", "Garrick", "Ned", "Perrin", "Tobin", "Wick", "Alder", "Hob", "Lorcan")
+WOMEN = ("Cora", "Tess", "Mabel", "Edda", "Hattie", "Orla", "Una", "Birdie", "Maud", "Sorrel")
+
+
+def hireling(seed, level):
+    """Somebody looking for work. The same seed is always the same person."""
+    r = random.Random(seed)
+    look = r.choice(LOOKS)
+    p = Person(f"hire{seed}", r.choice(MEN if look[0] == "m" else WOMEN), f"folk_{look}", r.choice(list(JOBS)), {})
+    p.level = max(1, level)
+    p.classes[p.job] = [max(2, min(5, level)), 0]
+    p.become(p.job)
+    return p
+
+
 def pack(party):
     return [dict(id=p.id, job=p.job, level=p.level, xp=p.xp, classes=p.classes, picked=p.picked) for p in party]
 
@@ -116,6 +138,9 @@ def pack(party):
 def unpack(rows, start=None):
     """Reads a saved party. Anything that doesn't make sense goes back to how it starts."""
     party = (start or new_party)()
+    for d in rows:
+        if isinstance(d, dict) and str(d.get("id", "")).startswith("hire") and str(d["id"])[4:].isdigit() and len(party) < 6:
+            party.append(hireling(int(d["id"][4:]), 1))
     for p in party:
         try:
             d = next(r for r in rows if r["id"] == p.id)

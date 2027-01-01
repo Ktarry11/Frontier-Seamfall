@@ -7,6 +7,8 @@ import pathlib
 
 import pygame
 
+from . import settings
+
 ROOT = pathlib.Path(__file__).resolve().parents[1] / "assets"
 _cache = {}
 
@@ -19,6 +21,44 @@ def _load(path, size):
         k = min(w / im.get_width(), h / im.get_height())
         _cache[key] = pygame.transform.smoothscale(im, (max(1, round(im.get_width() * k)), max(1, round(im.get_height() * k))))
     return _cache[key]
+
+
+def chunk(size):
+    """How many screen pixels make one pixel of the art."""
+    return 2 if size <= 120 else 3
+
+
+def _punch(c):
+    """Fewer colours, and stronger ones."""
+    r, g, b = c[:3]
+    mid = (r + g + b) / 3
+    return tuple(max(0, min(255, round((mid + (v - mid) * 1.18) * 1.06 / 17) * 17)) for v in (r, g, b))
+
+
+def pixels(im, n, line=True):
+    """Turns a painting into pixel art: big square pixels, fewer colours, and a dark outline."""
+    w, h = max(2, im.get_width() // n), max(2, im.get_height() // n)
+    low = pygame.transform.smoothscale(im, (w, h))
+    out = pygame.Surface((w + 2, h + 2), pygame.SRCALPHA)
+    solid = {}
+    for y in range(h):
+        for x in range(w):
+            c = low.get_at((x, y))
+            if c.a > 105:
+                solid[x, y] = _punch(c)
+    for (x, y), c in solid.items():
+        out.set_at((x + 1, y + 1), (*c, 255))
+    if line:
+        for x, y in solid:
+            for q in ((x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)):
+                if q not in solid:
+                    out.set_at((q[0] + 1, q[1] + 1), (24, 18, 30, 255))
+    return pygame.transform.scale(out, ((w + 2) * n, (h + 2) * n))
+
+
+def forget():
+    """Load everything again, after the look changes."""
+    _cache.clear()
 
 
 def sprite_path(who, job, facing):
@@ -34,6 +74,8 @@ def sprite(who, job, facing, size):
     if key not in _cache:
         p = sprite_path(who, job, facing)
         im = _load(p, size)
+        if settings.now["pixels"]:
+            im = pixels(im, 2)
         # one picture looks down and to the left, so turn it round for the other two ways
         _cache[key] = pygame.transform.flip(im, True, False) if p.stem == "down" and facing in ("right", "up") else im
     return _cache[key]
@@ -48,7 +90,11 @@ def portrait(who, size):
 
 
 def prop(name, size):
-    return _load(ROOT / "props" / f"{name}.png", size)
+    key = ("prop", name, size)
+    if key not in _cache:
+        im = _load(ROOT / "props" / f"{name}.png", size)
+        _cache[key] = pixels(im, 2) if settings.now["pixels"] else im
+    return _cache[key]
 
 
 def ground(name, x, y, w, h, grey=False):
@@ -59,6 +105,13 @@ def ground(name, x, y, w, h, grey=False):
         out = pygame.Surface((w, h))
         for oy in range(0, h, w):
             out.blit(sheet, (0, oy), (x % 3 * w, (y % 3 * w + oy) % (w * 3), w, w))
+        if settings.now["pixels"]:
+            n = chunk(w)
+            low = pygame.transform.smoothscale(out, (max(1, -(-w // n)), max(1, -(-h // n))))
+            for py in range(low.get_height()):
+                for px in range(low.get_width()):
+                    low.set_at((px, py), _punch(low.get_at((px, py))))
+            out = pygame.transform.scale(low, (low.get_width() * n, low.get_height() * n)).subsurface((0, 0, w, h)).copy()
         _cache[key] = pygame.transform.grayscale(out) if grey else out
     return _cache[key]
 
@@ -124,7 +177,19 @@ def iso_top(name, x, y, tw, th, grey=False):
     if key not in _cache:
         s = tw + 2
         im = pygame.Surface((s, s), pygame.SRCALPHA)
-        im.blit(ground(name, x, y, s, s, grey), (0, 0))
+        flat = ground(name, x, y, s, s, grey)
+        if settings.now["pixels"]:          # one square pixel at a time, so they stay square
+            n = chunk(tw)
+            out = pygame.Surface((tw + 2, th + 2), pygame.SRCALPHA)
+            for py in range(0, th + 2, n):
+                for px in range(0, tw + 2, n):
+                    a, b = (px + n / 2 - tw / 2 - 1) / (tw / 2), (py + n / 2 - th / 2 - 1) / (th / 2)
+                    if abs(a) + abs(b) <= 1 + 2 * n / tw:
+                        u, v = (a + b + 1) / 2, (b - a + 1) / 2
+                        out.fill(flat.get_at((max(0, min(s - 1, int(u * s))), max(0, min(s - 1, int(v * s))))), (px, py, n, n))
+            _cache[key] = out
+            return out
+        im.blit(flat, (0, 0))
         _cache[key] = pygame.transform.smoothscale(pygame.transform.rotate(im, -45), (tw + 2, th + 2))
     return _cache[key]
 
@@ -136,7 +201,8 @@ def iso_side(name, i, w, h, drop, left, grey=False):
         flat = ground(name, i, 0, w, h, grey)
         out = pygame.Surface((w, h + drop), pygame.SRCALPHA)
         for cx in range(w):
-            down = cx * drop / w if left else drop - cx * drop / w
+            step = cx // chunk(w * 2) * chunk(w * 2) if settings.now["pixels"] else cx
+            down = step * drop / w if left else drop - step * drop / w
             out.blit(flat, (cx, round(down)), (cx, 0, 1, h))
         dark = pygame.Surface(out.get_size(), pygame.SRCALPHA)
         dark.fill((225, 235, 255, 255) if name == "water" else (150, 156, 178, 255) if left else (92, 96, 122, 255))
@@ -150,7 +216,18 @@ def class_figure(job, size, dim=0):
     key = ("figure", job, size, dim)
     if key not in _cache:
         im = _load(ROOT / "classes" / f"{job.lower().replace(' ', '_')}.png", size).copy()
+        if settings.now["pixels"]:
+            im = pixels(im, 2)
         k = 255 - dim * 17
         im.fill((k, k, min(255, k + 12), 255), special_flags=pygame.BLEND_RGBA_MULT)
         _cache[key] = im
+    return _cache[key]
+
+
+def world_map(name, size):
+    key = ("map", name, size)
+    if key not in _cache:
+        _cache[key] = pygame.transform.smoothscale(pygame.image.load(str(ROOT / "maps" / f"{name}.jpg")).convert(), size)
+        if settings.now["pixels"]:
+            _cache[key] = pygame.transform.scale(pygame.transform.smoothscale(_cache[key], (size[0] // 2, size[1] // 2)), size)
     return _cache[key]

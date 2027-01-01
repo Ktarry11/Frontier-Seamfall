@@ -9,12 +9,13 @@ import sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
 from seamfall import ai
-from seamfall.scenario import FIGHTS, SAVED
+from seamfall.lowbridge import ALL
+from seamfall.scenario import SAVED
 
 
 def fight(seed, careless=False, which=0, saved=None):
     r = random.Random(seed)
-    b = FIGHTS[which].build(saved)
+    b = ALL[which].build(saved)
     for u in b.units:
         u.ct += r.uniform(0, 60)
         u.hp = u.max_hp = round(u.max_hp * r.uniform(.95, 1.05))
@@ -28,8 +29,8 @@ def fight(seed, careless=False, which=0, saved=None):
 
 if __name__ == "__main__":
     n = int(sys.argv[1]) if len(sys.argv) > 1 else 200
-    for which, f in enumerate(FIGHTS):
-        for saved in (None, *SAVED) if which else (None,):
+    for which, f in enumerate(ALL):
+        for saved in (None, *SAVED) if f.id == "road" else (None,):
             for name, careless in (("every skill", False), ("basic attack", True)):
                 done = [fight(s, careless, which, saved) for s in range(n)]
                 wins = [b for b in done if b.result == "won"]

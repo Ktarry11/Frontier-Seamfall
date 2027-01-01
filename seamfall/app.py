@@ -1,27 +1,35 @@
 """Moves between the title, the menus and the fight."""
+import random
+
 import pygame
 
-from . import save, settings
+from . import diorama, lowbridge, save, settings
 from .camp import Camp
-from .diorama import Backdrop
 from .hud import H, W
+from .lowbridge import PLACES, Story
 from .menus import Controls, Settings, Title, Wheel
-from .party import FOR_WINNING, new_party
-from .scenario import FIGHTS
+from .party import FOR_WINNING, first_party
 from .screen import Screen
+from .world import Card, Talk, Town, WorldMap
 
 
 class App:
     def __init__(self, surface=None):
         settings.load()
         self.s = surface or self.open_window()
-        self.backdrop = Backdrop((W, H))
+        self.pictures, self.story = {}, None
         self.done = False
         self.title()
 
     def open_window(self):
         full = pygame.FULLSCREEN if settings.now["fullscreen"] else pygame.RESIZABLE
         return pygame.display.set_mode((W, H), pygame.SCALED | full)
+
+    @property
+    def backdrop(self):
+        """The title picture shows whoever you're playing."""
+        st = self.story or save.load()
+        return self.picture("title", lambda: diorama.Backdrop((W, H), st.part if st else 0))
 
     def title(self):
         self.scene = Title(self)
@@ -36,45 +44,77 @@ class App:
         self.scene = Controls(self)
 
     # ---- the game itself
+    def picture(self, name, make):
+        """Makes each background once."""
+        if name not in self.pictures:
+            self.pictures[name] = make()
+        return self.pictures[name]
+
     def new_game(self):
-        self.n, self.saved, self.party = 0, None, new_party()
-        self.fight()
+        self.story = Story(first_party())
+        self.fight("ford")
 
     def resume(self):
-        at = save.load()
-        if at:
-            self.n, self.saved, self.party = at
-            self.camp()
+        st = save.load()
+        if st:
+            self.story = st
+            self.map()
 
     def keep(self):
-        save.store(self.n, self.saved, self.party)
+        if self.story.done:
+            save.store(self.story)
 
-    def camp(self, news=()):
-        self.scene = Camp(self, self.party, news)
+    def map(self, news=()):
+        self.scene = WorldMap(self, self.picture("world", lambda: diorama.World((W, H))), news)
 
-    @property
-    def next_words(self):
-        return "Next Fight" if self.n < len(FIGHTS) else "Fight Again"
+    def camp(self):
+        self.scene = Camp(self, self.story.party)
 
-    def next_fight(self):
-        self.fight()
+    def town(self):
+        st = self.story
+        still = self.picture(f"town{st.part}", lambda: diorama.town((W, H), st.part))
+        if "town" not in st.done:
+            st.win("town")
+            self.keep()
+            return self.say(still, lowbridge.ARRIVE, self.town)
+        self.scene = Town(self, still)
 
-    def fight(self):
-        """The next one, or the last one again once there's nothing new."""
-        at = min(self.n, len(FIGHTS) - 1)
-        self.scene = Screen(self.s, leave=self.camp if at else self.title, fight=FIGHTS[at], saved=self.saved, party=self.party, go_on=self.won)
+    def say(self, still, lines, then):
+        self.scene = Talk(self, still, lines, then)
+
+    def fight(self, place):
+        st = self.story
+        self.place = place
+        self.scene = Screen(self.s, leave=self.map if st.done else self.title, fight=PLACES[place].fight, saved=st.saved, party=st.party, go_on=self.won)
+
+    def wild(self, place):
+        """A random fight. It waits there until you win it."""
+        st = self.story
+        self.place = place
+        seed = st.trouble.setdefault(place, random.randrange(10 ** 6))
+        self.scene = Screen(self.s, leave=self.map, fight=lowbridge.wild_fight(place, seed), saved=st.saved, party=st.party, go_on=self.won)
 
     def won(self, saved):
-        b = self.scene.b
-        self.saved = saved
+        b, st, place = self.scene.b, self.story, self.place
+        first = place not in st.done
+        st.win(place)
+        st.at = place
+        if first and place == "hill":
+            st.saved = saved
+            st.move_on()
+            self.keep()
+            self.pictures.pop("title", None)
+            return self.say(self.picture("evening", lambda: diorama.evening((W, H))), lowbridge.FRIDAY,
+                            lambda: setattr(self, "scene", Card(self, "Chapter 1", "The Lower Road", self.map)))
         news = []
-        for p in self.party:
+        for p in st.party:
             if p.id in b.earned:
                 amount = b.earned[p.id] + FOR_WINNING
                 news.append((p.name, amount, p.gain(amount)))
-        self.n = min(self.n + 1, len(FIGHTS))
         self.keep()
-        self.camp(news)
+        if first and place == "pines":
+            return self.say(self.picture("fire", lambda: diorama.Campfire((W, H))), lowbridge.CAMPFIRE, lambda: self.map(news))
+        self.map(news)
 
     def quit(self):
         self.done = True

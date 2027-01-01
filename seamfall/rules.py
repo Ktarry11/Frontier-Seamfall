@@ -5,7 +5,8 @@ from dataclasses import dataclass, field
 MAX_SIDE = 6
 DIRS = {"down": (0, 1), "left": (-1, 0), "right": (1, 0), "up": (0, -1)}
 MOVE_COST = {"water": 2}
-COVER = ("wall", "rock", "crate", "tree")
+HOUSES = ("inn", "cottage", "hut", "barn", "mill", "store")
+COVER = ("wall", "rock", "crate", "tree", "ore", "barrels", "fire", *HOUSES)
 FALL_DAMAGE = 9      # for each level fallen
 CRASH_DAMAGE = 7     # shoved into something solid
 RAISE_PCT = 0.4
@@ -13,6 +14,8 @@ TRIP_DELAY = 50
 POISON_DAMAGE = 6
 FIRE_DAMAGE = 8
 HIGHEST = 6
+RAIN, WIND = "rain", "wind"
+WEATHER = {RAIN: ("Rain", "Lightning deals 25% more damage. Fire lasts 1 round."), WIND: ("Strong Wind", "Shoves push 1 tile further.")}
 HARMFUL = ("pinned", "soaked", "challenged", "marked", "poison", "disarmed")
 
 
@@ -96,9 +99,9 @@ def direction(a, b, fallback="down"):
 
 
 class Battle:
-    def __init__(self, tiles, units, copper=0, leader=None):
+    def __init__(self, tiles, units, copper=0, leader=None, weather=None):
         """With a leader, the fight's won when they go down."""
-        self.leader = leader
+        self.leader, self.weather = leader, weather
         self.tiles, self.units = tiles, units
         self.w, self.d = len(tiles[0]), len(tiles)
         self.copper = self.max_copper = copper
@@ -424,6 +427,9 @@ class Battle:
             if skill.kind == "lightning" and self.tile(target.pos).kind == "water":
                 amount *= 1.5
                 why.append("in water")
+            if skill.kind == "lightning" and self.weather == RAIN:
+                amount *= 1.25
+                why.append("rain")
             if "blessed" in u.status:
                 amount *= 1.25
                 why.append("blessed")
@@ -457,7 +463,7 @@ class Battle:
         """(where they land, extra damage, what happened, who they hit)"""
         dx, dy = DIRS[direction(frm, target.pos)]
         p = target.pos
-        for _ in range(2):
+        for _ in range(3 if self.weather == WIND else 2):
             q = (p[0] + dx, p[1] + dy)
             if not self.inside(q):
                 return p, 0, "", None
@@ -586,7 +592,7 @@ class Battle:
             u.pos, t.pos = t.pos, u.pos
             self.events += [("place", u, u.pos), ("place", t, t.pos)]
         elif skill.kind == "fire":
-            until = self.turns + 2 * sum(1 for o in self.units if o.up)
+            until = self.turns + (1 if self.weather == RAIN else 2) * sum(1 for o in self.units if o.up)
             for q in self.area(skill, p):
                 if not self.tile(q).solid and self.tile(q).kind != "water":
                     self.fire[q] = until

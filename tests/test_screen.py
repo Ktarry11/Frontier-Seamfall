@@ -1,7 +1,7 @@
 import pygame
 
 from seamfall.hud import H, W
-from seamfall.scenario import FIGHTS
+from seamfall.lowbridge import ALL as FIGHTS
 from seamfall.screen import Screen
 from tools.screenshots import run
 

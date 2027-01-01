@@ -1,28 +1,36 @@
-"""Remembers which fight you're on and what you saved. Kept in save.json next to the game."""
+"""Remembers how far you've got. Kept in save.json next to the game."""
 import json
 import pathlib
 
-from .party import new_party, pack, unpack
-from .scenario import FIGHTS, SAVED
+from .lowbridge import PLACES, Story
+from .party import first_party, new_party, pack, unpack
+from .scenario import SAVED
 
 FILE = pathlib.Path(__file__).resolve().parents[1] / "save.json"
 
 
 def load():
-    """(which fight is next, what was saved, the party), or None if there's nothing to go back to."""
+    """Where you are in the story, or None if there's nothing to go back to."""
     try:
         d = json.loads(FILE.read_text())
-        n, saved = d["fight"], d.get("saved")
+        part, at, saved = d["part"], d["at"], d.get("saved")
+        done = {p for p in d["done"] if p in PLACES}
+        talked = {t for t in d["talked"] if isinstance(t, str)}
+        trouble = {p: int(n) for p, n in d["trouble"].items() if p in done and PLACES[p].foes}
+        party = unpack(d["party"] if isinstance(d["party"], list) else [], first_party if part == 0 else new_party)
     except (OSError, ValueError, KeyError, TypeError, AttributeError):
         return None
-    if type(n) is not int or not 0 < n <= len(FIGHTS) or saved not in (None, *SAVED):
+    if part not in (0, 1) or at not in PLACES or saved not in (None, *SAVED) or not done:
         return None
-    rows = d.get("party")
-    return n, saved, unpack(rows) if isinstance(rows, list) else new_party()
+    st = Story(party, part, at, saved, done, talked, trouble)
+    if not st.open(at):
+        st.at = "town" if "town" in done else "ford"
+    return st
 
 
-def store(n, saved, party):
+def store(st):
     try:
-        FILE.write_text(json.dumps({"fight": n, "saved": saved, "party": pack(party)}))
+        FILE.write_text(json.dumps(dict(part=st.part, at=st.at, saved=st.saved, done=sorted(st.done), talked=sorted(st.talked),
+                                        trouble=st.trouble, party=pack(st.party))))
     except OSError:
         pass

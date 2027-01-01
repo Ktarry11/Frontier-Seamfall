@@ -68,6 +68,11 @@ BOLT = Skill("bolt", "Shoot", "hit", "foe", "Basic ranged attack.", 1.0, 2, 4, T
 KICK = Skill("kick", "Kick", "hit", "foe", "Close-range attack.", .5)
 STRIP = Skill("strip", "Strip Copper", "strip", "mast", "Steals 1 copper from the mast.")
 SWING = Skill("swing", "Wide Swing", "sweep", "self", "Damages all adjacent enemies.", .8, cooldown=2)
+BITE = Skill("bite", "Bite", "hit", "foe", "Basic attack.", 1.0)
+DRAG = Skill("drag", "Leg Bite", "pin", "foe", "The enemy can't move on its next turn.", .6, cooldown=3)
+GORE = Skill("gore", "Gore", "hit", "foe", "Basic attack.", 1.0)
+CHARGE = Skill("charge", "Charge", "shove", "foe", "Pushes the enemy back 2 tiles. Falls and crashes add damage.", .7, cooldown=2)
+SNIPE = Skill("snipe", "Long Shot", "hit", "foe", "Long-range attack.", 1.0, 3, 6, True)
 CROSS_OUT = Skill("cross", "Cross Out", "cross", "foe", "Removes one skill from everyone and damages one target.", 0, 1, 4)
 LAST_STAND = (
     Skill("radio", "Throw the Radio", "throw", "self", "Saves the radio."),

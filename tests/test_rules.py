@@ -181,7 +181,7 @@ def test_nothing_touches_the_redactor():
     b = ambush()
     wyatt, him = b.units[1], b.units[3]
     him.pos, b.active = (wyatt.pos[0], wyatt.pos[1] - 3), wyatt
-    for s in wyatt.skills[:3]:
+    for s in [s for s in wyatt.skills if s.rmax > 1]:
         b.acted = False
         b.use(s, him.pos)
     assert him.hp == 999 and not him.status

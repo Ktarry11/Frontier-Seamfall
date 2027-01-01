@@ -17,7 +17,8 @@ STATS = (("hp", "Health", ""), ("atk", "Attack", ""), ("mag", "Magic", ""), ("df
 class Camp(Scene):
     def __init__(self, app, party, news=()):
         super().__init__(app)
-        self.party, self.news = party, list(news)
+        self.party = party
+        self.news = list(news)
         self.who = 0
         self.tier = 0
         self.turn = self.to = float(self.row.index(party[0].job))
@@ -70,9 +71,6 @@ class Camp(Scene):
         if self.person.toggle(skill_id):
             self.app.keep()
 
-    def close_news(self):
-        self.news = []
-
     def handle(self, e):
         if e.type == pygame.MOUSEWHEEL and not self.news:
             self.spin(-e.y)
@@ -94,13 +92,12 @@ class Camp(Scene):
         elif k in (pygame.K_RETURN, pygame.K_SPACE):
             self.become()
         elif k == pygame.K_ESCAPE:
-            self.app.title()
+            self.app.map()
 
     def paint(self):
         self.shade(pygame.Rect(0, 0, W, 720), (6, 10, 24), 205)
         self.text("Camp", 40, 18, 34, GOLD, True)
-        self.button(pygame.Rect(W - 164, 18, 132, 40), self.app.title, True, False, 16, "Title")
-        self.button(pygame.Rect(W - 352, 18, 176, 40), self.app.next_fight, True, False, 16, self.app.next_words)
+        self.button(pygame.Rect(W - 184, 18, 152, 40), self.app.map, True, False, 16, "World Map")
         for i, p in enumerate(self.party):
             self.card(p, pygame.Rect(30, 78 + i * 104, 262, 96), i)
         for i, (words, _) in enumerate(classes.RINGS):
@@ -219,20 +216,3 @@ class Camp(Scene):
             if knows:
                 self.buttons.append((row, lambda s=sk.id: self.toggle(s)))
             y += 67
-
-    def results(self):
-        """What everyone got out of the last fight."""
-        self.shade(pygame.Rect(0, 0, W, 720), (4, 6, 14), 170)
-        self.buttons = []
-        most = max(len(lines) for _, _, lines in self.news)
-        h = 190 + most * 28
-        r = pygame.Rect(W // 2 - 400, 340 - h // 2, 800, h)
-        self.frame(r, 22, corners=True)
-        self.text("Results", W // 2, r.y + 24, 27, GOLD, True, True)
-        for i, (name, amount, lines) in enumerate(self.news):
-            x = r.x + 40 + i * 245
-            self.text(name, x, r.y + 76, 21, PALE, True)
-            self.text(f"+{amount} XP", x, r.y + 104, 15, BLUE)
-            for j, words in enumerate(lines):
-                self.text(words, x, r.y + 130 + j * 26, 16, GREEN if words.startswith("Learned") else PALE, words.startswith("Learned"))
-        self.button(pygame.Rect(W // 2 - 90, r.bottom - 58, 180, 42), self.close_news, True, False, 17, "Close")

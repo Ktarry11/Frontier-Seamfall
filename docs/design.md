@@ -151,6 +151,19 @@ Laid out the way tactics games have settled on, in Frontier's blue and gold fram
 ## The second fight
 **The Lower Road.** The real squad finds the packs, and Rusk's crew wants them. It ends when Rusk goes down. What was saved on the hill helps: the radio lets the squad go first, the map removes one scavenger, and the journal gives 15% more Defense.
 
+## How it opens (built 31 Dec 2026)
+Kyle: the whole prologue is about the three who die. Make them so likeable that people hate it. **Never call it a prologue on screen.** The first title card in the game is "Chapter 1", right after they're gone. The title picture only shows Tarek's squad after that.
+
+- **Hugo** was a goalkeeper, and never found out if he saved his last penalty. He shouts, he's kind, and he makes terrible soup.
+- **Wyatt** was a climbing guide. He jokes, draws the map (the bog is a duck), and wants to meet the man who reads the weather.
+- **Oliver** was an optician. He writes the journal for his dad, who's blind.
+- **The places:** the Ford, Lowbridge (Nell's inn, Ruth's bakery, Joss), Abel's Orchard (optional), the Pines (rain, then the campfire), the Old Quarry (optional, strong wind), the Copper Hill.
+- **Left behind on purpose:** Nell keeps their bowls out, Ruth gets the cinnamon buns right, Abel can see the leaves, and Wyatt owes Joss a drink on Friday.
+- **Then Chapter 1:** Joss goes to look for them, and Tarek and Freja go with him. They start at the level the first three had reached, so no training is wasted.
+
+## The world map
+Travel between places on roads, not an open world to walk around. Random fights are built from each place's own ground, enemies and weather. Rain: Lightning deals 25% more and fire lasts 1 round. Strong wind: shoves push 1 tile further.
+
 ## Build order
 1. The grid, movement, height and turn order, with plain shapes for art
 2. Three starters and the Copper Hill (steps 1 to 3 have a first version)

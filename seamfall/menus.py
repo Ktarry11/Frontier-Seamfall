@@ -22,6 +22,7 @@ class Scene(Hud):
         self.buttons, self.blocks = [], []
         self.mouse, self.t = pygame.mouse.get_pos(), 0.0
         self.picked = -1            # which button the keyboard is on
+        self.news = []              # what everybody got out of the last fight
 
     def handle(self, e):
         if e.type == pygame.MOUSEMOTION:
@@ -50,6 +51,26 @@ class Scene(Hud):
         self.app.backdrop.show(self.s, self.t)
         self.buttons, self.blocks = [], []
         self.paint()
+
+    def close_news(self):
+        self.news = []
+
+    def results(self):
+        """What everyone got out of the last fight."""
+        self.shade(pygame.Rect(0, 0, W, 720), (4, 6, 14), 170)
+        self.buttons = []
+        most = max(len(lines) for _, _, lines in self.news)
+        h = 190 + most * 28
+        r = pygame.Rect(W // 2 - 400, 340 - h // 2, 800, h)
+        self.frame(r, 22, corners=True)
+        self.text("Results", W // 2, r.y + 24, 27, GOLD, True, True)
+        for i, (name, amount, lines) in enumerate(self.news):
+            x = r.x + 40 + i * 245
+            self.text(name, x, r.y + 76, 21, PALE, True)
+            self.text(f"+{amount} XP", x, r.y + 104, 15, BLUE)
+            for j, words in enumerate(lines):
+                self.text(words, x, r.y + 130 + j * 26, 16, GREEN if words.startswith("Learned") else PALE, words.startswith("Learned"))
+        self.button(pygame.Rect(W // 2 - 90, r.bottom - 58, 180, 42), self.close_news, True, False, 17, "Close")
 
     def heading(self, words):
         self.shade(pygame.Rect(0, 0, W, H), (6, 10, 24), 150)

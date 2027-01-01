@@ -1,7 +1,7 @@
 """The Copper Hill: the map, the people and what they say."""
 from dataclasses import dataclass, field
 
-from .party import new_party
+from .party import first_party, new_party
 from .rules import Battle, Tile, Unit
 from .skills import *  # noqa: F403
 
@@ -30,19 +30,19 @@ GROUND = [
     "rggggddggggt",
 ]
 KINDS = {"g": "grass", "d": "dirt", "s": "stone", "~": "water", "#": "wall", "*": "mast",
-         "t": "tree", "r": "rock", "c": "crate"}
+         "t": "tree", "r": "rock", "c": "crate", "B": "barn", "I": "inn", "H": "cottage", "h": "hut", "M": "mill", "S": "store",
+         "O": "ore", "o": "barrels", "f": "fire"}
 COPPER = 9
 
 
-def squad():
-    return [
-        Unit("hugo", "Hugo", "Knight", "squad", "hugo", (5, 9), 53, 17, 4, 10,
-             (STRIKE, SHOVE, CHALLENGE, BRACE), "up", portrait="hugo", mag=6, dfn=15, res=5),
-        Unit("wyatt", "Wyatt", "Ranger", "squad", "wyatt", (7, 9), 42, 16, 4, 12,
-             (SHOOT, PIN, MARK, KNIFE), "up", portrait="wyatt", mag=6, dfn=5, res=5),
-        Unit("oliver", "Oliver", "Cleric", "squad", "oliver", (4, 9), 44, 13, 4, 11,
-             (STAFF, MEND, WARD, RAISE), "up", portrait="oliver", mag=13, dfn=5, res=15),
-    ]
+def squad(party=None):
+    """Whoever you've brought, or the first three as they'd be by then."""
+    if not party:
+        party = first_party()
+        for p in party:
+            p.classes[p.job] = [3, 0]
+            p.become(p.job)
+    return [p.unit(at) for p, at in zip(party, ((5, 9), (7, 9), (4, 9)))]
 
 
 def scavengers():
@@ -63,12 +63,13 @@ def make_tiles(heights, ground):
 
 
 def copper_hill(saved=None, party=None):
-    return Battle(make_tiles(HEIGHTS, GROUND), squad() + scavengers(), COPPER)
+    return Battle(make_tiles(HEIGHTS, GROUND), squad(party) + match(scavengers(), party or first_party()), COPPER)
 
 
 INTRO = [
     ("wyatt", "There's four of them, and two are already up at the mast pulling the copper out."),
     ("oliver", "If that relay comes down, we lose the broadcast, and I don't know how we'd find it again."),
+    ("wyatt", "I told Joss Friday, and it's Thursday. We've got loads of time."),
     ("hugo", "Then we get up that hill before they finish. Stay close to me, and don't stand near a ledge."),
 ]
 ENDINGS = {
@@ -82,6 +83,7 @@ ENDINGS = {
 AMBUSH = [
     ("wyatt", "It's still talking. Light rain in Halifax tomorrow, and a high of six."),
     ("hugo", "Good. Sit down for a minute, both of you. You've earned it."),
+    ("oliver", "Give me a minute. I want to write down the view. Dad would love it up here."),
     ("radio", "And for the Copper Hill tonight, clear skies and no wind. Hugo, Wyatt and Oliver won't see the morning."),
     ("oliver", "It's never said our names before."),
     ("hugo", "There's somebody coming up the road. Get up, both of you."),
@@ -158,18 +160,18 @@ def match(foes, party):
     up = round(sum(p.level for p in party) / len(party)) - 1
     for u in foes:
         u.level += up
-        u.hp += 3 * up
+        u.hp += round(2.5 * up)
         u.max_hp = u.hp
-        u.atk += up
+        u.atk += round(.6 * up)
     return foes
 
 
 FOUND = {
-    "radio": [("joss", "There's a radio here in the grass, and it's still on."),
+    "radio": [("joss", "That's their radio. It's still on."),
               ("radio", "On the lower road this morning, expect company.", "Your squad goes first this fight."),],
-    "map": [("joss", "Somebody dropped a map. It has all the relays on it, and a short cut I didn't know about.",
+    "map": [("joss", "It's Wyatt's map. There's a short cut on it I didn't know about. There's the duck. And there's Friday, with a circle round it.",
              "One less enemy this fight."),],
-    "journal": [("joss", "It's somebody's journal. He wrote down how these scavengers fight.",
+    "journal": [("joss", "It's Oliver's journal. He wrote down how these scavengers fight. The last line says, 'Dad, you'd love it up here.'",
                  "Your squad gets 15% more Defense this fight."),],
     None: [("joss", "Somebody's been fighting here. The grass is all torn up.")],
 }
@@ -190,7 +192,8 @@ ROAD_WON = [
     ("joss", "They're running. Is everybody all right?"),
     ("freja", "You're bleeding. Sit down."),
     ("tarek", "I looked through the packs. There's a name in each one. Hugo, Wyatt and Oliver."),
-    ("joss", "I met them. I gave them directions last week, and Wyatt owes me a drink."),
+    ("joss", "That's them. He owes me a drink."),
+    ("freja", "I'm so sorry, Joss."),
     ("tarek", "What were they looking for?"),
     ("joss", "The voice that reads out the weather. They thought it might be a way home."),
     ("freja", "Then we find the voice, and we find out what happened to them."),

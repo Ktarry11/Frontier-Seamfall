@@ -2,6 +2,7 @@
 import pygame
 
 from . import art, classes
+from .rules import WEATHER
 from .scenario import FACES, SPEAKERS, last_words
 from .skills import JOBS, facts
 
@@ -21,7 +22,7 @@ STATES = (("braced", "Braced", BLUE), ("marked", "Marked", GOLD), ("pinned", "Ca
           ("focused", "Focused", BLUE), ("guarded", "Protected", BLUE), ("hidden", "Hidden", DIM))
 
 WHY = {"from behind": "Back attack", "from the side": "Side attack", "uphill": "Low ground", "in cover": "Target in cover",
-       "under half health": "Target below 50% health", "in water": "Target in water", "marked": "Target marked"}
+       "under half health": "Target below 50% health", "in water": "Target in water", "marked": "Target marked", "rain": "Rain"}
 
 
 class Hud:
@@ -138,6 +139,12 @@ class Hud:
             return
         w = self.text(self.fight.name, BANNER.x + 22, 17, 17, GOLD, True)
         self.text(self.fight.goal, BANNER.x + 38 + w, 19, 15)
+        if b.weather:
+            name, what = WEATHER[b.weather]
+            r = pygame.Rect(BANNER.x, BANNER.bottom + 2, 34 + art.font(13, True).size(name + what)[0], 26)
+            self.frame(r, 8)
+            n = self.text(name, r.x + 12, r.y + 5, 13, BLUE, True)
+            self.text(what, r.x + 20 + n, r.y + 5, 13)
         for i in range(b.max_copper):
             r = pygame.Rect(BANNER.right - 24 - (b.max_copper - i) * 18, 18, 14, 20)
             pygame.draw.rect(self.s, INK, r)
@@ -292,7 +299,7 @@ class Hud:
         self.frame(r, 18, corners=True)
         im = art.portrait(FACES.get(who, who), (320, 330))
         x = r.x + 44
-        if im is None and (u := next((u for u in self.b.units if u.id == who), None)):
+        if im is None and (u := next((u for u in (self.b.units if getattr(self, "b", None) else ()) if u.id == who), None)):
             im = art.sprite(u.art, u.job, "down", (310, 300))
         if im:
             self.s.blit(im, (r.x + 24, r.bottom - 12 - im.get_height()))

@@ -32,7 +32,10 @@ def sprite_path(who, job, facing):
 def sprite(who, job, facing, size):
     key = (who, job, facing, size)
     if key not in _cache:
-        _cache[key] = _load(sprite_path(who, job, facing), size)
+        p = sprite_path(who, job, facing)
+        im = _load(p, size)
+        # one picture looks down and to the left, so turn it round for the other two ways
+        _cache[key] = pygame.transform.flip(im, True, False) if p.stem == "down" and facing in ("right", "up") else im
     return _cache[key]
 
 

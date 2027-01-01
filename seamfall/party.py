@@ -88,11 +88,23 @@ class Person:
                     trait=j.trait, sure_footed=j.trait == "sure", ward=12 if j.trait == "ready" else 0, level=self.level)
 
 
-def new_party():
+def first_party():
+    """Hugo, Wyatt and Oliver. They start with two skills each and learn the rest."""
+    party = [Person("hugo", "Hugo", "hugo", "Knight", {"hp": -3, "atk": 1, "speed": 1}), Person("wyatt", "Wyatt", "wyatt", "Ranger", {}),
+             Person("oliver", "Oliver", "oliver", "Cleric", {})]
+    for p in party:
+        p.classes[p.job] = [1, 0]
+        p.become(p.job)
+    return party
+
+
+def new_party(level=1):
+    """Tarek, Freja and Joss. They start at the level that the first three had got to."""
     party = [Person("tarek", "Tarek", "tarek", "Knight", {"hp": 4}), Person("freja", "Freja", "freja", "Cleric", {"hp": 2}),
              Person("joss", "Joss", "wanderer", "Wanderer", {"hp": 2})]
     for p in party:
-        p.classes[p.job] = [3, 0]
+        p.level = level
+        p.classes[p.job] = [max(3, min(5, level)), 0]
         p.become(p.job)
     return party
 
@@ -101,9 +113,9 @@ def pack(party):
     return [dict(id=p.id, job=p.job, level=p.level, xp=p.xp, classes=p.classes, picked=p.picked) for p in party]
 
 
-def unpack(rows):
+def unpack(rows, start=None):
     """Reads a saved party. Anything that doesn't make sense goes back to how it starts."""
-    party = new_party()
+    party = (start or new_party)()
     for p in party:
         try:
             d = next(r for r in rows if r["id"] == p.id)

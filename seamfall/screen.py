@@ -13,6 +13,8 @@ from .scenario import FIGHTS, start_ambush
 TW, TH, HS = 76, 38, 30                         # a tile's width and depth, and one level of height
 VIEW = pygame.Rect(340, 52, 840, 516)           # the part of the screen that the map has to itself
 REWINDS = 10                                     # how many of your turns you can go back
+PROPS = {"tree": (104, 122), "rock": (70, 66), "crate": (70, 66), "ore": (78, 74), "barrels": (66, 66), "fire": (70, 76), "inn": (176, 170),
+         "cottage": (160, 150), "hut": (136, 130), "barn": (170, 170), "mill": (176, 180), "store": (160, 170)}
 SKY, BASE = 96, 2                               # room above the map for heads, and how thick the ground is
 
 
@@ -36,8 +38,9 @@ class Screen(Hud):
         self.history = []                       # how things stood at the start of your last few turns
         self.sync()
         self.shown_copper = self.b.copper
-        self.mode, self.skill, self.hover = "talk", None, None
+        self.skill, self.hover = None, None
         self.lines, self.line = self.fight.intro(self.saved), 0
+        self.mode = "talk" if self.lines else "wait"
         self.pause, self.menu, self.sheet = 0, None, None
         self.buttons, self.blocks = [], []
         self.reach, self.aims, self.guess, self.told, self.point = {}, [], None, None, None
@@ -316,7 +319,7 @@ class Screen(Hud):
                 self.mode = "over"
                 return
             self.lines = self.fight.won if self.b.result == "won" else self.fight.lost[self.b.result][1]
-            self.line, self.mode = 0, "talk"
+            self.line, self.mode = 0, "talk" if self.lines else "over"
         elif self.b.active is None:
             u = self.b.next_turn()
             if u.up and u.side == "squad" and not self.b.ambush:
@@ -420,6 +423,7 @@ class Screen(Hud):
         self.buttons, self.blocks = [], []
         point, self.point = self.point, None
         self.draw_map(point)
+        self.draw_weather()
         if self.mode != "talk":
             self.draw_hud()
         else:
@@ -446,6 +450,24 @@ class Screen(Hud):
             near = sorted(stars, key=lambda q: math.dist(q, stars[i]))[1:4]
             pygame.draw.aalines(s, (44, 58, 96), False, [stars[i], *near])
         return s
+
+    def draw_weather(self):
+        """Rain falls and wind blows across the map, behind the frames."""
+        if not self.b.weather or self.flat:
+            return
+        if self.b.weather == "rain":
+            self.shade(pygame.Rect(0, 0, W, H), (10, 20, 50), 70)
+        r = random.Random(5)
+        for _ in range(150 if self.b.weather == "rain" else 46):
+            x, y, fast = r.uniform(0, W), r.uniform(0, H), r.uniform(.8, 1.3)
+            if self.b.weather == "rain":
+                y = (y + self.t * 900 * fast) % (H + 40) - 20
+                x = (x - self.t * 130 * fast) % W
+                pygame.draw.aaline(self.s, (120, 150, 196), (x, y), (x - 4, y + 20 * fast))
+            else:
+                x = (x + self.t * 620 * fast) % (W + 200) - 100
+                y += math.sin(self.t * 2 + x / 90) * 10
+                pygame.draw.aaline(self.s, (168, 176, 180), (x, y), (x + 52 * fast, y + 3))
 
     def diamond(self, cx, cy, grow=0):
         tw, th, _ = self.size
@@ -611,7 +633,7 @@ class Screen(Hud):
             self.mark(cx, cy - up, (255, 255, 240), 60, False)
             pygame.draw.aalines(self.s, (210, 210, 190), True, self.diamond(cx, cy - up))
         elif t.kind in COVER:
-            w, h = {"tree": (104, 122), "rock": (70, 66), "crate": (70, 66)}[t.kind]
+            w, h = PROPS[t.kind]
             im = art.prop(t.kind, (round(w * z), round(h * z)))
             self.s.blit(im, (cx - im.get_width() // 2, cy + round(13 * z) - im.get_height()))
         elif t.kind == "mast":

@@ -1,0 +1,427 @@
+"""The hill country round Lowbridge: its places, its fights and everyone who lives there."""
+import random
+from dataclasses import dataclass
+
+from .party import first_party, new_party
+from .rules import RAIN, WIND, Battle, Tile, Unit
+from .scenario import FIGHTS as HILL_AND_ROAD
+from .scenario import KINDS, Fight, make_tiles, match
+from .skills import (BITE, BOLT, CHARGE, DRAG, GORE, KICK, POISON, RUN, SHOVE, SNIPE, STRIKE, SWING, TRIP)
+
+# ---- who you fight. Never one of Frontier's recruits.
+#            name         job          art        hp atk move speed climb skills
+FOES = {
+    "cutter": ("Cutter", "Scavenger", "cutter", 30, 11, 4, 10, 1, (STRIKE,)),
+    "crossbow": ("Crossbow", "Scavenger", "crossbow", 28, 11, 3, 9, 1, (BOLT, KICK)),
+    "breaker": ("Breaker", "Scavenger", "breaker", 46, 14, 3, 8, 1, (STRIKE, SHOVE)),
+    "bandit": ("Bandit", "Bandit", "bandit", 32, 12, 4, 11, 1, (STRIKE, TRIP)),
+    "looter": ("Looter", "Bandit", "looter", 27, 12, 5, 13, 2, (STRIKE, RUN)),
+    "lookout": ("Lookout", "Bandit", "lookout", 26, 12, 3, 9, 1, (SNIPE, KICK)),
+    "wolf": ("Wolf", "Beast", "wolf", 27, 11, 5, 13, 2, (BITE, DRAG)),
+    "boar": ("Boar", "Beast", "boar", 40, 12, 4, 8, 1, (GORE, CHARGE)),
+}
+
+
+def foe(kind, n, pos, facing="down", **change):
+    name, job, art, hp, atk, move, speed, climb, skills = FOES[kind]
+    u = Unit(f"{kind}{n}", name, job, "foe", art, pos, hp, atk, move, speed, skills, facing, climb=climb, size=.82 if job == "Beast" else 1.0, portrait=art if job == "Beast" else "")
+    for k, v in change.items():
+        setattr(u, k, v)
+    u.max_hp = u.hp
+    return u
+
+
+def _build(heights, ground, spots, foes, weather=None, leader=None):
+    def build(saved=None, party=None):
+        party = party or first_party()
+        squad = [p.unit(at) for p, at in zip(party, spots)]
+        return Battle(make_tiles(heights, ground), squad + match([foe(k, i, at, **c) for i, (k, at, c) in enumerate(foes)], party),
+                      leader=leader, weather=weather)
+    return build
+
+
+LOST = {"squad down": ("Your squad was defeated", [])}
+
+FORD = _build(
+    ["222211111111", "222111111111", "221111111111", "111111111111", "000000000000",
+     "000000000000", "111111111111", "111111112221", "111111122221", "111111122221"],
+    ["tgggggddgggt", "ggrgggddgggg", "gggggddogggg", "ggggddgggrgg", "~~~~ss~~~~~~",
+     "~~~~ss~~~~~~", "gggggddggggg", "rggggddgggtg", "gggggddggggg", "tgggddggggrg"],
+    ((5, 8), (8, 8), (4, 9)),
+    (("cutter", (6, 2), dict(hp=24, atk=9)), ("cutter", (4, 3), dict(hp=24, atk=9)), ("crossbow", (8, 2), dict(hp=22, atk=9))))
+ORCHARD = _build(
+    ["222222222222", "222222222222", "222222222222", "111111111111", "111111111111",
+     "111111111111", "111111111111", "111100001111", "111100001111", "111111111111"],
+    ["gggBgggggggg", "gggggggggggg", "gtggtggtggtg", "gggggggggggg", "gtggtggtggtg",
+     "gggggggggggg", "ggrggggggtgg", "gggg~~~~gggg", "gggg~~~~gggg", "cggggggggggt"],
+    ((3, 8), (8, 8), (2, 9)),
+    (("boar", (5, 1), {}), ("boar", (8, 3), {}), ("boar", (2, 3), {}), ("boar", (9, 4), {})))
+PINES = _build(
+    ["433332222333", "433322222233", "333322222233", "322221112222", "222211111222",
+     "221111111122", "111111111112", "111100011111", "111100011111", "111111111111"],
+    ["ttgtgggttgtt", "tggggtggggtt", "gggtgggggtgg", "tgggggdggggt", "ggtgggdgtggg",
+     "gggggddggggt", "tggtgdgggtgg", "gggg~~~ggggg", "tggg~~~ggtgg", "ggggggggggrg"],
+    ((5, 9), (8, 8), (4, 9)),
+    (("wolf", (4, 2), {}), ("wolf", (7, 2), {}), ("wolf", (1, 4), {}), ("wolf", (9, 4), {})), RAIN)
+QUARRY = _build(
+    ["555444333322", "554443333222", "544333322222", "433332222111", "333222221111",
+     "222222111111", "222111111000", "211111100000", "111111100000", "111111110000"],
+    ["rddddddrdddd", "ddddddddddrd", "dddrddddOddd", "ddddddddddcd", "dddrdddddddd",
+     "rddddddOdddd", "ddcdddddddrd", "dddddddddddd", "ddddrddddddg", "gdddddddddgg"],
+    ((5, 8), (3, 9), (6, 9)),
+    (("breaker", (6, 3), dict(name="Corrin", job="Gang Leader", hp=52, skills=(STRIKE, SWING, SHOVE))), ("lookout", (1, 2), {}),
+     ("bandit", (4, 5), {}), ("looter", (9, 4), {})), WIND, "breaker0")
+
+# ---- what they say
+FORD_TALK = [
+    ("radio", "And in Halifax today, sunshine until four o'clock, then a little cloud. A nice day for the park."),
+    ("wyatt", "Sunshine until four. Good for them."),
+    ("oliver", "Have either of you ever been to Halifax?"),
+    ("hugo", "No."),
+    ("wyatt", "Me neither. Eight years I've listened to that guy, and I've never seen the place. I worry about their gardens."),
+    ("oliver", "Sorry, is somebody shouting?"),
+    ("hugo", "There, across the river! They're robbing that man's cart. Wyatt, take the high ground. Oliver, stay behind me. Come on!"),
+    ("wyatt", "He does know we're not a football team?"),
+    ("oliver", "I don't think he does, no."),
+]
+FORD_WON = (
+    ("abel", "You didn't have to do that. Three against three, for a cart of apples. What do I owe you?"),
+    ("hugo", "Nothing!"),
+    ("wyatt", "He means lunch."),
+    ("hugo", "Yes, yes. Lunch is also good."),
+    ("oliver", "Sorry, can I ask you something? You're squinting. Can you see my hand?"),
+    ("abel", "I can see there's a hand."),
+    ("oliver", "You need glasses. I used to make them, back home. Give me a few days."),
+    ("abel", "Go to the inn at Lowbridge. Tell Nell I sent you, and she'll feed you until you can't stand up."),
+    ("wyatt", "I love this man."),
+)
+ORCHARD_TALK = [
+    ("abel", "There's four of them. They come for the fallen apples, and they've started on the fences."),
+    ("wyatt", "Those are some big pigs."),
+    ("hugo", "I've had bigger strikers run at me. Everybody stay on your feet!"),
+]
+ORCHARD_WON = (
+    ("abel", "That's the best night's sleep I'll have had in a month. Thank you, all of you."),
+    ("oliver", "I finished these, by the way. Put them on. They go over your ears."),
+    ("abel", "There's leaves."),
+    ("oliver", "There are, yes."),
+    ("abel", "On the trees. I can see every one. I planted those trees with my wife, and I've not seen a leaf on them in six years."),
+    ("oliver", "Come and find me in a month and I'll check them again. You might need them stronger."),
+    ("wyatt", "Hugo, are you crying?"),
+    ("hugo", "It's the wind."),
+    ("wyatt", "There isn't any wind."),
+)
+PINES_TALK = [
+    ("wyatt", "Left path, like Joss said. The right one goes into the bog."),
+    ("oliver", "The radio says it's dry in Halifax."),
+    ("wyatt", "Well, I'm happy for them, Oliver. I'm soaked."),
+    ("hugo", "Quiet, both of you. There's something in the trees, and there's more than one."),
+]
+CAMPFIRE = [
+    ("wyatt", "What's in the soup?"),
+    ("hugo", "An onion."),
+    ("wyatt", "And?"),
+    ("hugo", "It's a big onion."),
+    ("wyatt", "Oliver, what do you write in that thing every night? Is it about the soup?"),
+    ("oliver", "It's for my dad. He went blind when I was fifteen, so I used to describe things for him. I've never really stopped."),
+    ("oliver", "I've got eight years of it now. Tonight he gets the pines, and the rain, and you two arguing about an onion."),
+    ("hugo", "Am I in it?"),
+    ("oliver", "You're on page one. I said you were very tall and you shout."),
+    ("hugo", "Good. That's correct."),
+    ("wyatt", "So what's the first thing you do, if we get home?"),
+    ("oliver", "I read it to him. All of it. He'll fall asleep by page ten, and I'll keep going anyway. What about you?"),
+    ("wyatt", "I'm going to Halifax. I want to stand in that park and shake that guy's hand."),
+    ("wyatt", "Hugo?"),
+    ("hugo", "I was in goal when it happened. Last minute, and a penalty. I went the right way, and I had my fingers on the ball."),
+    ("hugo", "Then I was here. Eight years, and I don't know if I saved it."),
+    ("oliver", "Oh, Hugo."),
+    ("wyatt", "You saved it."),
+    ("hugo", "You don't know that."),
+    ("wyatt", "I watched you jump in front of four wolves today. You saved it."),
+    ("hugo", "Have some more soup."),
+]
+QUARRY_TALK = [
+    ("wyatt", "Would you look at that wall. My friend Dev would've been halfway up it by now."),
+    ("oliver", "You've never told us about Dev."),
+    ("wyatt", "We climbed together for twenty years. He talked the whole way up, every time. He wasn't next to me when I got here."),
+    ("breaker0", "This quarry's taken. Leave your packs and go back the way you came."),
+    ("hugo", "We're having a nice conversation! You will wait!"),
+]
+QUARRY_WON = (
+    ("oliver", "There's a purse on this one. That's a lot of money for stealing copper."),
+    ("wyatt", "There's a note too. Somebody pays them for every mast they pull down. No name on it."),
+    ("hugo", "Who pays to stop a weather report?"),
+    ("oliver", "Half of the note's been crossed out. In very black ink."),
+    ("wyatt", "I'm going to need ten minutes. I want to climb that wall."),
+    ("hugo", "Why?"),
+    ("wyatt", "Nobody's done it, so I get to name it. I'm putting it on the map. Dev's Wall."),
+)
+
+# ---- Lowbridge. (who, the first talk, what they say after that)
+ARRIVE = [
+    ("nell", "Abel's been in. He says you three eat free tonight, so sit down before I give it to somebody else."),
+    ("wyatt", "I love this town."),
+    ("nell", "You've been here one minute."),
+    ("wyatt", "It's been a great minute."),
+]
+TOWN = {
+    0: {
+        "nell": ([
+            ("nell", "You want work? Abel's got boars in his orchard. He's too proud to ask you himself."),
+            ("hugo", "We'll go. How much is the soup?"),
+            ("nell", "I told you, it's free."),
+            ("hugo", "No, I mean how much is in it. I'd like to learn."),
+            ("nell", "Oh, love. Come round the back and I'll show you."),
+        ], [("nell", "I'll keep three bowls warm. I don't care how late you are.")]),
+        "ruth": ([
+            ("ruth", "You're Hugo. Nell says you've asked every baker between here and the coast for cinnamon buns."),
+            ("hugo", "My mother made them. Nobody here knows what I mean."),
+            ("ruth", "I'm from Leeds, and I know what you mean. Try this one."),
+            ("hugo", "It's wrong."),
+            ("ruth", "Oh."),
+            ("hugo", "It's very, very good. Can I have four?"),
+            ("ruth", "Tell me what's missing, and I'll get it right by the time you're back."),
+            ("hugo", "More butter. And the little sugar on top, like snow."),
+        ], [("ruth", "More butter, and sugar on top like snow. I've got it written down.")]),
+        "joss": ([
+            ("joss", "You're the three with the radio. Everybody's talking about you."),
+            ("oliver", "Sorry. Is it too loud?"),
+            ("joss", "No, I like it. Are you really following it?"),
+            ("hugo", "It gets stronger when we go north. So there's a mast, and after that there's another one."),
+            ("joss", "There's one on the Copper Hill, past the pines. Take the left path. The right one goes into a bog."),
+            ("wyatt", "Left path. Hang on, I'm putting it on my map."),
+            ("oliver", "He's drawn a duck."),
+            ("wyatt", "That's the bog."),
+            ("joss", "And if you get to the end of it, and there's no way home?"),
+            ("wyatt", "Then I'd still like to say hi to the guy. He's been good company."),
+            ("wyatt", "Listen, I owe you a drink for this, and I'm out of money."),
+            ("joss", "Friday, then. I'll be right here."),
+            ("wyatt", "Friday. I'll put it on the map."),
+        ], [("joss", "Left path through the pines. And you owe me a drink on Friday.")]),
+    },
+    1: {
+        "nell": ([
+            ("nell", "I've still got their bowls out. I know. I'll put them away tomorrow."),
+            ("joss", "Leave them, Nell. Nobody minds."),
+        ], [("nell", "Eat something before you go. All three of you.")]),
+        "ruth": ([
+            ("ruth", "Joss! Tell Hugo I got it right. More butter, and the sugar on top like snow."),
+            ("joss", "Ruth."),
+            ("ruth", "I made him a dozen. What is it? What's wrong?"),
+        ], [("ruth", "Take the buns. Please. I can't look at them.")]),
+        "abel": ([
+            ("abel", "Oliver said to come back in a month, so he could check my glasses."),
+            ("freja", "I could have a look at them for you."),
+            ("abel", "That's kind. They're fine, though. They're perfect. I can see everything."),
+        ], [("abel", "I can see every leaf on those trees.")]),
+    },
+}
+FRIDAY = [
+    ("nell", "It's Friday, love. It's nearly closing time."),
+    ("joss", "They said Friday."),
+    ("nell", "I kept their supper warm."),
+    ("joss", "I told them which way to go, Nell. I'm going up there to look."),
+    ("tarek", "Not on your own. I'm Tarek, and this is Freja. We heard you from over there."),
+    ("freja", "He can take a hit and I can patch you up. We'll go at first light."),
+]
+
+
+# ---- places
+@dataclass(frozen=True)
+class Place:
+    id: str
+    name: str
+    pos: tuple                  # on the world map
+    text: str
+    kind: str = "wild"
+    fight: Fight = None
+    foes: tuple = ()            # who turns up in random fights
+    weather: str = None         # what the weather's like there, some of the time
+    look: str = "hills"
+
+
+FIGHTS = (
+    Fight("ford", "The Ford", "Defeat all enemies", FORD, lambda saved: FORD_TALK, FORD_WON, LOST, "You won the Ford"),
+    Fight("orchard", "Abel's Orchard", "Defeat all enemies", ORCHARD, lambda saved: ORCHARD_TALK, ORCHARD_WON, LOST, "You won Abel's Orchard"),
+    Fight("pines", "The Pines", "Defeat all enemies", PINES, lambda saved: PINES_TALK, (), LOST, "You won the Pines"),
+    Fight("quarry", "The Old Quarry", "Defeat Corrin", QUARRY, lambda saved: QUARRY_TALK, QUARRY_WON, LOST, "You won the Old Quarry"),
+)
+ALL = HILL_AND_ROAD + FIGHTS
+_F = {f.id: f for f in ALL}
+GANG, GANG2 = ("cutter", "crossbow", "breaker", "cutter"), ("bandit", "looter", "lookout", "bandit")
+PLACES = {p.id: p for p in (
+    Place("ford", "The Ford", (4, 9), "A shallow crossing on the Lowbridge road.", fight=_F["ford"], foes=GANG, look="river"),
+    Place("town", "Lowbridge", (9, 11), "An inn, a bakery and a few houses.", "town"),
+    Place("orchard", "Abel's Orchard", (15, 10), "Boars are breaking Abel's fences. Optional.", fight=_F["orchard"], foes=("boar", "wolf", "boar"), look="orchard"),
+    Place("pines", "The Pines", (9, 5), "The path to the Copper Hill goes through here.", fight=_F["pines"], foes=("wolf", "wolf", "bandit", "looter"), weather=RAIN, look="pines"),
+    Place("quarry", "The Old Quarry", (15, 3), "Bandits are camping here. Optional.", fight=_F["quarry"], foes=GANG2, weather=WIND, look="quarry"),
+    Place("hill", "The Copper Hill", (4, 3), "The radio mast is at the top.", fight=_F["hill"], foes=GANG, look="hills"),
+    Place("road", "The Lower Road", (3, 6), "The way down from the Copper Hill.", fight=_F["road"], foes=GANG + GANG2, look="hills"),
+)}
+ROADS = {                       # the corners on the way, for the map and for walking
+    ("ford", "town"): ((4, 11),),
+    ("town", "orchard"): ((15, 11),),
+    ("town", "pines"): (),
+    ("pines", "hill"): ((9, 3),),
+    ("pines", "quarry"): ((15, 5),),
+    ("hill", "road"): ((4, 6),),
+}
+
+
+def line(a, b):
+    """Every tile on a straight road, without the first."""
+    (x, y), (x1, y1), out = a, b, []
+    while (x, y) != (x1, y1):
+        x, y = (x + (x1 > x) - (x1 < x), y) if x != x1 else (x, y + (y1 > y) - (y1 < y))
+        out.append((x, y))
+    return out
+
+
+def road(a, b):
+    """The tiles from one place to the next."""
+    back = (a, b) not in ROADS
+    corners = ROADS[(b, a) if back else (a, b)]
+    stops = [PLACES[a].pos, *(reversed(corners) if back else corners), PLACES[b].pos]
+    return [t for p, q in zip(stops, stops[1:]) for t in line(p, q)]
+
+
+def next_to(place):
+    return [b if a == place else a for a, b in ROADS if place in (a, b)]
+
+
+# ---- random fights
+LOOKS = {               # ground, height, trees, rocks, crates, water
+    "hills": ("g", 3, .06, .04, .01, 0), "river": ("g", 1, .05, .03, .02, 1), "orchard": ("g", 1, .13, .01, .02, 0),
+    "pines": ("g", 2, .17, .03, 0, 0), "quarry": ("d", 4, 0, .09, .03, 0),
+}
+
+
+def _try_map(r, look):
+    ground, top, trees, rocks, crates, water = LOOKS[look]
+    bumps = [(r.uniform(0, 11), r.uniform(0, 4), r.uniform(.4, 1), r.uniform(2.5, 4.5)) for _ in range(3)]
+    tiles, path = [], r.randrange(3, 9)
+    stream = r.choice((4, 5)) if water else None
+    for y in range(10):
+        row = []
+        for x in range(12):
+            h = top * (1 - y / 9) * .55 + sum(top * k * max(0, 1 - ((x - bx) ** 2 + (y - by) ** 2) ** .5 / wide) for bx, by, k, wide in bumps)
+            kind, roll = ground, r.random()
+            if roll < trees:
+                kind = "t"
+            elif roll < trees + rocks:
+                kind = "r"
+            elif roll < trees + rocks + crates:
+                kind = "c"
+            if x in (path, path + 1):
+                kind = "d"
+            if y in (stream, (stream or -9) + 1):
+                kind = "s" if kind == "d" else "~"
+                h = 0
+            elif stream:
+                h = max(1, h)
+            row.append(Tile(max(0, min(5, round(h))), KINDS[kind]))
+        tiles.append(row)
+        path = max(1, min(9, path + r.choice((-1, 0, 0, 1))))
+    return tiles
+
+
+def wild_fight(place, seed):
+    """A fight on a map that nobody has drawn. The same seed always gives the same one."""
+    p = PLACES[place]
+
+    def build(saved=None, party=None):
+        party = party or first_party()
+        r = random.Random(seed)
+        weather = p.weather if p.weather and r.random() < .6 else None
+        kinds = [r.choice(p.foes) for _ in range(r.choice((3, 3, 4)))]
+        while True:
+            tiles = _try_map(r, p.look)
+            free = lambda rows: [(x, y) for y in rows for x in range(12) if not tiles[y][x].solid and tiles[y][x].kind != "water"]
+            low = free((8, 9))
+            start = r.choice(low)
+            mine = sorted(low, key=lambda q: abs(q[0] - start[0]) + abs(q[1] - start[1]))[:len(party)]
+            high = free((0, 1, 2, 3))
+            if len(high) < len(kinds) or len(mine) < len(party):
+                continue
+            spots = r.sample(high, len(kinds))
+            squad = [one.unit(at) for one, at in zip(party, mine)]
+            b = Battle(tiles, squad + match([foe(k, i, at) for i, (k, at) in enumerate(zip(kinds, spots))], party), weather=weather)
+            # everybody has to be able to walk to everybody, both ways
+            if all({o.pos for o in b.units} <= set(b._paths(u, 999, through_units=True)[0]) for u in b.units):
+                return b
+
+    return Fight("wild", p.name, "Defeat all enemies", build, lambda saved: [], (), LOST, "You won")
+
+
+@dataclass
+class Story:
+    """Where you are in all of this."""
+    party: list
+    part: int = 0
+    at: str = "ford"
+    saved: str = None
+    done: set = None
+    talked: set = None
+    trouble: dict = None        # place -> which random fight is waiting there
+
+    def __post_init__(self):
+        self.done, self.talked, self.trouble = self.done or set(), self.talked or set(), self.trouble or {}
+
+    def open(self, place):
+        if place in self.done or place == "ford":
+            return True
+        return {"town": "ford" in self.done, "orchard": "nell0" in self.talked, "pines": "joss0" in self.talked,
+                "quarry": "pines" in self.done, "hill": "pines" in self.done, "road": self.part == 1}[place]
+
+    def route(self, to):
+        """The places you go through to get there, or None."""
+        seen, todo = {self.at: None}, [self.at]
+        while todo:
+            a = todo.pop(0)
+            if a == to:
+                out = []
+                while a != self.at:
+                    out.append(a)
+                    a = seen[a]
+                return out[::-1]
+            if a != self.at and PLACES[a].kind != "town" and a not in self.done:
+                continue                    # you can't walk past a fight
+            for b in next_to(a):
+                if b not in seen and self.open(b):
+                    seen[b] = a
+                    todo.append(b)
+        return None
+
+    def stir(self, r=random):
+        """After a walk, somebody might turn up somewhere that was quiet."""
+        quiet = [p for p in self.done if PLACES[p].foes and p != self.at and p not in self.trouble]
+        if quiet and len(self.trouble) < 2 and r.random() < .35:
+            self.trouble[r.choice(sorted(quiet))] = r.randrange(10 ** 6)
+
+    def people(self):
+        who = [w for w in TOWN[self.part] if w != "abel" or "orchard" in self.talked]
+        return who
+
+    def goal(self):
+        if self.part:
+            return "Find out what happened on the Copper Hill" if "road" not in self.done else "The story stops here for now. You can keep fighting and levelling."
+        if "ford" not in self.done:
+            return "Win the fight at the Ford"
+        if "town" not in self.done:
+            return "Go to Lowbridge"
+        if "joss0" not in self.talked:
+            return "Talk to Joss in Lowbridge"
+        return "Go through the Pines" if "pines" not in self.done else "Climb the Copper Hill"
+
+    def win(self, place):
+        self.trouble.pop(place, None)
+        self.done.add(place)
+        if place == "orchard" and not self.part:
+            self.talked.add("orchard")              # Abel has his glasses
+
+    def move_on(self):
+        """The Copper Hill is over. Somebody else picks it up from here."""
+        level = round(sum(p.level for p in self.party) / len(self.party))
+        self.party, self.part, self.at = new_party(level), 1, "town"
+        self.done |= {"ford", "town", "orchard", "pines", "quarry", "hill"}
+        self.trouble.clear()

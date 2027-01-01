@@ -5,14 +5,15 @@ import pytest
 
 from seamfall import save
 from seamfall.party import MOST_SKILLS, new_party, pack, unpack
-from seamfall.scenario import FIGHTS
+from seamfall.lowbridge import ALL as FIGHTS
+from seamfall.lowbridge import FOES, PLACES, Story, wild_fight
 from seamfall.skills import JOBS
 from test_menus import app, press  # noqa: F401
 
 
 @pytest.fixture
 def camp(app):
-    app.n, app.saved, app.party = 1, "radio", new_party()
+    app.story = Story(new_party(), 1, "town", "radio", {"ford", "town", "hill"})
     app.camp()
     return app
 
@@ -33,15 +34,15 @@ def test_locked_classes_say_what_they_need_and_cannot_be_picked(camp):
             camp.scene.draw()
             camp.scene.become()
             press(camp, ">")
-    assert camp.party[0].job == "Knight"
+    assert camp.story.party[0].job == "Knight"
 
 
 def test_changing_class_is_kept(camp):
-    p = camp.party[0]
+    p = camp.story.party[0]
     camp.scene.face_job("Mage")
     press(camp, "Change to Mage")
     assert p.job == "Mage"
-    assert save.load()[2][0].job == "Mage"
+    assert save.load().party[0].job == "Mage"
 
 
 def test_skills_stay_with_you_and_there_is_a_limit():
@@ -97,3 +98,70 @@ def test_skill_text_fits_and_has_numbers():
             assert sum(art.font(13, True).size(w)[0] + 14 for w in line) <= 404, sk.name
             assert line[0].startswith(("Range", "Self"))
             assert not sk.power or any(w.startswith("Potency") for w in line)
+
+
+def test_every_random_fight_can_be_walked_and_has_no_recruits():
+    ours = {"hugo", "wyatt", "oliver", "tarek", "freja", "wanderer"}
+    assert not ours & {row[2] for row in FOES.values()}
+    for p in PLACES.values():
+        for seed in range(12 if p.foes else 0):
+            b = wild_fight(p.id, seed).build(None, new_party())
+            again = wild_fight(p.id, seed).build(None, new_party())
+            assert [u.pos for u in b.units] == [u.pos for u in again.units]
+
+
+def test_the_story_from_the_start_to_chapter_1(app):
+    """Clicks through the whole thing, winning each fight by decree."""
+    app.new_game()
+    said = []
+
+    def skip():
+        for _ in range(400):
+            app.scene.draw()
+            if type(app.scene).__name__ in ("Talk", "Card"):
+                said.append(getattr(app.scene, "title", "talk"))
+                app.scene.t = 9
+                app.handle(pygame.event.Event(pygame.KEYDOWN, key=pygame.K_SPACE))
+            elif getattr(app.scene, "news", None):
+                app.scene.close_news()
+            else:
+                return
+
+    def walk(to):
+        app.scene.go(to)
+        for _ in range(3000):
+            if type(app.scene).__name__ != "WorldMap" or not app.scene.steps:
+                break
+            app.scene.update(.05)
+        skip()
+
+    def win(place):
+        assert app.place == place
+        app.story.trouble.clear()
+        app.scene.go_on("journal" if place == "hill" else None)
+        skip()
+
+    win("ford")
+    assert app.story.route("pines") is None
+    walk("town")
+    app.scene.talk("joss")
+    skip()
+    app.scene.talk("nell")
+    skip()
+    app.map()
+    for place in ("orchard", "pines", "quarry", "hill"):
+        app.story.stir = lambda: None
+        walk(place)
+        app.scene.arrive()
+        win(place)
+    assert said[-1] == "Chapter 1" and "Chapter 1" not in said[:-1]
+    st = save.load()
+    assert st.part == 1 and st.saved == "journal" and [p.name for p in st.party] == ["Tarek", "Freja", "Joss"] and st.party[0].level > 1
+    assert "abel" in st.people()
+
+
+def test_only_words_that_do_not_give_it_away():
+    """Nothing on screen calls the start a prologue."""
+    import pathlib
+    for f in (pathlib.Path(__file__).resolve().parents[1] / "seamfall").glob("*.py"):
+        assert "prologue" not in f.read_text().lower(), f.name

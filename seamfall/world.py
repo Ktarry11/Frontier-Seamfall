@@ -7,6 +7,7 @@ from . import art, gear, lowbridge, names
 from .hud import BLUE, DIM, GOLD, GREEN, INK, PALE, RED, H, W
 from .lowbridge import PLACES, TOWN
 from .menus import Scene
+from .party import EVERY
 from .rules import MAX_SIDE, WEATHER
 from .scenario import LOOKS_LIKE
 
@@ -148,6 +149,8 @@ class WorldMap(Scene):
         self.s.blit(im, im.get_rect(midbottom=(x + side, y + 4 - hop)))
         wanted = {q.place for q in lowbridge.QUESTS.values() if st.quest(q) == "open"}
         for p in PLACES.values():           # names go over everything
+            if st.open(p.id) and st.boss(p.id):
+                self.outlined("Boss", p.pos[0] + 34, p.pos[1] - 52, 15, RED)
             if st.open(p.id) and (p.id in wanted or st.can_explore(p.id)):
                 hop = abs(math.sin(self.t * 3)) * 5
                 self.outlined("!" if p.id in wanted else "?", p.pos[0] - 16, p.pos[1] - 50 - hop, 26, GOLD if p.id in wanted else BLUE)
@@ -180,12 +183,16 @@ class WorldMap(Scene):
         x = r.x + 28
         if p.weather:
             x += self.text(f"Weather: {WEATHER[p.weather][0]}", x, r.bottom - 32, 13, BLUE, True) + 16
-        wild = st.wild(p.id)
-        if done and wild:
+        wild, big = st.wild(p.id), st.boss(p.id)
+        if big:
+            self.text(f"Boss: {big.name}", x, r.bottom - 32, 13, RED, True)
+        elif done and wild:
             self.text(f"Monsters: {', '.join(wild)}", x, r.bottom - 32, 13, GOLD, True)
         if here and not self.steps:
             act = "Enter" if p.kind != "wild" else "Random Fight" if done else "Fight"
-            look = st.can_explore(p.id)
+            look, big = st.can_explore(p.id), st.boss(p.id)
+            if big and not trouble:
+                self.button(pygame.Rect(r.right - 152, r.y - 50, 152, 44), lambda: self.app.boss(p.id), True, True, 15, "Fight the Boss")
             self.button(pygame.Rect(r.right - 152, r.y + (16 if look else 42), 130, 40), self.arrive, True, False, 15, act)
             if look:
                 self.button(pygame.Rect(r.right - 152, r.y + 62, 130, 40), lambda: self.app.explore(p.id), True, True, 15, "Explore")
@@ -232,6 +239,11 @@ class Town(Scene):
         job = st.business(who) if key in st.talked or self.place != "town" else None
         if self.place != "town" and key not in st.talked:
             job = None
+        gone = next((k for k in lowbridge.chapter2.THEN if f"chose {k}" in st.talked), None)
+        if who == "nell" and gone and "gone nell" not in st.talked:
+            st.talked |= {"gone nell", "after nell"}
+            self.app.keep()
+            return self.app.say(self.still, list(lowbridge.chapter2.NELL["ask" if gone == "ask" else ""]), self.back)
         end = next((w for w in ("truth", "secret") if f"chose {w}" in st.talked), None)
         if end and who in lowbridge.chapter1.AFTER and f"after {who}" not in st.talked:
             st.talked.add(f"after {who}")
@@ -549,3 +561,30 @@ class Card(Scene):
         col = lambda c: tuple(round(v * k / .1) // 10 for v in c)
         self.text(self.title, W // 2, 284, 64, col(GOLD), True, True)
         self.text(self.more, W // 2, 372, 26, col(PALE), False, True)
+
+
+class Evolving(Scene):
+    """A monster grows up: what it was goes white, and then there's what it is now."""
+
+    def __init__(self, app, p, old, then):
+        super().__init__(app)
+        self.p, self.old, self.then = p, old, then
+
+    def handle(self, e):
+        if self.t > 2.6 and (e.type == pygame.MOUSEBUTTONDOWN and e.button == 1 or e.type == pygame.KEYDOWN and e.key in (pygame.K_SPACE, pygame.K_RETURN)):
+            self.then()
+
+    def paint(self):
+        self.s.fill((6, 10, 24))
+        k, at = self.t, (W // 2, 500)
+        glow = max(0, 1 - abs(k - 1.5) / 1.1)
+        for i in range(5, 0, -1):
+            pygame.draw.circle(self.s, tuple(round(c * (.25 + glow) * (6 - i) / 9) for c in (120, 170, 255)), (at[0], 350), round(70 + i * 46 * (.5 + glow)))
+        new = k > 1.5
+        im = art.sprite(self.p.art if new else self.old, self.p.job, "left", (420, 340) if new else (340, 270)).copy()
+        white = min(255, round(255 * glow * 1.15))
+        im.fill((white, white, white, 0), special_flags=pygame.BLEND_RGBA_ADD)
+        self.s.blit(im, im.get_rect(midbottom=at))
+        if k > 2.2:
+            self.text(f"{self.p.name} is now a {self.p.job}", W // 2, 540, 36, GOLD, True, True)
+            self.text(f"Learned {EVERY[self.p.job].skills[-1][1].name}", W // 2, 594, 19, BLUE, True, True)

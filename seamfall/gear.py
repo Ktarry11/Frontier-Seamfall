@@ -2,30 +2,35 @@
 from dataclasses import dataclass, field
 
 from .beasts import BEASTS
-from .rules import Skill
+from .rules import BLUNT, Skill
 from .skills import TAME
 
 # kind: (name, closest, furthest, shot, how a basic attack looks)
 WEAPONS = {
-    "sword": ("Sword", 1, 1, False, "slash"), "dagger": ("Dagger", 1, 1, False, "stab"), "spear": ("Spear", 1, 2, False, "stab"),
-    "hammer": ("Hammer", 1, 1, False, "blunt"), "staff": ("Staff", 1, 1, False, "blunt"), "rod": ("Rod", 1, 1, False, "blunt"),
-    "bow": ("Bow", 2, 5, True, "arrow"), "gun": ("Bolt Gun", 2, 4, True, "arrow"), "fists": ("Fist Wraps", 1, 1, False, "blunt"),
+    "sword": ("Sword", 1, 1, False, "slash"), "dagger": ("Dagger", 1, 1, False, "stab"), "axe": ("Axe", 1, 1, False, "slash"), "mace": ("Mace", 1, 1, False, "blunt"),
+    "spear": ("Spear", 1, 2, False, "stab"), "fists": ("Fist Wraps", 1, 1, False, "blunt"),
+    "greatsword": ("Greatsword", 1, 1, False, "heavy"), "greataxe": ("Greataxe", 1, 1, False, "heavy"), "hammer": ("Great Hammer", 1, 1, False, "blunt"), "halberd": ("Halberd", 1, 2, False, "slash"),
+    "staff": ("Staff", 1, 1, False, "blunt"), "rod": ("Wand", 1, 3, True, "spark"), "tome": ("Tome", 1, 2, True, "spark"),
+    "bow": ("Bow", 2, 5, True, "arrow"), "gun": ("Pistol", 2, 4, True, "arrow"), "rifle": ("Rifle", 3, 6, True, "arrow"),
 }
+TWO = ("greatsword", "greataxe", "hammer", "halberd", "bow", "rifle")          # both hands, so no shield
+CAST = ("rod", "tome")                                                          # a basic attack uses Magic
 # the first one is what a class starts with
 USES = {
-    "Knight": ("sword", "hammer", "spear"), "Cleric": ("staff", "hammer"), "Wanderer": ("sword", "dagger", "spear"), "Assassin": ("dagger", "sword"),
-    "Mage": ("rod", "staff"), "Engineer": ("hammer", "gun"), "Monk": ("fists", "staff"), "Ranger": ("bow", "gun", "dagger"),
-    "Oathbearer": ("hammer", "sword"), "Tidecaller": ("staff", "rod"), "Veildancer": ("dagger", "sword"), "Necromancer": ("rod", "staff"),
-    "Hourwright": ("rod", "gun"), "Juggernaut": ("hammer", "fists"), "Beastmaster": ("spear", "bow"), "Skylancer": ("spear", "sword"),
+    "Knight": ("sword", "axe", "mace", "spear", "greatsword", "greataxe", "hammer", "halberd"), "Cleric": ("staff", "mace", "tome", "hammer"),
+    "Wanderer": ("sword", "axe", "dagger", "spear"), "Assassin": ("dagger", "sword"), "Mage": ("rod", "staff", "tome"), "Engineer": ("hammer", "mace", "gun", "rifle"),
+    "Monk": ("fists", "staff"), "Ranger": ("bow", "gun", "rifle", "dagger"), "Oathbearer": ("mace", "sword", "axe", "hammer", "greatsword"), "Tidecaller": ("staff", "rod", "tome"),
+    "Veildancer": ("dagger", "sword"), "Necromancer": ("rod", "staff", "tome"), "Hourwright": ("rod", "gun", "tome"), "Juggernaut": ("hammer", "greataxe", "mace", "fists"),
+    "Beastmaster": ("spear", "axe", "halberd", "bow"), "Skylancer": ("spear", "halberd", "sword"),
 }
 WEARS = {
     **dict.fromkeys(("Knight", "Oathbearer", "Juggernaut", "Skylancer"), "heavy"),
     **dict.fromkeys(("Wanderer", "Assassin", "Engineer", "Monk", "Ranger", "Veildancer", "Beastmaster"), "light"),
     **dict.fromkeys(("Cleric", "Mage", "Tidecaller", "Necromancer", "Hourwright"), "robe"),
 }
-USES.update(Skeleton=("sword",), Minotaur=("hammer",))      # monsters with hands
-WEARS.update(Skeleton="heavy", Minotaur="light")
-SHIELDS = ("Knight", "Cleric", "Oathbearer", "Skylancer", "Skeleton")
+USES.update(dict.fromkeys(("Skeleton", "Bone Knight"), ("sword", "axe", "mace")), **dict.fromkeys(("Minotaur", "Bull Warlord"), ("greataxe", "hammer")))      # monsters with hands
+WEARS.update({"Skeleton": "heavy", "Bone Knight": "heavy", "Minotaur": "light", "Bull Warlord": "light"})
+SHIELDS = ("Knight", "Cleric", "Oathbearer", "Skylancer", "Skeleton", "Bone Knight")
 SLOTS = ("weapon", "shield", "armor", "accessory")
 WORDS = {"hp": "Health", "atk": "Attack", "mag": "Magic", "dfn": "Defense", "res": "Resistance", "speed": "Speed", "move": "Move", "climb": "Climb"}
 
@@ -57,6 +62,10 @@ class Item:
         if self.slot == "weapon":
             _, near, far, *_ = WEAPONS[self.kind]
             out.append(f"Range {far}" if near == 1 else f"Range {near}-{far}")
+            if self.kind in BLUNT:
+                out.append("Ignores half of Defense")
+            if self.kind in TWO:
+                out.append("Two-handed")
         return "   ".join(out)
 
 
@@ -70,6 +79,13 @@ def _skills():
         "staff": s("g_warmth", "Warm Light", "chi", "self", "Heals you and adjacent allies.", .9, cooldown=2, magic=True),
         "rod": s("g_freeze", "Freeze", "pin", "foe", "The enemy can't move on its next turn.", .8, 1, 4, True, 2, magic=True, look="ice"),
         "bow": s("g_firearrow", "Fire Arrow", "blast", "tile", "Damages all enemies in the area.", .9, 2, 5, cooldown=3, area=1, look="fire"),
+        "axe": s("g_chop", "Chop Down", "finish", "foe", "Potency 200 if the enemy is below 50% health.", 1.0, cooldown=2, look="heavy"),
+        "mace": s("g_ring", "Ring the Bell", "disarm", "foe", "The enemy can't attack on its next turn.", .8, cooldown=3, look="blunt"),
+        "greatsword": s("g_arc", "Great Arc", "sweep", "self", "Damages all adjacent enemies.", 1.1, cooldown=3, look="slash"),
+        "greataxe": s("g_timber", "Timber", "blast", "tile", "Damages all enemies in a line of 2.", 1.5, cooldown=4, area=2, shape="line", look="heavy"),
+        "halberd": s("g_reap", "Reap", "blast", "tile", "Spreads out in front of you.", 1.0, cooldown=3, area=2, shape="cone", look="slash"),
+        "tome": s("g_page", "Burning Page", "blast", "tile", "Damages all enemies in a cross.", .9, 1, 4, cooldown=3, magic=True, area=1, shape="cross", look="fire"),
+        "rifle": s("g_aim", "Careful Aim", "hit", "foe", "A strong long-range attack.", 1.6, 4, 9, True, 3, look="arrow"),
         "gun": s("g_scatter", "Scattershot", "blast", "tile", "Spreads out in front of you.", 1.1, cooldown=3, area=3, shape="cone", look="sand"),
         "fists": s("g_knock", "Knockback", "shove", "foe", "Pushes the enemy back 2 tiles. Falls and crashes add damage.", 1.0, cooldown=2, look="blunt"),
     }
@@ -77,17 +93,21 @@ def _skills():
 
 TAUGHT = _skills()
 METAL, WOOD = ("Iron", "Steel"), ("Ash", "Yew")
-MADE = {"staff": WOOD, "rod": WOOD, "bow": WOOD, "fists": ("Leather", "Studded")}
+MADE = {"staff": WOOD, "rod": WOOD, "bow": WOOD, "fists": ("Leather", "Studded"), "tome": ("Worn", "Bound")}
 SPECIAL = {"sword": ("Rusk's Cleaver", {"atk": 5}, False), "dagger": ("Pickpocket's Knife", {"atk": 4, "speed": 1}, True), "spear": ("Long Pike", {"atk": 5}, True),
            "hammer": ("Quarry Hammer", {"atk": 5}, False), "staff": ("Lantern Staff", {"mag": 5, "atk": 1}, True), "rod": ("Frost Rod", {"mag": 5}, True),
-           "bow": ("Firewood Bow", {"atk": 4}, True), "gun": ("Scattergun", {"atk": 4}, True), "fists": ("Iron Knuckles", {"atk": 5}, True)}
+           "axe": ("Mooring Axe", {"atk": 6, "dfn": -2}, True), "mace": ("Bell Mace", {"atk": 4, "res": 5}, True), "greatsword": ("Old Warsword", {"atk": 8, "speed": -1}, True),
+           "greataxe": ("Timber Axe", {"atk": 10, "speed": -2}, True), "halberd": ("Watchman's Halberd", {"atk": 7, "speed": -1}, True), "tome": ("Drowned Songbook", {"mag": 4, "res": 5}, True),
+           "rifle": ("Steam Rifle", {"atk": 6, "speed": -1}, True), "bow": ("Firewood Bow", {"atk": 4}, True), "gun": ("Scattergun", {"atk": 4}, True), "fists": ("Iron Knuckles", {"atk": 5}, True)}
 
 
 def _all():
     for kind, (name, *_) in WEAPONS.items():
-        main, other = ("mag", "atk") if kind in ("staff", "rod") else ("atk", None)
+        main, other = ("mag", "atk") if kind in ("staff", "rod", "tome") else ("atk", None)
+        more = {"axe": (1, {"dfn": -2}), "mace": (0, {"res": 3}), "greatsword": (3, {"speed": -1}), "greataxe": (5, {"speed": -2}), "hammer": (3, {"speed": -1}), "halberd": (2, {"speed": -1}),
+                "tome": (-1, {"res": 4}), "rifle": (2, {"speed": -1})}.get(kind, (0, {}))           # what makes each kind different
         for i, (made, up, price) in enumerate(zip(MADE.get(kind, METAL), (3, 7), (120, 420))):
-            stats = {main: up, **({other: i + 1} if other else {})}
+            stats = {main: up + more[0], **({other: i + 1} if other else {}), **more[1]}
             yield Item(f"{kind}{i + 1}", f"{made} {name}", "weapon", kind, price, stats, part=i, tint=made.lower())
         name, stats, sold = SPECIAL[kind]
         yield Item(f"{kind}_s", name, "weapon", kind, 300, stats, TAUGHT[kind], 1, "special", sold)
@@ -104,6 +124,7 @@ def _all():
             ("shield1", "Wooden Shield", 110, {"dfn": 4}, None, 0, "yew"), ("shield2", "Iron Shield", 300, {"dfn": 8, "res": 4}, None, 1, "iron"),
             ("shield_s", "Tower Shield", 420, {"dfn": 14, "speed": -1}, Skill("g_wall", "Shield Wall", "guard", "self", "Adjacent allies take 30% less damage until your next turn."), 1, "steel")):
         yield Item(id, name, "shield", "shield", price, stats, skill, part, tint)
+    yield Item("pasangs_rope", "Pasang's Rope", "accessory", "rope", 400, {"move": 1, "climb": 2, "hp": 10}, part=1, tint="gold", sold=False)
     yield Item("whistle", "Hunter's Whistle", "accessory", "charm", 240, {"speed": 1}, TAME, 1, "gold")
 
 

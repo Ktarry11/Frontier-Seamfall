@@ -149,10 +149,14 @@ def test_the_computer_can_play_every_monster(kind):
 
 
 def test_monsters_turn_up_from_chapter_1_and_get_rarer_ones_later():
-    kinds = lambda level: {u.name for p in PLACES if PLACES[p].foes for s in range(30) for u in wild_fight(p, s).build(None, new_party(level)).side("foe")}
+    kinds = lambda level: {u.name for p in PLACES if PLACES[p].foes for s in range(60) for u in wild_fight(p, s).build(None, new_party(level)).side("foe")}
     assert not {u.name for s in range(30) for u in wild_fight("pines", s).build(None, None).side("foe")} & {"Bear", "Spider"}
     early, late = kinds(2), kinds(12)
-    assert "Drake" not in early and set(BEASTS) <= late and set(UNDEAD) <= late
+    wild = {k for p in PLACES.values() for k, _ in p.wild}
+    from seamfall.beasts import EVOLVE
+    assert "Drake" not in early and {k for k in wild if "Royal" not in k} <= late and not set(EVOLVE.values()) & late
+    assert set(BEASTS) == wild | set(EVOLVE.values()) | {"Wolf", "Boar"} - {"wolf"}, "You can find all of them"
+    assert len(set(EVOLVE.values()) & kinds(34)) > 15
 
 
 def test_painted_effects_are_used_when_they_are_there(app, tmp_path, monkeypatch):
@@ -234,3 +238,34 @@ def test_skeletons_use_a_sword_and_shield_and_bears_are_strong_without():
         st.wear(bear, i)
     assert set(p.gear) == {"weapon", "shield", "armor"} and not bear.gear
     assert bear.stats()["atk"] >= BEASTS["Bear"].atk + 8 + 3
+
+
+def test_some_monsters_grow_up_and_keep_their_name(app):
+    from seamfall.beasts import BEASTS, EVOLVE, evolves_at
+    from seamfall.party import pack, unpack
+    steps = lambda k: 1 + steps(EVOLVE[k]) if k in EVOLVE else 0
+    assert {steps(k) for k in BEASTS if k not in EVOLVE.values()} == {0, 1, 2}, "Some never do, some do once, some do twice"
+    assert steps("Snow Leopard") == 0 and steps("Wolf") == 1 and steps("Young Red Dragon") == 2
+    st = app.story = Story(new_party(5), 1, "town", None, {"ford", "town"})
+    for n, (old, new) in enumerate(EVOLVE.items()):
+        at = evolves_at(old)
+        p = tamed(n, old, at - 1)
+        p.evolve()
+        assert p.job == old, "Too young"
+        p.level, p.classes[old][0] = at, min(20, at)
+        name, before = p.name, p.stats()
+        p.evolve()
+        assert (p.name, p.job) == (name, new) and p.stats()["hp"] > before["hp"]
+        assert BEASTS[new].skills[-1][1] in p.skills(), new
+        back = unpack(pack([p]), list)[0]
+        assert (back.job, back.art, back.name) == (new, p.art, name)
+    st.join(tamed(99, "Wolf", 12))
+    app.camp()
+    app.scene.who = 3
+    press(app, "Evolve")
+    for _ in range(40):
+        app.scene.update(.1)
+        app.scene.draw()
+    app.scene.then()
+    app.scene.draw()
+    assert app.scene.person.job == "Frost Wolf"

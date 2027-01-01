@@ -3,7 +3,7 @@ import json
 import pathlib
 
 from . import names
-from .gear import ITEMS
+from .gear import ITEMS, TWO
 from .lowbridge import PLACES, Story
 from .party import MOST_RESERVE, first_party, new_party, pack, unpack
 from .scenario import SAVED
@@ -31,6 +31,15 @@ def load():
     st.gold = gold if type(gold) is int and gold >= 0 else 100
     st.bag = {i: n for i, n in bag.items() if i in ITEMS and type(n) is int and 0 < n < 1000} if isinstance(bag, dict) else {}
     st.rest = unpack(d["rest"], list, MOST_RESERVE) if isinstance(d.get("rest"), list) else []
+    st.away = [p for p in unpack(d["away"], list, 99) if p.id not in {o.id for o in st.party + st.rest}] if isinstance(d.get("away"), list) else []
+    for row in [r for k in ("party", "rest") for r in (d.get(k) or []) if isinstance(r, dict) and isinstance(r.get("gear"), dict)]:
+        p = next((p for p in st.party + st.rest if p.id == row.get("id")), None)
+        for i in row["gear"].values():          # from before something changed hands: it goes back in the bag
+            if p and isinstance(i, str) and i in ITEMS and i not in p.gear.values():
+                st.put(i)
+    for p in st.party + st.rest:
+        if p.weapon in TWO:
+            st.strip(p, "shield")
     st.bonds = {k: n for k, n in d["bonds"].items() if isinstance(k, str) and k.count("|") == 1 and type(n) is int and n > 0} if isinstance(d.get("bonds"), dict) else {}
     st.packs = [i for i in packs if isinstance(i, str) and i in ITEMS] if isinstance(packs, list) else []
     if not st.open(at):
@@ -41,6 +50,6 @@ def load():
 def store(st):
     try:
         FILE.write_text(json.dumps(dict(you=names.you, part=st.part, at=st.at, saved=st.saved, done=sorted(st.done), talked=sorted(st.talked),
-                                        trouble=st.trouble, fights=st.fights, gold=st.gold, bag=st.bag, packs=st.packs, bonds=st.bonds, party=pack(st.party), rest=pack(st.rest))))
+                                        trouble=st.trouble, fights=st.fights, gold=st.gold, bag=st.bag, packs=st.packs, away=pack(st.away), bonds=st.bonds, party=pack(st.party), rest=pack(st.rest))))
     except OSError:
         pass

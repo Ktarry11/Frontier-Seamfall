@@ -28,7 +28,7 @@ STATES = (("braced", "Braced", BLUE), ("marked", "Marked", GOLD), ("pinned", "Ca
           ("saver", "Hugo has you", GOLD), ("oath", "Oath", GOLD))
 
 WHY = {"from behind": "Back attack", "from the side": "Side attack", "uphill": "Low ground", "in cover": "Target in cover",
-       "under half health": "Target below 50% health", "in water": "Target in water", "marked": "Target marked", "rain": "Rain", "oath": "Oath bonus", "tide": "Water bonus", "steam": "Steam vent", "tall grass": "Target in tall grass", "crystal ground": "Crystal ground", "sidestep": "Sidestep", "home ground": "Home ground", "their home ground": "Target on home ground", "bond": "Bond bonus", "pack": "Pack bonus", "trapped": "Trapped bonus"}
+       "under half health": "Target below 50% health", "in water": "Target in water", "marked": "Target marked", "rain": "Rain", "oath": "Oath bonus", "tide": "Water bonus", "steam": "Steam vent", "tall grass": "Target in tall grass", "crystal ground": "Crystal ground", "sidestep": "Sidestep", "home ground": "Home ground", "their home ground": "Target on home ground", "bond": "Bond bonus", "holding back": "Holding back", "pack": "Pack bonus", "trapped": "Trapped bonus"}
 
 
 class Hud:
@@ -191,7 +191,7 @@ class Hud:
                 pygame.draw.rect(self.s, GOLD, r, 1)
             return
         w = self.text(self.fight.name, BANNER.x + 22, 17, 17, GOLD, True)
-        self.text(self.fight.goal, BANNER.x + 38 + w, 19, 15)
+        self.text(self.fight.betrayal[3] if self.b.turned else self.fight.goal, BANNER.x + 38 + w, 19, 15)
         if b.weather:
             name, what = WEATHER[b.weather]
             r = pygame.Rect(BANNER.x, BANNER.bottom + 2, 34 + art.font(13, True).size(name + what)[0], 26)

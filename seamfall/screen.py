@@ -328,6 +328,11 @@ class Screen(Hud):
 
     def chat(self):
         """Somebody might have something to say before the next turn."""
+        turning = self.fight.turning(self.b)
+        if turning is not None:
+            self.quiet_till = self.b.turns + 3
+            self.lines, self.line, self.mode, self.in_beat = turning, 0, "talk", True
+            return True
         m = None if self.b.ambush or self.b.turns < self.quiet_till else self.fight.moment(self.b, self.heard)
         if m:
             self.heard.add(m[0])
@@ -340,7 +345,16 @@ class Screen(Hud):
         if self.b.ambush and self.line < len(self.lines) and self.lines[self.line][0] == "radio":
             self.b.weather = "rain"             # here too
         if self.line >= len(self.lines):
-            if self.in_beat:
+            if self.in_beat and self.b.traitor and self.fight.turning(self.b) is not None:
+                self.b.betray()                 # nobody changes colour until they've said why
+                for u in self.b.units:
+                    if u.id not in self.view or u.id == self.b.turned:
+                        self.view[u.id], self.hp[u.id] = [*map(float, u.pos), float(self.b.tile(u.pos).h)], u.hp
+                        self.gone.discard(u.id)
+                        self.glows.append([0.0, u.id])
+                self.look_at(next(u for u in self.b.units if u.id == self.b.turned).pos)
+                self.in_beat, self.mode, self.pause = False, "wait", .8
+            elif self.in_beat:
                 self.in_beat, self.mode = False, "wait"
             elif self.b.zone and not self.b.turns and not self.quick:
                 self.mode = "place"

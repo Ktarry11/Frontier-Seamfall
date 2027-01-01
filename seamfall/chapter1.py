@@ -9,7 +9,7 @@ from .scenario import LOOKS_LIKE
 from .skills import STRIP
 from .terrain import HOMES
 
-LOOKS_LIKE["walter"] = ("folk_m", "Hourwright")
+LOOKS_LIKE["walter"] = ("walter", "")
 
 
 def leader(u, id, job, hp):
@@ -33,7 +33,7 @@ def guest(id):
     return make
 
 
-def chapter_fight(id, name, goal, seed, gang, talk, won, moments, who, job, hp=1.7, second=None, along=None, look="snow", mast=0, weather=None):
+def chapter_fight(id, name, goal, seed, gang, talk, won, moments, who, job, hp=1.7, second=None, along=None, look="snow", mast=0, weather=None, betrayal=(), traitor=None, friend=None):
     made = low.wild_fight(id, seed, gang, guest(along) if along else None, None, look, weather)
 
     def build(saved=None, party=None):
@@ -43,6 +43,9 @@ def chapter_fight(id, name, goal, seed, gang, talk, won, moments, who, job, hp=1
         if second:
             leader(foes[2], *second)
         b.leader, b.protect = who, along or ""
+        if betrayal:
+            level = round(sum(u.level for u in b.side("squad")) / len(b.side("squad")))
+            b.traitor = HEROES[traitor].person(level).unit((0, 0)), HEROES[friend].person(level).unit((0, 0))
         if mast:
             # the mast goes somewhere that nobody has to walk through
             def clear(p):
@@ -60,7 +63,7 @@ def chapter_fight(id, name, goal, seed, gang, talk, won, moments, who, job, hp=1
         return b
     name_of = HEROES[along].name if along else ""
     lost = {**low.LOST, "guest down": (f"{name_of} was defeated", []), "mast down": ("The mast came down", [])}
-    return low.Fight(id, name, goal, build, lambda saved: talk, won, lost, f"You won {name}", False, moments)
+    return low.Fight(id, name, goal, build, lambda saved: talk, won, lost, f"You won {name}", False, moments, betrayal)
 
 
 # ---- the Snow Gate
@@ -199,12 +202,12 @@ AFTER = {
 
 Place = low.Place
 low.PLACES.update({p.id: p for p in (
-    Place("pass", "The Snow Gate", (486, 116), "The only way north. Somebody's closed it.", look="snow", foes=low.GANG, wild=(("Spinewolf", 3), ("Gargoyle", 6), ("Wraith", 7)), reward=(150, ("scarf",)),
+    Place("pass", "The Snow Gate", (486, 116), "The only way north. Somebody's closed it.", look="snow", foes=low.GANG, wild=(("Ram", 1), ("Spinewolf", 3), ("Gargoyle", 6), ("Wraith", 7)), reward=(150, ("scarf",)),
           fight=chapter_fight("pass", "The Snow Gate", "Defeat Pasang", 6, ("guard", "thrower", "axeman", "lookout", "spearman", "healer"), PASS_TALK, PASS_WON, PASS_MOMENTS, "pasang", "Juggernaut", 1.1)),
-    Place("mast", "The Second Mast", (306, 100), "You can see the top of it from the pass.", look="snow", foes=low.GANG, wild=(("Spinewolf", 3), ("Gargoyle", 6), ("Wraith", 7)), weather=FOG, reward=(200, ("staff2",)),
+    Place("mast", "The Second Mast", (306, 100), "You can see the top of it from the pass.", look="snow", foes=low.GANG, wild=(("Ram", 1), ("Spinewolf", 3), ("Gargoyle", 6), ("Wraith", 7)), weather=FOG, reward=(200, ("staff2",)),
           fight=chapter_fight("mast", "The Second Mast", "Defeat Sophia before the mast comes down", 8, ("fire", "axeman", "guard", "cutthroat", "spearman", "healer"), MAST_TALK, MAST_WON, MAST_MOMENTS,
                               "sophia", "Mage", 2.0, ("gunnar", "Oathbearer", 1.2), None, mast=6)),
-    Place("house", "The House on the Ridge", (132, 122), "There's a light in the window.", look="snow", foes=low.GANG, wild=(("Spinewolf", 3), ("Gargoyle", 6), ("Wraith", 7)), reward=(300, ("sword2", "robe2")),
+    Place("house", "The House on the Ridge", (132, 122), "There's a light in the window.", look="snow", foes=low.GANG, wild=(("Ram", 1), ("Spinewolf", 3), ("Gargoyle", 6), ("Wraith", 7)), reward=(300, ("sword2", "robe2")),
           fight=chapter_fight("house", "The House on the Ridge", "Defeat Saoirse. Keep Sophia up.", 3, ("guard", "thrower", "spearman", "healer", "axeman", "cultist"), HOUSE_TALK, HOUSE_WON, HOUSE_MOMENTS, "saoirse", "Skylancer", 1.9, None, "sophia")),
 )})
 low.ROADS.update({("hill", "pass"): ((440, 160),), ("pass", "mast"): ((396, 84),), ("mast", "house"): ((220, 94),)})

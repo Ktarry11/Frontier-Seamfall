@@ -47,6 +47,7 @@ TALKS = {
     ),
     pair("pasang", "joss"): (
         (("joss", "Do you miss it? Your mountains?"), ("pasang", "I miss my son. He's twenty now. He'll be taller than me."), ("joss", "I'm sorry."), ("pasang", "When I see a good mountain, I tell him about it. Out loud. People think I'm praying."), ("joss", "What did you tell him about this one?"), ("pasang", "That it's a nice little hill.")),
+        (("joss", "Do you remember all of them? The people you've taken up?"), ("pasang", "Every name."), ("joss", "How many is that?"), ("pasang", "Two hundred and six. And two cousins."), ("joss", "What happened to your cousins?"), ("pasang", "Same rope. Same day. I don't say those two out loud."), ("joss", "You don't have to."), ("pasang", "I know. That's why I'm telling you.")),
     ),
     pair("sophia", "joss"): (
         (("sophia", "You say 'around' when you mean 'about'."), ("joss", "Is that wrong?"), ("sophia", "No. Nobody in Lowbridge does it, though. Who did you get it from?"), ("joss", "My gran. She came from over the sea."), ("sophia", "Then that's a piece of her, and you carry it about all day long."), ("joss", "You mean around."), ("sophia", "I do, yes.")),
@@ -56,5 +57,6 @@ TALKS = {
     ),
     pair("sophia", "pasang"): (
         (("pasang", "You hit very hard, for somebody who reads."), ("sophia", "You apologised every time you hit me. I counted. Eleven."), ("pasang", "Was it too many?"), ("sophia", "It was very distracting. I nearly said 'not at all' and dropped my staff.")),
+        (("sophia", "You've got ink on your sleeve."), ("pasang", "I write to my son."), ("sophia", "That's nice. What do you tell him?"), ("pasang", "That I'm eating well."), ("sophia", "Is that all?"), ("pasang", "He worries.")),
     ),
 }

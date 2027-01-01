@@ -4,6 +4,7 @@ import math
 import pygame
 
 from . import art, bonds, classes, gear
+from .beasts import evolves_at
 from .hud import BLUE, DIM, GOLD, GREEN, INK, PALE, RED, H, W
 from .menus import Scene
 from .world import NameIt
@@ -443,12 +444,17 @@ class Camp(Scene):
         self.text(f"Home ground: {terrain.name(terrain.HOMES[p.job])}", box.centerx, box.y + 430, 15, GREEN, False, True)
         w = self.text("Passive", box.x + 20, box.y + 456, 15, GOLD, True)
         self.wrap(job.trait_text, box.x + 30 + w, box.y + 456, box.w - 50 - w, 15)
+        if p.next_form and p.level >= evolves_at(p.job):
+            self.button(pygame.Rect(box.x + 110, box.y + 14, 160, 42), lambda: self.app.evolve(p), True, True, 17, "Evolve")
+        elif p.next_form:
+            self.text(f"Evolves at level {evolves_at(p.job)}", box.centerx, box.y + 18, 15, BLUE, True, True)
         x = box.right + 30
         self.text("Skills", x, r.y + 22, 21, GOLD, True)
         self.text("Monsters use every skill they've learned.", r.right - 30, r.y + 28, 14, DIM, False, False, True)
         unit = p.unit((0, 0))
         for i, (need, sk) in enumerate(job.skills):
-            b = pygame.Rect(x - 6, r.y + 60 + i * 79, r.right - x - 20, 73)
+            step = min(79, (r.h - 72) // len(job.skills))
+            b = pygame.Rect(x - 6, r.y + 60 + i * step, r.right - x - 20, step - 6)
             knows = p.knows(sk.id)
             self.shade(b, (255, 255, 255), 14 if knows else 5)
             self.row(sk, unit, b.x + 14, b.y + 4, b.w - 20, knows)
@@ -461,7 +467,8 @@ class Camp(Scene):
         self.frame(r, 18, corners=True)
         self.text("Bonds", r.x + 30, r.y + 18, 22, GOLD, True)
         self.text("End turns next to each other, or help each other, to get closer. Close friends deal 5% more damage side by side for each heart.", r.x + 120, r.y + 25, 13, DIM)
-        who = {p.id: p for p in st.party + st.rest}
+        who = {p.id: p for p in st.party + st.rest + st.away}
+        gone = {p.id for p in st.away}
         rows = [(n, k) for k, n in st.bonds.items() if all(i in who for i in k.split("|"))]
         rows.sort(key=lambda x: (st.talk_left(x[1]) is None, -x[0], x[1]))
         if not rows:
@@ -485,7 +492,9 @@ class Camp(Scene):
             else:
                 self.text(bonds.HEARTS[3], x + 84, b.y + 38, 14, (236, 110, 130), True)
             left = st.talk_left(k)
-            if left is not None:
+            if gone & set(k.split("|")):
+                self.text("Gone", b.right - 56, b.y + 25, 15, DIM, False, True)
+            elif left is not None:
                 self.button(pygame.Rect(b.right - 100, b.y + 16, 88, 38), lambda k=k, left=left: self.app.bond_talk(k, left), True, True, 15, "Talk")
 
     def heart(self, x, y, full):
@@ -551,9 +560,9 @@ class Camp(Scene):
             self.text("This one has hands, so it can use these." if p.job in gear.USES else "Most monsters only wear accessories.", r.x + 30, y, 15)
             return
         self.text(f"{p.job} can use", r.x + 30, y, 16, GOLD, True)
-        self.text(", ".join(gear.WEAPONS[k][0] for k in gear.USES[p.job]), r.x + 30, y + 26, 16)
-        self.text({"heavy": "Heavy armor", "light": "Light armor", "robe": "Robes"}[gear.WEARS[p.job]], r.x + 30, y + 50, 16)
-        self.text("New class, new gear: anything that doesn't fit goes back in your bag.", r.x + 30, y + 78, 12, DIM)
+        low = self.wrap(", ".join(gear.WEAPONS[k][0] for k in gear.USES[p.job]), r.x + 30, y + 24, r.w - 60, 14)
+        self.text({"heavy": "Heavy armor", "light": "Light armor", "robe": "Robes"}[gear.WEARS[p.job]], r.x + 30, low + 2, 14)
+        self.text("New class, new gear: anything that doesn't fit goes back in your bag.", r.x + 30, low + 24, 12, DIM)
 
     def pick_slot(self, slot):
         self.slot, self.top = slot, 0

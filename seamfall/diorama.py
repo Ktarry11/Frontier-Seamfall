@@ -152,4 +152,9 @@ def view(size, place):
         u = unit(w, w.capitalize(), LOOKS_LIKE[w][1], "squad", at, 50, "down")
         u.art = LOOKS_LIKE[w][0]
         who.append(u)
+    extra = {"house": "walter", "paper": "papermaker", "steps": "tom"}.get(place)
+    at = next((p for p in ((7, 5), (8, 5), (5, 5), (6, 5), (8, 7)) if not tiles[p[1]][p[0]].solid and tiles[p[1]][p[0]].kind != "water"), None)
+    if extra and at:
+        who.append(unit(extra, extra.capitalize(), "", "squad", at, 50, "down"))
+        who[-1].art = extra
     return Still(size, Battle(tiles, who), 1.35, spots[1], (0 if not camp else 130, 30))

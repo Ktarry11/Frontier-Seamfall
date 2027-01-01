@@ -189,14 +189,14 @@ low.PLACES.update({p.id: p for p in (
     Place("mill", "The Old Mill", (304, 376), "Somebody's taken over the mill. Nobody's asked them why.", look="river", hidden=True, foes=low.GANG, wild=(("Spider", 1), ("Bog Drake", 7)), reward=(120, ("bow1",)),
           fight=quest_fight("mill", "The Old Mill", "Defeat Dana. Keep Wren up.", 11, ("guard", "thrower", "axeman", "cutthroat", "healer", "spearman"), MILL_TALK, MILL_WON, "Wren", _dana, MILL_MOMENTS)),
     Place("chapel", "The Drowned Chapel", (846, 566), "People hear singing out here at night.", look="marsh", hidden=True, foes=low.GANG, weather=FOG,
-          wild=(("Zombie", 1), ("Ghoul", 3), ("Bog Drake", 5), ("Wraith", 6)), reward=(160, ("shield2",)),
+          wild=(("Zombie", 1), ("Toadstool", 2), ("Bramble", 3), ("Ghoul", 3), ("Bog Drake", 5), ("Wraith", 6)), reward=(160, ("shield2",)),
           fight=quest_fight("chapel", "The Drowned Chapel", "Defeat all enemies. Keep Odile up.", 5, ("Zombie", "Wraith", "Skeleton", "Zombie", "Ghoul", "Skeleton"), CHAPEL_TALK, CHAPEL_WON, "Odile", None, CHAPEL_MOMENTS, weather=FOG)),
     Place("camp", "The Hunters' Camp", (716, 214), "A few tents and a big pot of stew.", "camp", hidden=True),
     Place("hunt", "Marrow's Den", (610, 150), "Bryn's old bear lives up here.", look="pines", hidden=True, foes=("wolf",), wild=(("Bear", 1), ("Spinewolf", 4), ("Minotaur", 8)), reward=(200, ("scarf",)),
           fight=quest_fight("hunt", "Marrow's Den", "Defeat Old Marrow or tame him. Keep Bryn up.", 7, ("Bear", "wolf", "Bear", "wolf", "Spinewolf", "wolf"), HUNT_TALK, HUNT_WON, "Bryn", _marrow, HUNT_MOMENTS)),
     Place("cave", "The Crystal Hollow", (980, 196), "A cave behind the quarry, full of blue light.", look="cave", hidden=True, foes=low.GANG2, wild=(("Scorpion", 1), ("Gargoyle", 1), ("Drake", 6)), reward=(180, ("rod_s",)),
           fight=quest_fight("cave", "The Crystal Hollow", "Defeat all enemies. Keep Clive up.", 9, ("Gargoyle", "Spider", "Scorpion", "Gargoyle", "Spider", "Scorpion"), CAVE_TALK, CAVE_WON, "Clive", None, CAVE_MOMENTS)),
-    Place("graves", "The Old Battlefield", (74, 352), "Nobody remembers what they were fighting about.", look="graves", hidden=True, foes=low.GANG, wild=(("Skeleton", 1), ("Zombie", 1), ("Ghoul", 4), ("Wraith", 6)), reward=(150, ("shield_s",)),
+    Place("graves", "The Old Battlefield", (74, 352), "Nobody remembers what they were fighting about.", look="graves", hidden=True, foes=low.GANG, wild=(("Skeleton", 1), ("Zombie", 1), ("Ghoul", 4), ("Wraith", 6), ("Young Black Dragon", 12)), reward=(150, ("shield_s",)),
           fight=quest_fight("graves", "The Old Battlefield", "Defeat all enemies", 4, ("Skeleton", "Wraith", "Skeleton", "Zombie", "Ghoul", "Skeleton"), GRAVES_TALK, GRAVES_WON)),
 )})
 low.ROADS.update({

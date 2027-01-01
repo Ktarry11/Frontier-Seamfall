@@ -147,10 +147,35 @@ The Old Mill (Wren, and Dana's forty people), the Drowned Chapel (Odile), the Hu
 - The camera turns four ways and zooms.
 - Bonds, like Fire Emblem's supports.
 
+## Five chapters that branch (Kyle, 1 Jan 2027)
+Every chapter has two or three endings, the story branches, and it's meant to be played more than once. The shape that keeps this possible to build: **what you decided last time changes who you meet and where you go in the middle, then the roads meet again at the big fight, which ends its own two or three ways.** Every choice stays remembered, so later chapters can bring it back. The title screen has an Endings page that fills in over every game you play.
+
+| Chapter | How you travel | What changes on the way | Endings |
+|---|---|---|---|
+| 1. The Weatherman (built) | On foot | | Tell everybody, or keep Walter's secret |
+| 2. Black Ink (built) | On foot, in the mountains | The Paper Mill and Fiona if you told, the Quiet Tents and Graham if you didn't | Let Pasang go, send Isla after him, or ask him to come back (only if somebody's close to him) |
+| 3. The Forgotten Kingdom (plan) | **By ship**, over the Petrified Sea | Who takes you across: an honest captain, Isla's signal fire, or somebody who knows Pasang's knots | Take the last record, hide it again, or give it to the people it's about |
+| 4. Caelora (plan) | **By airship** | Which of the three peoples will talk to you, after what you did with the record | Which of them you stand with |
+| 5. Thunvald (plan) | By airship | Who's still with you, and whether Pasang is there | Burn the record, hide it or share it, and then what each person does with their life |
+
+- **Not every story is a betrayal.** Pasang's is the big one. Most people who leave just leave, and most come back.
+- **People come and go.** When somebody leaves, their gear goes back in the bag, and they keep their levels for when they return.
+- **Bonds stay after a betrayal**, and nothing in the game warns you. He holds back against whoever he's closest to.
+- New people are mostly white men and women where it fits (Kyle). The ones already here stay as they are.
+- Ships and airships aren't built yet.
+
+## Chapter 2 (built 1 Jan 2027)
+Sophia stays at Walter's to catch whoever brings the notes, and Saoirse comes instead. Isla guards a hut on the Ice Steps, and Tom is alive in it. In the middle it's Fiona, who says one of you is the carrier and nobody checks, or Graham, who's protecting a dying man from the truth. At the High Bridge, Henrik won't let anybody across, and Sophia runs in: no letters have come since Pasang joined. He carries the names, and crosses out anybody he can turn round. He was a day late for Hugo, Wyatt and Oliver. He changes sides in the middle of the fight, in whatever you gave him to wear, then cuts the bridge.
+
+## Weapons, monsters and bosses (built 1 Jan 2027)
+- **16 kinds of weapon:** sword, dagger, axe, mace, spear, fist wraps, greatsword, greataxe, great hammer, halberd, staff, wand, tome, bow, pistol and rifle. Two-handed ones leave no room for a shield. Maces and hammers ignore half of Defense. Wands and tomes attack with Magic.
+- **Monsters:** 27 kinds to find, 27 more to grow into. Some never evolve, most do it once (level 12, the Young dragons 15), and the five dragons do it twice (15 and 30). You choose when, at camp.
+- **Six bosses** that can't be tamed: Broodmother, Crystal Golem, Bone King, Sea Serpent, Kraken and Ember Fiend. Each moves into a place you've cleared once the squad's strong enough.
+
 ## Still to come
-- Monster evolutions (Kyle wants to make the art). Each monster already has a class, levels and skills, so an evolution is a new look and class at a set level.
-- Master classes, and a better outfit for each hero at the intermediate and master tiers.
-- Chapter 2.
+- Ship and airship travel, and a map for each part of the world.
+- Master classes (the outfits for Tarek, Freja and Joss are ready).
+- Chapters 3 to 5.
 
 ## Levels, classes and gear (built 31 Dec 2026)
 - People go up to level 99. Classes go up to level 20, because 24 classes at 99 each would take thousands of fights.

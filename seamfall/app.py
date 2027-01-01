@@ -3,14 +3,14 @@ import random
 
 import pygame
 
-from . import art, bonds, diorama, lowbridge, names, save, settings
+from . import art, bonds, diorama, endings, lowbridge, names, save, settings
 from .camp import Camp
 from .hud import H, W
 from .lowbridge import PLACES, Story
-from .menus import Controls, Settings, Title, Wheel
+from .menus import Controls, Endings, Settings, Title, Wheel
 from .party import FOR_WINNING, HEROES, first_party, new_party
 from .screen import Screen
-from .world import Card, Choose, Hire, Log, NameIt, Shop, Talk, Town, WorldMap
+from .world import Evolving, Card, Choose, Hire, Log, NameIt, Shop, Talk, Town, WorldMap
 
 
 class App:
@@ -43,6 +43,9 @@ class App:
     def controls(self):
         self.scene = Controls(self)
 
+    def endings(self):
+        self.scene = Endings(self)
+
     # ---- the game itself
     def picture(self, name, make):
         """Makes each background once."""
@@ -65,9 +68,32 @@ class App:
 
         def chose(key):
             self.story.talked.add(f"chose {key}")
+            endings.mark(key)
             self.keep()
             self.say(still, c.THEN[key] + c.LAST, lambda: setattr(self, "scene", Card(self, "End of Chapter 1", "There's more to come.", lambda: self.map(news, found))))
         self.say(still, c.WALTER, lambda: setattr(self, "scene", Choose(self, still, "What do you tell people?", c.CHOICES, chose)))
+
+    def next_chapter(self, news, found):
+        """Chapter 2 starts at Walter's house, and not everybody's coming."""
+        c, st = lowbridge.chapter2, self.story
+
+        def go():
+            st.talked.add("chapter 2")
+            more = st.leave("sophia") + st.comes("saoirse")
+            self.keep()
+            self.map(news, [*found, *more])
+        self.scene = Card(self, "Chapter 2", "Black Ink", lambda: self.say(self.view("house"), c.START, go))
+
+    def the_bridge(self, news, found):
+        """What to do about Pasang."""
+        c, st, still = lowbridge.chapter2, self.story, self.view("bridge")
+
+        def chose(key):
+            more = c.decide(st, key)
+            endings.mark(key)
+            self.keep()
+            self.say(still, c.THEN[key] + c.LAST[key], lambda: setattr(self, "scene", Card(self, "End of Chapter 2", "There's more to come.", lambda: self.map(news, [*found, *more]))))
+        self.say(still, c.goodbye(st), lambda: setattr(self, "scene", Choose(self, still, "What do you do?", c.choices(st), chose)))
 
     def name_them(self, some, then):
         """One after another, for every monster that just joined."""
@@ -92,6 +118,8 @@ class App:
             save.store(self.story)
 
     def map(self, news=(), found=()):
+        if lowbridge.chapter2.due(self.story):
+            return self.next_chapter(news, found)
         self.scene = WorldMap(self, news)
         self.scene.found = list(found)
 
@@ -116,6 +144,16 @@ class App:
     def view(self, place):
         """A picture of somewhere, with the three of them in it."""
         return self.picture(f"view {place}", lambda: diorama.view((W, H), place))
+
+    def evolve(self, p):
+        """There's no going back, but nobody's ever wanted to."""
+        def done():
+            self.camp()
+            self.scene.who = self.scene.party.index(p)
+        old = p.art
+        p.evolve()
+        self.keep()
+        self.scene = Evolving(self, p, old, done)
 
     def log(self):
         self.scene = Log(self)
@@ -163,11 +201,17 @@ class App:
         seed = st.trouble.setdefault(place, random.randrange(10 ** 6))
         self.scene = Screen(self.s, leave=self.map, fight=lowbridge.stocked(lowbridge.wild_fight(place, seed), seed, st.party, st.part, False, ambush and seed % 2 == 0, st), saved=st.saved, party=st.party, go_on=self.won)
 
+    def boss(self, place):
+        st = self.story
+        self.place, self.big = place, st.boss(place)
+        self.scene = Screen(self.s, leave=self.map, fight=lowbridge.stocked(lowbridge.boss_fight(self.big, st.party), self.big.name, st.party, st.part, True, story=st), saved=st.saved, party=st.party, go_on=self.won)
+
     def won(self, saved):
         b, st, place = self.scene.b, self.story, self.place
+        big = next((x for x in lowbridge.BOSSES.values() if x.art == b.leader), None)
         first = place not in st.done
         had = {p.id for p in st.party + st.rest}
-        found = st.spoils(place, b, first)
+        found = st.spoils(place, b, first) + (st.beat(big) if big else [])
         new = [p for p in st.party + st.rest if p.id not in had]
         st.win(place)
         st.at = place
@@ -196,6 +240,10 @@ class App:
             self.keep()
         if first and place == "house":
             return self.ending(news, found)
+        if "bridge" in st.done and not any(f"chose {k}" in st.talked for k in lowbridge.chapter2.THEN):
+            return self.the_bridge(news, found)
+        if first and place == "steps":
+            return self.say(self.view("camp"), lowbridge.chapter2.FIRE, lambda: self.map(news, found))
         who = lowbridge.side.JOINS.get(place) if first else None
         if who and st.room:
             found.append(st.join(lowbridge.side.person(who, round(sum(p.level for p in st.party) / len(st.party)))))

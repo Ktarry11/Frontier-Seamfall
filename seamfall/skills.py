@@ -5,6 +5,9 @@ from dataclasses import dataclass
 
 from .rules import AIMED, Skill
 
+# what a skill can be used with
+SWORDS = ("sword", "axe", "mace", "spear", "greatsword", "greataxe", "hammer", "halberd")
+BLADES, SHOTS = ("sword", "dagger", "axe"), ("bow", "gun", "rifle")
 # ---- Knight
 STRIKE = Skill("strike", "Attack", "hit", "foe", "Attacks with your weapon.", 1.0)
 SHOVE = Skill("shove", "Shove", "shove", "foe",
@@ -12,12 +15,12 @@ SHOVE = Skill("shove", "Shove", "shove", "foe",
 CHALLENGE = Skill("challenge", "Challenge", "challenge", "foe",
                   "The enemy can only attack you on its next turn.", 0, 1, 3, cooldown=2)
 BRACE = Skill("brace", "Brace", "brace", "self", "Take 50% less damage until your next turn.")
-HEAVY = Skill("heavy", "Heavy Blow", "hit", "foe", "A strong attack.", 1.5, cooldown=2, look="heavy", needs=("sword", "hammer", "spear"))
+HEAVY = Skill("heavy", "Heavy Blow", "hit", "foe", "A strong attack.", 1.5, cooldown=2, look="heavy", needs=SWORDS)
 GUARD = Skill("guard", "Protect", "guard", "self", "Adjacent allies take 30% less damage until your next turn.", cooldown=1)
-WIDE = Skill("wide", "Wide Slash", "blast", "tile", "Damages the 3 tiles in front of you.", .9, cooldown=2, area=1, shape="wide", look="slash", needs=("sword", "dagger"))
-BASH = Skill("bash", "Shield Bash", "disarm", "foe", "The enemy can't attack on its next turn.", .7, cooldown=3, look="blunt", needs=("sword", "hammer", "spear"))
+WIDE = Skill("wide", "Wide Slash", "blast", "tile", "Damages the 3 tiles in front of you.", .9, cooldown=2, area=1, shape="wide", look="slash", needs=BLADES)
+BASH = Skill("bash", "Shield Bash", "disarm", "foe", "The enemy can't attack on its next turn.", .7, cooldown=3, look="blunt", needs=SWORDS)
 CRY = Skill("cry", "Battle Cry", "rally", "self", "You and allies within 2 tiles deal 25% more damage next turn.", cooldown=4)
-CHAMPION = Skill("champion", "Champion's Blow", "hit", "foe", "The strongest sword attack.", 2.2, cooldown=4, look="heavy", needs=("sword", "hammer", "spear"))
+CHAMPION = Skill("champion", "Champion's Blow", "hit", "foe", "The strongest sword attack.", 2.2, cooldown=4, look="heavy", needs=SWORDS)
 # ---- Cleric
 STAFF = Skill("staff", "Attack", "hit", "foe", "Attacks with your weapon.", .8, look="blunt")
 MEND = Skill("mend", "Heal", "heal", "ally", "Heals one ally or yourself.", 1.7, 1, 3, cooldown=1, magic=True)
@@ -38,19 +41,19 @@ WIND = Skill("wind", "Second Wind", "wind", "self", "Restores 30% of your max he
 SWAP = Skill("swap", "Swap Places", "swap", "other", "Swaps places with an ally.", 0, 1, 4, cooldown=2)
 SAND = Skill("sand", "Sand Throw", "disarm", "foe", "The enemy can't attack on its next turn.", .3, 1, 2, cooldown=3, look="sand")
 DASH = Skill("dash", "Dash Strike", "behind", "foe", "Teleports you behind the enemy, then attacks.", 1.0, 1, 5, cooldown=3, look="stab")
-TWIN = Skill("twin", "Twin Slash", "hit", "foe", "A strong attack.", 1.7, cooldown=3, needs=("sword", "dagger"))
-WHIRL = Skill("whirl", "Whirlwind", "sweep", "self", "Damages all adjacent enemies.", 1.5, cooldown=4, needs=("sword", "dagger"))
+TWIN = Skill("twin", "Twin Slash", "hit", "foe", "A strong attack.", 1.7, cooldown=3, needs=BLADES)
+WHIRL = Skill("whirl", "Whirlwind", "sweep", "self", "Damages all adjacent enemies.", 1.5, cooldown=4, needs=BLADES)
 # ---- Assassin
 STAB = Skill("stab", "Attack", "hit", "foe", "Attacks with your weapon.", 1.0, look="stab")
-BACKSTAB = Skill("backstab", "Backstab", "backstab", "foe", "Potency 200 from behind.", .8, cooldown=1, look="stab", needs=("sword", "dagger"))
-POISON = Skill("poison", "Poison Blade", "poison", "foe", "Deals 12% of max health a turn for 3 turns.", .6, cooldown=2, look="poison", needs=("sword", "dagger"))
+BACKSTAB = Skill("backstab", "Backstab", "backstab", "foe", "Potency 200 from behind.", .8, cooldown=1, look="stab", needs=BLADES)
+POISON = Skill("poison", "Poison Blade", "poison", "foe", "Deals 12% of max health a turn for 3 turns.", .6, cooldown=2, look="poison", needs=BLADES)
 VANISH = Skill("vanish", "Hide", "vanish", "self", "Enemies can't target you until your next turn.", cooldown=3)
-BEHIND = Skill("behind", "Step Behind", "behind", "foe", "Teleports you behind the enemy, then attacks.", .7, 1, 4, cooldown=3, look="stab", needs=("sword", "dagger"))
-FINISH = Skill("finish", "Finisher", "finish", "foe", "Potency 180 if the enemy is below 50% health.", .9, cooldown=2, look="stab", needs=("sword", "dagger"))
+BEHIND = Skill("behind", "Step Behind", "behind", "foe", "Teleports you behind the enemy, then attacks.", .7, 1, 4, cooldown=3, look="stab", needs=BLADES)
+FINISH = Skill("finish", "Finisher", "finish", "foe", "Potency 180 if the enemy is below 50% health.", .9, cooldown=2, look="stab", needs=BLADES)
 DAGGER = Skill("dagger", "Throw Dagger", "hit", "foe", "Ranged attack.", .8, 2, 4, True, look="knife")
-CRIPPLE = Skill("cripple", "Cripple", "slow", "foe", "Reduces the enemy's Move by 2 on its next turn.", .9, cooldown=2, needs=("sword", "dagger"))
-VENOM = Skill("venom", "Deadly Poison", "poison", "foe", "Deals 12% of max health a turn for 3 turns.", 1.1, cooldown=4, look="poison", needs=("sword", "dagger"))
-ASSASSINATE = Skill("assassinate", "Assassinate", "finish", "foe", "Potency 280 if the enemy is below 50% health.", 1.4, cooldown=5, look="stab", needs=("sword", "dagger"))
+CRIPPLE = Skill("cripple", "Cripple", "slow", "foe", "Reduces the enemy's Move by 2 on its next turn.", .9, cooldown=2, needs=BLADES)
+VENOM = Skill("venom", "Deadly Poison", "poison", "foe", "Deals 12% of max health a turn for 3 turns.", 1.1, cooldown=4, look="poison", needs=BLADES)
+ASSASSINATE = Skill("assassinate", "Assassinate", "finish", "foe", "Potency 280 if the enemy is below 50% health.", 1.4, cooldown=5, look="stab", needs=BLADES)
 # ---- Mage
 FIREBOLT = Skill("firebolt", "Fire Bolt", "hit", "foe", "Basic ranged attack.", 1.0, 1, 4, True, magic=True)
 BURN = Skill("burn", "Burning Ground", "fire", "tile", "Burns for 2 rounds. Deals 16% of max health each turn.", 0, 1, 4, cooldown=2, area=1)
@@ -85,16 +88,16 @@ PRESSURE = Skill("pressure", "Pressure Point", "trip", "foe", "Delays the enemy'
 ROUND = Skill("round", "Roundhouse Kick", "sweep", "self", "Damages all adjacent enemies.", 1.1, cooldown=3)
 HUNDRED = Skill("hundred", "Hundred Fists", "hit", "foe", "The strongest unarmed attack.", 2.3, cooldown=4, look="flurry", needs=("fists",))
 # ---- Ranger
-SHOOT = Skill("shoot", "Attack", "hit", "foe", "Attacks with your weapon.", 1.0, 2, 5, True, needs=("bow", "gun"))
+SHOOT = Skill("shoot", "Attack", "hit", "foe", "Attacks with your weapon.", 1.0, 2, 5, True, needs=SHOTS)
 KNIFE = Skill("knife", "Knife", "hit", "foe", "Close-range attack.", .6, look="stab")
-PIN = Skill("pin", "Pinning Shot", "pin", "foe", "The enemy can't move on its next turn.", .6, 2, 5, True, 2, needs=("bow", "gun"))
+PIN = Skill("pin", "Pinning Shot", "pin", "foe", "The enemy can't move on its next turn.", .6, 2, 5, True, 2, needs=SHOTS)
 MARK = Skill("mark", "Mark Target", "mark", "foe", "The enemy takes 25% more damage until the end of its next turn.", 0, 1, 6, True, 2)
-LONGSHOT = Skill("longshot", "Long Shot", "hit", "foe", "A strong long-range attack.", 1.3, 4, 8, True, 2, needs=("bow", "gun"))
-VOLLEY = Skill("volley", "Volley", "blast", "tile", "Damages all enemies in the area.", .7, 2, 5, cooldown=3, area=1, needs=("bow", "gun"))
-VENOMSHOT = Skill("venomshot", "Poison Arrow", "poison", "foe", "Deals 12% of max health a turn for 3 turns.", .7, 2, 5, True, 2, needs=("bow", "gun"))
-LEGSHOT = Skill("legshot", "Leg Shot", "slow", "foe", "Reduces the enemy's Move by 2 on its next turn.", .9, 2, 5, True, 1, needs=("bow", "gun"))
-PIERCE = Skill("pierce", "Piercing Shot", "blast", "tile", "Damages all enemies in a line of 6.", 1.4, cooldown=3, area=6, shape="line", look="arrow", needs=("bow", "gun"))
-ARROWS = Skill("arrows", "Arrow Storm", "blast", "tile", "Damages all enemies in the area.", 1.3, 2, 6, cooldown=5, area=2, needs=("bow", "gun"))
+LONGSHOT = Skill("longshot", "Long Shot", "hit", "foe", "A strong long-range attack.", 1.3, 4, 8, True, 2, needs=SHOTS)
+VOLLEY = Skill("volley", "Volley", "blast", "tile", "Damages all enemies in the area.", .7, 2, 5, cooldown=3, area=1, needs=SHOTS)
+VENOMSHOT = Skill("venomshot", "Poison Arrow", "poison", "foe", "Deals 12% of max health a turn for 3 turns.", .7, 2, 5, True, 2, needs=SHOTS)
+LEGSHOT = Skill("legshot", "Leg Shot", "slow", "foe", "Reduces the enemy's Move by 2 on its next turn.", .9, 2, 5, True, 1, needs=SHOTS)
+PIERCE = Skill("pierce", "Piercing Shot", "blast", "tile", "Damages all enemies in a line of 6.", 1.4, cooldown=3, area=6, shape="line", look="arrow", needs=SHOTS)
+ARROWS = Skill("arrows", "Arrow Storm", "blast", "tile", "Damages all enemies in the area.", 1.3, 2, 6, cooldown=5, area=2, needs=SHOTS)
 # ---- Enemies
 BOLT = Skill("bolt", "Shoot", "hit", "foe", "Basic ranged attack.", 1.0, 2, 4, True)
 KICK = Skill("kick", "Kick", "hit", "foe", "Close-range attack.", .5, look="blunt")
@@ -137,7 +140,6 @@ class Job:
 
 
 LEARN = (1, 1, 2, 3, 4, 5, 7, 9, 11, 13, 16, 20)   # the class level for each of a class's twelve skills
-SWORDS, BLADES, SHOTS = ("sword", "hammer", "spear"), ("sword", "dagger"), ("bow", "gun")
 # two more for each starter: one in the middle and one later on
 MORE = {
     "Knight": (Skill("k_wave", "Shockwave", "blast", "tile", "Damages all enemies in a line of 3.", 1.3, cooldown=3, area=3, shape="line", look="heavy", needs=SWORDS),
@@ -358,7 +360,7 @@ KNOWN = {"Beastmaster": TAME, "Necromancer": BIND}
 def needs_words(sk):
     """The weapon a skill needs, if it needs one."""
     from .gear import name_of
-    return f"Needs a {name_of(sk.needs)}." if sk.needs else ""
+    return "" if not sk.needs else "Needs a melee weapon." if sk.needs == SWORDS else f"Needs a {name_of(sk.needs)}."
 
 
 def facts(sk, u):

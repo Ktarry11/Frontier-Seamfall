@@ -295,6 +295,14 @@ class Fight:
     after: str = ""                     # the title once it's over
     ambush: bool = False
     moments: tuple = ()                 # people talking between turns: (what sets it off, lines)
+    betrayal: tuple = ()                # (how many enemies are down, the latest turn, lines, the goal afterwards)
+
+    def turning(self, b):
+        """Is it time for somebody to change sides? Gives back what's said, leaving out anybody who's down."""
+        if not b.traitor or not (b.beaten or b.turns >= self.betrayal[1] or sum(not u.up for u in b.side("foe")) >= self.betrayal[0]):
+            return None
+        down = {u.id for u in b.units if not u.up and u.id != b.traitor[0].id}
+        return [x for x in self.betrayal[2] if x[0] not in down]
 
     def moment(self, b, seen):
         """The next thing somebody has to say, if it's time for it. Each one happens once.
@@ -302,6 +310,7 @@ class Fight:
         ("turn", 5)            it's turn 5 or later
         ("foes down", 1)       that many enemies are down
         ("hurt", "foreman", .5)  they're on half health or less, and still up
+        ("turned", .5)         the same, for somebody who changed sides
         ("copper", 5)          that much copper or less is left"""
         who = {u.id: u for u in b.units}
         for i, ((what, *n), lines) in enumerate(self.moments):
@@ -309,6 +318,7 @@ class Fight:
                 continue
             if what == "turn" and b.turns >= n[0] or what == "copper" and b.copper <= n[0] \
                     or what == "foes down" and sum(not u.up for u in b.side("foe")) >= n[0] \
+                    or what == "turned" and b.turned and who[b.turned].hp <= who[b.turned].max_hp * n[0] \
                     or what == "hurt" and n[0] in who and who[n[0]].hp <= who[n[0]].max_hp * n[1]:
                 return i, lines
         return None

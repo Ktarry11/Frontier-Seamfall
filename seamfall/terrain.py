@@ -1,5 +1,7 @@
 """What each kind of ground does, and who's at home on it. The numbers are used in rules.py."""
 
+from .beasts import EVOLVE
+
 # kind: (name, what it does)
 GROUND = {
     "grass": ("Grass", ""), "dirt": ("Road", ""), "stone": ("Ford", ""),
@@ -26,6 +28,11 @@ HOMES = {
     **dict.fromkeys(("Boar", "Bog Drake", "Ghoul", "Zombie", "brute"), "mud"),
     **dict.fromkeys(("Necromancer", "Spider", "Wraith", "hexer", "cultist"), "spores"),
 }
+
+HOMES |= {"Ram": "gravel", "Snow Leopard": "snow", "Snapper": "mud", "Bramble": "tall", "Treant": "tall", "Toadstool": "spores", "Nightbloom": "flowers",
+          "Young Red Dragon": "gravel", "Young White Dragon": "ice", "Young Black Dragon": "spores", "Young Gold Dragon": "crystal", "Young Royal Dragon": "paving"}
+for _old, _new in EVOLVE.items():
+    HOMES[_new] = HOMES[_old]
 
 
 def name(kind):

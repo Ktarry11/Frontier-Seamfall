@@ -4,8 +4,8 @@ from dataclasses import dataclass, field, replace
 
 from . import classes as wheel
 from . import names
-from .beasts import BEASTS, NAMES, SIZES, art_of
-from .gear import ITEMS, USES, WEAPONS
+from .beasts import BEASTS, EVOLVE, evolves_at, NAMES, SIZES, art_of
+from .gear import ITEMS, USES, CAST, WEAPONS
 from .rules import Unit
 from .terrain import HOMES
 from .skills import BASICS, JOBS, KNOWN, PASSIVES, STARTERS
@@ -47,6 +47,18 @@ class Person:
     def beast(self):
         """A monster. It keeps the class it was born with."""
         return self.job in BEASTS
+
+    @property
+    def next_form(self):
+        """What a monster can turn into, if there's anything."""
+        return EVOLVE.get(self.job)
+
+    def evolve(self):
+        """Bigger, stronger, and one more skill. It's still the same animal, with the same name."""
+        if self.next_form and self.level >= evolves_at(self.job):
+            old, self.job = self.job, self.next_form
+            self.classes = {self.job: self.classes[old]}
+            self.art = art_of(self.job)
 
     def class_level(self, job=None):
         return self.classes.get(job or self.job, [1, 0])[0]
@@ -107,7 +119,7 @@ class Person:
         """A basic attack does whatever the weapon does."""
         own = next((s for _, s in EVERY[self.job].skills if s.id in BASICS), BASIC)
         _, near, far, shot, look = WEAPONS[self.weapon]
-        return replace(own, rmin=near, rmax=far, ranged=shot, look=look, needs=())
+        return replace(own, rmin=near, rmax=far, ranged=shot, look=look, needs=(), magic=self.weapon in CAST)
 
     def sets(self):
         """(class, ids) for the two groups of skills in the menu."""
@@ -196,6 +208,8 @@ class Hero:
 
 HEROES = {
     "pasang": Hero("Pasang", "Juggernaut", {"hp": 2, "climb": 1}), "sophia": Hero("Sophia", "Mage", {"mag": 2}, True),
+    "isla": Hero("Isla", "Ranger", {"atk": 1, "climb": 1}, True), "fiona": Hero("Fiona", "Oathbearer", {"dfn": 3}, True),
+    "henrik": Hero("Henrik", "Hourwright", {"res": 5}), "graham": Hero("Graham", "Necromancer", {"hp": 2}),
     "gunnar": Hero("Gunnar", "Oathbearer", {"hp": 4}), "saoirse": Hero("Saoirse", "Skylancer", {"atk": 1}, True),
 }
 CORE = ("tarek", "freja", "joss", "hugo", "wyatt", "oliver")      # these always come along

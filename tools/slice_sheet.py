@@ -8,6 +8,7 @@ import pathlib
 
 import numpy as np
 from PIL import Image, ImageOps
+from scipy import ndimage
 
 ROOT = pathlib.Path(__file__).resolve().parents[1] / "assets" / "sprites"
 
@@ -16,8 +17,9 @@ def key(im):
     """Magenta to see-through, with the pink taken out of the edges."""
     a = np.asarray(im.convert("RGB")).astype(float)
     m = np.minimum(a[..., 0], a[..., 2]) - a[..., 1]
-    alpha = np.clip(1 - (m - 30) / 90, 0, 1)
-    spill = np.where(m > 12, m, 0) * .9
+    edge = ndimage.binary_dilation(m > 140, iterations=5)           # purple clothes further in are left alone
+    alpha = np.where(edge, np.clip(1 - (m - 30) / 90, 0, 1), 1)
+    spill = np.where(edge & (m > 12), m, 0) * .9
     a[..., 0] -= spill
     a[..., 2] -= spill
     return Image.fromarray(np.dstack([np.clip(a, 0, 255), alpha * 255]).astype("uint8"), "RGBA")
@@ -48,13 +50,22 @@ def main():
             if i - start > 40:
                 rows.append((start, i))
             start = None
+    bits, many = ndimage.label(np.asarray(sheet.getchannel("A")) > 20, np.ones((3, 3)))
+    mids = ndimage.center_of_mass(np.ones(bits.shape), bits, range(1, many + 1))
+    if len(rows) != len(o.who):                 # a tail's hanging into the next row, so go by whole bodies instead
+        sizes, boxes = ndimage.sum(np.ones(bits.shape), bits, range(1, many + 1)), ndimage.find_objects(bits)
+        big = sorted(np.argsort(sizes)[-4 * len(o.who):], key=lambda k: mids[k][0])
+        rows = [(min(boxes[k][0].start for k in big[i:i + 4]), max(boxes[k][0].stop for k in big[i:i + 4])) for i in range(0, len(big), 4)]
     if len(rows) != len(o.who):
         raise SystemExit(f"Found {len(rows)} rows of people but got {len(o.who)} names")
     sides = o.sides.split(",") if o.sides else ["LR"] * len(o.who)
     for row, (who, looks) in enumerate(zip(o.who, sides)):
         cells = []
         for col in range(4):
-            c = sheet.crop((round(col * w), rows[row][0], round((col + 1) * w), rows[row][1]))
+            top, low = rows[row]
+            a = np.asarray(sheet).copy()[top:low]
+            a[~np.isin(bits[top:low], [k + 1 for k, (y, x) in enumerate(mids) if int(x // w) == col and top <= y < low and min(range(len(rows)), key=lambda r: abs(sum(rows[r]) / 2 - y)) == row])] = 0
+            c = Image.fromarray(a)          # whole pieces, even where a tail hangs over the line
             cells.append(c.crop(c.getchannel("A").point(lambda v: 255 if v > 90 else 0).getbbox()))
         front, one, two, back = cells
         ways = {"down": front, "up": back}

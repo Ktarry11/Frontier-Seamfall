@@ -94,14 +94,33 @@ class Title(Scene):
             pygame.draw.polygon(self.s, GOLD, [(x - 6, 276), (x, 270), (x + 6, 276), (x, 282)])
         at = save.load()
         rows = [("Continue", self.app.resume)] if at else []
-        for i, (words, act) in enumerate((*rows, ("New Game", self.app.new_game), ("Classes", self.app.wheel), ("Settings", self.app.options),
+        for i, (words, act) in enumerate((*rows, ("New Game", self.app.new_game), ("Classes", self.app.wheel), ("Endings", self.app.endings), ("Settings", self.app.options),
                                           ("Controls", self.app.controls), ("Quit", self.app.quit))):
-            self.button(pygame.Rect(72, 300 + i * 60, 280, 50), act, True, False, 21, words)
+            self.button(pygame.Rect(72, 294 + i * 54, 280, 47), act, True, False, 21, words)
         self.text("Early version", 74, H - 44, 15, DIM)
 
     def key(self, k):
         if k != pygame.K_ESCAPE:
             super().key(k)
+
+
+class Endings(Scene):
+    """Every way a chapter can end, and which ones you've seen."""
+
+    def paint(self):
+        from . import endings
+        self.heading("Endings")
+        r, seen = pygame.Rect(W // 2 - 480, 110, 960, 520), endings.seen()
+        self.frame(r, 22, corners=True)
+        for i, (name, title, some) in enumerate(endings.CHAPTERS):
+            y = r.y + 34 + i * 94
+            self.text(name, r.x + 44, y + 8, 21, GOLD if some else DIM, True)
+            self.text(title or "Not made yet", r.x + 44, y + 38, 15, PALE if title else DIM)
+            for j, (key, words) in enumerate(some):
+                b, got = pygame.Rect(r.x + 250 + j * 224, y, 212, 70), key in seen
+                self.shade(b, (90, 140, 255) if got else (255, 255, 255), 46 if got else 12)
+                pygame.draw.rect(self.s, GOLD if got else (84, 96, 136), b, 1)
+                self.text(words if got else "?", b.centerx, b.y + 24, 16 if got else 22, PALE if got else DIM, got, True)
 
 
 class Controls(Scene):

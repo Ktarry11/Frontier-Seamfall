@@ -2,10 +2,11 @@
 import random
 from dataclasses import dataclass, replace
 
-from .party import CORE, EVERY, MOST_RESERVE, first_party, hireling, new_party, tamed
+from .party import CORE, EVERY, HEROES, MOST_RESERVE, first_party, hireling, new_party, tamed
 from . import bonds
-from .beasts import BEASTS, NAMES, SIZES, art_of, family
-from .gear import ITEMS
+from .bosses import BOSSES, turn_into
+from .beasts import BEASTS, EVOLVE, evolves_at, NAMES, SIZES, art_of, family
+from .gear import ITEMS, TWO
 from .rules import FOG, MAX_SIDE, RAIN, SUMMONS, WIND, Battle, Skill, Tile, Unit
 from .terrain import HOMES
 from .scenario import FIGHTS as HILL_AND_ROAD
@@ -143,7 +144,11 @@ def group(r, p, n, part, level):
         if row == "help" and r.random() < .35:
             row = "front"
         if p.look == "orchard" and not part or beasts and row == "front" and r.random() < (.55 if part else .7):
-            out.append((r.choice(beasts), "front"))
+            kind = r.choice(beasts)
+            old = {"wolf": "Wolf", "boar": "Boar"}.get(kind, kind)
+            while old in EVOLVE and level >= evolves_at(old) + 2 and r.random() < .4:
+                kind = old = EVOLVE[old]
+            out.append((kind, "front"))
         elif part and r.random() < .3:
             out.append((r.choice((CLASSES_2 if level >= 9 and r.random() < .6 else CLASSES)[row]), row))
         else:
@@ -364,13 +369,13 @@ ALL = HILL_AND_ROAD + FIGHTS
 _F = {f.id: f for f in ALL}
 GANG, GANG2 = ("cutter", "crossbow", "breaker", "cutter"), ("bandit", "looter", "lookout", "bandit")
 PLACES = {p.id: p for p in (
-    Place("ford", "The Ford", (170, 440), "A shallow crossing on the Lowbridge road.", fight=_F["ford"], foes=GANG, weather=RAIN, look="river", wild=(("Spider", 1), ("Zombie", 4), ("Bog Drake", 7))),
+    Place("ford", "The Ford", (170, 440), "A shallow crossing on the Lowbridge road.", fight=_F["ford"], foes=GANG, weather=RAIN, look="river", wild=(("Spider", 1), ("Zombie", 4), ("Snapper", 5), ("Bog Drake", 7))),
     Place("town", "Lowbridge", (400, 486), "An inn, a bakery and a few houses.", "town"),
-    Place("orchard", "Abel's Orchard", (640, 566), "Boars are breaking Abel's fences. Optional.", fight=_F["orchard"], foes=("boar", "wolf", "boar"), look="orchard", wild=(("Hawk", 1), ("Spider", 4), ("Bear", 6))),
-    Place("pines", "The Pines", (560, 340), "The path to the Copper Hill goes through here.", fight=_F["pines"], foes=("wolf", "wolf", "bandit", "looter"), weather=RAIN, look="pines", wild=(("Bear", 1), ("Spider", 1), ("Spinewolf", 5), ("Ghoul", 7))),
-    Place("quarry", "The Old Quarry", (842, 308), "Bandits are camping here. Optional.", fight=_F["quarry"], foes=GANG2, weather=WIND, look="quarry", wild=(("Scorpion", 1), ("Hawk", 3), ("Gargoyle", 6), ("Drake", 8))),
+    Place("orchard", "Abel's Orchard", (640, 566), "Boars are breaking Abel's fences. Optional.", fight=_F["orchard"], foes=("boar", "wolf", "boar"), look="orchard", wild=(("Hawk", 1), ("Snapper", 3), ("Spider", 4), ("Nightbloom", 5), ("Bear", 6), ("Young Gold Dragon", 12))),
+    Place("pines", "The Pines", (560, 340), "The path to the Copper Hill goes through here.", fight=_F["pines"], foes=("wolf", "wolf", "bandit", "looter"), weather=RAIN, look="pines", wild=(("Bear", 1), ("Spider", 1), ("Bramble", 2), ("Toadstool", 3), ("Spinewolf", 5), ("Ghoul", 7), ("Treant", 8))),
+    Place("quarry", "The Old Quarry", (842, 308), "Bandits are camping here. Optional.", fight=_F["quarry"], foes=GANG2, weather=WIND, look="quarry", wild=(("Scorpion", 1), ("Hawk", 3), ("Gargoyle", 6), ("Drake", 8), ("Young Red Dragon", 12))),
     Place("hill", "The Copper Hill", (380, 196), "The radio mast is at the top.", fight=_F["hill"], foes=GANG, weather=FOG, look="hills", wild=(("Hawk", 1), ("Skeleton", 1), ("Ghoul", 4), ("Wraith", 6))),
-    Place("road", "The Lower Road", (176, 262), "The way down from the Copper Hill.", fight=_F["road"], foes=GANG + GANG2, weather=FOG, look="road", wild=(("Scorpion", 2), ("Skeleton", 3), ("Minotaur", 5), ("Drake", 10))),
+    Place("road", "The Lower Road", (176, 262), "The way down from the Copper Hill.", fight=_F["road"], foes=GANG + GANG2, weather=FOG, look="road", wild=(("Scorpion", 2), ("Skeleton", 3), ("Minotaur", 5), ("Drake", 10), ("Young Royal Dragon", 14))),
 )}
 ROADS = {                       # where the road bends on the way
     ("ford", "town"): ((270, 474),),
@@ -462,7 +467,7 @@ def wild_fight(place, seed, gang=None, guest=None, boss=None, look=None, weather
         r = random.Random(seed)
         sky = weather or (p.weather if p.weather and r.random() < .6 else None)
         part, level = party[0].id != "hugo", sum(p.level for p in party) / len(party)
-        who = [(k, "front" if i % 3 != 1 else "back") for i, k in enumerate(gang[:max(4, len(party))])] if gang else group(r, p, min(6, r.choice((0, 0, 1)) + max(3, len(party))), part, level)
+        who = [(k, "front" if i % 3 != 1 else "back") for i, k in enumerate(gang if boss else gang[:max(4, len(party))])] if gang else group(r, p, min(6, r.choice((0, 0, 1)) + max(3, len(party))), part, level)
         while True:
             w, d = (16, 14) if part else (14, 12)
             tiles = _try_map(r, look or p.look, w, d)
@@ -495,6 +500,17 @@ def wild_fight(place, seed, gang=None, guest=None, boss=None, look=None, weather
                 return b
 
     return Fight("wild", PLACES[place].name if place in PLACES else place, "Defeat all enemies", build, lambda saved: [], (), LOST, "You won")
+
+
+def boss_fight(boss, party):
+    """It wins or you do. Whoever came along with it doesn't matter."""
+    made = wild_fight(boss.place, sum(map(ord, boss.name)), (boss.friends[0], *boss.friends), None, turn_into(boss, len(party)))
+
+    def build(saved=None, squad=None):
+        b = made.build(saved, squad)
+        b.leader = boss.art
+        return b
+    return replace(made, name=boss.name, goal=f"Defeat the {boss.name}", build=build, after=f"You defeated the {boss.name}")
 
 
 # ---- chests
@@ -577,11 +593,13 @@ def stocked(fight, seed, party, part, drops, ambush=False, story=None):
             spots = [p for p in spots if all(abs(p[0] - x) + abs(p[1] - y) > 4 for x, y in b.chests)]
             if spots:
                 b.chests[r.choice(spots)] = _find(r, party, part, level, True)
+        if story and b.traitor:             # as they are now, and whoever left earlier on
+            b.traitor = tuple(next((p.unit((0, 0)) for p in story.party + story.rest + story.away if u and p.id == u.id), u) for u in b.traitor)
         place_zone(b, r, not drops, ambush)
         b.chests = {p: loot for p, loot in b.chests.items() if p not in b.zone}
         b.hidden = ambush
         for u in b.side("squad") if story else ():
-            u.bond = {o.id: story.bond(u.id, o.id) for o in b.side("squad") if o is not u and story.bond(u.id, o.id)}
+            u.bond = {o: story.bond(u.id, o) for o in [*(o.id for o in b.side("squad")), *(t.id for t in b.traitor or () if t)] if o != u.id and story.bond(u.id, o)}
         if drops:
             b.drops = {u.id: _find(r, party, part, level, False) for u in b.side("foe")}
         return b
@@ -603,12 +621,14 @@ class Story:
     bag: dict = None            # item -> how many spare
     packs: list = None          # what Hugo, Wyatt and Oliver were wearing
     rest: list = None           # everybody waiting at camp
+    away: list = None           # people who've left, for now
     bonds: dict = None          # pair -> points
     trouble: dict = None        # place -> which random fight is waiting there
 
     def __post_init__(self):
         self.done, self.talked, self.trouble = self.done or set(), self.talked or set(), self.trouble or {}
         self.bag, self.packs, self.rest = self.bag or {}, self.packs or [], self.rest or []
+        self.away = self.away or []
         self.bonds = self.bonds or {}
 
     def open(self, place):
@@ -618,6 +638,8 @@ class Story:
             return self.part == 1 and f"found {place}" in self.talked
         return {"town": "ford" in self.done, "orchard": "nell0" in self.talked, "pines": "joss0" in self.talked,
                 "quarry": "pines" in self.done, "hill": "pines" in self.done, "road": self.part == 1,
+                "steps": "house" in self.done, "paper": "steps" in self.done and "chose truth" in self.talked, "tents": "steps" in self.done and "chose truth" not in self.talked,
+                "bridge": "paper" in self.done or "tents" in self.done,
                 "pass": self.part == 1 and "road" in self.done, "mast": "pass" in self.done, "house": "mast" in self.done}[place]
 
     def route(self, to):
@@ -720,10 +742,12 @@ class Story:
     def goal(self):
         if self.part:
             for place, words in (("road", "Find out what happened on the Copper Hill"), ("pass", "Follow the signal north, over the Snow Gate"), ("mast", "Find the next mast"),
-                                 ("house", "Go to the house at the end of the signal")):
+                                 ("house", "Go to the house at the end of the signal"), ("steps", "Follow the paper, over the Ice Steps"),
+                                 ("paper" if "chose truth" in self.talked else "tents", "Go to the Paper Mill" if "chose truth" in self.talked else "Get past the tents on the road to the mill"),
+                                 ("bridge", "Cross the High Bridge")):
                 if place not in self.done:
                     return words
-            return "Chapter 1 is done. There are still quests and hidden places."
+            return "That's the story so far. There are still quests and hidden places."
         if "ford" not in self.done:
             return "Win the fight at the Ford"
         if "town" not in self.done:
@@ -731,6 +755,20 @@ class Story:
         if "joss0" not in self.talked:
             return "Talk to Joss in Lowbridge"
         return "Go through the Pines" if "pines" not in self.done else "Climb the Copper Hill"
+
+    def boss(self, place):
+        """Something big that's moved in, once the squad's strong enough for it."""
+        level = sum(p.level for p in self.party) / len(self.party)
+        return next((b for b in BOSSES.values() if b.place == place and self.part and place in self.done and level >= b.level and f"beat {b.name}" not in self.talked), None)
+
+    def beat(self, b):
+        """It only happens once. Gives back what to say about it."""
+        self.talked.add(f"beat {b.name}")
+        gold, items = b.reward
+        self.gold += gold
+        for i in items:
+            self.put(i)
+        return [f"Gold +{gold}", f"Found {', '.join(ITEMS[i].name for i in items)}"]
 
     def wild(self, place):
         """The monsters that turn up somewhere, once it's Chapter 1."""
@@ -751,6 +789,30 @@ class Story:
         (self.rest if full else self.party).append(p)
         return f"{p.name} the {p.job} " + ("is waiting at camp." if full else "joined your squad.")
 
+    def leave(self, id):
+        """Somebody goes their own way. What you gave them goes back in your bag, and they're still who they were."""
+        p = next((p for p in self.party + self.rest if p.id == id), None)
+        if not p:
+            return []
+        (self.party if p in self.party else self.rest).remove(p)
+        for slot in list(p.gear):
+            self.strip(p, slot)
+        self.away.append(p)
+        return [f"{p.name} left the squad."]
+
+    def comes(self, id):
+        """Somebody joins, or comes back as good as the rest of you."""
+        level = round(sum(p.level for p in self.party) / len(self.party))
+        p = next((p for p in self.away if p.id == id), None)
+        if not self.room or any(o.id == id for o in self.party + self.rest):
+            return []
+        if p:
+            self.away.remove(p)
+            p.level = max(p.level, level)
+            self.join(p)
+            return [f"{p.name} came back." if p in self.party else f"{p.name} came back, and is waiting at camp."]
+        return [self.join(HEROES[id].person(level))]
+
     def swap(self, p):
         """Between the squad and camp. People with a story always stay in the squad."""
         if p in self.rest and len(self.party) < MAX_SIDE:
@@ -769,6 +831,10 @@ class Story:
         """Put something on, and the old one goes back in the bag."""
         if self.bag.get(item) and ITEMS[item].fits(p.job):
             self.strip(p, ITEMS[item].slot)
+            if ITEMS[item].kind in TWO:                 # both hands are full now
+                self.strip(p, "shield")
+            elif item and ITEMS[item].slot == "shield" and p.weapon in TWO:
+                self.strip(p, "weapon")
             self.put(item, -1)
             p.gear[ITEMS[item].slot] = item
 
@@ -823,4 +889,4 @@ class Story:
         self.trouble.clear()
 
 
-from . import side, chapter1  # noqa: E402, F401      they add the quests, the side places and the rest of the chapter
+from . import side, chapter1, chapter2  # noqa: E402, F401      they add the quests, the side places and the rest of the chapter

@@ -31,6 +31,9 @@ WEATHER = {RAIN: ("Rain", "Lightning deals 25% more damage. Fire lasts 1 round."
 HARMFUL = ("pinned", "soaked", "challenged", "marked", "poison", "disarmed")
 
 
+BLUNT = ("mace", "hammer")                     # these ignore half of Defense
+
+
 @dataclass(frozen=True)
 class Skill:
     id: str
@@ -188,6 +191,8 @@ class Battle:
         self.fallen = 0             # how many have gone down, on either side
         self.vents = [(x, y) for y, row in enumerate(tiles) for x, t in enumerate(row) if t.kind == "vent"]
         self.steam = VENTS * len(units)     # the turn they go off next
+        self.traitor = None         # (somebody who's about to change sides, somebody who turns up to warn you)
+        self.turned = ""            # who did
         self.zone = []              # where you can place your squad
         self.closer = {}            # pair -> how much closer they got in this fight
         self.protect = ""           # a guest who has to stay up
@@ -218,9 +223,35 @@ class Battle:
         return [o for o in self.units if o.side != u.side and o.up]
 
     @property
+    def beaten(self):
+        """Has the other side had enough?"""
+        return not any(u.up for u in self.side("foe")) or any(u.id == self.leader and (not u.up or u.side == "squad") for u in self.units)
+
+    def betray(self):
+        """Somebody in the squad changes sides, right where they're standing, in whatever you gave them to wear."""
+        (who, friend), self.traitor = self.traitor, None
+        u = next((o for o in self.units if o.id == who.id), None)
+        if not u:                   # they weren't in this fight, so they come up behind you
+            u = self._turn_up(who)
+        u.side, u.guest, u.max_hp = "foe", False, round(u.max_hp * 1.1)
+        u.hp, u.ct, u.cooldowns = u.max_hp, 70, {}
+        u.status.clear()
+        self.leader = self.turned = u.id
+        self.events.append(("note", u, "Changed sides"))
+        if friend:
+            self._turn_up(friend).ct = 60
+            self.earned[friend.id] = 0
+
+    def _turn_up(self, u):
+        """Puts somebody down as close to the squad as they can get."""
+        at = next(o for o in self.side("squad") if o.up).pos
+        u.pos = min((p for p in ((x, y) for y in range(self.d) for x in range(self.w)) if self._free(p) and self.tile(p).kind not in ("water", "vent")), key=lambda p: (dist(p, at), p))
+        self.units.append(u)
+        return u
+
+    @property
     def result(self):
-        foes = self.side("foe")
-        if not any(u.up for u in foes) or any(u.id == self.leader and (not u.up or u.side == "squad") for u in self.units):
+        if self.beaten and not self.traitor:
             return "won"
         if any(u.id == self.protect and not u.up for u in self.units):
             return "guest down"
@@ -697,10 +728,13 @@ class Battle:
                 amount *= 1.3
                 why.append("trapped")
             if u.bond:
-                best = max((u.bond.get(o.id, 0) for o in self.units if o.up and o is not u and dist(o.pos, frm) == 1), default=0)
+                best = max((u.bond.get(o.id, 0) for o in self.units if o.up and o.side == u.side and o is not u and dist(o.pos, frm) == 1), default=0)
                 if best:
                     amount *= 1 + BONUS * best
                     why.append("bond")
+            if u.id == self.turned and target.bond.get(u.id):
+                amount *= 1 - .1 * target.bond[u.id]
+                why.append("holding back")
             if "blessed" in u.status:
                 amount *= 1.25
                 why.append("blessed")
@@ -721,7 +755,7 @@ class Battle:
             if drop > 0:
                 extra = round(target.max_hp * FALL * drop)
                 why.append("off a ledge")
-        amount = round(amount * (1 - (target.res if skill.magic else target.dfn) / 100) + extra)
+        amount = round(amount * (1 - (target.res if skill.magic else target.dfn / 2 if u.weapon in BLUNT and target.dfn > 0 else target.dfn) / 100) + extra)
         if amount and self.at_home(target):
             amount = round(amount * (1 - AT_HOME))
             why.append("their home ground")

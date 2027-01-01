@@ -1,6 +1,6 @@
 # Frontier: Seamfall
 
-A small tactics game set in a sister world to Frontier. You can play all of Chapter 1 so far: 9 story fights, 5 quests, hidden places to find, and random fights for as long as you like.
+A small tactics game set in a sister world to Frontier. You can play Chapters 1 and 2: a story that branches, 5 quests, 6 bosses, hidden places to find, and random fights for as long as you like.
 
 ## Play
 You need Python 3.10 or newer. On Windows, double-click `play.bat`. Anywhere else:
@@ -53,6 +53,12 @@ Every skill lists its range, potency, damage and cooldown. Potency 100 is a norm
 - There are two chests on most maps, usually a long way from where you start. In story fights and quests, anybody who falls turns into a chest after two rounds.
 - From Chapter 1 you can hire people in town.
 
+## Choices
+Chapters end in different ways, and what you choose changes where you go and who you meet next. The Endings page on the title screen shows which ones you've seen, in every game you've played.
+
+## Bosses
+Once you're strong enough, a boss might move into somewhere you've already cleared. Look for the word on the map.
+
 ## Bonds
 People who end turns side by side, or help each other, get closer. Friends deal more damage next to each other, and they have things to talk about at camp.
 
@@ -69,6 +75,7 @@ People who end turns side by side, or help each other, get closer. Friends deal 
 - Beastmasters can tame without a whistle. Undead don't listen to one, but a Necromancer can bind them.
 - Monsters keep the class they were born with. They learn six skills as they level, and they're stronger than people because most of them only wear accessories. The ones with hands can use more: a skeleton takes a sword, a shield and heavy armor.
 - You can name them.
+- Some evolve, at level 12 or later. Dragons do it twice. You choose when, at camp.
 - Your squad is six at most, and twelve more can wait at camp. Everybody waiting gets a little experience after each win.
 - The world map says which monsters live where. New ones turn up as you level.
 
@@ -81,7 +88,7 @@ People who end turns side by side, or help each other, get closer. Friends deal 
 The pixel art and the lighting can each be turned off in Settings. Turning off the lighting helps on a slow computer.
 
 ## For whoever's building it
-- `seamfall/chapter1.py` has the rest of Chapter 1, `side.py` the quests, guests and hidden places, and `bonds.py` the camp talks.
+- `seamfall/chapter1.py` has the rest of Chapter 1, `chapter2.py` has Chapter 2, `endings.py` the list of endings, `bosses.py` the bosses, `side.py` the quests, guests and hidden places, and `bonds.py` the camp talks.
 - `seamfall/terrain.py` says what each kind of ground does and who's at home on it.
 - `seamfall/beasts.py` has the monsters. `FOES` and `group` in `lowbridge.py` have the everyday enemies and who turns up together.
 - `seamfall/gear.py` has the items, and `effects.py` has the attack animations.

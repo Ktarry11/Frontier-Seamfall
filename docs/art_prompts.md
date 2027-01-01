@@ -2,7 +2,7 @@
 
 **Done and in the game:** outfits for all 16 classes (men and women, four ways), 36 item icons, 15 monsters, everyday enemies, and 24 painted battle effects. Skill icons are taken from the effects.
 
-**Saved up for Kyle (31 Dec 2026):** six prompts, 24 sprites each, best first. He asked to have them together on New Year's Day. For each one, attach `style.png` first and then the picture named above it. All the pictures are in `docs/art_refs` in the repo; send them as files with the prompts.
+**1 Jan 2027:** Kyle has made all of the sheets below, plus plants, dragons in three stages and six bosses. They're all in the game except a spare second set of black and gold dragons, and Mina and the paper maker, who only stand around so far. Graham still needs side and back views.
 
 **Rules:** heroes keep one look and portrait in every starter class. They get one better outfit at the intermediate tier and one at the master tier. Only general recruits change look by class and gender. Monsters get evolutions later: the names below are ideas, and Kyle can change any of them.
 

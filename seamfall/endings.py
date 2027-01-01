@@ -1,0 +1,29 @@
+"""Every ending you've ever seen, in any game. Kept next to the save, so starting again doesn't lose it."""
+import json
+
+from . import save
+
+CHAPTERS = (
+    ("Chapter 1", "The Weatherman", (("truth", "Everybody knows"), ("secret", "Walter's secret"))),
+    ("Chapter 2", "Black Ink", (("let go", "Let him go"), ("after", "Isla goes after him"), ("ask", "Not yet"))),
+    ("Chapter 3", "", ()), ("Chapter 4", "", ()), ("Chapter 5", "", ()),
+)
+KNOWN = {k for _, _, some in CHAPTERS for k, _ in some}
+
+
+def _file():
+    return save.FILE.with_name("endings.json")
+
+
+def seen():
+    try:
+        return KNOWN & set(json.loads(_file().read_text()))
+    except (OSError, ValueError, TypeError):
+        return set()
+
+
+def mark(key):
+    try:
+        _file().write_text(json.dumps(sorted(seen() | {key})))
+    except OSError:
+        pass

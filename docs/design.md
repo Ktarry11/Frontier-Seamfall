@@ -16,6 +16,7 @@ A standalone tactics game built from Frontier's homebrew. The first fight is pla
 - The class wheel's shape is approved. Avoid names that are plainly WoW's or Final Fantasy's. Iconic words like Mage and Assassin are fine.
 - The giants are the **Haldrun**.
 - The first three, Hugo, Wyatt and Oliver, are **disposable**. They all die at the end of the first fight.
+- **Frontier's recruits are never enemies.** Most enemies are people, with some beasts and monsters mixed in, and they use enemy art.
 - The **Redactor** kills them. He's *a* big bad, one of several.
 - The real squad is **Tarek** (the tank, a Knight), **Freja** (the healer, a Cleric) and a **new character** who isn't in Frontier.
 - The squad starts at **3 people**, and a fight never has more than **6 a side**.
@@ -108,7 +109,9 @@ Each advanced class sits between two starters. Each master sits between two adva
 | Warsaint | Juggernaut + Beastmaster | One unstoppable charge |
 | Thornwarden | Beastmaster + Skylancer | Grows trees that block, feed and heal |
 
-- Starting numbers to test: advanced classes at level 8 in two starters, masters at level 15 in two advanced classes.
+- Starting numbers to test: advanced classes at class level 5 in two starters. Masters come later.
+- Built 31 Dec 2026: all eight starters, with six skills and a passive each. People start at class level 3 in their first class, and skills unlock up to class level 5.
+- You keep the skills you learn and bring six. Classes are picked on a ring that turns, at camp.
 - Old skills are kept, and only a few can be equipped at once.
 - Possible secret classes that link opposite sides of the wheel: Fire Sage, Dark Knight.
 - The names haven't been checked against other games.
@@ -143,6 +146,9 @@ Laid out the way tactics games have settled on, in Frontier's blue and gold fram
 - **What it tests:** height, facing, shoving people off ledges, using cover, and enemies who care about something other than you.
 
 **It's a success if** Kyle wants to play it again straight away. If he doesn't, fix the fight before adding classes.
+
+## The second fight
+**The Lower Road.** The real squad finds the packs, and Rusk's crew wants them. It ends when Rusk goes down. What was saved on the hill helps: the radio lets the squad go first, the map removes one scavenger, and the journal gives 15% more Defense.
 
 ## Build order
 1. The grid, movement, height and turn order, with plain shapes for art

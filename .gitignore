@@ -3,3 +3,4 @@ __pycache__/
 *.pyc
 shots/
 settings.json
+save.json

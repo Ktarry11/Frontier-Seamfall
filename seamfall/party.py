@@ -1,0 +1,121 @@
+"""The people you keep between fights: their levels, classes and skills."""
+from dataclasses import dataclass, field
+
+from .rules import Unit
+from .skills import BY_ID, JOBS
+
+MOST_SKILLS = 6
+NEXT = 100                      # experience for a level, for people and classes both
+TOP = 20
+FOR_ACTING, FOR_DEFEAT, FOR_WINNING = 10, 20, 50
+
+
+@dataclass
+class Person:
+    id: str
+    name: str
+    art: str
+    job: str
+    extra: dict                                     # what makes them a bit different from anyone else in their class
+    level: int = 1
+    xp: int = 0
+    classes: dict = field(default_factory=dict)     # class -> [level, experience]
+    picked: list = field(default_factory=list)      # ids of the skills they bring
+
+    def class_level(self, job=None):
+        return self.classes.get(job or self.job, [1, 0])[0]
+
+    def knows(self, skill_id):
+        return any(s.id == skill_id and job in self.classes and self.class_level(job) >= need
+                   for job, j in JOBS.items() for need, s in j.skills)
+
+    def stats(self, job=None):
+        j, up = JOBS[job or self.job], self.level - 1
+        out = dict(hp=j.hp + j.grow[0] * up, atk=j.atk + j.grow[1] * up, mag=j.mag + j.grow[2] * up, dfn=j.dfn, res=j.res,
+                   speed=j.speed, move=j.move, climb=j.climb)
+        for k, v in self.extra.items():
+            out[k] += v
+        return out
+
+    def become(self, job):
+        """Change class. That class's skills go first, and old ones fill what's left."""
+        self.classes.setdefault(job, [1, 0])
+        before, self.job = self.picked, job
+        mine = [s.id for need, s in JOBS[job].skills if need <= self.class_level(job)]
+        self.picked = (mine + [i for i in before if i not in mine])[:MOST_SKILLS]
+
+    def toggle(self, skill_id):
+        """Bring a skill or leave it behind. You always keep at least one that can hurt somebody."""
+        if skill_id in self.picked:
+            rest = [i for i in self.picked if i != skill_id]
+            if any(BY_ID[i].target in ("foe", "tile") and BY_ID[i].power for i in rest):
+                self.picked = rest
+                return True
+        elif self.knows(skill_id) and len(self.picked) < MOST_SKILLS:
+            self.picked.append(skill_id)
+            return True
+        return False
+
+    def gain(self, amount):
+        """Adds experience. Gives back what's new, in words."""
+        news = []
+        self.xp += amount
+        while self.xp >= NEXT and self.level < TOP:
+            self.xp -= NEXT
+            self.level += 1
+            news.append(f"Reached level {self.level}")
+        c = self.classes[self.job]
+        c[1] += amount
+        while c[1] >= NEXT and c[0] < TOP:
+            c[1] -= NEXT
+            c[0] += 1
+            news.append(f"{self.job} level {c[0]}")
+            for need, s in JOBS[self.job].skills:
+                if need == c[0]:
+                    news.append(f"Learned {s.name}")
+                    if len(self.picked) < MOST_SKILLS:
+                        self.picked.append(s.id)
+        if self.level == TOP:
+            self.xp = min(self.xp, NEXT - 1)
+        if c[0] == TOP:
+            c[1] = min(c[1], NEXT - 1)
+        return news
+
+    def unit(self, pos, facing="up"):
+        s, j = self.stats(), JOBS[self.job]
+        return Unit(self.id, self.name, self.job, "squad", self.art, pos, s["hp"], s["atk"], s["move"], s["speed"],
+                    tuple(BY_ID[i] for i in self.picked), facing, portrait=self.art, climb=s["climb"], mag=s["mag"], dfn=s["dfn"], res=s["res"],
+                    trait=j.trait, sure_footed=j.trait == "sure", ward=12 if j.trait == "ready" else 0, level=self.level)
+
+
+def new_party():
+    party = [Person("tarek", "Tarek", "tarek", "Knight", {"hp": 4}), Person("freja", "Freja", "freja", "Cleric", {"hp": 2}),
+             Person("joss", "Joss", "wanderer", "Wanderer", {"hp": 2})]
+    for p in party:
+        p.classes[p.job] = [3, 0]
+        p.become(p.job)
+    return party
+
+
+def pack(party):
+    return [dict(id=p.id, job=p.job, level=p.level, xp=p.xp, classes=p.classes, picked=p.picked) for p in party]
+
+
+def unpack(rows):
+    """Reads a saved party. Anything that doesn't make sense goes back to how it starts."""
+    party = new_party()
+    for p in party:
+        try:
+            d = next(r for r in rows if r["id"] == p.id)
+            classes = {j: [max(1, min(TOP, int(c[0]))), max(0, min(NEXT - 1, int(c[1])))] for j, c in d["classes"].items() if j in JOBS}
+            if d["job"] not in classes:
+                continue
+            level, xp = max(1, min(TOP, int(d["level"]))), max(0, min(NEXT - 1, int(d["xp"])))
+            picked = list(dict.fromkeys(d["picked"]))
+        except (StopIteration, KeyError, TypeError, ValueError, AttributeError, IndexError):
+            continue
+        p.classes, p.job, p.level, p.xp = classes, d["job"], level, xp
+        p.picked = [i for i in picked if p.knows(i)][:MOST_SKILLS]
+        if not any(BY_ID[i].power and BY_ID[i].target in ("foe", "tile") for i in p.picked):
+            p.become(p.job)
+    return party

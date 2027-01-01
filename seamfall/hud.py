@@ -2,7 +2,8 @@
 import pygame
 
 from . import art, classes
-from .scenario import ENDINGS, GOAL, NAME, last_words
+from .scenario import FACES, SPEAKERS, last_words
+from .skills import JOBS
 
 W, H = 1280, 720
 NAVY, EDGE, GOLD, PALE, DIM = (13, 20, 38), (40, 56, 98), (226, 186, 98), (240, 236, 222), (164, 172, 196)
@@ -15,8 +16,9 @@ CARD_L = pygame.Rect(12, 572, 440, 138)         # whoever's turn it is
 CARD_R = pygame.Rect(828, 572, 440, 138)        # whoever you're looking at
 MIDDLE = pygame.Rect(460, 590, 360, 120)        # what'll happen
 BANNER = pygame.Rect(428, 8, 744, 40)
-STATES = (("braced", "Braced", BLUE), ("marked", "Marked", GOLD), ("pinned", "Pinned", RED), ("soaked", "Soaked", BLUE),
-          ("challenged", "Challenged", RED))
+STATES = (("braced", "Braced", BLUE), ("marked", "Marked", GOLD), ("pinned", "Can't move", RED), ("soaked", "Slowed", BLUE),
+          ("challenged", "Challenged", RED), ("poison", "Poisoned", GREEN), ("disarmed", "Can't attack", RED), ("blessed", "Blessed", GOLD),
+          ("focused", "Focused", BLUE), ("guarded", "Protected", BLUE), ("hidden", "Hidden", DIM))
 
 
 class Hud:
@@ -117,9 +119,9 @@ class Hud:
         if other and other is not u:
             self.draw_card(other, CARD_R, right=True)
         self.draw_middle()
-        for i, (words, act, lit) in enumerate((("Map  T", self.flip_view, self.flat), ("Fast  F", self.flip_fast, self.fast or self.held),
+        for i, (words, act, lit) in enumerate((("Map  T", self.flip_view, self.flat), ("Fast  F", self.flip_fast, self.fast or self.held), ("Back  B", self.rewind, False),
                                                ("Menu", self.open_menu, False))):
-            self.button(pygame.Rect(1184, 8 + i * 36, 86, 32), act, True, lit, 13, words)
+            self.button(pygame.Rect(1184, 8 + i * 36, 86, 32), act, act != self.rewind or self.can_rewind, lit, 13, words)
 
     def draw_banner(self):
         b = self.b
@@ -131,8 +133,8 @@ class Hud:
                 self.face(u, r, u.id in self.gone)
                 pygame.draw.rect(self.s, GOLD, r, 1)
             return
-        w = self.text(NAME, BANNER.x + 22, 17, 17, GOLD, True)
-        self.text(GOAL, BANNER.x + 38 + w, 19, 15)
+        w = self.text(self.fight.name, BANNER.x + 22, 17, 17, GOLD, True)
+        self.text(self.fight.goal, BANNER.x + 38 + w, 19, 15)
         for i in range(b.max_copper):
             r = pygame.Rect(BANNER.right - 24 - (b.max_copper - i) * 18, 18, 14, 20)
             pygame.draw.rect(self.s, INK, r)
@@ -143,7 +145,7 @@ class Hud:
         b, u = self.b, self.b.active
         self.text("Turn order", LINE.centerx, 14, 14, GOLD, True, True)
         mine = u and u.side == "squad" and self.mode in ("act", "aim", "facing")
-        moved = b.moved or (self.mode == "act" and self.hover in self.reach)
+        moved = b.moved or b.walked or (self.mode == "act" and self.hover in self.reach)
         acted = b.acted or self.mode == "aim"
         y, seen = LINE.y, 0
         for i, o in enumerate(b.order(9, b.turn_cost(moved, acted) if mine else 100)):
@@ -222,7 +224,7 @@ class Hud:
 
     @staticmethod
     def says(skill, u):
-        return skill.text.replace("{n}", str(round(u.atk * skill.power)))
+        return skill.text.replace("{n}", str(round((u.mag if skill.magic else u.atk) * skill.power)))
 
     def draw_middle(self):
         """What the skill does, what the hit will do, or what's under the mouse."""
@@ -231,12 +233,21 @@ class Hud:
         x, wide = r.x + 20, r.w - 40
         o = b.at(self.hover) if self.hover else None
         sk = self.skill
-        if self.mode == "aim" and o and self.hover in self.aims:
+        if self.mode == "aim" and sk.target == "tile" and self.hover in self.aims and sk.power:
             self.text(sk.name, r.centerx, r.y + 9, 15, GOLD, True, True)
-            if sk.kind == "heal" or sk.target == "foe" and sk.kind not in ("challenge", "mark"):
+            for i, (o, n, _) in enumerate(self.hits[:3]):
+                left = max(0, o.hp - max(0, n - o.ward))
+                w = self.text(f"{n}", x, r.y + 32 + i * 25, 20, RED, True)
+                self.text(f"{o.name}, {o.hp} to {left}" + ("" if left else ", down"), x + w + 12, r.y + 35 + i * 25, 16)
+            if not self.hits:
+                self.text("Nobody's there", r.centerx, r.y + 50, 16, DIM, False, True)
+            return
+        if self.mode == "aim" and o and self.hover in self.aims and sk.target != "tile":
+            self.text(sk.name, r.centerx, r.y + 9, 15, GOLD, True, True)
+            if sk.kind in ("heal", "cleanse") or sk.target == "foe" and sk.kind not in ("challenge", "mark"):
                 n, why = (self.guess[2], self.guess[3]) if self.guess else (0, [])
-                self.outlined(f"{n}", r.x + 72, r.y + 38, 38, GREEN if sk.kind == "heal" else RED)
-                self.text("healed" if sk.kind == "heal" else "damage", r.x + 72, r.y + 84, 13, DIM, False, True)
+                self.outlined(f"{n}", r.x + 72, r.y + 38, 38, RED if sk.target == "foe" else GREEN)
+                self.text("damage" if sk.target == "foe" else "healed", r.x + 72, r.y + 84, 13, DIM, False, True)
                 left = self.guess[1] if self.guess else o.hp
                 self.text(f"{o.hp} to {left}" if left else f"{o.hp} to 0, down", x + 118, r.y + 34, 18, PALE, True)
                 for i, w in enumerate(why[:3]):
@@ -259,7 +270,7 @@ class Hud:
             if b.ambush and u.skills is b.last_stand and not b.saved:
                 tip = "You can't win. Save one thing."
         elif u:
-            tip = "He's moving" if b.ambush else "The scavengers are moving"
+            tip = "He's moving" if b.ambush else self.fight.foes
         self.text(tip, r.centerx, r.y + 14, 16, GOLD, True, True)
         if self.hover:
             t = b.tile(self.hover)
@@ -270,16 +281,20 @@ class Hud:
 
     def draw_talk(self):
         self.shade(pygame.Rect(0, 0, W, H), (4, 6, 14), 120)
-        who, words = self.lines[min(self.line, len(self.lines) - 1)]
+        who, words, *more = self.lines[min(self.line, len(self.lines) - 1)]
         r = pygame.Rect(170, 520, W - 340, 172)
         self.frame(r, 18, corners=True)
-        im = art.portrait(who, (320, 330))
+        im = art.portrait(FACES.get(who, who), (320, 330))
         x = r.x + 44
+        if im is None and (u := next((u for u in self.b.units if u.id == who), None)):
+            im = art.sprite(u.art, u.job, "down", (310, 300))
         if im:
             self.s.blit(im, (r.x + 24, r.bottom - 12 - im.get_height()))
             x = r.x + 360
-        self.text({"redactor": "???", "radio": "The radio"}.get(who, who.capitalize()), x, r.y + 22, 23, GOLD, True)
-        self.wrap(words, x, r.y + 60, r.right - x - 40, 20)
+        self.text(SPEAKERS.get(who, who.capitalize()), x, r.y + 22, 23, GOLD, True)
+        y = self.wrap(words, x, r.y + 60, r.right - x - 40, 20)
+        if more:
+            self.text(more[0], x, y + 4, 17, BLUE, True)
         self.text("Click to go on", r.right - 34, r.bottom - 34, 13, DIM, False, False, True)
 
     def window(self, h, title, more=""):
@@ -293,10 +308,15 @@ class Hud:
         return r
 
     def draw_over(self):
-        lost = self.b.result != "ambush"
-        r = self.window(250, ENDINGS[self.b.result][0] if lost else "There's nobody left on the hill", "" if lost else last_words(self.b))
-        self.button(pygame.Rect(W // 2 - 115, r.bottom - 130, 230, 44), self.restart, True, False, 17, "Play Again  (R)")
-        self.button(pygame.Rect(W // 2 - 115, r.bottom - 76, 230, 44), self.leave, True, False, 17, "Back to Title")
+        f, won = self.fight, self.beaten
+        title, more = (f.after, last_words(self.b)) if won else (f.lost[self.b.result][0], "")
+        r = self.window(304 if won and self.go_on or self.can_rewind else 250, title, more)
+        rows = [("Continue", lambda: self.go_on(self.b.saved or self.saved))] if won and self.go_on else []
+        if self.can_rewind:
+            rows.append(("Go Back a Turn  (B)", self.rewind))
+        rows += [("Play Again  (R)", self.restart), ("Leave", self.leave)]
+        for i, (words, act) in enumerate(rows):
+            self.button(pygame.Rect(W // 2 - 115, r.y + 116 + i * 54, 230, 44), act, True, False, 17, words)
 
     def draw_pause(self):
         if self.menu == "controls":
@@ -308,7 +328,7 @@ class Hud:
             return
         r = self.window(340, "Paused")
         for i, (words, act) in enumerate((("Back to the Fight", self.close_menu), ("Controls", self.open_controls),
-                                          ("Start Over", self.restart), ("Back to Title", self.leave))):
+                                          ("Start Over", self.restart), ("Leave the Fight", self.leave))):
             self.button(pygame.Rect(W // 2 - 115, r.y + 92 + i * 54, 230, 44), act, True, False, 17, words)
 
     def draw_sheet(self, u):
@@ -326,14 +346,17 @@ class Hud:
         self.text(u.job, box.centerx, box.bottom + 46, 18, GOLD, False, True)
         if not u.untouchable:
             self.bar(pygame.Rect(x, box.bottom + 82, 260, 18), self.hp[u.id] / u.max_hp, GREEN if u.side == "squad" else RED)
-            rows = (("Health", f"{self.hp[u.id]} / {u.max_hp}"), ("Attack", u.atk), ("Move", u.move), ("Speed", u.speed))
+            rows = (("Level", u.level), ("Attack", u.atk), ("Magic", u.mag), ("Defense", f"{u.dfn}%"), ("Resistance", f"{u.res}%"), ("Speed", u.speed), ("Move", u.move))
             for i, (what, n) in enumerate(rows):
-                y = box.bottom + 110 + i * 26
-                self.text(what, x, y, 17, DIM)
-                self.text(str(n), x + 260, y, 17, PALE, True, False, True)
+                y = box.bottom + 100 + i * 20
+                self.text(what, x, y, 15, DIM)
+                self.text(str(n), x + 260, y, 15, PALE, True, False, True)
         sx, wide = r.x + 370, r.w - 410
         self.text("Skills", sx, r.y + 36, 22, GOLD, True)
         y = r.y + 76
+        if u.trait and u.job in JOBS:
+            w = self.text("Passive", sx, y, 17, BLUE, True)
+            y = self.wrap(JOBS[u.job].trait_text, sx + w + 12, y + 1, wide - w - 12, 15) + 10
         for sk in u.skills:
             if sk.id in u.crossed and not self.b.saved:
                 pygame.draw.rect(self.s, PAPER, (sx, y, wide, 24))
@@ -344,10 +367,10 @@ class Hud:
             self.text(sk.name, sx, y, 18, PALE, True)
             if sk.cooldown:
                 self.text(f"{sk.cooldown} turn cooldown", sx + wide, y + 2, 14, DIM, False, False, True)
-            y = self.wrap(self.says(sk, u), sx, y + 25, wide, 15, DIM) + 12
+            y = self.wrap(self.says(sk, u), sx, y + 23, wide, 14, DIM) + 7
         spot = classes.find(u.job)
         ups = classes.leads(*spot) if spot else []
-        if ups:
+        if ups and y < r.bottom - 170:
             y = max(y + 6, r.bottom - 176)
             pygame.draw.line(self.s, (70, 88, 136), (sx, y), (sx + wide, y))
             self.text("Can become", sx, y + 12, 18, GOLD, True)

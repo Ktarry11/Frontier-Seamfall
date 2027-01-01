@@ -10,14 +10,15 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
 import pygame
 
 from seamfall import ai
+from seamfall.scenario import FIGHTS
 from seamfall.screen import Screen
 from seamfall.hud import H, W
 
 
-def run(folder=None, shots=True):
+def run(folder=None, shots=True, which=0, saved=None, party=None):
     pygame.init()
     s = pygame.display.set_mode((W, H))
-    g = Screen(s)
+    g = Screen(s, fight=FIGHTS[which], saved=saved, party=party)
     seen = set()
 
     def tick(n=1, dt=.05):
@@ -52,7 +53,9 @@ def run(folder=None, shots=True):
     if folder and shots:
         from seamfall.app import App
         app = App(s)
-        for name, go in (("title", app.title), ("classes", app.wheel), ("settings", app.options), ("controls", app.controls)):
+        from seamfall.party import new_party
+        app.n, app.saved, app.party = 1, None, new_party()
+        for name, go in (("title", app.title), ("camp", app.camp), ("classes", app.wheel), ("settings", app.options), ("controls", app.controls)):
             go()
             if name == "classes":
                 app.scene.chosen = (2, 2)
@@ -88,7 +91,7 @@ def run(folder=None, shots=True):
                 click(frm)
                 assert b.moved, f"clicking {frm} didn't move {u.name}"
                 tick(60)
-                assert g.mode == "act"
+                assert g.mode in ("act", "facing")
             if skill:
                 key(pygame.K_1 + u.skills.index(skill))
                 if skill.target != "self":

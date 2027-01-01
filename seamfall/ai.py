@@ -10,12 +10,27 @@ def _danger(b, u, p):
 def _score(b, u, skill, p, frm):
     if skill.kind == "throw":
         return 50
+    if skill.kind in ("build", "lift", "swap", "focus"):
+        return 0                    # needs a person with a plan
+    if skill.kind in ("wind", "chi"):
+        n = u.max_hp * .3 if skill.kind == "wind" else b.strength(u, skill)
+        who = [o for o in b.units if o.side == u.side and o.up and (o is u or skill.kind == "chi" and dist(o.pos, frm) == 1)]
+        return sum(min(o.max_hp - o.hp, n) * .7 for o in who)
+    if skill.kind == "fire":
+        return 7 * sum(1 for o in b.foes_of(u) if o.pos in b.area(skill, p) and o.pos not in b.fire)
+    if skill.kind == "blast":
+        hits = [(o, b.damage(u, skill, o, frm)[0]) for o in b.swept(u, skill, p)]
+        return sum(min(n, o.hp + o.ward) + (18 if n >= o.hp + o.ward else 0) for o, n in hits)
+    if skill.kind in ("guard", "vanish"):
+        return 2 * sum(1 for f in b.foes_of(u) if dist(f.pos, frm) <= 3) if skill.kind == "vanish" and u.hp * 2 < u.max_hp else 1
+    if skill.kind == "bless":
+        return 4
     t = None if skill.target == "mast" else u if p == frm else b.at(p)
     if skill.kind == "strip":
         close = min((dist(f.pos, u.pos) for f in b.foes_of(u)), default=99)
         return (17 if u.role == "strip" else 6) + (5 if close > 3 else 0) + (10 if b.copper <= 2 else 0)
-    if skill.kind == "heal":
-        return min(t.max_hp - t.hp, u.atk * skill.power) * (1.3 if t.hp < t.max_hp * .4 else .7)
+    if skill.kind in ("heal", "cleanse"):
+        return min(t.max_hp - t.hp, b.strength(u, skill)) * (1.3 if t.hp < t.max_hp * .4 else .7)
     if skill.kind == "ward":
         near = sum(1 for f in b.foes_of(u) if dist(f.pos, t.pos) <= 4)
         return 0 if t.ward else 3 * near
@@ -25,12 +40,19 @@ def _score(b, u, skill, p, frm):
         return 2.5 * sum(1 for f in b.foes_of(u) if dist(f.pos, frm) <= 3)
     if skill.kind == "challenge":
         return 9 if t.role == "strip" and b.mast and dist(t.pos, b.mast) == 1 else 4
+    if skill.kind == "sweep":
+        hits = [(o, b.damage(u, skill, o, frm)[0]) for o in b.swept(u, skill, frm)]
+        return sum(min(n, o.hp + o.ward) + (18 if n >= o.hp + o.ward else 0) for o, n in hits)
     amount, _ = b.damage(u, skill, t, frm)
     s = min(amount, t.hp + t.ward) + (18 if amount >= t.hp + t.ward else 0) + 8 * (1 - t.hp / t.max_hp)
     if skill.kind == "mark":
         s += 7 if "marked" not in t.status else -5
-    if skill.kind == "pin":
+    if skill.kind in ("pin", "trip", "poison", "slow", "disarm"):
         s += 4
+    if skill.kind == "run":
+        s += 2
+    if t.id == b.leader:
+        s += 5
     if skill.kind == "shove":
         land, _, _, hit = b.shove_result(frm, t)
         s += 5 if hit and hit.side != u.side else -8 if hit else 0
@@ -66,7 +88,7 @@ def plan(b, u):
     keeps_away = any(s.ranged and s.target == "foe" for s in u.skills)
     best = (3.0, None)
     for frm in [u.pos, *reach]:
-        base = b.tile(frm).h * 1.5 - (3 if b.tile(frm).kind == "water" else 0)
+        base = b.tile(frm).h * 1.5 - (3 if b.tile(frm).kind == "water" else 0) - (8 if frm in b.fire else 0)
         base -= (3.0 if keeps_away else .8) * _danger(b, u, frm) + .05 * dist(frm, u.pos)
         for skill in u.skills:
             if not b.ready(u, skill):
@@ -104,6 +126,8 @@ def redactor_turn(b):
 
 def take_turn(b):
     u = b.active
+    if u is None:
+        return
     if u.role == "redactor":
         return redactor_turn(b)
     frm, skill, p, facing = plan(b, u)
@@ -114,4 +138,10 @@ def take_turn(b):
         foes = [f.pos for f in b.foes_of(u)]
         if foes:
             facing = direction(u.pos, min(foes, key=lambda q: dist(q, u.pos)), u.facing)
+        if skill.kind == "run" and not b.moved and not b.result:
+            # hit, then get out of the way
+            safe = min([u.pos, *b.reachable(u)], key=lambda p: (_danger(b, u, p), -b.tile(p).h, dist(p, u.pos)))
+            if safe != u.pos:
+                b.move(safe)
+                facing = direction(u.pos, min(foes, key=lambda q: dist(q, u.pos)), u.facing) if foes else u.facing
     b.end_turn(facing)

@@ -9,7 +9,7 @@ def flat(w=7, d=7):
 
 
 def unit(id, side, pos, facing="down", **k):
-    a = dict(hp=50, atk=10, move=3, speed=10, skills=(STRIKE, SHOVE, SHOOT, PIN, CHALLENGE, BRACE, MEND, WARD, RAISE, STRIP))
+    a = dict(hp=50, atk=10, mag=10, move=3, speed=10, skills=(STRIKE, SHOVE, SHOOT, PIN, CHALLENGE, BRACE, MEND, WARD, RAISE, STRIP))
     return Unit(id, id, "Test", side, "hugo", pos, facing=facing, **{**a, **k})
 
 

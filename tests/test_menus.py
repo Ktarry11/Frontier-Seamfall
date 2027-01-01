@@ -4,13 +4,14 @@ os.environ.setdefault("SDL_VIDEODRIVER", "dummy")
 import pygame
 import pytest
 
-from seamfall import classes, settings
+from seamfall import classes, save, settings
 from seamfall.hud import H, W
 
 
 @pytest.fixture
 def app(tmp_path, monkeypatch):
     monkeypatch.setattr(settings, "FILE", tmp_path / "settings.json")
+    monkeypatch.setattr(save, "FILE", tmp_path / "save.json")
     settings.now.update(settings.DEFAULTS)
     pygame.init()
     from seamfall.app import App
@@ -44,7 +45,7 @@ def test_a_fight_can_be_started_paused_and_left(app):
     app.handle(pygame.event.Event(pygame.KEYDOWN, key=pygame.K_ESCAPE))
     press(app, "Controls")
     press(app, "Back")
-    press(app, "Back to Title")
+    press(app, "Leave the Fight")
     assert type(app.scene).__name__ == "Title"
 
 

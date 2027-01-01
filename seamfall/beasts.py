@@ -15,6 +15,7 @@ FALLS = "Pushes the enemy back 2 tiles. Falls and crashes add damage."
 STUCK, NO_ARMS = "The enemy can't move on its next turn.", "The enemy can't attack on its next turn."
 VENOM, LIMP = "Deals 12% of max health a turn for 3 turns.", "Reduces the enemy's Move by 2 on its next turn."
 ALL_NEAR, IN_AREA = "Damages all adjacent enemies.", "Damages all enemies in the area."
+AHEAD, AROUND = "Spreads out in front of you.", "Damages all enemies around you, corners too."
 BRACED, FLIES = "Take 50% less damage until your next turn.", "Flies over any height. Water doesn't slow it."
 CALM = "Restores 30% of your max health."
 
@@ -37,7 +38,7 @@ BEASTS = {j.name: j for j in (
         ("u_hug", "Bear Hug", "pin", "foe", STUCK, 1.1, dict(cooldown=2, look="blunt")),
         ("u_roar", "Roar", "challenge", "foe", "The enemy can only attack you on its next turn.", 0, 1, 4, dict(cooldown=2)),
         ("u_rest", "Hibernate", "wind", "self", CALM, dict(cooldown=4)),
-        ("u_pound", "Ground Pound", "blast", "tile", IN_AREA, 2.0, 1, 1, dict(cooldown=5, area=1, look="bomb"))), (5, 1, 0)),
+        ("u_pound", "Ground Pound", "blast", "self", AROUND, 2.0, dict(cooldown=5, area=1, shape="square", look="bomb"))), (5, 1, 0)),
     Job("Hawk", 42, 18, 8, 0, 10, 15, 6, 9, "fly", FLIES, _six(
         ("k_claw", "Talons", "hit", "foe", "Basic attack.", 1.0, dict(look="bite")),
         ("k_dive", "Dive", "leap", "foe", "Jumps next to the enemy, then attacks.", 1.1, 1, 5, dict(cooldown=2, look="heavy")),
@@ -51,7 +52,7 @@ BEASTS = {j.name: j for j in (
         ("e_spin", "Spine Spin", "sweep", "self", ALL_NEAR, 1.2, dict(cooldown=2)),
         ("e_bristle", "Bristle", "brace", "self", BRACED, dict(cooldown=1)),
         ("e_rend", "Rend", "slow", "foe", LIMP, 1.6, dict(cooldown=3, look="bite")),
-        ("e_burst", "Spine Burst", "blast", "tile", IN_AREA, 1.8, 1, 4, dict(cooldown=5, area=1, look="sand"))), (4, 1, 0)),
+        ("e_burst", "Spine Burst", "blast", "self", "Damages all enemies in an X around you.", 2.0, dict(cooldown=5, area=3, shape="x", look="sand"))), (4, 1, 0)),
     Job("Spider", 46, 17, 8, 5, 5, 11, 4, 4, "web", "Deal 30% more damage to enemies who are slowed or can't move.", _six(
         ("i_bite", "Bite", "hit", "foe", "Basic attack.", 1.0, dict(look="bite")),
         ("i_web", "Web Shot", "pin", "foe", STUCK, .4, 2, 4, True, dict(cooldown=2, look="web")),
@@ -68,22 +69,22 @@ BEASTS = {j.name: j for j in (
         ("c_death", "Death Sting", "finish", "foe", "Potency 320 if the enemy is below 50% health.", 1.6, 1, 2, dict(cooldown=5, look="stab"))), (4, 1, 0)),
     Job("Drake", 66, 20, 14, 10, 10, 9, 4, 2, "ember", "Fire heals you instead of hurting you.", _six(
         ("d_bite", "Bite", "hit", "foe", "Basic attack.", 1.0, dict(look="bite")),
-        ("d_breath", "Fire Breath", "blast", "tile", IN_AREA, .8, 1, 3, dict(cooldown=2, area=1, look="fire")),
+        ("d_breath", "Fire Breath", "blast", "tile", AHEAD, 1.0, dict(cooldown=2, area=3, shape="cone", look="fire")),
         ("d_tail", "Tail Swing", "sweep", "self", ALL_NEAR, 1.1, dict(cooldown=2)),
         ("d_scorch", "Scorch", "fire", "tile", "Burns for 2 rounds. Deals 16% of max health each turn.", 0, 1, 3, dict(cooldown=3, area=1)),
         ("d_rend", "Rend", "hit", "foe", "A strong attack.", 1.8, dict(cooldown=3, look="heavy")),
-        ("d_inferno", "Inferno", "blast", "tile", IN_AREA, 1.7, 1, 4, dict(cooldown=5, area=2, look="fire"))), (4, 1, 1)),
+        ("d_inferno", "Inferno", "blast", "tile", AHEAD, 2.0, dict(cooldown=5, area=4, shape="cone", look="fire"))), (4, 1, 1)),
     Job("Bog Drake", 68, 18, 14, 10, 10, 9, 4, 2, "tide", "Deal 30% more damage when you or the enemy is in water.", _six(
         ("g_bite", "Bite", "hit", "foe", "Basic attack.", 1.0, dict(look="bite")),
         ("g_spit", "Acid Spit", "poison", "foe", VENOM, .6, 1, 4, True, dict(cooldown=3, look="poison")),
         ("g_flood", "Flood", "flood", "tile", "Turns the area into water.", 0, 1, 3, dict(cooldown=2, area=1, look="water")),
         ("g_tail", "Tail Swing", "sweep", "self", ALL_NEAR, 1.2, dict(cooldown=2)),
         ("g_drag", "Drag Under", "pull", "foe", "Pulls the enemy 2 tiles towards you.", 1.3, 1, 3, dict(cooldown=3, look="water")),
-        ("g_surge", "Surge", "blast", "tile", IN_AREA, 1.7, 1, 4, dict(cooldown=5, area=2, look="water"))), (5, 1, 1)),
+        ("g_surge", "Surge", "blast", "tile", "Runs down everything ahead, 3 tiles wide and 4 long.", 1.9, dict(cooldown=5, area=4, shape="road", look="water"))), (5, 1, 1)),
     Job("Minotaur", 74, 22, 4, 5, 0, 9, 4, 1, "oath", "Deal 8% more damage for each turn that nobody in your squad falls, up to 40%.", _six(
         ("m_chop", "Chop", "hit", "foe", "Basic attack.", 1.0, dict(look="slash")),
         ("m_horns", "Horn Charge", "shove", "foe", FALLS, 1.0, dict(cooldown=2, look="blunt")),
-        ("m_wide", "Wide Chop", "sweep", "self", ALL_NEAR, 1.1, dict(cooldown=2)),
+        ("m_wide", "Wide Chop", "blast", "tile", "Damages the 3 tiles in front of you.", 1.2, dict(cooldown=2, area=1, shape="wide", look="slash")),
         ("m_bellow", "Bellow", "rally", "self", "You and allies within 2 tiles deal 25% more damage next turn.", dict(cooldown=4)),
         ("m_throw", "Throw", "toss", "foe", "Throws the enemy behind you. Falling deals extra damage.", 1.4, dict(cooldown=3, look="blunt")),
         ("m_split", "Skull Splitter", "hit", "foe", "The strongest axe attack.", 2.5, dict(cooldown=5, look="heavy"))), (5, 1, 0)),
@@ -93,7 +94,7 @@ BEASTS = {j.name: j for j in (
         ("y_stone", "Turn to Stone", "brace", "self", BRACED, dict(cooldown=1)),
         ("y_wings", "Wing Blast", "shove", "foe", FALLS, 1.0, 1, 2, dict(cooldown=2, look="sand")),
         ("y_dark", "Dark Bolt", "hit", "foe", "Ranged magic attack.", 1.4, 1, 5, True, dict(cooldown=2, magic=True, look="dark")),
-        ("y_crash", "Crash Down", "blast", "tile", IN_AREA, 1.8, 1, 3, dict(cooldown=5, area=1, look="bomb"))), (4, 1, 1)),
+        ("y_crash", "Crash Down", "blast", "tile", "Damages all enemies in a cross.", 1.8, 1, 4, dict(cooldown=5, area=2, shape="cross", look="bomb"))), (4, 1, 1)),
     Job("Skeleton", 48, 19, 4, 5, 10, 11, 4, 1, "counter", "Counterattack adjacent enemies for 40% damage.", _six(
         ("q_cut", "Rusty Sword", "hit", "foe", "Basic attack.", 1.0, dict(look="slash")),
         ("q_bone", "Throw Bone", "hit", "foe", "Ranged attack.", .8, 2, 4, True, dict(cooldown=1, look="knife")),
@@ -121,7 +122,7 @@ BEASTS = {j.name: j for j in (
         ("x_fade", "Fade", "vanish", "self", "Enemies can't target you until your next turn.", dict(cooldown=3)),
         ("x_drain", "Life Drain", "drain", "foe", "Heals you for half the damage.", 1.2, 1, 3, dict(cooldown=2, magic=True, look="dark")),
         ("x_scare", "Fear", "disarm", "foe", NO_ARMS, .6, 1, 4, dict(cooldown=3, magic=True, look="dark")),
-        ("x_wail", "Wail", "blast", "tile", IN_AREA, 1.7, 1, 4, dict(cooldown=5, magic=True, area=1, look="dark"))), (3, 0, 1)),
+        ("x_wail", "Wail", "blast", "self", "Damages all enemies in a ring 2 tiles away.", 1.9, dict(cooldown=5, magic=True, area=2, shape="ring", look="dark"))), (3, 0, 1)),
 )}
 UNDEAD = ("Skeleton", "Zombie", "Ghoul", "Wraith")
 SIZES = {"Wolf": .74, "Boar": .76, "Bear": 1.0, "Hawk": .84, "Spinewolf": .95, "Spider": .84, "Scorpion": .92, "Drake": 1.1, "Bog Drake": 1.1, "Ghoul": .94, "Minotaur": 1.14, "Gargoyle": 1.16, "Skeleton": 1.0, "Zombie": 1.0, "Wraith": 1.0}

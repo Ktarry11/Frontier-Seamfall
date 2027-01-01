@@ -49,9 +49,16 @@ class Screen(Hud):
         self.skill, self.hover, self.in_beat = None, None, False
         self.heard, self.quiet_till = set(), 0     # what they've said between turns, and when they can talk again
         self.lines, self.line = self.fight.intro(self.saved), 0
+        self.held_one = None                    # who you're placing
+        self.bench = []                         # who isn't coming
         self.mode = "talk" if self.lines else "wait"
+        if self.b.zone and not self.quick:
+            self.bench = self.b.side("squad")[self.b.most:]
+            if not self.lines:
+                self.mode = "place"
         self.pause, self.menu, self.sheet = 0, None, None
         self.buttons, self.blocks = [], []
+        self.last_told, self.group = None, None     # the class whose skills are open in the menu
         self.reach, self.aims, self.guess, self.told, self.point = {}, [], None, None, None
         self.cam, self.cam_to = [0.0, 0.0], [0.0, 0.0]
         self.burst = 0                          # steam in the air
@@ -172,7 +179,8 @@ class Screen(Hud):
 
     def looking_at(self):
         """Whoever the mouse is on, on the map or in the turn order."""
-        return self.point or (self.b.at(self.hover) if self.hover else None)
+        o = self.point or (self.b.at(self.hover) if self.hover else None)
+        return None if o and (o.side == "foe" and self.b.hidden or o in self.bench) else o
 
     # ---- input
     def handle(self, e):
@@ -183,6 +191,9 @@ class Screen(Hud):
         elif e.type == pygame.MOUSEBUTTONDOWN and e.button == 3:
             if self.sheet:
                 self.close_sheet()
+            elif self.mode == "place":
+                here = self.b.at(self.hover) if self.hover else None
+                self.sit_out(here) if here in self.placed() and not self.held_one else self.hold(self.held_one)
             elif not self.menu:
                 self.back()
         elif e.type == pygame.MOUSEBUTTONDOWN and e.button == 1:
@@ -223,11 +234,13 @@ class Screen(Hud):
         if k == pygame.K_t:
             return self.flip_view()
         if k == pygame.K_ESCAPE:
-            return self.back() if self.mode in ("aim", "facing") else self.open_menu()
+            return self.back() if self.mode in ("aim", "facing") or self.group else self.open_menu()
         if k in (pygame.K_q, pygame.K_r):
             return self.turn(-1 if k == pygame.K_q else 1)
         if k == pygame.K_z:
             return self.closer()
+        if self.mode == "place" and k in (pygame.K_RETURN, pygame.K_SPACE):
+            return self.begin()
         if self.mode == "facing":
             way = {pygame.K_DOWN: "down", pygame.K_s: "down", pygame.K_UP: "up", pygame.K_w: "up", pygame.K_LEFT: "left",
                    pygame.K_a: "left", pygame.K_RIGHT: "right", pygame.K_d: "right"}.get(k)
@@ -242,8 +255,10 @@ class Screen(Hud):
         if k in (pygame.K_LEFT, pygame.K_RIGHT) and self.mode != "facing":
             return self.scroll(0, 60 if k == pygame.K_RIGHT else -60)
         if self.mode in ("act", "aim"):
-            if pygame.K_1 <= k <= pygame.K_9 and k - pygame.K_1 < len(self.b.active.skills):
-                self.choose(self.b.active.skills[k - pygame.K_1])
+            rows = self.entries(self.b.active)
+            if pygame.K_1 <= k <= pygame.K_9 and k - pygame.K_1 < len(rows):
+                row = rows[k - pygame.K_1]
+                self.open_group(row) if isinstance(row, str) else self.choose(row)
             elif k == pygame.K_u:
                 self.undo()
             elif k == pygame.K_b:
@@ -298,7 +313,7 @@ class Screen(Hud):
         self.b = copy.deepcopy(self.history[-1])
         self.sync()
         self.shown_copper = self.b.copper
-        self.mode, self.skill, self.pause = "act", None, 0
+        self.mode, self.skill, self.group, self.pause = "act", None, None, 0
         self.look_at(self.b.active.pos)
 
     def start_facing(self):
@@ -308,6 +323,8 @@ class Screen(Hud):
     def back(self):
         if self.mode in ("aim", "facing"):
             self.mode, self.skill = "act", None
+        else:
+            self.group = None
 
     def chat(self):
         """Somebody might have something to say before the next turn."""
@@ -325,12 +342,65 @@ class Screen(Hud):
         if self.line >= len(self.lines):
             if self.in_beat:
                 self.in_beat, self.mode = False, "wait"
+            elif self.b.zone and not self.b.turns and not self.quick:
+                self.mode = "place"
             elif self.b.result == "won" and self.fight.ambush:
                 start_ambush(self.b)
                 self.sync()
                 self.mode = "wait"
             else:
                 self.mode = "over" if self.b.result else "wait"
+
+    # ---- before the fight
+    def placed(self):
+        return [u for u in self.b.side("squad") if u not in self.bench]
+
+    def hold(self, u):
+        """Pick somebody up, or put them down."""
+        self.held_one = None if self.held_one is u else u
+
+    def put(self, p):
+        """Click a tile: pick up whoever's there, or put down whoever you're holding. Two people swap."""
+        here = next((u for u in self.placed() if u.pos == p), None)
+        u = self.held_one
+        if u is None:
+            self.held_one = here
+        elif p in self.b.zone and here is not u:
+            new = u in self.bench
+            if new and here:                # they trade places, one sitting out
+                self.bench[self.bench.index(u)] = here
+                self.stand(u, p)
+            elif new:
+                if len(self.placed()) >= self.b.most:
+                    return
+                self.bench.remove(u)
+                self.stand(u, p)
+            else:
+                if here:
+                    self.stand(here, u.pos)
+                self.stand(u, p)
+            self.held_one = None
+        elif here is u:
+            self.held_one = None
+
+    def stand(self, u, p):
+        u.pos = p
+        self.view[u.id] = [*map(float, p), float(self.b.tile(p).h)]
+
+    def sit_out(self, u):
+        if len(self.placed()) > 1 and u not in self.bench:
+            self.bench.append(u)
+            self.held_one = None
+
+    def begin(self):
+        surprise = self.b.hidden
+        self.b.begin(self.placed())
+        self.held_one, self.bench, self.mode = None, [], "wait"
+        self.sync()
+        if surprise:
+            for u in self.b.side("foe"):
+                self.pop(u, "Ambush!", RED)
+            self.pause = .9
 
     def choose(self, skill):
         b = self.b
@@ -347,6 +417,8 @@ class Screen(Hud):
 
     def click(self, p):
         b = self.b
+        if self.mode == "place":
+            return self.put(p)
         if self.mode == "aim" and p in b.targets(b.active, self.skill):
             b.use(self.skill, p)
             self.after()
@@ -357,7 +429,7 @@ class Screen(Hud):
             self.finish(direction(b.active.pos, p))
 
     def after(self):
-        self.mode, self.skill = "wait", None
+        self.mode, self.skill, self.group = "wait", None, None
 
     def undo(self):
         if self.b.undo_move():
@@ -526,7 +598,10 @@ class Screen(Hud):
         self.path = b.path_to(self.hover, self.reach[self.hover]) if self.hover in self.reach else []
         self.aims = b.targets(u, self.skill) if self.mode == "aim" else []
         self.guess, self.hits = None, []
-        if self.mode == "aim" and self.skill.target == "tile" and self.hover in self.aims and self.skill.area and self.skill.power:
+        if self.mode == "aim" and self.skill.target == "tile" and self.hover in self.aims and self.skill.kind == "healarea":
+            n, tiles = round(b.strength(u, self.skill)), b.area(self.skill, self.hover)
+            self.hits = [(o, min(n, o.max_hp - o.hp), []) for o in b.units if o.side == u.side and o.up and o.pos in tiles]
+        elif self.mode == "aim" and self.skill.target == "tile" and self.hover in self.aims and self.skill.area and self.skill.power:
             self.hits = [(o, *b.damage(u, self.skill, o)) for o in b.swept(u, self.skill, self.hover)]
         o = b.at(self.hover) if self.hover else None
         if self.mode == "aim" and o and self.hover in self.aims:
@@ -544,6 +619,7 @@ class Screen(Hud):
         self.think()
         self.buttons, self.blocks = [], []
         point, self.point = self.point, None
+        self.last_told = self.told
         self.draw_map(point)
         self.draw_weather()
         if self.old and self.fade > 0:
@@ -551,7 +627,9 @@ class Screen(Hud):
             self.s.blit(self.old, self.area, self.area)
         if settings.now["light"]:
             light.finish(self.s, self.t)
-        if self.mode != "talk":
+        if self.mode == "place":
+            self.draw_place()
+        elif self.mode != "talk":
             self.draw_hud()
         else:
             self.draw_banner()
@@ -643,19 +721,24 @@ class Screen(Hud):
     def draw_map(self, point):
         b, u, z = self.b, self.b.active, self.zoom
         within, threat = set(), set()
-        spread = set(b.area(self.skill, self.hover)) if self.mode == "aim" and self.skill.target == "tile" and self.hover in self.aims else set()
+        spread, kind = set(), self.skill
+        if self.mode == "aim" and kind.target == "tile" and self.hover in self.aims:
+            spread = set(b.area(kind, self.hover))
+        elif self.mode == "act" and self.last_told and self.last_told.target == "self" and self.last_told.area and u:
+            kind = self.last_told
+            spread = set(b.area(kind, u.pos))
         if self.mode == "aim":
             within = {(x, y) for x in range(b.w) for y in range(b.d)
                       if not b.tile((x, y)).solid and (x, y) != u.pos and b.in_range(self.skill, u.pos, (x, y))}
         o = self.looking_at() or point
-        if self.mode == "act" and o and o.side == "foe" and o.up and not o.untouchable:
-            key = (o.id, b.turns, b.moved, b.acted, u.pos)
+        if self.mode in ("act", "place") and o and o.side == "foe" and o.up and not o.untouchable:
+            key = (o.id, b.turns, b.moved, b.acted, u and u.pos)
             if getattr(self, "threat_key", None) != key:
                 self.threat_key, self.threat = key, self.danger(o)
             threat = self.threat
         where, mine_home = {}, u and u.side == "squad" and u.home
         for o in b.units:
-            if o.id not in self.gone:
+            if o.id not in self.gone and o not in self.bench and not (b.hidden and o.side == "foe"):
                 x, y = self.turned(*self.view[o.id][:2])
                 where.setdefault((math.ceil(x - .01), math.ceil(y - .01)), []).append(o)
         lying = {at: (o, due, n) for o, at, due, n in b.bodies if self.hp[o.id] <= 0 and o.id not in self.fading}
@@ -668,15 +751,18 @@ class Screen(Hud):
                 self.mark(cx, cy, RED, 70)
             elif p in self.reach:
                 self.mark(cx, cy, BLUE, 90)
+            if self.mode == "place" and p in b.zone:
+                home = self.held_one and b.at_home(self.held_one, p)
+                self.mark(cx, cy, GREEN if home else BLUE, 130 if self.held_one else 95)
             if p in within and self.skill.target != "tile":
                 self.mark(cx, cy, GOLD, 50)
             if p in self.aims:
                 if self.skill.target != "tile":
                     self.mark(cx, cy, GREEN if self.skill.target in ("ally", "down", "other") else RED, 130)
                 else:
-                    self.mark(cx, cy, GOLD, 50)
-            if p in spread:
-                self.mark(cx, cy, RED, 130)
+                    self.mark(cx, cy, (150, 230, 160) if self.skill.kind == "healarea" else GOLD, 50)
+            if p in spread and not b.tile(p).solid:
+                self.mark(cx, cy, GREEN if kind.kind == "healarea" else RED, 130)
             if p == self.hover:
                 pygame.draw.polygon(self.s, PALE, self.diamond(cx, cy, -1), 2)
             if self.hover in self.reach and p in self.path and p != u.pos:
@@ -684,7 +770,7 @@ class Screen(Hud):
                 pygame.draw.circle(self.s, GOLD, (cx, cy), 5)
             if p in b.fire:
                 self.draw_fire(cx, cy, p)
-            if u and u.trait == "thread" and p in u.trail and len(u.trail) > 1:
+            if u and u.has("thread") and p in u.trail and len(u.trail) > 1:
                 self.mark(cx, cy, (214, 130, 240), 60)
             if not self.flat:
                 self.draw_thing(*p)
@@ -703,7 +789,7 @@ class Screen(Hud):
         if self.mode == "facing":
             self.draw_ways(u)
         for o in b.units:
-            if o.id not in self.gone and not o.untouchable and not self.plain and (o.up or self.hp[o.id] > 0):
+            if o.id not in self.gone and o not in self.bench and not (b.hidden and o.side == "foe") and not o.untouchable and not self.plain and (o.up or self.hp[o.id] > 0):
                 cx, cy = self.middle(*self.view[o.id])
                 half = self.size[0] // 2
                 r = (pygame.Rect(cx - half + 5, cy + half - 10, half * 2 - 10, 7) if self.flat
@@ -711,6 +797,8 @@ class Screen(Hud):
                 self.bar(r, self.hp[o.id] / o.max_hp, GREEN if o.side == "squad" else RED, self.guess[1] / o.max_hp if self.guess and self.guess[0] is o else None)
                 if o.ward:
                     pygame.draw.rect(self.s, BLUE, r.inflate(4, 4), 2)
+        if self.mode == "place" and self.held_one not in self.bench:
+            u = self.held_one
         if u and u.id not in self.gone:
             cx, cy = self.middle(*self.view[u.id])
             cy += round(-26 if self.flat else -(86 * u.size + 20) * z) + round(math.sin(self.t * 4) * 3)

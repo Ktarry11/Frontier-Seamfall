@@ -27,7 +27,7 @@ COLOURS = {"fire": ((255, 236, 150), (255, 140, 40), (190, 50, 30)), "ice": ((24
            "charm": ((255, 250, 200), (255, 170, 190), (220, 90, 130)),
            "ink": ((90, 90, 110), (20, 20, 30), (0, 0, 0)), "bomb": ((255, 236, 150), (255, 140, 40), (110, 90, 80)),
            "meteor": ((255, 246, 190), (255, 120, 40), (160, 30, 30))}
-AURAS = {**dict.fromkeys(("heal", "cleanse", "chi", "wind"), "heal"), **dict.fromkeys(("ward", "aegis", "brace", "guard", "save"), "shield"),
+AURAS = {**dict.fromkeys(("heal", "healarea", "cleanse", "chi", "wind"), "heal"), **dict.fromkeys(("ward", "aegis", "brace", "guard", "save"), "shield"),
          **dict.fromkeys(("bless", "rally", "focus", "reoath"), "buff"), **dict.fromkeys(("haste", "hasteall", "rewind"), "time"),
          "raise": "revive", "summon": "summon"}
 GROUND = ("water", "bomb", "meteor", "sand", "heal", "shield", "buff", "revive", "summon", "bolt", "heavy", "fire")       # these stand on the floor
@@ -38,7 +38,7 @@ STEEL = ((255, 255, 255), (200, 220, 245), (110, 140, 190))
 def look(skill):
     if skill.look:
         return skill.look
-    if skill.target in ("self", "ally", "other", "down") and skill.kind not in ("sweep", "snap") or skill.kind == "summon":
+    if skill.target in ("self", "ally", "other", "down") and skill.kind not in ("sweep", "snap", "blast") or skill.kind == "healarea" or skill.kind == "summon":
         return "cast"
     if skill.kind in ("sweep", "snap"):
         return "slash"
@@ -74,6 +74,8 @@ class Act:
             self.strip = None
         else:
             self.ends += .24
+        if skill.shape in ("line", "cone", "road", "ring", "x", "cross") and self.name != "cast":
+            self.ends += .05 * len(tiles) ** .6 * 2
 
     @property
     def striking(self):
@@ -99,7 +101,7 @@ class Act:
         """a is the attacker's chest and b is the target's. Spots are the middles of the tiles it covers."""
         c, t, r = COLOURS.get(self.name, STEEL), self.t, random.Random(5)
         if self.name == "cast" and self.strip:
-            self.painted(s, self.strip, b, self.t / self.ends, 38 * z, z * (1.9 if self.skill.kind in ("chi", "aegis", "rally", "hasteall") else 1.25))
+            self.painted(s, self.strip, b, self.t / self.ends, 38 * z, z * (1.9 if self.skill.kind in ("chi", "aegis", "rally", "hasteall", "healarea") else 1.25))
             return
         if self.name == "cast":
             self.rings(s, (a[0], a[1] + 30 * z), COLOURS["light"] if self.skill.magic or self.skill.kind in ("raise", "bless", "rally") else STEEL, z)
@@ -121,6 +123,9 @@ class Act:
             return
         k = (t - self.lands) / (self.ends - self.lands)
         if self.strip:
+            if self.skill.shape in ("line", "cone", "wide", "road", "ring", "x", "cross") and len(spots) > 1:
+                self.roll(s, a, spots, z)
+                return
             marks = spots if self.skill.kind in ("sweep", "snap") or self.name == "bolt" and spots else [b]
             if len(marks) > 6:              # a storm, not a wall
                 marks = marks[::2]
@@ -144,6 +149,18 @@ class Act:
         for p in spots or [b]:
             if self.name not in CLOSE:
                 self.burst(s, p, c, k, z, big=self.name in ("bomb", "meteor", "fire"))
+
+    def roll(self, s, a, spots, z):
+        """One burst on each tile, nearest first, so it runs along the ground."""
+        if len(spots) > 10:
+            spots = [p for i, p in enumerate(spots) if i % 3 != 1]
+        order = sorted(spots, key=lambda p: math.dist(a, p))
+        gap = (self.ends - self.lands - .5) / max(1, len(order) - 1)
+        for i, p in sorted(enumerate(order), key=lambda q: q[1][1]):
+            k = (self.t - self.lands - i * max(0, gap)) / .5
+            if 0 <= k < 1:
+                turn = math.degrees(math.atan2(a[1] - p[1], p[0] - a[0])) if self.strip == "stab" else 0
+                self.painted(s, self.strip, p, k, 38 * z, z * 1.05, False, turn)
 
     @staticmethod
     def painted(s, name, p, k, foot, big, flip=False, turn=0):

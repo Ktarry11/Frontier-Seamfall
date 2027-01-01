@@ -58,14 +58,14 @@ class Item:
 def _skills():
     s = Skill
     return {
-        "sword": s("g_cleave", "Cleave", "sweep", "self", "Damages all adjacent enemies.", 1.0, cooldown=2),
+        "sword": s("g_cleave", "Cleave", "blast", "tile", "Damages the 3 tiles in front of you.", 1.1, cooldown=2, area=1, shape="wide", look="slash"),
         "dagger": s("g_steal", "Steal Gold", "steal", "foe", "Also steals gold.", .7, cooldown=2, look="stab"),
-        "spear": s("g_skewer", "Skewer", "hit", "foe", "A long thrust.", 1.4, 1, 3, cooldown=2, look="stab"),
+        "spear": s("g_skewer", "Skewer", "blast", "tile", "Damages all enemies in a line of 3.", 1.3, cooldown=2, area=3, shape="line", look="stab"),
         "hammer": s("g_quake", "Ground Slam", "blast", "tile", "Damages all enemies in the area.", .9, 1, 1, cooldown=3, area=1, look="bomb"),
         "staff": s("g_warmth", "Warm Light", "chi", "self", "Heals you and adjacent allies.", .9, cooldown=2, magic=True),
         "rod": s("g_freeze", "Freeze", "pin", "foe", "The enemy can't move on its next turn.", .8, 1, 4, True, 2, magic=True, look="ice"),
         "bow": s("g_firearrow", "Fire Arrow", "blast", "tile", "Damages all enemies in the area.", .9, 2, 5, cooldown=3, area=1, look="fire"),
-        "gun": s("g_scatter", "Scattershot", "blast", "tile", "Damages all enemies in the area.", 1.0, 1, 3, cooldown=3, area=1, look="sand"),
+        "gun": s("g_scatter", "Scattershot", "blast", "tile", "Spreads out in front of you.", 1.1, cooldown=3, area=3, shape="cone", look="sand"),
         "fists": s("g_knock", "Knockback", "shove", "foe", "Pushes the enemy back 2 tiles. Falls and crashes add damage.", 1.0, cooldown=2, look="blunt"),
     }
 
@@ -103,7 +103,8 @@ ITEMS = {i.id: i for i in _all()}
 
 def name_of(kinds):
     """'bow or gun', for saying what a skill needs."""
-    return " or ".join(WEAPONS[k][0].lower() for k in kinds)
+    *some, last = (WEAPONS[k][0].lower() for k in kinds)
+    return f"{', '.join(some)} or {last}" if some else last
 
 
 # ---- pictures. The second of everything is the first one in another colour.

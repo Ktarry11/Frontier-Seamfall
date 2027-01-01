@@ -7,10 +7,10 @@ from .beasts import BEASTS, NAMES, SIZES, art_of
 from .gear import ITEMS, USES, WEAPONS
 from .rules import Unit
 from .terrain import HOMES
-from .skills import BASICS, BY_ID, JOBS, KNOWN, STARTERS
+from .skills import BASICS, JOBS, KNOWN, PASSIVES, STARTERS
 
 EVERY = {**JOBS, **BEASTS}
-MOST_SKILLS = 6
+BASIC = JOBS["Knight"].skills[0][1]
 MOST_RESERVE = 12               # how many can wait at camp
 NEXT = 100                      # experience for a level, for people and classes both
 TOP = 99                        # the highest level a person can reach
@@ -28,7 +28,8 @@ class Person:
     level: int = 1
     xp: int = 0
     classes: dict = field(default_factory=dict)     # class -> [level, experience]
-    picked: list = field(default_factory=list)      # ids of the skills they bring
+    second: str = ""                                # the other class whose skills they bring
+    passives: dict = field(default_factory=dict)    # slot -> passive id
     gear: dict = field(default_factory=dict)        # slot -> item id
 
     @property
@@ -80,47 +81,56 @@ class Person:
         i = self.gear.get("weapon")
         return ITEMS[i].kind if i and ITEMS[i].fits(self.job) else USES[self.job][0]
 
+    def learned(self, job):
+        """Every skill they know from one class."""
+        return [s for need, s in EVERY[job].skills if job in self.classes and need <= self.class_level(job)]
+
     def skills(self):
-        """What they bring to a fight: the ones they picked, then whatever their gear teaches."""
-        out = []
-        for i in self.picked:
-            sk = BY_ID[i]
-            if i in BASICS:                 # a basic attack does whatever the weapon does
-                _, near, far, shot, look = WEAPONS[self.weapon]
-                sk = replace(sk, rmin=near, rmax=far, ranged=shot, look=look, needs=())
-            out.append(sk)
+        """What they bring to a fight: an attack, everything from their class, everything from their second one, then gear."""
+        mine = self.learned(self.job)
+        out = [] if self.beast else [self.attack()]
+        out += [s for s in mine if s.id not in BASICS]
+        if self.second:
+            out += [s for s in self.learned(self.second) if s.id not in BASICS]
         out += [ITEMS[i].skill for i in self.gear.values() if ITEMS[i].skill and ITEMS[i].fits(self.job)]
         if self.job in KNOWN and KNOWN[self.job] not in out:
             out.append(KNOWN[self.job])
         return tuple(out)
 
-    def become(self, job):
-        """Change class. That class's skills go first, and old ones fill what's left."""
-        self.classes.setdefault(job, [1, 0])
-        before, self.job = self.picked, job
-        mine = [s.id for need, s in EVERY[job].skills if need <= self.class_level(job)]
-        if any(i in BASICS for i in mine):          # one basic attack is enough
-            before = [i for i in before if i not in BASICS]
-        if job not in STARTERS and not self.beast:                     # these don't come with one, so keep it
-            mine = [i for i in before if i in BASICS][:1] + mine
-        self.picked = (mine + [i for i in before if i not in mine])[:MOST_SKILLS]
+    def attack(self):
+        """A basic attack does whatever the weapon does."""
+        own = next((s for _, s in EVERY[self.job].skills if s.id in BASICS), BASIC)
+        _, near, far, shot, look = WEAPONS[self.weapon]
+        return replace(own, rmin=near, rmax=far, ranged=shot, look=look, needs=())
 
-    def toggle(self, skill_id):
-        """Bring a skill or leave it behind. You always keep at least one that can hurt somebody."""
-        if self.beast:                  # monsters use everything they know
-            return False
-        if skill_id in self.picked:
-            rest = [i for i in self.picked if i != skill_id]
-            if any(BY_ID[i].target in ("foe", "tile") and BY_ID[i].power for i in rest):
-                self.picked = rest
-                return True
-        elif skill_id in BASICS and self.knows(skill_id):
-            self.picked = [skill_id] + [i for i in self.picked if i not in BASICS][:MOST_SKILLS - 1]
-            return True
-        elif self.knows(skill_id) and len(self.picked) < MOST_SKILLS:
-            self.picked.append(skill_id)
-            return True
-        return False
+    def sets(self):
+        """(class, ids) for the two groups of skills in the menu."""
+        return tuple((j, tuple(s.id for s in self.learned(j) if s.id not in BASICS)) for j in (self.job, self.second) if j and not self.beast)
+
+    def has_passive(self, i):
+        p = PASSIVES[i]
+        return p.job in self.classes and self.class_level(p.job) >= p.level
+
+    def take(self, slot, i):
+        """Put a passive on, or take it off if it's on already."""
+        if i and self.has_passive(i) and PASSIVES[i].slot == slot and self.passives.get(slot) != i:
+            self.passives[slot] = i
+        else:
+            self.passives.pop(slot, None)
+
+    def study(self, job):
+        """Choose the second class."""
+        if not self.beast and job in self.classes and job != self.job:
+            self.second = "" if self.second == job else job
+
+    def become(self, job):
+        """Change class. The old one turns into the second one, unless they've already chosen it."""
+        self.classes.setdefault(job, [1, 0])
+        before, self.job = self.job, job
+        if before != job and before in self.classes and (not self.second or self.second == job):
+            self.second = before
+        if self.second == job or self.beast:
+            self.second = ""
 
     def gain(self, amount):
         """Adds experience. Gives back what's new, in words."""
@@ -139,8 +149,10 @@ class Person:
             for need, s in EVERY[self.job].skills:
                 if need == c[0]:
                     news.append(f"Learned {s.name}")
-                    if len(self.picked) < MOST_SKILLS:
-                        self.picked.append(s.id)
+            for p in PASSIVES.values():
+                if (p.job, p.level) == (self.job, c[0]):
+                    news.append(f"Learned {p.name} ({p.slot})")
+                    self.passives.setdefault(p.slot, p.id)
         if self.level == TOP:
             self.xp = min(self.xp, NEXT - 1)
         if c[0] == CLASS_TOP:
@@ -149,9 +161,11 @@ class Person:
 
     def unit(self, pos, facing="up"):
         s, j = self.stats(), EVERY[self.job]
-        return Unit(self.id, self.name, self.job, "squad", self.art, pos, s["hp"], s["atk"], s["move"], s["speed"],
-                    self.skills(), facing, weapon=self.weapon, portrait=self.art, climb=s["climb"], mag=s["mag"], dfn=s["dfn"], res=s["res"],
-                    trait=j.trait, sure_footed=j.trait in ("sure", "fly"), size=SIZES.get(self.job, 1.0), home=HOMES.get(self.job, ""), ward=round(s["hp"] * .25) if j.trait == "ready" else 0, level=self.level)
+        extra = tuple(i for i in self.passives.values() if i != j.trait)
+        both = (j.trait, *extra)
+        return Unit(self.id, self.name, self.job, "squad", self.art, pos, s["hp"], s["atk"], s["move"] + ("move1" in extra), s["speed"],
+                    self.skills(), facing, weapon=self.weapon, portrait=self.art, climb=9 if "fly" in both else s["climb"] + 2 * ("climb2" in extra), extra=extra, sets=self.sets(), ct=50 if "early" in extra else 0, mag=s["mag"], dfn=s["dfn"], res=s["res"],
+                    trait=j.trait, sure_footed=bool({"sure", "fly", "wade"} & set(both)), size=SIZES.get(self.job, 1.0), home=HOMES.get(self.job, ""), ward=round(s["hp"] * .25) if "ready" in both else 0, level=self.level)
 
 
 def first_party():
@@ -200,7 +214,7 @@ def tamed(seed, kind, level):
 
 
 def pack(party):
-    return [dict(id=p.id, name=p.name, job=p.job, level=p.level, xp=p.xp, classes=p.classes, picked=p.picked, gear=p.gear) for p in party]
+    return [dict(id=p.id, name=p.name, job=p.job, level=p.level, xp=p.xp, classes=p.classes, second=p.second, passives=p.passives, gear=p.gear) for p in party]
 
 
 def unpack(rows, start=None, most=6):
@@ -220,7 +234,6 @@ def unpack(rows, start=None, most=6):
             if d["job"] not in classes:
                 continue
             level, xp = max(1, min(TOP, int(d["level"]))), max(0, min(NEXT - 1, int(d["xp"])))
-            picked = list(dict.fromkeys(d["picked"]))
         except (StopIteration, KeyError, TypeError, ValueError, AttributeError, IndexError):
             continue
         if p.hired and d.get("name") in (*MEN, *WOMEN, *NAMES):
@@ -228,7 +241,7 @@ def unpack(rows, start=None, most=6):
         p.classes, p.job, p.level, p.xp = classes, d["job"], level, xp
         worn = d.get("gear") if isinstance(d.get("gear"), dict) else {}
         p.gear = {s: i for s, i in worn.items() if isinstance(i, str) and i in ITEMS and ITEMS[i].slot == s and ITEMS[i].fits(p.job)}
-        p.picked = [i for i in picked if p.knows(i)][:MOST_SKILLS]
-        if not any(BY_ID[i].power and BY_ID[i].target in ("foe", "tile") for i in p.picked):
-            p.become(p.job)
+        p.second = d["second"] if d.get("second") in classes and d["second"] != p.job and not p.beast else ""
+        worn = d.get("passives") if isinstance(d.get("passives"), dict) else {}
+        p.passives = {k: i for k, i in worn.items() if isinstance(i, str) and i in PASSIVES and PASSIVES[i].slot == k and p.has_passive(i)}
     return party

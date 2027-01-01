@@ -95,12 +95,12 @@ class App:
         self.place = place
         self.scene = Screen(self.s, leave=self.map if st.done else self.title, fight=lowbridge.stocked(PLACES[place].fight, place, st.party, st.part, True), saved=st.saved, party=st.party, go_on=self.won)
 
-    def wild(self, place):
-        """A random fight. It waits there until you win it."""
+    def wild(self, place, ambush=False):
+        """A random fight. It waits there until you win it. Walk into one and it might be an ambush."""
         st = self.story
         self.place = place
         seed = st.trouble.setdefault(place, random.randrange(10 ** 6))
-        self.scene = Screen(self.s, leave=self.map, fight=lowbridge.stocked(lowbridge.wild_fight(place, seed), seed, st.party, st.part, False), saved=st.saved, party=st.party, go_on=self.won)
+        self.scene = Screen(self.s, leave=self.map, fight=lowbridge.stocked(lowbridge.wild_fight(place, seed), seed, st.party, st.part, False, ambush and seed % 2 == 0), saved=st.saved, party=st.party, go_on=self.won)
 
     def won(self, saved):
         b, st, place = self.scene.b, self.story, self.place
@@ -120,6 +120,8 @@ class App:
             if p.id in b.earned:
                 amount = b.earned[p.id] + FOR_WINNING
                 news.append((p.name, amount, p.gain(amount)))
+            else:                               # sat this one out
+                news.append((p.name, FOR_WINNING // 2, p.gain(FOR_WINNING // 2)))
         for p in st.rest:                   # they train at camp
             p.gain(FOR_WINNING // 2)
         self.keep()

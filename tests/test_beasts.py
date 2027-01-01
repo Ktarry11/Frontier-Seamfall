@@ -28,7 +28,7 @@ def test_every_monster_has_its_pictures_and_words_that_fit():
     pygame.init()
     for kind, j in BEASTS.items():
         p = tamed(1, kind, 20)
-        assert p.picked == [s.id for _, s in j.skills] and len(p.picked) == 6
+        assert [s.id for s in p.skills()] == [s.id for _, s in j.skills]
         for way in ("up", "down", "left", "right"):
             assert art.sprite_path(p.art, kind, way) == art.ROOT / "sprites" / p.art / f"{way}.png"
         assert (art.ROOT / "portraits" / f"{p.art}.png").exists()
@@ -107,9 +107,9 @@ def test_a_tamed_monster_joins_is_saved_and_can_be_let_go(app):
 
 def test_monsters_keep_their_class_and_learn_by_themselves():
     p = tamed(5, "Drake", 1)
-    assert not p.can("Knight") and not p.toggle(p.picked[0]) and len(p.picked) == 2
+    assert not p.can("Knight") and len(p.skills()) == 2
     p.gain(300)
-    assert p.level == 4 and "d_tail" in p.picked
+    assert p.level == 4 and "d_tail" in [s.id for s in p.skills()]
     assert not ITEMS["whistle"].fits("Drake") and not ITEMS["sword1"].fits("Drake") and ITEMS["boots"].fits("Drake")
 
 

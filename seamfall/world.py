@@ -55,7 +55,7 @@ class WorldMap(Scene):
         if st.at in st.trouble:
             self.stops = []
             self.app.keep()
-            return self.app.wild(st.at)
+            return self.app.wild(st.at, True)
         if self.stops:
             return self.leg()
         st.stir()

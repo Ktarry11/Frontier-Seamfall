@@ -19,8 +19,10 @@ def flat(h=1, kind="grass"):
 def somebody(job, *skills, at=(4, 4)):
     p = hireling(3, 10)
     p.classes[job] = [20, 0]
-    p.job, p.picked = job, list(skills) or [s.id for _, s in JOBS[job].skills][:6]
-    return p.unit(at)
+    p.job = job
+    u = p.unit(at)
+    u.skills = tuple(BY_ID[i] for i in skills) or tuple(s for _, s in JOBS[job].skills)[:6]
+    return u
 
 
 def fight(u, *foes, tiles=None):

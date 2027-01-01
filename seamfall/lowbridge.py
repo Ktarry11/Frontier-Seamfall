@@ -79,7 +79,7 @@ def _pal(kind):
     return make
 
 
-SUMMONS.update(b_wolf=_pal("wolf"), b_boar=_pal("boar"))
+SUMMONS.update(b_wolf=_pal("wolf"), b_boar=_pal("boar"), b_hawk=_pal("Hawk"), b_bear=_pal("Bear"))
 
 
 def _build(heights, ground, spots, foes, weather=None, leader=None):
@@ -492,8 +492,64 @@ def _find(r, party, part, level, rich):
     return 0, (r.choice([i.id for i in ITEMS.values() if i.sold and i.part <= part and i.price <= best and any(i.fits(p.job) for p in party)]),)
 
 
-def stocked(fight, seed, party, part, drops):
-    """The same fight with chests to find. In story fights, whoever falls leaves one too."""
+def _spread(b, start, n, taken, apart):
+    """A patch of free tiles around one, without getting too close to anybody on the other side."""
+    out, todo, seen = [], [start], {start}
+    while todo and len(out) < n:
+        p = todo.pop(0)
+        if p not in taken and not b.tile(p).solid and b.tile(p).kind not in ("water", "vent") and all(abs(p[0] - u.pos[0]) + abs(p[1] - u.pos[1]) >= apart for u in b.side("foe")):
+            out.append(p)
+        for dx, dy in ((0, 1), (1, 0), (-1, 0), (0, -1)):
+            q = p[0] + dx, p[1] + dy
+            if b.inside(q) and q not in seen and abs(b.tile(q).h - b.tile(p).h) <= 2 and not b.tile(q).solid:
+                seen.add(q)
+                todo.append(q)
+    return out
+
+
+def place_zone(b, r, wild, ambush):
+    """Where the squad can start. Sometimes that's one patch, sometimes two or three, and some are better than others."""
+    squad = b.side("squad")
+    home = squad[0].pos
+    n = len(squad) + r.randrange(3, 8)
+    if not wild:
+        zone = []
+        for u in squad:             # around where the story puts them
+            zone += _spread(b, u.pos, 4, zone, 4)
+        b.zone = list(dict.fromkeys([u.pos for u in squad] + zone))
+        return
+    apart = 3 if ambush else 6
+    can = b._paths(squad[0], 999, through_units=True)[0]
+    shape = r.choice(("one", "line", "two", "two", "three", "high"))
+    low = [p for p in can if p[1] >= b.d - 4]
+    if shape == "one":
+        seeds = [home]
+    elif shape == "line":           # all along the back
+        seeds = [(x, b.d - 1) for x in range(1, b.w, 3)]
+    elif shape == "high":           # the best ground on your side, and the worst
+        seeds = [max(low, key=lambda p: (b.tile(p).h, p)), min(low, key=lambda p: (b.tile(p).h, p))]
+    else:                           # split up, with somebody out on the flank
+        flank = [p for p in can if b.d // 2 - 1 <= p[1] < b.d - 2 and (p[0] < 4 or p[0] >= b.w - 4)] or low
+        seeds = [home, r.choice(sorted(flank))] + ([r.choice(sorted(low))] if shape == "three" else [])
+    seeds = [min(can, key=lambda p: (abs(p[0] - x) + abs(p[1] - y), p)) for x, y in seeds]
+    zone = []
+    for at in seeds:
+        zone += _spread(b, at, max(2, round(n / len(seeds))), zone, apart)
+    for more in (0, 2, 4, 6):       # always enough room for everybody
+        if len(zone) >= len(squad) + 1:
+            break
+        zone += _spread(b, home, len(squad) + 2 + more, zone, max(1, apart - more))
+    b.zone = zone
+    if len(squad) > 3:
+        b.most = min(MAX_SIDE, r.choice((6, 6, 6, 5, 5, 4)))
+    keep = [u for u in b.units if u.side == "foe"]
+    front = lambda p: min(abs(p[0] - f.pos[0]) + abs(p[1] - f.pos[1]) for f in keep)
+    for u, at in zip(sorted(squad, key=lambda u: -u.hp - u.dfn), sorted(zone, key=front)):
+        u.pos = at                  # the toughest ones in front, until you say otherwise
+
+
+def stocked(fight, seed, party, part, drops, ambush=False):
+    """The same fight with chests to find and a zone to start in. In story fights, whoever falls leaves a chest too."""
     def build(saved=None, squad=None):
         b, r = fight.build(saved, squad), random.Random(f"chests {seed}")
         level = round(sum(p.level for p in party) / len(party))
@@ -504,6 +560,9 @@ def stocked(fight, seed, party, part, drops):
             spots = [p for p in spots if all(abs(p[0] - x) + abs(p[1] - y) > 4 for x, y in b.chests)]
             if spots:
                 b.chests[r.choice(spots)] = _find(r, party, part, level, True)
+        place_zone(b, r, not drops, ambush)
+        b.chests = {p: loot for p, loot in b.chests.items() if p not in b.zone}
+        b.hidden = ambush
         if drops:
             b.drops = {u.id: _find(r, party, part, level, False) for u in b.side("foe")}
         return b

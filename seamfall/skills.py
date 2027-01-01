@@ -3,7 +3,7 @@
 The screen writes range, potency, damage and cooldown from the numbers here, so text only says what else a skill does."""
 from dataclasses import dataclass
 
-from .rules import Skill
+from .rules import AIMED, Skill
 
 # ---- Knight
 STRIKE = Skill("strike", "Attack", "hit", "foe", "Attacks with your weapon.", 1.0)
@@ -14,7 +14,7 @@ CHALLENGE = Skill("challenge", "Challenge", "challenge", "foe",
 BRACE = Skill("brace", "Brace", "brace", "self", "Take 50% less damage until your next turn.")
 HEAVY = Skill("heavy", "Heavy Blow", "hit", "foe", "A strong attack.", 1.5, cooldown=2, look="heavy", needs=("sword", "hammer", "spear"))
 GUARD = Skill("guard", "Protect", "guard", "self", "Adjacent allies take 30% less damage until your next turn.", cooldown=1)
-WIDE = Skill("wide", "Wide Slash", "sweep", "self", "Damages all adjacent enemies.", .8, cooldown=2, needs=("sword", "dagger"))
+WIDE = Skill("wide", "Wide Slash", "blast", "tile", "Damages the 3 tiles in front of you.", .9, cooldown=2, area=1, shape="wide", look="slash", needs=("sword", "dagger"))
 BASH = Skill("bash", "Shield Bash", "disarm", "foe", "The enemy can't attack on its next turn.", .7, cooldown=3, look="blunt", needs=("sword", "hammer", "spear"))
 CRY = Skill("cry", "Battle Cry", "rally", "self", "You and allies within 2 tiles deal 25% more damage next turn.", cooldown=4)
 CHAMPION = Skill("champion", "Champion's Blow", "hit", "foe", "The strongest sword attack.", 2.2, cooldown=4, look="heavy", needs=("sword", "hammer", "spear"))
@@ -26,7 +26,7 @@ RAISE = Skill("raise", "Revive", "raise", "down", "Revives a fallen ally with 40
 CLEANSE = Skill("cleanse", "Cleanse", "cleanse", "ally", "Heals and removes all harmful effects.", .8, 1, 3, cooldown=1, magic=True)
 BLESS = Skill("bless", "Blessing", "bless", "other", "An ally deals 25% more damage on their next turn.", 0, 1, 3, cooldown=1)
 HOLY = Skill("holy", "Light Bolt", "hit", "foe", "Ranged magic attack.", .9, 1, 4, True, magic=True, look="light")
-CIRCLE = Skill("circle", "Healing Circle", "chi", "self", "Heals you and adjacent allies.", 1.4, cooldown=3, magic=True)
+CIRCLE = Skill("circle", "Healing Circle", "healarea", "tile", "Heals allies in a 3x3 square.", 1.4, 0, 3, cooldown=3, magic=True, area=1, shape="square")
 AEGIS = Skill("aegis", "Sanctuary", "aegis", "self", "Shields you and allies within 2 tiles.", 1.0, cooldown=4, magic=True)
 MIRACLE = Skill("miracle", "Miracle", "raise", "down", "Revives a fallen ally with full health.", 0, 1, 3, cooldown=6)
 # ---- Wanderer
@@ -58,10 +58,10 @@ FROST = Skill("frost", "Frost", "slow", "foe", "Reduces the enemy's Move by 2 on
 LIGHTNING = Skill("lightning", "Lightning", "lightning", "foe", "Potency 180 if the enemy is in water.", 1.2, 1, 5, cooldown=2, magic=True, look="bolt")
 BLAST = Skill("blast", "Fire Blast", "blast", "tile", "Damages all enemies in the area.", .8, 1, 4, cooldown=2, magic=True, area=1)
 FOCUS = Skill("focus", "Focus", "focus", "self", "Your next damage spell deals 60% more.", cooldown=1)
-SPIKE = Skill("spike", "Ice Spike", "pin", "foe", "The enemy can't move on its next turn.", .9, 1, 4, True, 2, magic=True, look="ice")
+SPIKE = Skill("spike", "Ice Spikes", "blast", "tile", "Damages all enemies in a line of 4.", 1.2, cooldown=2, magic=True, area=4, shape="line", look="ice")
 BARRIER = Skill("barrier", "Magic Shield", "ward", "ally", "Absorbs damage for one ally or yourself.", 1.3, 1, 3, cooldown=3, magic=True)
-STORM = Skill("storm", "Thunderstorm", "blast", "tile", "Damages all enemies in the area.", 1.0, 1, 5, cooldown=4, magic=True, area=2, look="bolt")
-METEOR = Skill("meteor", "Meteor", "blast", "tile", "Damages all enemies in the area.", 2.0, 1, 6, cooldown=5, magic=True, area=1, look="meteor")
+STORM = Skill("storm", "Thunderstorm", "blast", "tile", "Damages all enemies in an X.", 1.2, 1, 5, cooldown=4, magic=True, area=2, shape="x", look="bolt")
+METEOR = Skill("meteor", "Meteor", "blast", "tile", "Damages all enemies in a 3x3 square.", 1.9, 1, 6, cooldown=5, magic=True, area=1, shape="square", look="meteor")
 # ---- Engineer
 WRENCH = Skill("wrench", "Attack", "hit", "foe", "Attacks with your weapon.", 1.0, look="blunt")
 BUILD = Skill("build", "Build Cover", "build", "tile", "Places a crate that blocks movement and gives cover.", 0, 1, 2, cooldown=1)
@@ -72,7 +72,7 @@ LIFT = Skill("lift", "Raise Ground", "lift", "tile", "Raises a tile and anyone o
 FIREBOMB = Skill("firebomb", "Fire Bomb", "fire", "tile", "Burns for 2 rounds. Deals 16% of max health each turn.", 0, 1, 3, cooldown=3, area=1, look="bomb")
 KIT = Skill("kit", "Repair Kit", "heal", "ally", "Heals one ally or yourself.", 2.4, 1, 2, cooldown=2, magic=True)
 NET = Skill("net", "Net", "pin", "foe", "The enemy can't move on its next turn.", .5, 2, 4, True, 2, look="sand")
-CANNON = Skill("cannon", "Cannon", "blast", "tile", "Damages all enemies in the area.", 1.8, 2, 6, cooldown=5, area=1, look="bomb")
+CANNON = Skill("cannon", "Cannon", "blast", "tile", "Damages all enemies in a line of 6.", 1.9, cooldown=5, area=6, shape="line", look="bomb")
 # ---- Monk
 PUNCH = Skill("punch", "Attack", "hit", "foe", "Attacks with your weapon.", 1.0, look="blunt")
 LEGLOCK = Skill("leglock", "Leg Lock", "pin", "foe", "The enemy can't move on its next turn.", .5, cooldown=1, look="blunt")
@@ -93,7 +93,7 @@ LONGSHOT = Skill("longshot", "Long Shot", "hit", "foe", "A strong long-range att
 VOLLEY = Skill("volley", "Volley", "blast", "tile", "Damages all enemies in the area.", .7, 2, 5, cooldown=3, area=1, needs=("bow", "gun"))
 VENOMSHOT = Skill("venomshot", "Poison Arrow", "poison", "foe", "Deals 12% of max health a turn for 3 turns.", .7, 2, 5, True, 2, needs=("bow", "gun"))
 LEGSHOT = Skill("legshot", "Leg Shot", "slow", "foe", "Reduces the enemy's Move by 2 on its next turn.", .9, 2, 5, True, 1, needs=("bow", "gun"))
-PIERCE = Skill("pierce", "Piercing Shot", "hit", "foe", "A strong ranged attack.", 1.7, 2, 6, True, 3, needs=("bow", "gun"))
+PIERCE = Skill("pierce", "Piercing Shot", "blast", "tile", "Damages all enemies in a line of 6.", 1.4, cooldown=3, area=6, shape="line", look="arrow", needs=("bow", "gun"))
 ARROWS = Skill("arrows", "Arrow Storm", "blast", "tile", "Damages all enemies in the area.", 1.3, 2, 6, cooldown=5, area=2, needs=("bow", "gun"))
 # ---- Enemies
 BOLT = Skill("bolt", "Shoot", "hit", "foe", "Basic ranged attack.", 1.0, 2, 4, True)
@@ -136,13 +136,35 @@ class Job:
     grow: tuple = (3, 1, 0)     # health, attack and magic for each level
 
 
-LEARN = (1, 1, 2, 3, 4, 5, 8, 11, 15, 20)          # the class level for each of a class's ten skills
+LEARN = (1, 1, 2, 3, 4, 5, 7, 9, 11, 13, 16, 20)   # the class level for each of a class's twelve skills
+SWORDS, BLADES, SHOTS = ("sword", "hammer", "spear"), ("sword", "dagger"), ("bow", "gun")
+# two more for each starter: one in the middle and one later on
+MORE = {
+    "Knight": (Skill("k_wave", "Shockwave", "blast", "tile", "Damages all enemies in a line of 3.", 1.3, cooldown=3, area=3, shape="line", look="heavy", needs=SWORDS),
+               Skill("k_shout", "Taunt All", "blast", "self", "Enemies within 2 tiles can only attack you on their next turn.", 0, cooldown=4, area=2, also="challenged", look="blunt")),
+    "Cleric": (Skill("c_ray", "Holy Ray", "blast", "tile", "Damages all enemies in a line of 5.", 1.2, cooldown=2, magic=True, area=5, shape="line", look="light"),
+               Skill("c_mass", "Mass Heal", "healarea", "tile", "Heals allies in a big cross.", 1.3, 0, 4, cooldown=4, magic=True, area=2, shape="cross")),
+    "Wanderer": (Skill("w_fan", "Knife Fan", "blast", "tile", "Spreads out in front of you.", .9, cooldown=3, area=2, shape="cone", look="knife"),
+                 Skill("w_wind", "Tailwind", "haste", "other", "An ally's next turn comes sooner.", 0, 1, 3, cooldown=3)),
+    "Assassin": (Skill("a_star", "Shadow Star", "blast", "self", "Damages all enemies in an X around you.", 1.1, cooldown=3, area=2, shape="x", look="slash", needs=BLADES),
+                 Skill("a_smoke", "Smoke Bomb", "blast", "tile", "Enemies in a 3x3 square can't attack on their next turn.", .3, 1, 3, cooldown=5, area=1, shape="square", also="disarmed", look="sand")),
+    "Mage": (Skill("m_nova", "Frost Nova", "blast", "self", "Enemies around you can't move on their next turn.", .9, cooldown=3, magic=True, area=1, shape="square", also="pinned", look="ice"),
+             Skill("m_wall", "Wall of Fire", "fire", "tile", "Burns a line of 5 for 2 rounds. Deals 16% of max health.", 0, cooldown=3, area=5, shape="line")),
+    "Engineer": (Skill("e_grid", "Shock Grid", "blast", "tile", "Damages and slows enemies in a cross.", .9, 1, 4, cooldown=3, magic=True, area=2, shape="cross", also="soaked", look="bolt"),
+                 Skill("e_mist", "Medicine Bomb", "healarea", "tile", "Heals allies in a 3x3 square.", 1.5, 0, 4, cooldown=3, magic=True, area=1, shape="square")),
+    "Monk": (Skill("mo_wave", "Chi Wave", "blast", "tile", "Damages all enemies in a line of 4.", 1.5, cooldown=2, magic=True, area=4, shape="line", look="light"),
+             Skill("mo_calm", "Meditate", "wind", "self", "Restores 30% of your max health.", cooldown=4)),
+    "Ranger": (Skill("r_fan", "Arrow Fan", "blast", "tile", "Spreads out in front of you.", .9, cooldown=3, area=3, shape="cone", look="arrow", needs=SHOTS),
+               Skill("r_hide", "Camouflage", "vanish", "self", "Enemies can't target you until your next turn.", cooldown=4)),
+}
 
 
 def _row(*skills):
-    return tuple(zip(LEARN, skills, strict=True))
+    mid, late = next(MORES)
+    return tuple(zip(LEARN, (*skills[:6], mid, *skills[6:8], late, *skills[8:]), strict=True))
 
 
+MORES = iter(MORE.values())
 JOBS = {j.name: j for j in (
     Job("Knight", 56, 16, 6, 15, 5, 9, 4, 1, "front", "Take 15% less damage from the front.",
         _row(STRIKE, SHOVE, BRACE, CHALLENGE, HEAVY, GUARD, WIDE, BASH, CRY, CHAMPION)),
@@ -165,12 +187,57 @@ BASICS = ("strike", "slash", "stab", "staff", "wrench", "punch", "shoot")       
 STARTERS = tuple(JOBS)
 
 
-# ---- The intermediate classes. Eight skills each, and a mechanic of their own.
-LEARN_2 = (1, 1, 3, 5, 8, 11, 15, 20)
+# ---- The intermediate classes. Twelve skills each, and a mechanic of their own.
+LEARN_2 = (1, 1, 2, 3, 5, 7, 9, 11, 13, 15, 17, 20)
+FOES_NEAR = "Damages the 3 tiles in front of you."
+MORE_2 = iter((
+    # Oathbearer
+    (("o_wide", "Oath Sweep", "blast", "tile", FOES_NEAR, 1.2, dict(cooldown=2, area=1, shape="wide", look="slash")),
+     ("o_care", "Vow of Care", "healarea", "tile", "Heals allies in a 3x3 square.", 1.4, 0, 3, dict(cooldown=3, magic=True, area=1, shape="square")),
+     ("o_call", "Call to Arms", "rally", "self", "You and allies within 2 tiles deal 25% more damage next turn.", dict(cooldown=4)),
+     ("o_pillar", "Path of Light", "blast", "tile", "Damages all enemies in a line of 6.", 1.8, dict(cooldown=4, magic=True, area=6, shape="line", look="light"))),
+    # Tidecaller
+    (("t_shell", "Water Shield", "ward", "ally", "Absorbs damage for one ally or yourself.", 1.5, 1, 4, dict(cooldown=2, magic=True)),
+     ("t_ring", "Whirlpool", "blast", "tile", "Damages and slows enemies in a ring. The middle is safe.", 1.1, 0, 4, dict(cooldown=3, magic=True, area=1, shape="ring", also="soaked", look="water")),
+     ("t_river", "River of Life", "healarea", "tile", "Heals allies in a line of 5.", 1.6, dict(cooldown=3, magic=True, area=5, shape="line")),
+     ("t_mist", "Heavy Mist", "blast", "tile", "Enemies in the area can't attack on their next turn.", .3, 1, 4, dict(cooldown=5, magic=True, area=1, also="disarmed", look="water"))),
+    # Veildancer
+    (("v_fan", "Ribbon Fan", "blast", "tile", "Spreads out in front of you.", 1.1, dict(cooldown=2, area=2, shape="cone", look="slash")),
+     ("v_trip", "Tangle", "trip", "foe", "Delays the enemy's next turn.", 1.0, 1, 3, dict(cooldown=2, look="slash")),
+     ("v_star", "Starstep", "blast", "self", "Damages all enemies in an X around you.", 1.5, dict(cooldown=3, area=2, shape="x", look="flurry")),
+     ("v_encore", "Encore", "haste", "other", "An ally's next turn comes sooner.", 0, 1, 4, dict(cooldown=3))),
+    # Necromancer
+    (("n_spikes", "Bone Spikes", "blast", "tile", "Damages all enemies in a line of 4.", 1.1, dict(cooldown=2, magic=True, area=4, shape="line", look="dark")),
+     ("n_shroud", "Shroud", "ward", "ally", "Absorbs damage for one ally or yourself.", 1.4, 1, 3, dict(cooldown=3, magic=True)),
+     ("n_field", "Grave Field", "blast", "tile", "Damages and slows enemies in a cross.", 1.2, 1, 4, dict(cooldown=3, magic=True, area=2, shape="cross", also="soaked", look="dark")),
+     ("n_plague", "Plague", "blast", "tile", "Poisons enemies in a 3x3 square for 3 turns.", .8, 1, 4, dict(cooldown=5, magic=True, area=1, shape="square", also="poison", look="poison"))),
+    # Hourwright
+    (("h_echo", "Echo", "hit", "foe", "Ranged magic attack.", 1.4, 1, 4, True, dict(cooldown=1, magic=True, look="light")),
+     ("h_mend", "Mend Time", "healarea", "tile", "Heals allies in a cross.", 1.3, 0, 4, dict(cooldown=3, magic=True, area=1, shape="cross")),
+     ("h_field", "Slow Field", "blast", "tile", "Delays everybody in a 3x3 square.", .7, 1, 4, dict(cooldown=4, magic=True, area=1, shape="square", also="delayed", look="light")),
+     ("h_blink", "Skip Ahead", "behind", "foe", "Teleports you behind the enemy, then attacks.", 1.7, 1, 5, dict(cooldown=3, magic=True, look="light"))),
+    # Juggernaut
+    (("j_wide", "Hammer Sweep", "blast", "tile", FOES_NEAR, 1.2, dict(cooldown=2, area=1, shape="wide", look="heavy")),
+     ("j_grab", "Get Over Here", "pull", "foe", "Pulls the enemy 2 tiles towards you.", .8, 2, 4, dict(cooldown=2, look="blunt")),
+     ("j_split", "Ground Splitter", "blast", "tile", "Damages all enemies in a line of 5.", 1.5, dict(cooldown=3, area=5, shape="line", look="bomb")),
+     ("j_rest", "Catch Your Breath", "wind", "self", "Restores 30% of your max health.", dict(cooldown=4))),
+    # Beastmaster
+    (("b_whip", "Whip", "blast", "tile", "Damages all enemies in a line of 2.", 1.1, dict(area=2, shape="line", look="slash")),
+     ("b_hawk", "Call Hawk", "summon", "tile", "A hawk fights for you until the battle ends.", 0, 1, 3, dict(cooldown=7)),
+     ("b_lick", "Lick Wounds", "chi", "self", "Heals you and adjacent allies.", 1.2, dict(cooldown=3)),
+     ("b_bear", "Call Bear", "summon", "tile", "A bear fights for you until the battle ends.", 0, 1, 2, dict(cooldown=9))),
+    # Skylancer
+    (("s_wide", "Crescent", "blast", "tile", FOES_NEAR, 1.2, dict(cooldown=2, area=1, shape="wide", look="slash")),
+     ("s_wind", "Tailwind", "haste", "other", "An ally's next turn comes sooner.", 0, 1, 4, dict(cooldown=3)),
+     ("s_cross", "Sky Cross", "blast", "self", "Damages all enemies in a cross around you.", 1.4, dict(cooldown=3, area=2, shape="cross", look="heavy")),
+     ("s_rain", "Spear Rain", "blast", "tile", "Damages all enemies in a 3x3 square.", 1.6, 2, 6, dict(cooldown=4, area=1, shape="square", look="stab"))),
+))
 
 
 def _two(*skills):
-    return tuple(zip(LEARN_2, (Skill(*a, **k) for *a, k in skills), strict=True))
+    a, b, c, d = next(MORE_2)
+    every = (*skills[:2], a, *skills[2:4], b, *skills[4:6], c, skills[6], d, skills[7])
+    return tuple(zip(LEARN_2, (Skill(*a, **k) for *a, k in every), strict=True))
 
 
 JOBS.update({j.name: j for j in (
@@ -178,7 +245,7 @@ JOBS.update({j.name: j for j in (
         ("o_vow", "Vow Strike", "hit", "foe", "A strong attack.", 1.3, dict(cooldown=1, look="heavy")),
         ("o_shield", "Oath Shield", "ward", "ally", "Absorbs damage for one ally or yourself.", 1.6, 1, 3, dict(cooldown=2, magic=True)),
         ("o_stand", "Stand Together", "guard", "self", "Adjacent allies take 30% less damage until your next turn.", dict(cooldown=1)),
-        ("o_judge", "Judgement", "hit", "foe", "Ranged magic attack.", 1.5, 1, 3, True, dict(cooldown=2, magic=True, look="light")),
+        ("o_judge", "Judgement", "blast", "tile", "Damages all enemies in a cross.", 1.3, 1, 3, dict(cooldown=3, magic=True, look="light", area=2, shape="cross")),
         ("o_mercy", "Mercy", "raise", "down", "Revives a fallen ally with 40% health.", 0, 1, 2, dict(cooldown=3)),
         ("o_renew", "Renew Oath", "reoath", "self", "Raises your oath bonus to 40%.", dict(cooldown=5)),
         ("o_ground", "Holy Ground", "aegis", "self", "Shields you and allies within 2 tiles.", 1.4, dict(cooldown=4, magic=True)),
@@ -187,11 +254,11 @@ JOBS.update({j.name: j for j in (
         ("t_bolt", "Water Bolt", "hit", "foe", "Ranged magic attack.", 1.0, 1, 4, True, dict(magic=True, look="water")),
         ("t_flood", "Flood", "flood", "tile", "Turns the area into water.", 0, 1, 4, dict(cooldown=2, area=1, look="water")),
         ("t_pull", "Undertow", "pull", "foe", "Pulls the enemy 2 tiles towards you.", .7, 2, 5, dict(cooldown=1, magic=True, look="water")),
-        ("t_rain", "Healing Rain", "heal", "ally", "Heals one ally or yourself.", 1.9, 1, 4, dict(cooldown=1, magic=True)),
+        ("t_rain", "Healing Rain", "healarea", "tile", "Heals allies in a cross.", 1.3, 0, 4, dict(cooldown=2, magic=True, area=1, shape="cross")),
         ("t_wave", "Wave", "shove", "foe", "Pushes the enemy back 2 tiles. Falls and crashes add damage.", 1.0, 1, 3, dict(cooldown=2, magic=True, look="water")),
         ("t_drown", "Drown", "lightning", "foe", "Potency 210 if the enemy is in water.", 1.4, 1, 4, dict(cooldown=3, magic=True, look="water")),
         ("t_deep", "Deep Water", "flood", "tile", "Turns a large area into water.", 0, 1, 5, dict(cooldown=4, area=2, look="water")),
-        ("t_tidal", "Tidal Wave", "blast", "tile", "Damages all enemies in the area.", 1.7, 1, 5, dict(cooldown=5, magic=True, area=2, look="water"))), (3, 0, 1)),
+        ("t_tidal", "Tidal Wave", "blast", "tile", "A wave that spreads out in front of you.", 1.8, dict(cooldown=5, magic=True, area=4, shape="cone", look="water"))), (3, 0, 1)),
     Job("Veildancer", 47, 18, 11, 5, 10, 14, 5, 2, "thread", "Leaves a thread along the path you walk each turn. Snap Thread uses it.", _two(
         ("v_cut", "Ribbon Cut", "hit", "foe", "A quick attack.", 1.1, dict(look="slash")),
         ("v_snap", "Snap Thread", "snap", "self", "Damages every enemy next to the path you walked this turn.", 1.0, dict(cooldown=2, look="slash")),
@@ -216,9 +283,9 @@ JOBS.update({j.name: j for j in (
         ("h_rewind", "Rewind", "rewind", "ally", "Undoes everything done to an ally since their last turn.", .8, 1, 5, dict(cooldown=3, magic=True)),
         ("h_slow", "Slow Time", "slow", "foe", "Reduces the enemy's Move by 2 on its next turn.", 1.1, 1, 4, dict(cooldown=1, magic=True, look="light")),
         ("h_stop", "Stop", "stop", "foe", "The enemy loses its next turn.", .4, 1, 3, dict(cooldown=5, magic=True, look="light")),
-        ("h_hand", "Hour Hand", "blast", "tile", "Damages all enemies in the area.", 1.4, 1, 5, dict(cooldown=3, magic=True, area=1, look="light")),
+        ("h_hand", "Hour Hand", "blast", "tile", "Damages all enemies in a line of 5.", 1.5, dict(cooldown=3, magic=True, area=5, shape="line", look="light")),
         ("h_all", "Hurry Up", "hasteall", "self", "Every ally's next turn comes sooner.", dict(cooldown=5)),
-        ("h_end", "Midnight", "blast", "tile", "Damages all enemies in the area.", 1.9, 1, 5, dict(cooldown=6, magic=True, area=2, look="light"))), (3, 0, 1)),
+        ("h_end", "Midnight", "blast", "tile", "Damages all enemies in a wide ring. The middle is safe.", 2.1, 0, 5, dict(cooldown=6, magic=True, area=2, shape="ring", look="light"))), (3, 0, 1)),
     Job("Juggernaut", 66, 18, 6, 15, 5, 8, 4, 1, "heavy", "You can't be pushed, pulled or thrown.", _two(
         ("j_crush", "Crush", "hit", "foe", "A strong attack.", 1.3, dict(cooldown=1, look="heavy")),
         ("j_slam", "Body Slam", "sweep", "self", "Damages all adjacent enemies.", 1.0, dict(cooldown=2, look="blunt")),
@@ -227,7 +294,7 @@ JOBS.update({j.name: j for j in (
         ("j_rock", "Boulder", "blast", "tile", "Damages all enemies in the area.", 1.1, 2, 4, dict(cooldown=3, area=1, look="bomb")),
         ("j_skin", "Iron Skin", "brace", "self", "Take 50% less damage until your next turn.", dict(cooldown=1)),
         ("j_ram", "Ram", "shove", "foe", "Pushes the enemy back 2 tiles. Falls and crashes add damage.", 1.7, dict(cooldown=3, look="heavy")),
-        ("j_quake", "Earthquake", "blast", "tile", "Damages all enemies in the area.", 1.9, 1, 2, dict(cooldown=5, area=2, look="bomb"))), (4, 1, 0)),
+        ("j_quake", "Earthquake", "blast", "self", "Damages all enemies within 2 tiles in every direction.", 1.9, dict(cooldown=5, area=2, shape="square", look="bomb"))), (4, 1, 0)),
     Job("Beastmaster", 52, 17, 8, 5, 5, 12, 5, 2, "pack", "Deal 10% more damage for each ally next to your target, up to 30%.", _two(
         ("b_claw", "Claw", "hit", "foe", "A quick attack.", 1.1, dict(look="bite")),
         ("b_wolf", "Call Wolf", "summon", "tile", "A wolf fights for you until the battle ends.", 0, 1, 2, dict(cooldown=7)),
@@ -236,9 +303,9 @@ JOBS.update({j.name: j for j in (
         ("b_roar", "Roar", "rally", "self", "You and allies within 2 tiles deal 25% more damage next turn.", dict(cooldown=4)),
         ("b_boar", "Call Boar", "summon", "tile", "A boar fights for you until the battle ends.", 0, 1, 2, dict(cooldown=7)),
         ("b_pounce", "Pounce", "behind", "foe", "Teleports you behind the enemy, then attacks.", 1.5, 1, 4, dict(cooldown=3, look="bite")),
-        ("b_stampede", "Stampede", "blast", "tile", "Damages all enemies in the area.", 1.9, 1, 4, dict(cooldown=5, area=1, look="sand"))), (3, 1, 0)),
+        ("b_stampede", "Stampede", "blast", "tile", "Runs down everything ahead, 3 tiles wide and 4 long.", 1.9, dict(cooldown=5, area=4, shape="road", look="sand"))), (3, 1, 0)),
     Job("Skylancer", 52, 18, 6, 10, 5, 12, 4, 4, "drop", "Each level of high ground adds 30% damage, not 15%.", _two(
-        ("s_thrust", "Long Thrust", "hit", "foe", "A long attack.", 1.1, 1, 2, dict(look="stab")),
+        ("s_thrust", "Long Thrust", "blast", "tile", "Damages all enemies in a line of 2.", 1.1, dict(area=2, shape="line", look="stab")),
         ("s_leap", "Leap", "leap", "foe", "Jumps next to the enemy, then attacks.", 1.2, 1, 4, dict(cooldown=2, look="heavy")),
         ("s_pin", "Impale", "pin", "foe", "The enemy can't move on its next turn.", .9, 1, 2, dict(cooldown=2, look="stab")),
         ("s_rise", "Raise Ground", "lift", "tile", "Raises a tile and anyone on it by 1 height.", 0, 0, 2, dict(cooldown=1)),
@@ -248,6 +315,40 @@ JOBS.update({j.name: j for j in (
         ("s_star", "Falling Star", "leap", "foe", "Jumps next to the enemy, then attacks.", 2.7, 1, 7, dict(cooldown=5, look="heavy"))), (3, 1, 0)),
 )})
 BY_ID = {s.id: s for j in JOBS.values() for _, s in j.skills}
+# ---- Passives you can take to any class. Reactions happen when you're hit.
+@dataclass(frozen=True)
+class Passive:
+    id: str
+    name: str
+    slot: str
+    job: str
+    level: int
+    text: str
+
+
+SLOTS = ("reaction", "support", "movement")
+_NAMES = {"Knight": "Front Guard", "Cleric": "Healing Aura", "Wanderer": "Sure Feet", "Assassin": "Backstabber", "Mage": "Piercing Magic", "Engineer": "Prepared", "Ranger": "Eagle Eye",
+          "Oathbearer": "Oathkeeper", "Tidecaller": "Tide's Favor", "Veildancer": "Thread", "Necromancer": "Soul Feast", "Hourwright": "Quick Clock", "Juggernaut": "Immovable",
+          "Beastmaster": "Pack Tactics", "Skylancer": "Death From Above"}
+PASSIVES = {p.id: p for p in (
+    Passive("guardup", "Guard Up", "reaction", "Knight", 6, "After you're hit, gain a shield worth 10% of your health."),
+    Passive("last", "Hang On", "reaction", "Cleric", 9, "Once a fight, survive a hit with 1 health."),
+    Passive("sidestep", "Sidestep", "reaction", "Wanderer", 6, "The first hit you take each round does half damage."),
+    Passive("fade", "Fade", "reaction", "Assassin", 9, "Once a fight, hide when you drop below 50% health."),
+    Passive("mirror", "Spell Mirror", "reaction", "Mage", 6, "Magic that hits you deals 40% of its damage back."),
+    Passive("kit", "Emergency Kit", "reaction", "Engineer", 6, "Once a fight, heal 25% when you drop below 50% health."),
+    Passive("counter", "Counter", "reaction", "Monk", 6, "Counterattack adjacent enemies for 40% damage."),
+    Passive("return", "Return Fire", "reaction", "Ranger", 9, "Hit back for 40% damage when you're attacked from range."),
+    Passive("move1", "Move +1", "movement", "Wanderer", 10, "Move 1 tile further."),
+    Passive("climb2", "Climb +2", "movement", "Ranger", 5, "Climb 2 levels higher."),
+    Passive("steps", "Healing Steps", "movement", "Monk", 10, "Heal 8% health when you move on your turn."),
+    Passive("treasure", "Treasure Hunter", "movement", "Assassin", 5, "Chests give you double gold."),
+    Passive("wade", "Wade", "movement", "Tidecaller", 4, "Water and mud don't slow you."),
+    Passive("slip", "Slip Past", "movement", "Veildancer", 6, "Walk through enemies."),
+    Passive("early", "Early Start", "movement", "Hourwright", 6, "Your first turn in a fight comes sooner."),
+    Passive("fly", "Flight", "movement", "Skylancer", 14, "Fly over any height. Water and mud don't slow you."),
+    *(Passive(JOBS[j].trait, n, "support", j, 8, JOBS[j].trait_text) for j, n in _NAMES.items()),
+)}
 # ---- How monsters join you. A whistle teaches the first one, and two classes know theirs from the start.
 TAME = Skill("tame", "Tame", "tame", "foe", "A beast below 40% health might join you.", 0, 1, 3, look="charm")
 BIND = Skill("bind", "Bind Undead", "tame", "foe", "An undead below 40% health might join you.", 0, 1, 3, look="charm")
@@ -262,13 +363,15 @@ def needs_words(sk):
 
 def facts(sk, u):
     """Range, potency, damage and cooldown, for one person. Potency 100 is a normal attack."""
-    out = ["Self" if sk.target == "self" else f"Range {sk.rmax}" if sk.rmin <= 1 else f"Range {sk.rmin}-{sk.rmax}"]
+    out = ["Self" if sk.target == "self" else "Aimed" if sk.shape in AIMED else f"Range {sk.rmax}" if sk.rmin <= 1 else f"Range {sk.rmin}-{sk.rmax}"]
     if sk.area:
-        out.append(f"Area {2 * sk.area * (sk.area + 1) + 1}")
+        n = sk.area
+        out.append({"line": f"Line {n}", "road": f"Line 3x{n}", "cone": f"Cone {n}", "wide": f"Wide {2 * n + 1}", "cross": f"Cross {4 * n + 1}", "x": f"X {4 * n + 1}",
+                    "square": f"Square {2 * n + 1}x{2 * n + 1}", "ring": f"Ring {8 * n}"}.get(sk.shape, f"Area {2 * n * (n + 1) + 1}"))
     if sk.power:
         n = round((u.mag if sk.magic else u.atk) * sk.power)
         out.append(f"Potency {round(sk.power * 100)}")
-        out.append(f"Heal {n}" if sk.kind in ("heal", "cleanse", "chi", "rewind") else f"Shield {n}" if sk.kind in ("ward", "aegis") else f"{'Magic damage' if sk.magic else 'Damage'} {n}")
+        out.append(f"Heal {n}" if sk.kind in ("heal", "healarea", "cleanse", "chi", "rewind") else f"Shield {n}" if sk.kind in ("ward", "aegis") else f"{'Magic damage' if sk.magic else 'Damage'} {n}")
     if sk.cooldown:
         out.append(f"Cooldown {sk.cooldown}")
     return out

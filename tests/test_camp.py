@@ -4,10 +4,10 @@ import pygame
 import pytest
 
 from seamfall import save
-from seamfall.party import MOST_SKILLS, new_party, pack, unpack
+from seamfall.party import new_party, pack, unpack
 from seamfall.lowbridge import ALL as FIGHTS
 from seamfall.lowbridge import FOES, PLACES, Story, wild_fight
-from seamfall.skills import JOBS, STARTERS
+from seamfall.skills import BY_ID, JOBS, STARTERS
 from test_menus import app, press  # noqa: F401
 
 
@@ -30,12 +30,24 @@ def test_the_ring_has_every_class_and_locked_ones_cannot_be_picked(camp):
     assert camp.story.party[0].job == "Knight"
 
 
-def test_skills_can_be_swapped_on_their_own_page(camp):
+def test_a_second_class_and_passives_can_be_chosen(camp):
     p = camp.story.party[0]
+    p.classes.update(Mage=[7, 0], Monk=[6, 0], Cleric=[9, 0], Wanderer=[10, 0])
     press(camp, "Skills")
-    was = p.picked[-1]
-    camp.scene.toggle(was)
-    assert was not in save.load().party[0].picked
+    press(camp, "Secondary slot")
+    press(camp, "Second Mage")
+    assert save.load().party[0].second == "Mage" and {"fire", "shove"} <= {s.kind for s in p.skills()}
+    for slot, i in (("reaction", "counter"), ("support", "aura"), ("movement", "move1")):
+        press(camp, f"{slot.capitalize()} slot")
+        camp.scene.draw()
+        camp.scene.take(slot, i)
+    camp.scene.take("support", "tide")          # not learned, so that only clears it
+    camp.scene.take("support", "aura")
+    back = save.load().party[0]
+    assert back.passives == {"reaction": "counter", "support": "aura", "movement": "move1"}
+    u = back.unit((0, 0))
+    assert u.has("counter") and u.has("aura") and u.has("front") and u.move == JOBS["Knight"].move + 1
+    press(camp, "Primary slot")
     for _ in range(16):
         press(camp, ">")
         assert camp.scene.job in JOBS
@@ -51,18 +63,20 @@ def test_changing_class_is_kept(camp):
     assert save.load().party[0].job == "Mage"
 
 
-def test_skills_stay_with_you_and_there_is_a_limit():
+def test_the_old_class_comes_along_as_the_second_one():
     p = new_party()[0]
-    known = list(p.picked)
+    known = {s.id for s in p.skills()}
     p.become("Mage")
-    assert all(p.knows(s) for s in known)
-    for job in JOBS.values():
-        p.classes[job.name] = [5, 0]
-    for job in JOBS.values():
-        for _, sk in job.skills:
-            if sk.id not in p.picked:
-                p.toggle(sk.id)
-    assert len(p.picked) == MOST_SKILLS
+    assert p.second == "Knight" and known - {"strike"} <= {s.id for s in p.skills()}
+    p.become("Cleric")
+    assert p.second == "Knight"
+    p.become("Knight")
+    assert p.second == "Cleric" and sum(s.name == "Attack" for s in p.skills()) == 1
+
+
+def test_every_class_teaches_twelve_skills():
+    for j in JOBS.values():
+        assert len(j.skills) == 12 and len({s.id for _, s in j.skills}) == 12 and j.skills[-1][0] == 20
 
 
 def test_a_party_survives_being_saved():
@@ -102,9 +116,9 @@ def test_skill_text_fits_and_has_numbers():
         for _, sk in job.skills:
             line = facts(sk, p.unit((0, 0)))
             assert art.font(13, False).size(sk.text)[0] <= 394, sk.name
-            assert sum(art.font(12, True).size(w)[0] + 14 for w in line) <= 430, sk.name
-            assert sum(art.font(13, True).size(w)[0] + 14 for w in line if not w.startswith("Potency")) <= 334, sk.name
-            assert line[0].startswith(("Range", "Self"))
+            assert sum(art.font(12, True).size(w)[0] + 14 for w in line if not w.startswith("Potency")) <= 390, sk.name
+            assert sum(art.font(13, True).size(w)[0] + 14 for w in line if not w.startswith("Potency")) <= 350, sk.name
+            assert line[0].startswith(("Range", "Self", "Aimed"))
             assert not sk.power or any(w.startswith("Potency") for w in line)
 
 
@@ -262,9 +276,9 @@ def test_some_skills_need_the_right_weapon():
     from seamfall.rules import Battle, Tile
     p = new_party()[0]
     p.classes["Ranger"] = [5, 0]
-    p.picked = ["strike", "volley"]
     b = Battle([[Tile(1) for _ in range(5)] for _ in range(5)], [p.unit((0, 0))])
     u = b.units[0]
+    u.skills = BY_ID["strike"], BY_ID["volley"]
     assert b.ready(u, u.skills[0]) and not b.ready(u, u.skills[1])
     u.weapon = "bow"
     assert b.ready(u, u.skills[1])

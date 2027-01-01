@@ -37,10 +37,13 @@ def _score(b, u, skill, p, frm):
         who = [o for o in b.units if o.side == u.side and o.up and (o is u or skill.kind == "chi" and dist(o.pos, frm) == 1)]
         return sum(min(o.max_hp - o.hp, n) * .7 for o in who)
     if skill.kind == "fire":
-        return 7 * sum(1 for o in b.foes_of(u) if o.pos in b.area(skill, p) and o.pos not in b.fire)
+        return 7 * sum(1 for o in b.foes_of(u) if o.pos in b.area(skill, p, frm) and o.pos not in b.fire)
     if skill.kind == "blast":
-        hits = [(o, b.damage(u, skill, o, frm)[0]) for o in b.swept(u, skill, p)]
-        return sum(min(n, o.hp + o.ward) + (18 if n >= o.hp + o.ward else 0) for o, n in hits)
+        hits = [(o, b.damage(u, skill, o, frm)[0]) for o in b.swept(u, skill, p, frm)]
+        return (4 * len(hits) if skill.also else 0) + sum(min(n, o.hp + o.ward) + (18 if n >= o.hp + o.ward else 0) for o, n in hits)
+    if skill.kind == "healarea":
+        tiles, n = b.area(skill, p, frm), b.strength(u, skill)
+        return sum(min(o.max_hp - o.hp, n) * (1.2 if o.hp < o.max_hp * .4 else .7) for o in b.units if o.side == u.side and o.up and (frm if o is u else o.pos) in tiles)
     if skill.kind in ("guard", "vanish"):
         return 2 * sum(1 for f in b.foes_of(u) if dist(f.pos, frm) <= 3) if skill.kind == "vanish" and u.hp * 2 < u.max_hp else 1
     if skill.kind == "bless":

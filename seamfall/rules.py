@@ -43,6 +43,8 @@ class Skill:
     cooldown: int = 0
     magic: bool = False       # uses Magic and is held off by Resistance
     area: int = 0             # how far it spreads from the tile
+    also: str = ""            # what else happens to everybody it hits: see ALSO
+    shape: str = ""           # the pattern it makes: see area() below. Left empty, it's a diamond
     look: str = ""            # how it's drawn: see effects.py
     needs: tuple = ()         # the kinds of weapon it works with, or nothing for any
 
@@ -93,6 +95,9 @@ class Unit:
     weapon: str = ""                               # the kind they're holding. Enemies don't say, and can use anything
     trail: tuple = ()                              # the tiles they've walked this turn
     started: tuple = ()                            # where they were and their health when their last turn began
+    extra: tuple = ()                              # passives they've picked up from other classes
+    sets: tuple = ()                               # (class, ids of its skills), for the menu
+    spent: set = field(default_factory=set)        # passives that only work once a fight
     home: str = ""                                 # the kind of ground they fight best on
     pal: bool = False                              # called in for this fight only
 
@@ -102,6 +107,9 @@ class Unit:
     @property
     def up(self):
         return self.hp > 0
+
+    def has(self, passive):
+        return passive == self.trait or passive in self.extra
 
 
 def dist(a, b):
@@ -119,6 +127,25 @@ def direction(a, b, fallback="down"):
 
 JOINS = {"tame": "Beast", "bind": "Undead"}       # which monsters each skill works on
 SUMMONS = {}              # skill id -> something that makes the animal it calls
+
+
+ALSO = {"pinned": "Can't move", "soaked": "Slowed", "poison": "Poisoned", "disarmed": "Can't attack", "challenged": "Challenged", "delayed": "Delayed"}
+AIMED = ("line", "cone", "wide", "road")        # patterns that start next to you and point somewhere
+
+
+def pattern(skill):
+    """The shape of an area, as steps from the middle. Aimed ones are (to the side, ahead)."""
+    n, r = skill.area, range(-skill.area, skill.area + 1)
+    if skill.shape == "line":
+        return [(0, i) for i in range(1, n + 1)]
+    if skill.shape == "road":                   # a line, three tiles across
+        return [(s, i) for i in range(1, n + 1) for s in (-1, 0, 1)]
+    if skill.shape == "cone":
+        return [(s, i) for i in range(1, n + 1) for s in range(1 - i, i)]
+    if skill.shape == "wide":
+        return [(s, 1) for s in r]
+    return [(x, y) for x in r for y in r if {
+        "": abs(x) + abs(y) <= n, "cross": not x or not y, "x": abs(x) == abs(y), "square": True, "ring": max(abs(x), abs(y)) == n}[skill.shape]]
 
 
 class Battle:
@@ -151,6 +178,9 @@ class Battle:
         self.fallen = 0             # how many have gone down, on either side
         self.vents = [(x, y) for y, row in enumerate(tiles) for x, t in enumerate(row) if t.kind == "vent"]
         self.steam = VENTS * len(units)     # the turn they go off next
+        self.zone = []              # where you can place your squad
+        self.most = MAX_SIDE        # how many can come
+        self.hidden = False         # an ambush: you can't see them until it starts
         self.tries = {}             # monster -> how many times you've tried to tame it
         self.chests = {}            # tile -> (gold, items)
         self.drops = {}             # enemy -> what they're carrying, if they leave anything
@@ -210,7 +240,7 @@ class Battle:
     def turn_cost(self, moved, acted):
         """Do less and you go again sooner."""
         cost = 100 if moved and acted else 80 if moved or acted else 60
-        return cost * .85 if self.active and self.active.trait == "clock" else cost
+        return cost * .85 if self.active and self.active.has("clock") else cost
 
     def next_turn(self):
         ct = {u.id: u.ct for u in self.units}
@@ -233,7 +263,7 @@ class Battle:
                 self._hurt(o, round(o.max_hp * STEAM), ("steam",))
         u.status.pop("braced", None)
         u.trail, u.started = (u.pos,), (u.pos, u.hp)
-        if u.trait == "oath":
+        if u.has("oath"):
             u.status["oath"] = min(5, u.status.get("oath", 0) + 1)
         for k in list(u.cooldowns):
             u.cooldowns[k] -= 1
@@ -258,12 +288,28 @@ class Battle:
         p = p or u.pos
         return bool(u.home) and self.inside(p) and self.tile(p).kind == u.home
 
+    def begin(self, squad):
+        """Everybody's in place. Whoever isn't in the squad stays behind."""
+        self.units = [u for u in self.units if u.side != "squad" or u in squad]
+        self.earned = {u.id: 0 for u in self.side("squad")}
+        for u in self.units:
+            foes = self.foes_of(u)
+            if foes:
+                u.facing = direction(u.pos, min(foes, key=lambda o: dist(o.pos, u.pos)).pos, u.facing)
+        if self.hidden:             # they were ready for you
+            self.hidden = False
+            for u in self.side("foe"):
+                u.ct += 40
+        self._collect()
+        self.events.clear()
+
     def _collect(self):
         """Anybody in the squad who's standing on a chest opens it."""
         got = False
         for u in self.side("squad"):
             if u.up and u.pos in self.chests:
                 gold, items = self.chests.pop(u.pos)
+                gold *= 1 + u.has("treasure")
                 self.gold += gold
                 self.loot += items
                 self.events.append(("loot", u, u.pos, gold, tuple(items)))
@@ -272,6 +318,7 @@ class Battle:
 
     def _start_of_turn(self, u):
         """Poison, fire, and whatever lasted until now."""
+        u.status.pop("stepped", None)
         u.status.pop("hidden", None)
         for o in self.units:
             if o.status.get("guarded") == u.id:
@@ -289,7 +336,7 @@ class Battle:
             self._hurt(u, round(u.max_hp * SPORES), ("mushrooms",))
             if not u.up:
                 return
-        if u.trait == "aura":
+        if u.has("aura"):
             for o in self.units:
                 if o.side == u.side and o.up and o is not u and dist(o.pos, u.pos) == 1 and o.hp < o.max_hp:
                     self._restore(o, round(o.max_hp * AURA))
@@ -299,7 +346,7 @@ class Battle:
                 del u.status["poison"]
             self._hurt(u, round(u.max_hp * POISON), ("poison",))
         if u.up and u.pos in self.fire:
-            if u.trait == "ember":
+            if u.has("ember"):
                 self._restore(u, round(u.max_hp * FIRE))
             else:
                 self._hurt(u, round(u.max_hp * FIRE), ("fire",))
@@ -314,6 +361,8 @@ class Battle:
         if facing:
             u.facing = facing
         self._collect()
+        if u.has("steps") and (self.moved or self.walked) and u.up and u.hp < u.max_hp:
+            self._restore(u, round(u.max_hp * .08))
         u.ct -= self.turn_cost(self.moved or self.walked, self.acted)
         for s in ("pinned", "soaked", "challenged", "marked", "blessed", "disarmed"):
             if s == "blessed" and self.rallied is u:
@@ -334,10 +383,10 @@ class Battle:
                 if not self.inside(q) or self.tile(q).solid:
                     continue
                 rise = self.tile(q).h - self.tile(p).h
-                if rise > u.climb or rise < -2 and u.trait != "fly":
+                if rise > u.climb or rise < -2 and not u.has("fly"):
                     continue
                 o = self.at(q)
-                if not through_units and o and o.up and o.side != u.side:
+                if not through_units and not u.has("slip") and o and o.up and o.side != u.side:
                     continue
                 n = c + (1 if u.sure_footed or self.tile(q).kind == u.home else MOVE_COST.get(self.tile(q).kind, 1))
                 if n <= budget and n < best.get(q, 1e9):
@@ -419,6 +468,37 @@ class Battle:
             return False
         return skill.id not in u.cooldowns and skill.id not in u.crossed
 
+    def _react(self, u, skill, t, amount, close=False):
+        """What somebody does about being hit."""
+        t.status["stepped"] = True
+        if not t.up:
+            return
+        if t.has("guardup"):
+            t.ward = max(t.ward, round(t.max_hp * .1))
+        if t.hp * 2 < t.max_hp:
+            if t.has("kit") and "kit" not in t.spent:
+                t.spent.add("kit")
+                self._restore(t, round(t.max_hp * .25))
+            if t.has("fade") and "fade" not in t.spent:
+                t.spent.add("fade")
+                t.status["hidden"] = True
+                self.events.append(("note", t, "Hidden"))
+        back = t.atk * .4 * (1 - u.dfn / 100) if close and t.has("counter") and dist(u.pos, t.pos) == 1 else 0
+        if t.has("mirror") and skill.magic:
+            back = max(back, amount * .4)
+        if t.has("return") and 1 < dist(u.pos, t.pos) <= 6:
+            back = max(back, t.atk * .4 * (1 - u.dfn / 100))
+        if back and u.up:
+            self._hurt(u, round(back), ("hit back",))
+
+    def _also(self, u, skill, t):
+        if skill.also and t.up and not t.untouchable:
+            if skill.also == "delayed":
+                t.ct -= TRIP_DELAY
+            else:
+                t.status[skill.also] = 3 if skill.also == "poison" else u.id if skill.also == "challenged" else True
+            self.events.append(("note", t, ALSO[skill.also]))
+
     def chance(self, u, t):
         """How likely a monster is to join: better when it's weaker, lower level, or you've tried before."""
         c = .3 + .45 * (1 - t.hp / (t.max_hp * TAME)) + .03 * (u.level - t.level) + .1 * self.tries.get(t.id, 0)
@@ -435,10 +515,23 @@ class Battle:
     def _free(self, p):
         return self.inside(p) and not self.tile(p).solid and not self.at(p)
 
-    def area(self, skill, p):
-        """The tiles a skill spreads to."""
-        return [(p[0] + dx, p[1] + dy) for dx in range(-skill.area, skill.area + 1) for dy in range(-skill.area, skill.area + 1)
-                if abs(dx) + abs(dy) <= skill.area and self.inside((p[0] + dx, p[1] + dy))]
+    def area(self, skill, p, frm=None):
+        """The tiles a skill spreads to. Lines, cones, sweeps and charges go out from whoever's using it, towards the tile."""
+        if skill.shape not in AIMED:
+            return [q for q in ((p[0] + dx, p[1] + dy) for dx, dy in pattern(skill)) if self.inside(q)]
+        frm = frm or self.active.pos
+        dx, dy = DIRS[direction(frm, p)]
+        out, shut = [], set()
+        for side, ahead in sorted(pattern(skill), key=lambda q: (q[1], abs(q[0]))):
+            q = frm[0] + dx * ahead - dy * side, frm[1] + dy * ahead + dx * side
+            if side in shut or not self.inside(q):
+                continue
+            if self.tile(q).solid:              # it can't go through a rock
+                if skill.shape in ("line", "road"):
+                    shut.add(side)
+                continue
+            out.append(q)
+        return out
 
     def _tile_ok(self, skill, p):
         t = self.tile(p)
@@ -484,7 +577,7 @@ class Battle:
                     continue
                 if skill.kind == "leap" and self._landing(frm, o) is None:
                     continue
-                if skill.kind == "toss" and o.trait == "heavy":
+                if skill.kind == "toss" and o.has("heavy"):
                     continue
                 if skill.kind == "toss" and not self._free((2 * frm[0] - where[0], 2 * frm[1] - where[1])):
                     continue
@@ -534,24 +627,24 @@ class Battle:
         amount, why = self.strength(u, skill), []
         if amount:
             side = self.side_hit(frm, target)
-            if side == "front" and target.trait == "front":
+            if side == "front" and target.has("front"):
                 amount *= .85
             if side != "front":
                 if side == "back" and skill.kind == "backstab":
                     amount *= 2.0 / skill.power
                 else:
                     amount *= 1.5 if side == "back" else 1.2
-                if side == "back" and u.trait == "back":
+                if side == "back" and u.has("back"):
                     amount *= 1.25
                 why.append("from behind" if side == "back" else "from the side")
             up = max(-2, min(2, self.tile(start).h - self.tile(target.pos).h))
             if up:
-                amount *= 1 + ({"high": .25, "drop": .3}.get(u.trait, .15) if up > 0 else .15) * up
+                amount *= 1 + ((.3 if u.has("drop") else .25 if u.has("high") else .15) if up > 0 else .15) * up
                 why.append("high ground" if up > 0 else "uphill")
-            if skill.ranged and self.in_cover(frm, target.pos) and not (skill.magic and u.trait == "pierce"):
+            if skill.ranged and self.in_cover(frm, target.pos) and not (skill.magic and u.has("pierce")):
                 amount *= .6
                 why.append("in cover")
-            elif skill.ranged and self.tile(target.pos).kind == "tall" and not (skill.magic and u.trait == "pierce"):
+            elif skill.ranged and self.tile(target.pos).kind == "tall" and not (skill.magic and u.has("pierce")):
                 amount *= .75
                 why.append("tall grass")
             if skill.magic and self.tile(frm).kind == "crystal":
@@ -572,15 +665,15 @@ class Battle:
             if u.status.get("oath"):
                 amount *= 1 + .08 * u.status["oath"]
                 why.append("oath")
-            if u.trait == "tide" and "water" in (self.tile(frm).kind, self.tile(target.pos).kind):
+            if u.has("tide") and "water" in (self.tile(frm).kind, self.tile(target.pos).kind):
                 amount *= 1.3
                 why.append("tide")
-            if u.trait == "pack":
+            if u.has("pack"):
                 near = sum(1 for o in self.units if o.side == u.side and o.up and o is not u and dist(o.pos, target.pos) == 1)
                 if near:
                     amount *= 1 + .1 * min(3, near)
                     why.append("pack")
-            if u.trait == "web" and ("pinned" in target.status or "soaked" in target.status):
+            if u.has("web") and ("pinned" in target.status or "soaked" in target.status):
                 amount *= 1.3
                 why.append("trapped")
             if "blessed" in u.status:
@@ -607,6 +700,9 @@ class Battle:
         if amount and self.at_home(target):
             amount = round(amount * (1 - AT_HOME))
             why.append("their home ground")
+        if target.has("sidestep") and "stepped" not in target.status:
+            amount = round(amount * .5)
+            why.append("sidestep")
         if "guarded" in target.status:
             amount = round(amount * .7)
             why.append("protected")
@@ -617,7 +713,7 @@ class Battle:
 
     def shove_result(self, frm, target):
         """(where they land, extra damage, what happened, who they hit)"""
-        if target.trait == "heavy":
+        if target.has("heavy"):
             return target.pos, 0, "", None
         dx, dy = DIRS[direction(frm, target.pos)]
         p = target.pos
@@ -683,16 +779,21 @@ class Battle:
         self.chests, self.bodies, self.drops = {}, [], {}
         self.events.clear()
 
-    def swept(self, u, skill, frm=None):
+    def swept(self, u, skill, frm=None, origin=None):
         """Everybody that a swing all around would hit."""
         frm = frm or u.pos
-        if skill.target == "tile":
-            return [o for o in self.foes_of(u) if o.pos in self.area(skill, frm)]
+        if skill.area:
+            tiles = self.area(skill, frm, origin or u.pos)
+            return [o for o in self.foes_of(u) if o.pos in tiles]
         return [o for o in self.foes_of(u) if self.in_range(skill, frm, o.pos)]
 
     def _hurt(self, target, amount, why=()):
         soaked_up = min(target.ward, amount)
         target.ward -= soaked_up
+        if target.has("last") and "last" not in target.spent and amount - soaked_up >= target.hp > 1:
+            target.spent.add("last")
+            amount = soaked_up + target.hp - 1
+            self.events.append(("note", target, "Hung on"))
         target.hp = max(0, target.hp - (amount - soaked_up))
         self.events.append(("hurt", target, amount - soaked_up, soaked_up, target.hp, tuple(why)))
         if not target.up:
@@ -704,7 +805,7 @@ class Battle:
             for o in self.units:
                 if o.side == target.side:
                     o.status.pop("oath", None)
-                if o.trait == "soul" and o.up and o.hp < o.max_hp:
+                if o.has("soul") and o.up and o.hp < o.max_hp:
                     self._restore(o, round(o.max_hp * .2))
             if self.active and self.active.side != target.side and self.active.id in self.earned:
                 self.earned[self.active.id] += 20
@@ -736,7 +837,10 @@ class Battle:
             self.events.append(("strip", u, self.copper))
         elif skill.kind == "sweep":
             for o in self.swept(u, skill):
-                self._hurt(o, *self.damage(u, skill, o))
+                n, why = self.damage(u, skill, o)
+                self._hurt(o, n, why)
+                self._also(u, skill, o)
+                self._react(u, skill, o, n)
         elif skill.kind == "snap":
             for o in self.threaded(u):
                 self._hurt(o, *self.damage(u, skill, o))
@@ -807,6 +911,11 @@ class Battle:
             self.events.append(("note", u, "Braced"))
         elif skill.kind == "heal":
             self._restore(t, round(self.strength(u, skill)))
+        elif skill.kind == "healarea":
+            tiles = self.area(skill, p)
+            for o in self.units:
+                if o.side == u.side and o.up and o.pos in tiles:
+                    self._restore(o, round(self.strength(u, skill)))
         elif skill.kind == "cleanse":
             for s in HARMFUL:
                 t.status.pop(s, None)
@@ -855,7 +964,11 @@ class Battle:
                 self.events.append(("place", t, t.pos))
         elif skill.kind == "blast":
             for o in self.swept(u, skill, p):
-                self._hurt(o, *self.damage(u, skill, o))
+                if skill.power:
+                    n, why = self.damage(u, skill, o)
+                    self._hurt(o, n, why)
+                    self._react(u, skill, o, n)
+                self._also(u, skill, o)
             if skill.id == "bomb":
                 for q in self.area(skill, p):
                     if self.tile(q).kind in ("crate", "rock"):
@@ -894,7 +1007,7 @@ class Battle:
                 to = t.pos
                 for _ in range(2):
                     q = (to[0] + dx, to[1] + dy)
-                    if t.trait == "heavy" or not self._free(q) or self.tile(q).h > self.tile(to).h + 1:
+                    if t.has("heavy") or not self._free(q) or self.tile(q).h > self.tile(to).h + 1:
                         break
                     to = q
                 if to != t.pos:
@@ -939,7 +1052,7 @@ class Battle:
                 if skill.kind == kind and t.up:
                     t.status[state] = 3 if kind == "poison" else True
                     self.events.append(("note", t, words))
-            if close and t.up and t.trait == "counter" and dist(u.pos, t.pos) == 1:
-                self._hurt(u, round(t.atk * .4 * (1 - u.dfn / 100)), ("hit back",))
+            if amount:
+                self._react(u, skill, t, amount, close)
             if landing and landing[3]:
                 self._hurt(landing[3], round(landing[3].max_hp * CRASH))

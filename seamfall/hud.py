@@ -8,7 +8,7 @@ from .rules import WEATHER
 from .scenario import FACES, SPEAKERS, last_words
 from .party import EVERY
 from . import terrain
-from .skills import facts, needs_words
+from .skills import PASSIVES, facts, needs_words
 
 W, H = 1280, 720
 NAVY, EDGE, GOLD, PALE, DIM = (13, 20, 38), (40, 56, 98), (226, 186, 98), (240, 236, 222), (164, 172, 196)
@@ -27,7 +27,7 @@ STATES = (("braced", "Braced", BLUE), ("marked", "Marked", GOLD), ("pinned", "Ca
           ("saver", "Hugo has you", GOLD), ("oath", "Oath", GOLD))
 
 WHY = {"from behind": "Back attack", "from the side": "Side attack", "uphill": "Low ground", "in cover": "Target in cover",
-       "under half health": "Target below 50% health", "in water": "Target in water", "marked": "Target marked", "rain": "Rain", "oath": "Oath bonus", "tide": "Water bonus", "steam": "Steam vent", "tall grass": "Target in tall grass", "crystal ground": "Crystal ground", "home ground": "Home ground", "their home ground": "Target on home ground", "pack": "Pack bonus", "trapped": "Trapped bonus"}
+       "under half health": "Target below 50% health", "in water": "Target in water", "marked": "Target marked", "rain": "Rain", "oath": "Oath bonus", "tide": "Water bonus", "steam": "Steam vent", "tall grass": "Target in tall grass", "crystal ground": "Crystal ground", "sidestep": "Sidestep", "home ground": "Home ground", "their home ground": "Target on home ground", "pack": "Pack bonus", "trapped": "Trapped bonus"}
 
 
 class Hud:
@@ -128,6 +128,48 @@ class Hud:
         if other and other is not u:
             self.draw_card(other, CARD_R, right=True)
         self.draw_middle()
+        self.draw_corner()
+
+    def draw_place(self):
+        """Before the fight: who's coming, and where they stand."""
+        b = self.b
+        self.draw_banner()
+        self.draw_corner()
+        here = self.placed()
+        r = pygame.Rect(10, 14, 316, 96 + 66 * len(b.side("squad")))
+        self.frame(r, 16, corners=True)
+        self.text("Place Your Squad", r.x + 24, r.y + 16, 20, GOLD, True)
+        self.text(f"{len(here)} of {min(b.most, len(b.side('squad')))}", r.right - 24, r.y + 20, 16, PALE, True, False, True)
+        self.text("Click somebody, then a tile. Right-click to leave them out.", r.x + 24, r.y + 46, 10, DIM)
+        for i, u in enumerate(b.side("squad")):
+            row = pygame.Rect(r.x + 16, r.y + 68 + i * 66, r.w - 32, 60)
+            out = u in self.bench
+            self.button(row, lambda u=u: self.hold(u), True, u is self.held_one, words=f"Place {u.name}", size=1)
+            box = pygame.Rect(row.x + 8, row.y + 6, 48, 48)
+            self.face(u, box)
+            self.text(u.name, box.right + 10, row.y + 7, 17, DIM if out else PALE, True)
+            self.text(u.job, box.right + 10, row.y + 31, 13, GOLD)
+            self.text("Sitting out" if out else f"Height {b.tile(u.pos).h}", row.right - 14, row.y + 8, 12, RED if out else DIM, False, False, True)
+            self.text(terrain.name(u.home) if u.home else "", row.right - 14, row.y + 32, 11, GREEN if u.home and not out and b.at_home(u) else DIM, False, False, True)
+        m = MIDDLE
+        self.frame(m, 14)
+        if b.hidden:
+            self.text("Ambush!", m.centerx, m.y + 10, 22, RED, True, True)
+            self.text("You can't see where the enemies are.", m.centerx, m.y + 40, 14, PALE, False, True)
+        elif self.hover:
+            t = b.tile(self.hover)
+            name, what = terrain.GROUND.get(t.kind, ("Cover", "40% less ranged damage behind it."))
+            self.text(f"{name}   Height {t.h}", m.centerx, m.y + 12, 16, GOLD, True, True)
+            self.text(what, m.centerx, m.y + 38, 12, PALE, False, True)
+        else:
+            self.text("Put the mouse on an enemy to see its reach.", m.centerx, m.y + 24, 14, PALE, False, True)
+        self.button(pygame.Rect(m.centerx - 100, m.bottom - 54, 200, 42), self.begin, True, True, 17, "Start Battle")
+        other = self.looking_at()
+        if other:
+            self.draw_card(other, CARD_R, right=True)
+
+    def draw_corner(self):
+        """Buttons for the view and the menu."""
         for i, (words, act, lit) in enumerate((("Map  T", self.flip_view, self.flat), ("Fast  F", self.flip_fast, self.fast or self.held), ("Back  B", self.rewind, False),
                                                ("Menu", self.open_menu, False))):
             self.button(pygame.Rect(1184, 8 + i * 36, 86, 32), act, act != self.rewind or self.can_rewind, lit, 13, words)
@@ -218,27 +260,54 @@ class Hud:
         if not chips and u is b.active:
             self.text("Enemy turn" if u.side == "foe" else "Your turn", x, r.y + 96, 14, team)
 
+    def entries(self, u):
+        """What's in the menu. With a lot of skills, each class gets its own list. A string is one of those lists."""
+        ids = {i for _, some in u.sets for i in some}
+        if len(u.skills) <= 8 or not ids & {s.id for s in u.skills}:
+            return list(u.skills)
+        if self.group:
+            some = next((some for job, some in u.sets if job == self.group), ())
+            return [s for s in u.skills if s.id in some]
+        loose = [s for s in u.skills if s.id not in ids]
+        return [*loose[:1], *(job for job, some in u.sets if some), *loose[1:]]
+
+    def open_group(self, job):
+        self.group = None if self.group == job else job
+        if self.mode == "aim":
+            self.back()
+
     def draw_menu(self, u):
         b, yours = self.b, self.mode in ("act", "aim")
         self.told = None
-        y = MENU.bottom - 42 * (len(u.skills) + 2)
-        for i, sk in enumerate(u.skills):
-            r = pygame.Rect(MENU.x, y, MENU.w, 38)
+        rows = self.entries(u)
+        y = MENU.bottom - 39 * (len(rows) + (1 if self.group else 2))
+        for i, sk in enumerate(rows):
+            r = pygame.Rect(MENU.x, y, MENU.w, 36)
+            y += 39
+            key = str(i + 1) if i < 9 else ""
+            if isinstance(sk, str):
+                n = sum(1 for s in u.skills if any(job == sk and s.id in some for job, some in u.sets))
+                self.button(r, lambda sk=sk: self.open_group(sk), yours and not b.acted, False, 15, sk, key)
+                self.text(f"{n} >", r.right - 16, r.y + 8, 15, GOLD, True, False, True)
+                continue
             gone = sk.id in u.crossed and not b.saved
             use = yours and not b.acted and b.ready(u, sk)
             if gone:
                 self.frame(r, 10)
-                pygame.draw.rect(self.s, PAPER, (r.x + 10, r.y + 9, r.w - 20, 20))
-                pygame.draw.rect(self.s, INK, (r.x + 12, r.y + 11, r.w - 24, 16))
-            else:
-                if self.button(r, lambda sk=sk: self.choose(sk), use, sk is self.skill, 15, sk.name, str(i + 1)) or (
-                        r.collidepoint(self.mouse)):
-                    self.told = sk
-                if sk.id in u.cooldowns:
-                    self.text(f"{u.cooldowns[sk.id]}", r.right - 16, r.y + 8, 16, GOLD, True, False, True)
-            y += 42
-        self.button(pygame.Rect(MENU.x, y, MENU.w, 38), self.undo, yours and b.moved and not b.acted, False, 15, "Undo Move", "U")
-        self.button(pygame.Rect(MENU.x, y + 42, MENU.w, 38), self.start_facing, yours, self.mode == "facing", 15, "End Turn", "E")
+                pygame.draw.rect(self.s, PAPER, (r.x + 10, r.y + 8, r.w - 20, 20))
+                pygame.draw.rect(self.s, INK, (r.x + 12, r.y + 10, r.w - 24, 16))
+                continue
+            if self.button(r, lambda sk=sk: self.choose(sk), use, sk is self.skill, 15, sk.name, key) or r.collidepoint(self.mouse):
+                self.told = sk
+            if sk.id in u.cooldowns:
+                self.text(f"{u.cooldowns[sk.id]}", r.right - 16, r.y + 7, 16, GOLD, True, False, True)
+            elif self.group:
+                self.pattern(sk, r.right - 12, r.y + 7, 4)
+        if self.group:
+            self.button(pygame.Rect(MENU.x, y, MENU.w, 36), lambda: self.open_group(self.group), yours, False, 15, "Back")
+            return
+        self.button(pygame.Rect(MENU.x, y, MENU.w, 36), self.undo, yours and b.moved and not b.acted, False, 15, "Undo Move", "U")
+        self.button(pygame.Rect(MENU.x, y + 39, MENU.w, 36), self.start_facing, yours, self.mode == "facing", 15, "End Turn", "E")
 
     def facts(self, sk, u, x, y, size=13, col=BLUE, room=0):
         """Range 1, Potency 100, Damage 16, Cooldown 2. Where it's tight, the damage is enough without the potency."""
@@ -247,6 +316,25 @@ class Hud:
             words = [w for w in words if not w.startswith("Potency")]
         for words in words:
             x += self.text(words, x, y, size, col, True) + 14
+
+    def pattern(self, sk, right, y, size=5):
+        """A small picture of the tiles a skill covers: red to attack, green to heal. Aimed ones point up, from you."""
+        if not sk.area:
+            return
+        from .rules import AIMED, pattern
+        aimed = sk.shape in AIMED
+        cells = [(a, -b) for a, b in pattern(sk)] if aimed else pattern(sk)
+        col = (110, 220, 130) if sk.kind == "healarea" else (110, 180, 240) if sk.kind == "flood" else (236, 92, 78)
+        every = [*cells, (0, 0)]
+        wide, top, low = max(abs(a) for a, _ in every), min(b for _, b in every), max(b for _, b in every)
+        size = min(size, 30 // (low - top + 1))
+        x0, y0 = right - (wide * 2 + 1) * size, y
+        for a, b in every:
+            hit = (a, b) in cells
+            box = pygame.Rect(x0 + (a + wide) * size, y0 + (b - top) * size, size - 1, size - 1)
+            pygame.draw.rect(self.s, col if hit else PALE, box)
+        if not aimed and sk.target == "self":
+            pygame.draw.rect(self.s, PALE, (x0 + wide * size, y0 - top * size, size - 1, size - 1))
 
     def draw_middle(self):
         """What the skill does, what the hit will do, or what's under the mouse."""
@@ -257,6 +345,13 @@ class Hud:
         sk = self.skill
         if self.mode == "aim" and sk.target == "tile" and self.hover in self.aims and sk.power:
             self.text(sk.name, r.centerx, r.y + 9, 15, GOLD, True, True)
+            if sk.kind == "healarea":
+                for i, (o, n, _) in enumerate(self.hits[:3]):
+                    w = self.text(f"+{n}", x, r.y + 32 + i * 25, 20, GREEN, True)
+                    self.text(f"{o.name}, {o.hp} to {o.hp + n}", x + w + 12, r.y + 35 + i * 25, 16)
+                if not self.hits:
+                    self.text("No allies there", r.centerx, r.y + 50, 16, DIM, False, True)
+                return
             for i, (o, n, _) in enumerate(self.hits[:3]):
                 left = max(0, o.hp - max(0, n - o.ward))
                 w = self.text(f"{n}", x, r.y + 32 + i * 25, 20, RED, True)
@@ -285,6 +380,7 @@ class Hud:
         if self.mode == "aim" or self.told:
             sk = self.told or sk
             self.text(sk.name, x, r.y + 9, 17, GOLD, True)
+            self.pattern(sk, r.right - 18, r.y + 12, 6)
             self.facts(sk, u, x, r.y + 33, room=wide + 14)
             self.wrap(sk.text, x, r.y + 51, wide, 14)
             n = u.cooldowns.get(sk.id, 0)
@@ -404,6 +500,18 @@ class Hud:
         if u.home:
             w = self.text("Home ground", sx, y, 17, GREEN, True)
             y = self.wrap(f"{terrain.name(u.home)}. {terrain.HOME}", sx + w + 12, y + 1, wide - w - 12, 15) + 10
+        for i in u.extra:
+            w = self.text(PASSIVES[i].name, sx, y, 16, BLUE, True)
+            y = self.wrap(PASSIVES[i].text, sx + w + 12, y + 1, wide - w - 12, 14, DIM) + 6
+        if len(u.skills) > 7:
+            cols = 2 if len(u.skills) <= 16 else 3
+            for i, sk in enumerate(u.skills):
+                cx, cy = sx + i % cols * (wide // cols + 6), y + i // cols * 34
+                self.text(sk.name, cx, cy, 15, PALE, True)
+                words = [w for w in facts(sk, u) if cols == 2 or not w.startswith(("Potency", "Cooldown"))]
+                self.text("   ".join(w for w in words if not w.startswith("Potency")), cx, cy + 17, 11, BLUE, True)
+            self.button(pygame.Rect(r.right - 176, r.bottom - 60, 140, 42), self.close_sheet, True, False, 17, "Close")
+            return
         for sk in u.skills:
             if sk.id in u.crossed and not self.b.saved:
                 pygame.draw.rect(self.s, PAPER, (sx, y, wide, 24))

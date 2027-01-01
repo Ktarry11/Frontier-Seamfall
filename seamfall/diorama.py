@@ -95,7 +95,7 @@ def town(size, part):
 
 def evening(size):
     """The inn on Friday."""
-    who = (("joss", (8, 4), "down"), ("nell", (9, 3), "down"), ("tarek", (6, 6), "right"), ("freja", (7, 5), "right"))
+    who = (("joss", (8, 4), "down"), ("nell", (7, 3), "down"), ("tarek", (6, 6), "right"), ("freja", (7, 5), "right"))
     return Still(size, Battle(make_tiles(TOWN_HEIGHTS, TOWN_GROUND), people(*who)), 1.5, (7, 4), (0, 40), 80)
 
 

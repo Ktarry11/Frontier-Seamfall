@@ -48,13 +48,13 @@ def prop(name, size):
     return _load(ROOT / "props" / f"{name}.png", size)
 
 
-def ground(name, x, y, w, h):
+def ground(name, x, y, w, h, grey=False):
     """A piece of a 3 by 3 tile texture, so the ground doesn't repeat every square."""
-    key = (name, x % 3, y % 3, w, h)
+    key = (name, x % 3, y % 3, w, h, grey)
     if key not in _cache:
         sheet = _load(ROOT / "tiles" / f"{name}.png", (w * 3, w * 3))
         out = pygame.Surface((w, h))
         for oy in range(0, h, w):
             out.blit(sheet, (0, oy), (x % 3 * w, (y % 3 * w + oy) % (w * 3), w, w))
-        _cache[key] = out
+        _cache[key] = pygame.transform.grayscale(out) if grey else out
     return _cache[key]

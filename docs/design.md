@@ -15,6 +15,9 @@ A standalone tactics game built from Frontier's homebrew. The first fight is pla
 - Only the last stage of classes is complex. The road there is simpler and still cool.
 - The class wheel's shape is approved. Avoid names that are plainly WoW's or Final Fantasy's. Iconic words like Mage and Assassin are fine.
 - The giants are the **Haldrun**.
+- The first three, Hugo, Wyatt and Oliver, are **disposable**. They all die at the end of the first fight.
+- The **Redactor** kills them. He's *a* big bad, one of several.
+- The real squad is **Tarek** (the tank, a Knight), **Freja** (the healer, a Cleric) and a **new character** who isn't in Frontier.
 - The squad starts at **3 people**, and a fight never has more than **6 a side**.
 - Each character has **one portrait**. Sprites face four ways and are made from the portraits.
 - Heights and direction attacks are in the game.
@@ -59,6 +62,9 @@ The Haldrun saw it happen, and no two of them tell the same story. The chained l
 ### Spare mysteries
 - A woman from Earth has a grave here that's forty years old.
 - One small town never came through. People remember it, and nobody has met anyone from there.
+
+## The Redactor (proposal)
+He's the last person from the Forgotten Kingdom who remembers what happened, and he helped erase it. He thinks the truth would ruin everybody, so he removes anyone who gets close to it. He never tells anybody what he knows.
 
 ## Classes: 8, 8 and 8
 Each advanced class sits between two starters. Each master sits between two advanced classes, so it needs three starters in all.
@@ -122,6 +128,7 @@ A character gets one new outfit per tier: starter, advanced and master. That's 1
 - **Your squad:** Hugo (Knight), Wyatt (Ranger) and Oliver (Cleric).
 - **Against:** four scavengers, two of them already at the mast.
 - **The map:** 12 by 10 tiles, with a stream and a ford at the bottom, a broken wall halfway up, and four levels of height.
+- **Then the ambush:** the radio reads out their names, and the Redactor walks up the road. Nothing touches him. He takes a skill from everyone with each hit, and colour drains out of the ground he walks on. The last one standing throws one thing clear (the radio, Wyatt's map or Oliver's journal), and the real squad finds it.
 - **Win:** clear the hill before the scavengers have stripped all 8 pieces of copper.
 - **What it tests:** height, facing, shoving people off ledges, using cover, and enemies who care about something other than you.
 
@@ -137,5 +144,6 @@ A character gets one new outfit per tier: starter, advanced and master. That's 1
 ## Still open
 - The world's name (Averrow is a placeholder)
 - Whether the revised class names are final (Thornwarden and Warsaint are the shakiest)
-- Which recruits from Frontier appear, and how they differ
+- The new character: name, face and class (proposal: a local, and a Wanderer)
+- How Tarek and Freja differ from the ones in Frontier
 - Four-direction sprites for the first six characters. Until they're in, everyone faces front and an arrow shows which way they're looking

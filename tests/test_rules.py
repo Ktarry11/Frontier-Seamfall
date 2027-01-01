@@ -158,3 +158,54 @@ def test_whole_fights_finish_and_stay_legal():
         live = [u.pos for u in b.units if u.up]
         assert len(set(live)) == len(live)
         assert all(b.inside(p) and not b.tile(p).solid for p in live)
+
+
+def ambush(**k):
+    from seamfall.scenario import start_ambush
+    b = copper_hill()
+    for u in b.side("foe"):
+        u.hp = 0
+    b.units[2].hp = 0
+    assert b.result == "won"
+    start_ambush(b)
+    return b
+
+
+def test_the_ambush_starts_with_everybody_up_and_nobody_sharing_a_tile():
+    b = ambush()
+    assert b.result is None and len(b.side("squad")) == 3 and all(u.hp == u.max_hp for u in b.units)
+    assert len({u.pos for u in b.units}) == 4
+
+
+def test_nothing_touches_the_redactor():
+    b = ambush()
+    wyatt, him = b.units[1], b.units[3]
+    him.pos, b.active = (wyatt.pos[0], wyatt.pos[1] - 3), wyatt
+    for s in wyatt.skills[:3]:
+        b.acted = False
+        b.use(s, him.pos)
+    assert him.hp == 999 and not him.status
+
+
+def test_the_ambush_always_ends_with_one_thing_saved():
+    b, seen = ambush(), []
+    while not b.result and b.turns < 60:
+        u = b.next_turn()
+        if u.side == "squad" and u.skills is b.last_stand and not b.saved:
+            seen.append(len([o for o in b.side("squad") if o.up]))
+        ai.take_turn(b)
+    assert b.result == "ambush" and b.saved in ("radio", "map", "journal") and seen == [1]
+    assert b.turns < 25
+
+
+def test_he_waits_until_the_last_one_has_thrown_something():
+    b = ambush()
+    last, him = b.units[0], b.units[3]
+    for o in b.units[1:3]:
+        o.hp, o.pos = 0, (-9, -9)
+    for _ in range(12):
+        if b.next_turn() is him:
+            ai.take_turn(b)
+        else:
+            b.end_turn()
+    assert last.hp == last.max_hp

@@ -49,7 +49,7 @@ def run(folder=None, shots=True):
             if b.acted:
                 key(pygame.K_SPACE)
                 continue
-            snap("move")
+            snap("last_stand" if u.skills is b.last_stand else f"ambush_{b.crossings}" if b.ambush else "move")
             frm, skill, p, facing = ai.plan(b, u)
             if frm != u.pos:
                 click(frm)
@@ -74,7 +74,7 @@ def run(folder=None, shots=True):
         if g.mode == "act" and g.b.active is u:
             key(pygame.K_SPACE)
         elif g.mode == "talk":
-            snap("end_talk")
+            snap("ambush_talk_" + str(g.line) if g.b.result == "won" else "end_talk")
             key(pygame.K_SPACE)
         elif g.mode == "over":
             snap("over")

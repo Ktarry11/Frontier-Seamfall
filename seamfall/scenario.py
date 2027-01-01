@@ -22,6 +22,12 @@ RAISE = Skill("raise", "Raise", "raise", "down", "Get a fallen ally next to you 
 
 BOLT = Skill("bolt", "Bolt", "hit", "foe", "Reaches 4 tiles.", 1.0, 2, 4, True)
 KICK = Skill("kick", "Kick", "hit", "foe", "A desperate boot.", .5)
+CROSS_OUT = Skill("cross", "Cross Out", "cross", "foe", "Takes a skill from everyone and hurts one of them.", 0, 1, 4)
+LAST_STAND = (
+    Skill("radio", "Throw the Radio", "throw", "self", "Whoever finds it can hear the voice too."),
+    Skill("map", "Throw Wyatt's Map", "throw", "self", "It has every relay you've found marked on it."),
+    Skill("journal", "Throw Oliver's Journal", "throw", "self", "He wrote down everything that's happened."),
+)
 STRIP = Skill("strip", "Strip the mast", "strip", "mast", "Tears copper off the mast.")
 
 HEIGHTS = [
@@ -88,11 +94,32 @@ INTRO = [
     ("hugo", "Then we get up that hill before they finish. Stay close to me, and don't stand near a ledge."),
 ]
 ENDINGS = {
-    "won": ("The mast is still standing",
-            [("wyatt", "It's still talking. Light rain in Halifax tomorrow, and a high of six."),
-             ("hugo", "Good. Now let's find out who's saying it.")]),
     "mast down": ("The mast came down",
                   [("oliver", "It's gone quiet. I can't hear anything on any of the channels.")]),
     "squad down": ("Nobody's left standing",
                    [("wyatt", "I should've stayed off the low ground.")]),
 }
+
+# The squad wins the hill, and then he turns up.
+AMBUSH = [
+    ("wyatt", "It's still talking. Light rain in Halifax tomorrow, and a high of six."),
+    ("hugo", "Good. Sit down for a minute, both of you. You've earned it."),
+    ("radio", "And for the Copper Hill tonight, clear skies and no wind. Hugo, Wyatt and Oliver won't see the morning."),
+    ("oliver", "It's never said our names before."),
+    ("hugo", "There's somebody coming up the road. Get up, both of you."),
+    ("redactor", "You should have let them take the copper."),
+]
+SAVED = {"radio": "the radio", "map": "Wyatt's map", "journal": "Oliver's journal"}
+
+
+def redactor():
+    return Unit("redactor", "The Redactor", "Nobody knows", "foe", "redactor", (6, 9), 999, 0, 5, 13,
+                (CROSS_OUT,), "up", "redactor", portrait="redactor", climb=3, untouchable=True)
+
+
+def start_ambush(b):
+    b.start_ambush(redactor(), LAST_STAND)
+
+
+def last_words(b):
+    return f"Somebody will find {SAVED[b.saved]} in the grass below the hill." if b.saved else ""

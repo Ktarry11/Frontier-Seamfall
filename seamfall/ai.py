@@ -8,6 +8,8 @@ def _danger(b, u, p):
 
 
 def _score(b, u, skill, p, frm):
+    if skill.kind == "throw":
+        return 50
     t = None if skill.target == "mast" else u if p == frm else b.at(p)
     if skill.kind == "strip":
         close = min((dist(f.pos, u.pos) for f in b.foes_of(u)), default=99)
@@ -82,8 +84,28 @@ def plan(b, u):
     return frm, skill, p, facing
 
 
+def redactor_turn(b):
+    """He's in no hurry. He finishes whoever's hurt, and lets the last one have their moment."""
+    u, cross = b.active, b.active.skills[0]
+    left = b.foes_of(u)
+    t = min(left, key=lambda f: (f.hp / f.max_hp, dist(f.pos, u.pos)))
+    reach = b.reachable(u)
+    spots = [p for p in [u.pos, *reach] if b.in_range(cross, p, t.pos)]
+    if spots:
+        to = min(spots, key=lambda p: (abs(dist(p, t.pos) - 2), dist(p, u.pos)))
+    else:
+        to = min([u.pos, *reach], key=lambda p: (dist(p, t.pos), p))
+    if to != u.pos:
+        b.move(to)
+    if b.in_range(cross, u.pos, t.pos) and (len(left) > 1 or b.saved):
+        b.use(cross, t.pos)
+    b.end_turn(direction(u.pos, t.pos, u.facing))
+
+
 def take_turn(b):
     u = b.active
+    if u.role == "redactor":
+        return redactor_turn(b)
     frm, skill, p, facing = plan(b, u)
     if frm != u.pos:
         b.move(frm)

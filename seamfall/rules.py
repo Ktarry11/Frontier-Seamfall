@@ -15,7 +15,7 @@ RAISE_PCT = 0.4
 class Skill:
     id: str
     name: str
-    kind: str                 # hit, shove, pin, mark, heal, ward, raise, brace, challenge, strip
+    kind: str                 # hit, shove, pin, mark, heal, ward, raise, brace, challenge, strip, cross, throw
     target: str               # foe, ally, down, self, mast
     text: str
     power: float = 0.0
@@ -57,6 +57,8 @@ class Unit:
     ward: int = 0
     status: dict = field(default_factory=dict)
     cooldowns: dict = field(default_factory=dict)
+    crossed: set = field(default_factory=set)      # skills that the Redactor has taken away
+    untouchable: bool = False
 
     def __post_init__(self):
         self.max_hp = self.max_hp or self.hp
@@ -96,6 +98,11 @@ class Battle:
         self.moved = self.acted = False
         self._undo = None
         self.turns = 0
+        self.ambush = False
+        self.last_stand = ()        # what the last one standing can do instead
+        self.saved = None
+        self.grey = set()
+        self.crossings = 0
 
     # ---- looking things up
     def tile(self, p):
@@ -118,7 +125,7 @@ class Battle:
         if not any(u.up for u in self.side("foe")):
             return "won"
         if not any(u.up for u in self.side("squad")):
-            return "squad down"
+            return "ambush" if self.ambush else "squad down"
         if self.mast and self.copper <= 0:
             return "mast down"
         return None
@@ -155,6 +162,8 @@ class Battle:
             u.cooldowns[k] -= 1
             if u.cooldowns[k] <= 0:
                 del u.cooldowns[k]
+        if self.ambush and u.side == "squad" and not self.saved and len([o for o in self.side("squad") if o.up]) == 1:
+            u.skills, u.crossed, u.cooldowns = self.last_stand, set(), {}
         self.events.append(("turn", u))
         return u
 
@@ -214,6 +223,8 @@ class Battle:
         path = self.path_to(p, reach[p])
         self._undo = None if self.acted else (u.pos, u.facing)
         u.pos, u.facing, self.moved = p, direction(path[-2], path[-1]), True
+        if u.untouchable:
+            self.grey.update(path)
         self.events.append(("move", u, path))
 
     def undo_move(self):
@@ -252,7 +263,7 @@ class Battle:
         return skill.rmax > 1 or abs(self.tile(frm).h - self.tile(to).h) <= 1
 
     def ready(self, u, skill):
-        return skill.id not in u.cooldowns
+        return skill.id not in u.cooldowns and skill.id not in u.crossed
 
     def targets(self, u, skill, frm=None):
         """Every tile that the skill can be used on from a tile."""
@@ -296,6 +307,10 @@ class Battle:
 
     def damage(self, u, skill, target, frm=None):
         frm = frm or u.pos
+        if target.untouchable:
+            return 0, ["it doesn't touch him"]
+        if skill.kind == "cross":
+            return self.cross_damage(target), []
         amount, why = u.atk * skill.power, []
         if amount:
             side = self.side_hit(frm, target)
@@ -344,6 +359,39 @@ class Battle:
                 return p, 0, "into the stream", None
         return p, 0, "", None
 
+    def cross_damage(self, target):
+        """The first hit nearly kills. By the third one, nothing survives him."""
+        amount = target.max_hp * (.6 if self.crossings < 2 else 2)
+        return round(amount * (.5 if "braced" in target.status else 1))
+
+    def _cross_out(self, target):
+        """Everybody loses a skill, and whoever he's looking at gets hurt."""
+        for o in self.side("squad"):
+            left = [s for s in o.skills if s.id not in o.crossed]
+            if o.up and len(left) > 1 and not self.saved:
+                o.crossed.add(left[-1].id)
+                self.events.append(("note", o, f"{left[-1].name} is gone"))
+        self._hurt(target, self.cross_damage(target))
+        self.crossings += 1
+        if not target.up:
+            self.grey.add(target.pos)
+            target.pos = (-9, -9)
+            self.events.append(("erased", target))
+
+    def start_ambush(self, redactor, last_stand):
+        """He walks in on a squad that's just won. They get their breath back first."""
+        self.units = [u for u in self.units if u.side == "squad"]
+        for u in self.units:
+            u.hp, u.ct, u.ward = u.max_hp, 0, 0
+            u.status.clear()
+            u.cooldowns.clear()
+        spots = [(x, redactor.pos[1]) for x in sorted(range(self.w), key=lambda x: abs(x - redactor.pos[0]))]
+        redactor.pos = next(p for p in spots if not self.at(p) and not self.tile(p).solid)
+        self.units.append(redactor)
+        self.grey = {redactor.pos}
+        self.ambush, self.last_stand, self.active = True, last_stand, None
+        self.events.clear()
+
     def _hurt(self, target, amount, why=()):
         soaked_up = min(target.ward, amount)
         target.ward -= soaked_up
@@ -369,9 +417,18 @@ class Battle:
             u.facing = direction(u.pos, p, u.facing)
         t = self.at(p)
         self.events.append(("use", u, skill, p))
+        if t and t.untouchable and t is not u:
+            self.events.append(("note", t, "Nothing happens"))
+            return
         if skill.kind == "strip":
             self.copper -= 1
             self.events.append(("strip", u, self.copper))
+        elif skill.kind == "cross":
+            self._cross_out(t)
+        elif skill.kind == "throw":
+            self.saved = skill.id
+            u.crossed = {s.id for s in u.skills}
+            self.events.append(("note", u, "It's clear"))
         elif skill.kind == "brace":
             u.status["braced"] = True
             self.events.append(("note", u, "Braced"))

@@ -10,7 +10,7 @@ from .hud import BLUE, DIM, GOLD, GREEN, INK, PALE, H, Hud, W
 CONTROLS = (("Move", "Click a blue tile"), ("Use a skill", "Click it, or 1 to 6"), ("Go back", "Right-click or Esc"),
             ("Undo your move", "U"), ("Go back a turn", "B, up to 10 times"), ("End your turn", "E or Space"), ("Pick a direction", "Arrow keys or click"),
             ("See an enemy's reach", "Put the mouse on them"), ("Character sheet", "C"), ("Flat map", "T"),
-            ("Speed up", "Hold F"), ("Look around", "Mouse wheel or arrow keys"))
+            ("Speed up", "Hold F"), ("Turn the camera", "Q and R"), ("Zoom", "Z"), ("Look around", "Mouse wheel or arrow keys"))
 
 
 class Scene(Hud):

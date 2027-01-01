@@ -1,6 +1,6 @@
 """The hill country round Lowbridge: its places, its fights and everyone who lives there."""
 import random
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
 from .party import EVERY, MOST_RESERVE, first_party, hireling, new_party, tamed
 from .beasts import BEASTS, NAMES, SIZES, art_of, family
@@ -469,6 +469,34 @@ def wild_fight(place, seed):
     return Fight("wild", p.name, "Defeat all enemies", build, lambda saved: [], (), LOST, "You won")
 
 
+# ---- chests
+def _find(r, party, part, level, rich):
+    """What's in one chest: gold, or something somebody in the squad can use."""
+    if r.random() < (.45 if rich else .7):
+        return (r.randrange(40, 70) + 14 * level if rich else r.randrange(10, 24) + 5 * level), ()
+    best = 1000 if part and level >= 5 and rich else 200
+    return 0, (r.choice([i.id for i in ITEMS.values() if i.sold and i.part <= part and i.price <= best and any(i.fits(p.job) for p in party)]),)
+
+
+def stocked(fight, seed, party, part, drops):
+    """The same fight with chests to find. In story fights, whoever falls leaves one too."""
+    def build(saved=None, squad=None):
+        b, r = fight.build(saved, squad), random.Random(f"chests {seed}")
+        level = round(sum(p.level for p in party) / len(party))
+        far = b._paths(b.side("squad")[0], 999, through_units=True)[0]
+        spots = sorted((p for p in far if not b.at(p) and b.tile(p).kind != "water"), key=lambda p: (-far[p], p))
+        spots = spots[:max(6, len(spots) * 2 // 5)]
+        for _ in range(2 if drops else r.choice((1, 1, 2))):        # a good walk away, and not side by side
+            spots = [p for p in spots if all(abs(p[0] - x) + abs(p[1] - y) > 4 for x, y in b.chests)]
+            if spots:
+                b.chests[r.choice(spots)] = _find(r, party, part, level, True)
+        if drops:
+            b.drops = {u.id: _find(r, party, part, level, False) for u in b.side("foe")}
+        return b
+
+    return replace(fight, build=build)
+
+
 @dataclass
 class Story:
     """Where you are in all of this."""
@@ -598,7 +626,8 @@ class Story:
         """Gold for the fight, and anything worth keeping. Gives back what to say about it."""
         gold = sum(18 + 4 * u.level for u in b.side("foe")) + b.gold
         found = [{"quarry": "hammer_s", "road": "sword_s"}[place]] if first and place in ("quarry", "road") else []
-        out = [f"Gold +{gold}"] + [f"Found {ITEMS[i].name}" for i in found]
+        found += b.loot
+        out = [f"Gold +{gold}"] + ([f"Found {', '.join(ITEMS[i].name for i in found)}"] if found else [])
         if first and place == "road" and self.packs:
             out.append("You also keep what Hugo, Wyatt and Oliver were carrying.")
             found, self.packs = found + self.packs, []

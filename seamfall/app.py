@@ -93,14 +93,14 @@ class App:
     def fight(self, place):
         st = self.story
         self.place = place
-        self.scene = Screen(self.s, leave=self.map if st.done else self.title, fight=PLACES[place].fight, saved=st.saved, party=st.party, go_on=self.won)
+        self.scene = Screen(self.s, leave=self.map if st.done else self.title, fight=lowbridge.stocked(PLACES[place].fight, place, st.party, st.part, True), saved=st.saved, party=st.party, go_on=self.won)
 
     def wild(self, place):
         """A random fight. It waits there until you win it."""
         st = self.story
         self.place = place
         seed = st.trouble.setdefault(place, random.randrange(10 ** 6))
-        self.scene = Screen(self.s, leave=self.map, fight=lowbridge.wild_fight(place, seed), saved=st.saved, party=st.party, go_on=self.won)
+        self.scene = Screen(self.s, leave=self.map, fight=lowbridge.stocked(lowbridge.wild_fight(place, seed), seed, st.party, st.part, False), saved=st.saved, party=st.party, go_on=self.won)
 
     def won(self, saved):
         b, st, place = self.scene.b, self.story, self.place

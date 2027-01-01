@@ -1,5 +1,6 @@
 """The rules of a battle. Nothing in here knows about pygame."""
 import heapq
+import random
 from dataclasses import dataclass, field
 
 MAX_SIDE = 6
@@ -10,6 +11,7 @@ COVER = ("wall", "rock", "crate", "tree", "ore", "barrels", "fire", *HOUSES)
 # these are parts of max health, so they matter at every level
 FALL = .18           # for each level fallen
 TAME = .4            # how low a monster has to be before it will join you
+ROT = 2              # rounds before somebody who fell turns into a chest
 CRASH = .14          # shoved into something solid
 RAISE_PCT = 0.4
 TRIP_DELAY = 50
@@ -139,6 +141,11 @@ class Battle:
         self.gold = 0               # stolen during the fight
         self.tamed = []             # monsters that have joined you: (kind, level)
         self.fallen = 0             # how many have gone down, on either side
+        self.tries = {}             # monster -> how many times you've tried to tame it
+        self.chests = {}            # tile -> (gold, items)
+        self.drops = {}             # enemy -> what they're carrying, if they leave anything
+        self.bodies = []            # (who, tile, the turn they become a chest, how many turns are in a round)
+        self.loot = []              # items found so far
         self.fire = {}              # tile -> the turn it goes out
         self.earned = {u.id: 0 for u in units if u.side == "squad"}
 
@@ -202,6 +209,13 @@ class Battle:
             o.ct = ct[o.id]
         self.active, self.moved, self.acted, self.walked, self._undo = u, False, False, False, None
         self.turns += 1
+        for body in [x for x in self.bodies if x[2] <= self.turns]:
+            self.bodies.remove(body)
+            gold, items = self.chests.get(body[1], (0, ()))
+            more, others = self.drops[body[0].id]
+            self.chests[body[1]] = (gold + more, (*items, *others))
+            self.events.append(("chest", body[1]))
+        self._collect()
         u.status.pop("braced", None)
         u.trail, u.started = (u.pos,), (u.pos, u.hp)
         if u.trait == "oath":
@@ -220,6 +234,18 @@ class Battle:
             self.active = None
             return u if self.result else self.next_turn()
         return u
+
+    def _collect(self):
+        """Anybody in the squad who's standing on a chest opens it."""
+        got = False
+        for u in self.side("squad"):
+            if u.up and u.pos in self.chests:
+                gold, items = self.chests.pop(u.pos)
+                self.gold += gold
+                self.loot += items
+                self.events.append(("loot", u, u.pos, gold, tuple(items)))
+                got = True
+        return got
 
     def _start_of_turn(self, u):
         """Poison, fire, and whatever lasted until now."""
@@ -252,6 +278,7 @@ class Battle:
         u = self.active
         if facing:
             u.facing = facing
+        self._collect()
         u.ct -= self.turn_cost(self.moved or self.walked, self.acted)
         for s in ("pinned", "soaked", "challenged", "marked", "blessed", "disarmed"):
             if s == "blessed" and self.rallied is u:
@@ -311,6 +338,8 @@ class Battle:
         if u.untouchable:
             self.grey.update(path)
         self.events.append(("move", u, path))
+        if self._collect():                 # you can't take it back with the gold in your hand
+            self._undo = None
 
     def undo_move(self):
         if not self._undo or self.acted:
@@ -354,6 +383,11 @@ class Battle:
         if "disarmed" in u.status and (skill.target in ("foe", "tile") or skill.kind == "sweep"):
             return False
         return skill.id not in u.cooldowns and skill.id not in u.crossed
+
+    def chance(self, u, t):
+        """How likely a monster is to join: better when it's weaker, lower level, or you've tried before."""
+        c = .3 + .45 * (1 - t.hp / (t.max_hp * TAME)) + .03 * (u.level - t.level) + .1 * self.tries.get(t.id, 0)
+        return max(.05, min(.95, c + (.15 if u.job in ("Beastmaster", "Necromancer") else 0)))
 
     def strength(self, u, skill):
         power = skill.power + (.25 * min(4, self.fallen) if skill.kind == "grave" else 0)
@@ -599,6 +633,7 @@ class Battle:
         self.units.append(redactor)
         self.grey = {redactor.pos}
         self.ambush, self.last_stand, self.active = True, last_stand, None
+        self.chests, self.bodies, self.drops = {}, [], {}
         self.events.clear()
 
     def swept(self, u, skill, frm=None):
@@ -626,6 +661,9 @@ class Battle:
                     self._restore(o, round(o.max_hp * .2))
             if self.active and self.active.side != target.side and self.active.id in self.earned:
                 self.earned[self.active.id] += 20
+            if target.side == "foe" and target.id in self.drops:
+                n = sum(1 for o in self.units if o.up)
+                self.bodies.append((target, target.pos, self.turns + ROT * n, n))
             if target.side == "foe" or target.pal:
                 target.pos = (-9, -9)
 
@@ -685,6 +723,10 @@ class Battle:
                     t.status.pop(s, None)
                 self._restore(t, max(0, hp - t.hp) + round(self.strength(u, skill)))
         elif skill.kind == "tame":
+            if random.Random(f"{t.id} {t.hp} {self.turns}").random() >= self.chance(u, t):
+                self.tries[t.id] = self.tries.get(t.id, 0) + 1
+                self.events.append(("note", t, "Broke free"))
+                return
             self.tamed.append((t.name, t.level))
             t.side, t.pal = u.side, True
             t.status.clear()

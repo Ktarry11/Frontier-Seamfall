@@ -1,4 +1,6 @@
 """The frames, cards and menus that sit on top of the map."""
+import math
+
 import pygame
 
 from . import art, classes
@@ -128,6 +130,9 @@ class Hud:
         for i, (words, act, lit) in enumerate((("Map  T", self.flip_view, self.flat), ("Fast  F", self.flip_fast, self.fast or self.held), ("Back  B", self.rewind, False),
                                                ("Menu", self.open_menu, False))):
             self.button(pygame.Rect(1184, 8 + i * 36, 86, 32), act, act != self.rewind or self.can_rewind, lit, 13, words)
+        for x, by, words in ((1184, -1, "< Q"), (1229, 1, "R >")):
+            self.button(pygame.Rect(x, 152, 41, 32), lambda by=by: self.turn(by), True, False, 13, words)
+        self.button(pygame.Rect(1184, 188, 86, 32), self.closer, True, self.zoom > 1, 13, "Zoom  Z")
 
     def draw_banner(self):
         b = self.b
@@ -261,8 +266,9 @@ class Hud:
         if self.mode == "aim" and o and self.hover in self.aims and sk.target != "tile":
             self.text(sk.name, r.centerx, r.y + 9, 15, GOLD, True, True)
             if sk.kind == "tame":
-                self.text(f"{o.name} will join you", r.centerx, r.y + 40, 20, GREEN, True, True)
-                self.text("It fights for you now, and stays if you win.", r.centerx, r.y + 72, 14, PALE, False, True)
+                self.text(f"{round(b.chance(u, o) * 100)}% chance", r.centerx, r.y + 34, 22, GREEN, True, True)
+                self.text("The weaker it is, the better your chance.", r.centerx, r.y + 64, 14, PALE, False, True)
+                self.text("It stays with you if you win.", r.centerx, r.y + 84, 14, PALE, False, True)
             elif sk.kind in ("heal", "cleanse") or sk.target == "foe" and sk.kind not in ("challenge", "mark"):
                 n, why = (self.guess[2], self.guess[3]) if self.guess else (0, [])
                 self.outlined(f"{n}", r.x + 72, r.y + 38, 38, RED if sk.target == "foe" else GREEN)
@@ -300,6 +306,12 @@ class Hud:
             t = b.tile(self.hover)
             name = {"grass": "Grass", "dirt": "Road", "stone": "Ford", "water": "Water (slows movement)", "mast": "Relay mast"}.get(
                 t.kind, "Cover (40% less ranged damage)")
+            body = next((x for x in b.bodies if x[1] == self.hover), None)
+            if self.hover in b.chests:
+                name = "Chest. Move here to open it."
+            elif body:
+                n = max(1, math.ceil((body[2] - b.turns) / body[3]))
+                name = f"Turns into a chest in {n} turn{'s' if n > 1 else ''}"
             self.text(name, r.centerx, r.y + 48, 15, PALE, False, True)
             self.text(f"Height {t.h}", r.centerx, r.y + 70, 14, DIM, False, True)
 

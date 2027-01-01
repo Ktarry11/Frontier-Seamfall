@@ -6,10 +6,12 @@ import random
 import pygame
 
 from . import ai, art, effects, light, settings
-from .hud import BLUE, GOLD, GREEN, INK, PALE, RED, H, Hud, W
+from .gear import ITEMS
+from .hud import BLUE, DIM, GOLD, GREEN, INK, PALE, RED, H, Hud, W
 from .rules import COVER, DIRS, direction
 from .scenario import FIGHTS, beat, start_ambush
 
+ZOOMS = (1.0, 1.4)
 TW, TH, HS = 76, 38, 30                         # a tile's width and depth, and one level of height
 VIEW = pygame.Rect(340, 52, 840, 516)           # the part of the screen that the map has to itself
 REWINDS = 10                                     # how many of your turns you can go back
@@ -19,6 +21,8 @@ SKY, BASE = 96, 2                               # room above the map for heads, 
 
 
 class Screen(Hud):
+    spin = 0                                    # quarter turns of the camera
+
     def __init__(self, surface, quick=False, leave=None, fight=FIGHTS[0], saved=None, go_on=None, party=None):
         self.s = surface
         self.fight, self.saved, self.go_on, self.party = fight, saved, go_on, party
@@ -46,6 +50,7 @@ class Screen(Hud):
         self.buttons, self.blocks = [], []
         self.reach, self.aims, self.guess, self.told, self.point = {}, [], None, None, None
         self.cam, self.cam_to = [0.0, 0.0], [0.0, 0.0]
+        self.old, self.fade = None, 0           # the last view, while it fades into the next one
         self.look_at(self.b.units[0].pos, True)
 
     def sync(self):
@@ -53,7 +58,7 @@ class Screen(Hud):
         self.view = {u.id: [*map(float, u.pos), float(self.b.tile(u.pos).h)] for u in self.b.units}
         self.hp = {u.id: u.hp for u in self.b.units}
         self.gone, self.pops, self.play, self.grey = set(), [], None, set(self.b.grey)
-        self.glows = []
+        self.glows, self.boxes, self.opened = [], set(self.b.chests), {}
         self.act, self.shakes, self.fading = None, {}, {}
 
     # ---- where things are
@@ -65,9 +70,54 @@ class Screen(Hud):
             return ts, ts, 0
         return tuple(round(v * self.zoom) for v in (TW, TH, HS))
 
+    @property
+    def rot(self):
+        """The flat map never turns."""
+        return 0 if self.flat else self.spin
+
+    def turned(self, x, y):
+        """Where a tile is from this side of the map."""
+        w, d = self.b.w - 1, self.b.d - 1
+        return ((x, y), (d - y, x), (w - x, d - y), (y, w - x))[self.rot]
+
+    def across(self, dx, dy):
+        """A step on the screen, as a step on the real map."""
+        return ((dx, dy), (dy, -dx), (-dx, -dy), (-dy, dx))[self.rot]
+
+    def seen(self, way):
+        """Which way somebody looks to be facing from here."""
+        dx, dy = DIRS[way]
+        q = ((dx, dy), (-dy, dx), (-dx, -dy), (dy, -dx))[self.rot]
+        return next(k for k, v in DIRS.items() if v == q)
+
+    def turn(self, by):
+        """Walk the camera round to the next side."""
+        if self.flat:
+            self.flat = False
+        else:
+            self.change(spin=(self.spin + by) % 4)
+
+    def closer(self):
+        self.flat = False
+        self.change(zoom=ZOOMS[(ZOOMS.index(self.zoom) + 1) % len(ZOOMS)])
+
+    def change(self, **how):
+        """A new view, still looking at the same place."""
+        at = min(((x, y) for x in range(self.b.w) for y in range(self.b.d)),
+                 key=lambda p: math.dist(self.middle(*p, self.b.tile(p).h), self.area.center))
+        u = self.b.active
+        if u and self.b.inside(u.pos):
+            at = u.pos
+        self.old, self.fade = self.s.copy(), .22
+        for k, v in how.items():
+            setattr(self, k, v)
+        self.look_at(at, True)
+        self.hover = self.pick(self.mouse)
+
     def spot(self, x, y, h):
         """Where the middle of a tile is, before the camera."""
         tw, th, hs = self.size
+        x, y = self.turned(x, y)
         return (x - y) * tw / 2, (x + y + 1) * th / 2 - h * hs
 
     def middle(self, x, y, h):
@@ -82,8 +132,9 @@ class Screen(Hud):
         """Keep the map on the screen, and in the middle if all of it fits."""
         tw, th, hs = (round(v * self.zoom) for v in (TW, TH, HS))
         b = self.b
-        high = min((x + y) * th / 2 - b.tile((x, y)).h * hs for y in range(b.d) for x in range(b.w)) - SKY * self.zoom
-        for i, (want, low, top, room) in enumerate(((x, -b.d * tw / 2, b.w * tw / 2, self.area.w),
+        high = min(sum(self.turned(x, y)) * th / 2 - b.tile((x, y)).h * hs for y in range(b.d) for x in range(b.w)) - SKY * self.zoom
+        w, d = (b.d, b.w) if self.spin % 2 else (b.w, b.d)
+        for i, (want, low, top, room) in enumerate(((x, -d * tw / 2, w * tw / 2, self.area.w),
                                                     (y, high, (b.w + b.d) * th / 2 + BASE * hs, self.area.h))):
             spare = (top - low - room) / 2
             mid = (top + low) / 2
@@ -105,7 +156,7 @@ class Screen(Hud):
         if any(r.collidepoint(m) for r in self.blocks):
             return None
         tw, th, _ = self.size
-        for x, y in sorted(((x, y) for x in range(self.b.w) for y in range(self.b.d)), key=lambda p: -sum(p)):
+        for x, y in sorted(((x, y) for x in range(self.b.w) for y in range(self.b.d)), key=lambda p: -sum(self.turned(*p))):
             cx, cy = self.middle(x, y, self.b.tile((x, y)).h)
             dx, dy = abs(m[0] - cx) / (tw / 2), abs(m[1] - cy) / (th / 2)
             if (max(dx, dy) if self.flat else dx + dy) <= 1:
@@ -166,11 +217,15 @@ class Screen(Hud):
             return self.flip_view()
         if k == pygame.K_ESCAPE:
             return self.back() if self.mode in ("aim", "facing") else self.open_menu()
+        if k in (pygame.K_q, pygame.K_r):
+            return self.turn(-1 if k == pygame.K_q else 1)
+        if k == pygame.K_z:
+            return self.closer()
         if self.mode == "facing":
             way = {pygame.K_DOWN: "down", pygame.K_s: "down", pygame.K_UP: "up", pygame.K_w: "up", pygame.K_LEFT: "left",
                    pygame.K_a: "left", pygame.K_RIGHT: "right", pygame.K_d: "right"}.get(k)
-            if way:
-                return self.finish(way)
+            if way:                         # the way it looks on the screen
+                return self.finish(next(w for w in DIRS if self.seen(w) == way))
             if k in (pygame.K_SPACE, pygame.K_RETURN):
                 return self.finish(self.b.active.facing)
         elif k in (pygame.K_UP, pygame.K_w):
@@ -310,6 +365,8 @@ class Screen(Hud):
         if self.quick:
             dt = 10
         self.t += dt
+        self.fade = max(0, self.fade - dt)
+        self.opened = {p: t + dt for p, t in self.opened.items() if t + dt < 1.6}
         if self.menu or self.sheet:
             return
         self.cam = [a + (b - a) * min(1, dt * 9) for a, b in zip(self.cam, self.cam_to)]
@@ -409,6 +466,17 @@ class Screen(Hud):
             self.hp[u.id] = u.hp
             self.glows.append([0.0, u.id])
             self.pause = .6
+        elif kind == "chest":
+            self.boxes.add(a[0])
+            self.look_at(a[0])
+            self.pause = .5
+        elif kind == "loot":
+            u, p, gold, items = a
+            self.boxes.discard(p)
+            self.opened[p] = 0.0
+            for i, words in enumerate([f"+{gold} gold"] * bool(gold) + [ITEMS[i].name for i in items]):
+                self.pop(u, words, GOLD, .45 * i)
+            self.pause = .7
         elif kind == "strip":
             self.shown_copper = a[1]
             self.pause = .5
@@ -467,6 +535,9 @@ class Screen(Hud):
         point, self.point = self.point, None
         self.draw_map(point)
         self.draw_weather()
+        if self.old and self.fade > 0:
+            self.old.set_alpha(round(255 * self.fade / .22))
+            self.s.blit(self.old, self.area, self.area)
         if settings.now["light"]:
             light.finish(self.s, self.t)
         if self.mode != "talk":
@@ -562,9 +633,10 @@ class Screen(Hud):
         where = {}
         for o in b.units:
             if o.id not in self.gone:
-                x, y, _ = self.view[o.id]
+                x, y = self.turned(*self.view[o.id][:2])
                 where.setdefault((math.ceil(x - .01), math.ceil(y - .01)), []).append(o)
-        for p in sorted(((x, y) for x in range(b.w) for y in range(b.d)), key=lambda p: (sum(p), p[0])):
+        lying = {at: (o, due, n) for o, at, due, n in b.bodies if self.hp[o.id] <= 0 and o.id not in self.fading}
+        for p in sorted(((x, y) for x in range(b.w) for y in range(b.d)), key=lambda p: (sum(self.turned(*p)), self.turned(*p)[0])):
             self.draw_tile(*p)
             cx, cy = self.middle(*p, b.tile(p).h)
             if p in threat:
@@ -591,7 +663,11 @@ class Screen(Hud):
                 self.mark(cx, cy, (214, 130, 240), 60)
             if not self.flat:
                 self.draw_thing(*p)
-            for o in sorted(where.get(p, []), key=lambda o: (o.up, sum(self.view[o.id][:2]))):
+            if p in lying:
+                self.draw_body(cx, cy, *lying[p])
+            if p in self.boxes or p in self.opened:
+                self.draw_chest(cx, cy, self.opened.get(p))
+            for o in sorted(where.get(self.turned(*p), []), key=lambda o: (o.up, sum(self.turned(*self.view[o.id][:2])))):
                 self.draw_token(o) if self.flat else self.draw_unit(o, o is point)
         if self.mode == "facing":
             self.draw_ways(u)
@@ -621,6 +697,35 @@ class Screen(Hud):
                 small = col == PALE
                 self.outlined(words, cx, cy - 84 - round((life - t) * 24) + (26 if small else 0), 15 if small else 26 if words[:1] in "+-" else 18, col)
 
+    def draw_body(self, cx, cy, o, due, n):
+        """Somebody who fell, and how long until they're a chest."""
+        z = self.zoom
+        if self.flat:
+            self.text("Body", cx, cy - 9, 12, DIM, True, True)
+            return
+        im = pygame.transform.rotate(art.sprite(o.art, o.job, "down", (round(110 * z * o.size), round(86 * z * o.size))), 90)
+        im.set_alpha(150)
+        self.s.blit(im, (cx - im.get_width() // 2, cy - im.get_height() // 2))
+        self.outlined(str(max(1, math.ceil((due - self.b.turns) / n))), cx, cy - round(34 * z), 20, GOLD)
+
+    def draw_chest(self, cx, cy, opened):
+        """A chest, open or shut. Shut ones glint now and then so you can spot them."""
+        z = .7 if self.flat else self.zoom
+        im = art.prop("chest" if opened is None else "chest_open", (round(50 * z), round(46 * z)))
+        if opened is not None and opened > 1:
+            im = im.copy()
+            im.set_alpha(round(255 * max(0, 1 - (opened - 1) / .6)))
+        if not self.flat:
+            ring = pygame.Rect(0, 0, round(46 * z), round(22 * z))
+            ring.center = cx, cy
+            self.s.blit(self.shadow(ring.size), ring)
+        self.s.blit(im, (cx - im.get_width() // 2, cy + round(10 * z) - im.get_height()))
+        k = (self.t * .6 + cx * .01) % 1
+        if opened is None and k < .3:
+            r, x, y = 9 * z * math.sin(math.pi * k / .3), cx + 12 * z, cy - 20 * z
+            for dx, dy in ((r, 0), (0, r)):
+                pygame.draw.line(self.s, (255, 246, 190), (x - dx, y - dy), (x + dx, y + dy), 2)
+
     def chest(self, p):
         """About where somebody's middle is, standing on that tile."""
         x, y = self.middle(*p, self.b.tile(p).h)
@@ -643,8 +748,9 @@ class Screen(Hud):
         if self.flat:
             self.s.blit(art.ground(name, x, y, tw, tw, grey), (cx - tw // 2, cy - tw // 2))
         else:
-            below = [b.tile(q).h if b.inside(q) else -BASE for q in ((x, y + 1), (x + 1, y))]
-            falls = [t.kind == "water" and b.inside(q) and b.tile(q).kind == "water" for q in ((x, y + 1), (x + 1, y))]
+            front = [(x + dx, y + dy) for dx, dy in (self.across(0, 1), self.across(1, 0))]
+            below = [b.tile(q).h if b.inside(q) else -BASE for q in front]
+            falls = [t.kind == "water" and b.inside(q) and b.tile(q).kind == "water" for q in front]
             self.sides("water" if falls[0] else "cliff", x, y, cx, cy, (t.h - below[0]) * hs, grey, True, False)
             self.sides("water" if falls[1] else "cliff", x, y, cx, cy, (t.h - below[1]) * hs, grey, False, True)
             self.s.blit(art.iso_top(name, x, y, tw, th, grey), (cx - tw // 2 - 1, cy - th // 2 - 1))
@@ -657,9 +763,9 @@ class Screen(Hud):
             pygame.draw.polygon(self.s, (40, 48, 50), [top, right, low, left], 1)
         elif settings.now["grid"]:
             pygame.draw.aalines(self.s, (70, 78, 78), True, [top, right, low, left])
-        for q, line in (((x, y + 1), (left, low)), ((x + 1, y), (right, low)), ((x, y - 1), (top, right)), ((x - 1, y), (left, top))):
-            if self.flat:
-                line = {(0, 1): (left, low), (1, 0): (right, low), (0, -1): (top, right), (-1, 0): (left, top)}[q[0] - x, q[1] - y]
+        for step, line in (((0, 1), (left, low)), ((1, 0), (right, low)), ((0, -1), (top, right)), ((-1, 0), (left, top))):
+            dx, dy = self.across(*step)
+            q = x + dx, y + dy
             drop = t.h - b.tile(q).h if b.inside(q) else 0
             if drop > 0:
                 pygame.draw.line(self.s, (250, 238, 200) if drop == 1 else (255, 206, 96), *line, 1 if drop == 1 else 2)
@@ -693,7 +799,8 @@ class Screen(Hud):
         elif t.kind in COVER:
             w, h = PROPS[t.kind]
             im = art.prop(t.kind, (round(w * z), round(h * z)))
-            if h > 80 and any(o.up and (x - o.pos[0], y - o.pos[1]) in ((1, 0), (0, 1), (1, 1), (2, 1), (1, 2), (2, 2)) for o in self.b.units):
+            if h > 80 and any((mx - ox, my - oy) in ((1, 0), (0, 1), (1, 1), (2, 1), (1, 2), (2, 2)) for mx, my in [self.turned(x, y)]
+                              for ox, oy in [*(self.turned(*o.pos) for o in self.b.units if o.up), *(self.turned(*p) for p in self.boxes)]):
                 im = im.copy()              # don't hide whoever's behind it
                 im.set_alpha(105)
             self.s.blit(im, (cx - im.get_width() // 2, cy + round(13 * z) - im.get_height()))
@@ -718,7 +825,7 @@ class Screen(Hud):
     def arrow(self, cx, cy, way, size, col):
         """An arrow lying on the ground, along the grid."""
         tw, th, _ = self.size
-        gx, gy = DIRS[way]
+        gx, gy = DIRS[self.seen(way)]
         on = (lambda a, b: (cx + a, cy + b)) if self.flat else (lambda a, b: (cx + (a - b) * .9, cy + (a + b) * .9 * th / tw))
         tip = [on(gx * size, gy * size), on(-gy * size - gx * size * .4, gx * size - gy * size * .4),
                on(gy * size - gx * size * .4, -gx * size - gy * size * .4)]
@@ -732,7 +839,7 @@ class Screen(Hud):
             cx, cy = self.middle(x + dx * .9, y + dy * .9, h)
             self.arrow(cx, cy, way, 20 if lit else 13, GOLD)
             cx, cy = self.middle(x + dx * 1.45, y + dy * 1.45, h)
-            self.outlined({"up": "Up", "down": "Down", "left": "Left", "right": "Right"}[way], cx, cy - 10, 14, GOLD if lit else PALE)
+            self.outlined({"up": "Up", "down": "Down", "left": "Left", "right": "Right"}[self.seen(way)], cx, cy - 10, 14, GOLD if lit else PALE)
 
     def draw_token(self, u):
         """Somebody on the flat map."""
@@ -766,14 +873,15 @@ class Screen(Hud):
         if self.play and self.play[0] == "move" and self.play[1] is u:
             path, i = self.play[2], int(self.play[3])
             facing = direction(path[i], path[min(i + 1, len(path) - 1)], facing)
-        pose, slide = facing, (0, 0)
+        look = self.seen(facing)
+        pose, slide = look, (0, 0)
         if self.act and self.act.unit is u and self.b.inside(self.act.target):
             slide = self.act.lean((cx, cy), self.middle(*self.act.target, self.b.tile(self.act.target).h))
             if self.act.striking:
-                pose = f"strike_{facing}"
+                pose = f"strike_{look}"
         dx, dy = DIRS[facing]
         tip = self.middle(x + dx * .43, y + dy * .43, h)
-        if facing in ("up", "left") and not self.plain:
+        if look in ("up", "left") and not self.plain:
             self.arrow(*tip, facing, 9 * z, team)
         im = art.sprite(u.art, u.job, pose, big)
         shake = self.shakes.get(u.id)
@@ -789,7 +897,7 @@ class Screen(Hud):
             im = im.copy()
             im.set_alpha(110)
         self.s.blit(im, (cx - im.get_width() // 2 + round(slide[0]), cy + round(7 * z) - im.get_height() + round(slide[1])))
-        if facing in ("down", "right") and not self.plain:
+        if look in ("down", "right") and not self.plain:
             self.arrow(*tip, facing, 9 * z, team)
         for t, who in self.glows:
             if who == u.id:

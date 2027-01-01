@@ -249,8 +249,8 @@ JOBS.update({j.name: j for j in (
 )})
 BY_ID = {s.id: s for j in JOBS.values() for _, s in j.skills}
 # ---- How monsters join you. A whistle teaches the first one, and two classes know theirs from the start.
-TAME = Skill("tame", "Tame", "tame", "foe", "A beast below 40% health joins you.", 0, 1, 3, look="charm")
-BIND = Skill("bind", "Bind Undead", "tame", "foe", "An undead below 40% health joins you.", 0, 1, 3, look="charm")
+TAME = Skill("tame", "Tame", "tame", "foe", "A beast below 40% health might join you.", 0, 1, 3, look="charm")
+BIND = Skill("bind", "Bind Undead", "tame", "foe", "An undead below 40% health might join you.", 0, 1, 3, look="charm")
 KNOWN = {"Beastmaster": TAME, "Necromancer": BIND}
 
 

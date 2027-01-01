@@ -22,7 +22,7 @@ def _score(b, u, skill, p, frm):
     if skill.kind == "summon":
         return 16
     if skill.kind == "tame":
-        return 30
+        return 40 * b.chance(u, b.at(p))
     if skill.kind in ("haste", "hasteall"):
         return 6
     if skill.kind == "rewind":

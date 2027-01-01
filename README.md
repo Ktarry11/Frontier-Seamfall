@@ -72,7 +72,7 @@ The pixel art and the lighting can each be turned off in Settings. Turning off t
 - `python -m pytest` runs the tests (install pytest first). `python tools/sim.py` plays each fight 200 times and counts who wins. `python tools/journey.py` plays the whole story in order, levelling up on the way.
 - `python tools/screenshots.py` plays a fight through the real screen and saves pictures in `shots/`.
 - `tools/slice_sheet.py` cuts up a four-way sprite sheet, `slice_icons.py` a sheet of item pictures, and `slice_effects.py` a sheet of battle effects.
-- Battle effects: put a strip of six frames in `assets/effects/<name>.png` and it replaces the drawn one. The names are in `effects.py`.
+- Battle effects: `assets/effects/<name>.png` is a strip of six frames. Anything without one is drawn in code. The names are in `effects.py`.
 - A colour after a colon dyes an enemy's clothes, such as `mage_m:green`. The colours are in `art.py`.
 - Sprites: `assets/sprites/<who>/<down, left, right or up>.png`. An outfit goes in `assets/sprites/<who>/<job>/`. Anything missing falls back to `down.png`.
 

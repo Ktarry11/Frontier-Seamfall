@@ -30,6 +30,8 @@ COLOURS = {"fire": ((255, 236, 150), (255, 140, 40), (190, 50, 30)), "ice": ((24
 AURAS = {**dict.fromkeys(("heal", "cleanse", "chi", "wind"), "heal"), **dict.fromkeys(("ward", "aegis", "brace", "guard", "save"), "shield"),
          **dict.fromkeys(("bless", "rally", "focus", "reoath"), "buff"), **dict.fromkeys(("haste", "hasteall", "rewind"), "time"),
          "raise": "revive", "summon": "summon"}
+GROUND = ("water", "bomb", "meteor", "sand", "heal", "shield", "buff", "revive", "summon", "bolt", "heavy", "fire")       # these stand on the floor
+SAME = {"arrow": "stab", "knife": "stab"}       # the hit looks like something else's
 STEEL = ((255, 255, 255), (200, 220, 245), (110, 140, 190))
 
 
@@ -67,6 +69,11 @@ class Act:
         self.skill, self.unit, self.target, self.tiles = skill, unit, target, tiles
         self.name, self.t = look(skill), 0.0
         self.lands, self.ends = timing(self.name, far)
+        self.strip = AURAS.get(skill.kind, "buff") if self.name == "cast" else SAME.get(self.name, self.name)
+        if not art.effect(self.strip, 0, 8):
+            self.strip = None
+        else:
+            self.ends += .24
 
     @property
     def striking(self):
@@ -91,8 +98,8 @@ class Act:
     def draw(self, s, a, b, spots, z):
         """a is the attacker's chest and b is the target's. Spots are the middles of the tiles it covers."""
         c, t, r = COLOURS.get(self.name, STEEL), self.t, random.Random(5)
-        if self.name == "cast" and (strip := AURAS.get(self.skill.kind)) and art.effect(strip, 0, 8):
-            self.painted(s, strip, b, self.t / self.ends, z * (1.9 if self.skill.kind in ("chi", "aegis", "rally", "hasteall") else 1.25))
+        if self.name == "cast" and self.strip:
+            self.painted(s, self.strip, b, self.t / self.ends, 38 * z, z * (1.9 if self.skill.kind in ("chi", "aegis", "rally", "hasteall") else 1.25))
             return
         if self.name == "cast":
             self.rings(s, (a[0], a[1] + 30 * z), COLOURS["light"] if self.skill.magic or self.skill.kind in ("raise", "bless", "rally") else STEEL, z)
@@ -113,10 +120,13 @@ class Act:
         if t < self.lands * (.7 if self.name in CLOSE else 1):
             return
         k = (t - self.lands) / (self.ends - self.lands)
-        if art.effect(self.name, 0, 8):
+        if self.strip:
             marks = spots if self.skill.kind in ("sweep", "snap") or self.name == "bolt" and spots else [b]
+            if len(marks) > 6:              # a storm, not a wall
+                marks = marks[::2]
             for p in marks:
-                self.painted(s, self.name, p, k, z * (1.1 if len(marks) > 1 else 1 + .9 * self.skill.area), b[0] < a[0])
+                turn = math.degrees(math.atan2(a[1] - p[1], p[0] - a[0])) if self.strip == "stab" else 0
+                self.painted(s, self.strip, p, k, 38 * z, z * (1.1 if len(marks) > 1 else 1.1 + .8 * self.skill.area), not turn and b[0] < a[0], turn)
             return
         if self.name in ("slash", "heavy", "ink", "bite", "flurry", "stab", "blunt"):
             marks = spots if self.skill.kind in ("sweep", "snap") else [b]
@@ -136,10 +146,15 @@ class Act:
                 self.burst(s, p, c, k, z, big=self.name in ("bomb", "meteor", "fire"))
 
     @staticmethod
-    def painted(s, name, p, k, z, flip=False):
-        """One frame of a painted strip, a bit above the middle."""
-        im = art.effect(name, max(0, min(art.FRAMES - 1, int(k * art.FRAMES))), round(118 * z), flip)
-        s.blit(im, im.get_rect(center=(round(p[0]), round(p[1] - 6 * z))))
+    def painted(s, name, p, k, foot, big, flip=False, turn=0):
+        """One frame of a painted strip, standing on the floor or round somebody's middle."""
+        im = art.effect(name, max(0, min(art.FRAMES - 1, int(k * art.FRAMES))), round(118 * big), flip)
+        if turn:
+            im = pygame.transform.rotate(im, turn)
+        r = im.get_rect(center=(round(p[0]), round(p[1])))
+        if name in GROUND:
+            r.bottom = round(p[1] + foot + 14 * big)
+        s.blit(im, r)
 
     def missile(self, s, p, was, c, z):
         if self.name in ("arrow", "knife"):

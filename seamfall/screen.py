@@ -693,6 +693,9 @@ class Screen(Hud):
         elif t.kind in COVER:
             w, h = PROPS[t.kind]
             im = art.prop(t.kind, (round(w * z), round(h * z)))
+            if h > 80 and any(o.up and (x - o.pos[0], y - o.pos[1]) in ((1, 0), (0, 1), (1, 1), (2, 1), (1, 2), (2, 2)) for o in self.b.units):
+                im = im.copy()              # don't hide whoever's behind it
+                im.set_alpha(105)
             self.s.blit(im, (cx - im.get_width() // 2, cy + round(13 * z) - im.get_height()))
         elif t.kind == "mast":
             left = self.shown_copper / (self.b.max_copper or 1)

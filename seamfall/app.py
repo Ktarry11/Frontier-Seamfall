@@ -144,6 +144,7 @@ class App:
             if place not in st.done:
                 st.win(place)
                 self.keep()
+                self.view(place).life.enter()
                 if place in lowbridge.chapter2.ARRIVE:
                     return self.say(self.view(place), lowbridge.chapter2.ARRIVE[place], lambda: self.town(place))
             self.scene = Town(self, self.view(place), place)
@@ -152,6 +153,7 @@ class App:
         if "town" not in st.done:
             st.win("town")
             self.keep()
+            still.life.enter()
             return self.say(still, lowbridge.ARRIVE, self.town)
         self.scene = Town(self, still)
 
@@ -161,6 +163,14 @@ class App:
             who = self.story.people(place)
             return self.picture(f"view {place} {' '.join(who)}", lambda: diorama.halfway((W, H), who, place))
         return self.picture(f"view {place}", lambda: diorama.view((W, H), place))
+
+    def fire(self, lines):
+        """Your squad round the fire, and always whoever's about to talk."""
+        st, says = self.story, {who for who, *_ in lines}
+        if not st.part:
+            return self.picture("fire", lambda: diorama.Campfire((W, H)))
+        who = sorted((p for p in st.party + st.rest if not p.beast), key=lambda p: (p.id not in says, p not in st.party))[:6]
+        return self.picture("fire " + " ".join(f"{p.id}{p.job}" for p in who), lambda: diorama.Campfire((W, H), who))
 
     def evolve(self, p):
         """There's no going back, but nobody's ever wanted to."""
@@ -183,7 +193,7 @@ class App:
             self.story.talked.add(f"bond {k} {n}")
             self.keep()
             self.scene = camp
-        still = self.view("camp") if self.story.part else self.picture("fire", lambda: diorama.Campfire((W, H)))
+        still = self.fire(bonds.TALKS[k][n])
         self.say(still, list(bonds.TALKS[k][n]), done)
 
     def explore(self, place):
@@ -250,7 +260,7 @@ class App:
             p.gain(FOR_WINNING // 2)
         self.keep()
         if first and place == "pines":
-            return self.say(self.picture("fire", lambda: diorama.Campfire((W, H))), lowbridge.CAMPFIRE, lambda: self.map(news, found))
+            return self.say(self.fire(lowbridge.CAMPFIRE), lowbridge.CAMPFIRE, lambda: self.map(news, found))
         stay = lowbridge.chapter1.STAY.get(place) if first else None
         if stay and st.room:
             found.append(st.join(HEROES[stay].person(round(sum(p.level for p in st.party) / len(st.party)))))
@@ -262,14 +272,14 @@ class App:
         if first and place in lowbridge.chapter2.ASKS:
             return self.decide(place, news, found)
         if first and place == "steps":
-            return self.say(self.view("camp"), lowbridge.chapter2.FIRE, lambda: self.map(news, found))
+            return self.say(self.fire(lowbridge.chapter2.FIRE), lowbridge.chapter2.FIRE, lambda: self.map(news, found))
         who = lowbridge.side.JOINS.get(place) if first else None
         if who and st.room:
             found.append(st.join(lowbridge.side.person(who, round(sum(p.level for p in st.party) / len(st.party)))))
             self.keep()
         fire = lowbridge.chapter2.FIRES.get(place) if first else None
         if fire:
-            return self.name_them(new, lambda: self.say(self.view("camp"), fire, lambda: self.map(news, found)))
+            return self.name_them(new, lambda: self.say(self.fire(fire), fire, lambda: self.map(news, found)))
         self.name_them(new, lambda: self.map(news, found))
 
     def quit(self):

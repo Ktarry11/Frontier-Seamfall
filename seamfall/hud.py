@@ -1,9 +1,10 @@
 """The frames, cards and menus that sit on top of the map."""
+import bisect
 import math
 
 import pygame
 
-from . import art, classes, names
+from . import art, classes, names, settings
 from .rules import WEATHER
 from .scenario import FACES, LOOKS_LIKE, SPEAKERS, last_words
 from .party import EVERY
@@ -48,16 +49,53 @@ class Hud:
             self.text(t, x + dx, y + dy, size, INK, True, True)
         self.text(t, x, y, size, col, True, True)
 
-    def wrap(self, t, x, y, width, size=15, col=PALE):
-        f, line = art.font(size, False), ""
+    def wrap(self, t, x, y, width, size=15, col=PALE, letters=None):
+        """Words over several lines. With "letters", only that many show, but they're already where they'll end up."""
+        f, lines = art.font(size, False), [""]
         for word in t.split():
-            if f.size(line + word)[0] > width:
+            if f.size(lines[-1] + word)[0] > width:
+                lines.append("")
+            lines[-1] += word + " "
+        for line in lines:
+            if letters is None or letters >= len(line):
                 self.text(line, x, y, size, col)
-                y += f.get_linesize()
-                line = ""
-            line += word + " "
-        self.text(line, x, y, size, col)
-        return y + f.get_linesize()
+            elif letters > 0:
+                old = self.s.get_clip()
+                self.s.set_clip(pygame.Rect(x, y - 4, f.size(line[:letters])[0], f.get_linesize() + 8).clip(old))
+                self.text(line, x, y, size, col)
+                self.s.set_clip(old)
+            letters = None if letters is None else letters - len(line)
+            y += f.get_linesize()
+        return y
+
+    # ---- words that type themselves
+    typing = None                       # [which line, when it started, when each letter shows]
+
+    def line_key(self):
+        return id(self.lines), self.line
+
+    def typed(self, words):
+        """How many letters to show by now. It stops for breath at commas, and for longer at the end of a sentence."""
+        if not settings.now["text"]:
+            return len(words)
+        if not self.typing or self.typing[0] != self.line_key():
+            at, when = 0.0, []
+            for a, b in zip(words, words[1:] + " "):
+                when.append(at)
+                at += 1 / 46 + (.24 if a in ".!?" and b == " " else .1 if a in ",;:" and b == " " else 0)
+            self.typing = [self.line_key(), self.t, when]
+        past = (self.t - self.typing[1]) * (2.2 if settings.now["text"] == 2 else 1)
+        return bisect.bisect_right(self.typing[2], past)
+
+    def hurry(self):
+        """Show the rest of the line at once. Gives back whether there was any more to show."""
+        if not settings.now["text"] or not self.typing or self.typing[0] != self.line_key() or not self.typing[2]:
+            return False
+        pace = 2.2 if settings.now["text"] == 2 else 1
+        if (self.t - self.typing[1]) * pace >= self.typing[2][-1]:
+            return False
+        self.typing[1] = self.t - self.typing[2][-1] - 1
+        return True
 
     def shade(self, r, col, alpha):
         k = (r.size, col, alpha)
@@ -433,17 +471,27 @@ class Hud:
             im = art.sprite(*LOOKS_LIKE[who], "down", (310, 300))
         if im is None and (u := next((u for u in (self.b.units if getattr(self, "b", None) else ()) if u.id == who), None)):
             im = art.sprite(u.art, u.job, "down", (310, 300))
+        words = names.fill(words)
+        letters = self.typed(words)
+        done = letters >= len(words)
         if im:
-            self.s.blit(im, (r.x + 24, r.bottom - 12 - im.get_height()))
+            bob = 0 if done else round(abs(math.sin(self.t * 11)) * 3)      # they move a bit while they talk
+            self.s.set_clip(pygame.Rect(0, 0, W, r.bottom - 12))
+            self.s.blit(im, (r.x + 24, r.bottom - 12 - im.get_height() + bob))
+            self.s.set_clip(None)
             x = r.x + 360
         name = next((u.name for u in (self.b.units if getattr(self, "b", None) else ()) if u.id == who), who.capitalize())
         self.text(SPEAKERS.get(who, names.you if who == "joss" else name), x, r.y + 22, 23, GOLD, True)
-        words, wide = names.fill(words), r.right - x - 40
+        wide = r.right - x - 40
         size = next((z for z in (20, 18, 16) if art.font(z, False).size(words)[0] < wide * (3 if z == 20 else 3.6)), 16)
-        y = self.wrap(words, x, r.y + 56, wide, size)
+        y = self.wrap(words, x, r.y + 56, wide, size, letters=letters)
+        if not done:
+            return
         if more:
             self.text(more[0], x, y + 4, 17, BLUE, True)
-        self.text("Click to continue", r.right - 34, r.bottom - 34, 13, DIM, False, False, True)
+        self.text("Click to continue", r.right - 54, r.bottom - 34, 13, DIM, False, False, True)
+        ax, ay = r.right - 38, r.bottom - 30 + round(abs(math.sin(self.t * 4)) * 4)
+        pygame.draw.polygon(self.s, GOLD, [(ax - 6, ay), (ax + 6, ay), (ax, ay + 7)])
 
     def window(self, h, title, more=""):
         """A window in the middle with only its own buttons."""

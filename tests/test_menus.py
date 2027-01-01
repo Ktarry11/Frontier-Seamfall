@@ -12,7 +12,7 @@ from seamfall.hud import H, W
 def app(tmp_path, monkeypatch):
     monkeypatch.setattr(settings, "FILE", tmp_path / "settings.json")
     monkeypatch.setattr(save, "FILE", tmp_path / "save.json")
-    settings.now.update(settings.DEFAULTS)
+    settings.now.update(settings.DEFAULTS, text=0)          # nobody's here to read
     pygame.init()
     from seamfall.app import App
     yield App(pygame.display.set_mode((W, H)))

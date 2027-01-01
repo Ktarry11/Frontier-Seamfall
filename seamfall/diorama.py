@@ -5,7 +5,8 @@ import random
 import pygame
 
 from . import light, settings
-from .rules import Battle, Unit
+from .life import Life
+from .rules import Battle, Unit, direction
 from .scenario import make_tiles
 from .screen import Screen
 
@@ -31,24 +32,47 @@ def people(*rows):
 
 
 class Still(Screen):
-    """A map drawn once and kept."""
+    """A map that isn't a fight. The view's kept, and the people in it get on with things."""
+    dark = None                 # something to lay over the top
 
     def __init__(self, size, b, zoom, middle, off=(0, 0), night=0):
-        super().__init__(pygame.Surface(size))
+        super().__init__(pygame.Surface(size), quick=True)
         self.b, self.zoom, self.area, self.plain = b, zoom, pygame.Rect(0, 0, *size), True
         self.sync()
         self.shown_copper = b.copper
         x, y = self.spot(*middle, b.tile(middle).h)
         self.cam = [x + off[0], y + off[1]]
+        self.night, self.lines = night, []
+        self.stage = self.life = Life(self)
+        self.clock, self.late = None, 0.0        # the clock last time, and how long since it was drawn
+        self.render()
+
+    def render(self):
         self.s.blit(self.sky, (0, 0))
         self.think()
         self.draw_map(None)
-        if night:
-            self.shade(self.area, (6, 10, 40), night)
+        if self.night:
+            self.shade(self.area, (6, 10, 40), self.night)
         if settings.now["light"]:
-            light.finish(self.s, 0)
+            light.finish(self.s, self.t)
+        if self.dark:
+            self.s.blit(self.dark, (0, 0))
 
-    def show(self, s, t):
+    def live(self, t, talk=None):
+        """Time passes. Each screen has its own clock, so a big jump means it's a new one."""
+        dt = t - self.clock if self.clock is not None and 0 <= t - self.clock < .5 else 0
+        self.clock = t
+        if talk:
+            self.life.hear(*talk)
+        self.life.update(dt, bool(talk))
+        self.t += dt
+        self.late += dt
+        if self.late >= 1 / 30:                 # often enough for walking
+            self.late = 0.0
+            self.render()
+
+    def show(self, s, t, talk=None):
+        self.live(t, talk)
         s.blit(self.s, (0, 0))
 
 
@@ -58,17 +82,16 @@ class Backdrop(Still):
     def __init__(self, size, part=0):
         who = (("hugo", (4, 6), "down"), ("wyatt", (5, 4), "down"), ("oliver", (6, 7), "right")) if part == 0 else (
             ("freja", (4, 6), "right"), ("joss", (5, 4), "down"), ("tarek", (6, 7), "right"))
-        super().__init__(size, battle(people(*who)), 1.3, (5, 5), (-250, -20 + (Battle_h(5, 5) - 4) * 39))
-        dark = pygame.Surface(size, pygame.SRCALPHA)
+        self.dark = dark = pygame.Surface(size, pygame.SRCALPHA)
         for px in range(size[0]):
             k = max(0, 1 - px / (size[0] * .62))
             pygame.draw.line(dark, (7, 11, 26, round(235 * min(1, k * 1.7))), (px, 0), (px, size[1]))
-        self.s.blit(dark, (0, 0))
+        super().__init__(size, battle(people(*who)), 1.3, (5, 5), (-250, -20 + (Battle_h(5, 5) - 4) * 39))
         r = random.Random(3)
         self.lights = [(r.randrange(size[0]), r.uniform(0, size[1]), r.uniform(8, 22), r.uniform(0, 6), r.choice((1, 1, 2, 3))) for _ in range(46)]
 
-    def show(self, s, t):
-        s.blit(self.s, (0, 0))
+    def show(self, s, t, talk=None):
+        super().show(s, t, talk)
         w, h = self.s.get_size()
         for x, y, speed, turn, big in self.lights:
             up = (y - t * speed) % h
@@ -125,13 +148,20 @@ FIRE_GROUND = ["tttgtttgtt", "ttggggtgtt", "tgggggggtg", "ggggggggtt", "tggdddgg
 
 
 class Campfire(Still):
-    def __init__(self, size):
-        super().__init__(size, Battle(make_tiles(FIRE_HEIGHTS, FIRE_GROUND), people(("hugo", (5, 4), "down"), ("wyatt", (3, 5), "right"), ("oliver", (4, 7), "right"))),
-                         1.9, (4, 5), (0, 90), 95)
+    """The first three at the Pines, or whoever's in your squad now."""
+
+    def __init__(self, size, squad=()):
+        here = people(("hugo", (5, 4), "down"), ("wyatt", (3, 5), "right"), ("oliver", (4, 7), "right"))
+        ground = FIRE_GROUND
+        if squad:
+            spots = ((3, 5), (5, 4), (6, 5), (4, 7), (6, 7), (2, 6))
+            here = [p.unit(at, direction(at, (4, 5))) for p, at in zip(squad, spots)]
+            ground = [row.replace("r", "o") for row in FIRE_GROUND]
+        super().__init__(size, Battle(make_tiles(FIRE_HEIGHTS, ground), here), 1.9 if not squad else 1.7, (4, 5), (0, 90), 95)
         self.at = self.middle(4, 5, 1)
 
-    def show(self, s, t):
-        s.blit(self.s, (0, 0))
+    def show(self, s, t, talk=None):
+        super().show(s, t, talk)
         x, y = self.at
         big = 420 + round(12 * math.sin(t * 7) + 8 * math.sin(t * 11))
         key = ("glow", big // 4)

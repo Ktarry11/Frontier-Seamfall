@@ -234,12 +234,15 @@ class Talk(Scene):
         if e.type == pygame.MOUSEMOTION:
             self.mouse = e.pos
         elif e.type == pygame.MOUSEBUTTONDOWN and e.button == 1 or e.type == pygame.KEYDOWN and e.key in (pygame.K_SPACE, pygame.K_RETURN):
+            if self.hurry():
+                return
             self.line += 1
             if self.line >= len(self.lines):
                 self.then()
 
     def paint(self):
-        self.still.show(self.s, self.t)
+        who, words, *_ = self.lines[min(self.line, len(self.lines) - 1)]
+        self.still.show(self.s, self.t, ((self.line_key(), words), who, words))
         self.draw_talk()
 
 

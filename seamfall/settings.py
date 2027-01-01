@@ -4,7 +4,8 @@ import pathlib
 
 FILE = pathlib.Path(__file__).resolve().parents[1] / "settings.json"
 SPEEDS = (1, 2, 3)
-DEFAULTS = {"speed": 1, "grid": True, "fullscreen": False, "pixels": True, "light": True}
+TEXT = ("Instant", "Normal", "Fast")         # how quickly people's words appear
+DEFAULTS = {"speed": 1, "grid": True, "fullscreen": False, "pixels": True, "light": True, "text": 1}
 now = dict(DEFAULTS)
 
 
@@ -16,6 +17,8 @@ def load():
         pass
     if now["speed"] not in SPEEDS:
         now["speed"] = 1
+    if now["text"] not in range(len(TEXT)):
+        now["text"] = 1
 
 
 def save():

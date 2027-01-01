@@ -208,7 +208,7 @@ class Screen(Hud):
             self.mouse, self.hover = e.pos, self.pick(e.pos)
             if self.mode == "talk" and not self.menu and not self.sheet:
                 skip = next((act for r, act in self.buttons if r.collidepoint(e.pos)), None)
-                return skip() if skip else self.talk_on()
+                return skip() if skip else self.hurry() or self.talk_on()
             for r, act in reversed(self.buttons):
                 if r.collidepoint(e.pos):
                     return act()
@@ -230,7 +230,7 @@ class Screen(Hud):
             return
         if self.mode == "talk":
             if k in (pygame.K_SPACE, pygame.K_RETURN):
-                self.talk_on()
+                self.hurry() or self.talk_on()
             elif k == pygame.K_ESCAPE:
                 self.open_menu()
             return

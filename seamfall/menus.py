@@ -140,22 +140,27 @@ def draw_controls(h, r):
 class Settings(Scene):
     def paint(self):
         self.heading("Settings")
-        r = pygame.Rect(W // 2 - 340, 110, 680, 480)
+        r = pygame.Rect(W // 2 - 340, 104, 680, 524)
         self.frame(r, 22, corners=True)
         now = settings.now
         rows = (("Battle speed", "How fast people move and hit", f"{now['speed']}x", self.speed),
+                ("Text speed", "How fast people's words appear", settings.TEXT[now["text"]], self.text_speed),
                 ("Grid lines", "Lines between the tiles", "On" if now["grid"] else "Off", lambda: self.flip("grid")),
                 ("Pixel art", "Turn off for smooth, painted art", "On" if now["pixels"] else "Off", lambda: self.look("pixels")),
                 ("Lighting", "Glow, soft edges and light in the air", "On" if now["light"] else "Off", lambda: self.look("light")),
                 ("Full screen", "F11 does this too", "On" if now["fullscreen"] else "Off", self.app.flip_full))
         for i, (what, more, value, act) in enumerate(rows):
-            y = r.y + 42 + i * 84
+            y = r.y + 38 + i * 78
             self.text(what, r.x + 50, y, 21, PALE, True)
             self.text(more, r.x + 50, y + 30, 15, DIM)
             self.button(pygame.Rect(r.right - 200, y + 2, 150, 46), act, True, False, 19, value)
 
     def speed(self):
         settings.now["speed"] = settings.SPEEDS[(settings.SPEEDS.index(settings.now["speed"]) + 1) % len(settings.SPEEDS)]
+        settings.save()
+
+    def text_speed(self):
+        settings.now["text"] = (settings.now["text"] + 1) % len(settings.TEXT)
         settings.save()
 
     def look(self, k):

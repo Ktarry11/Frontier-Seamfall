@@ -99,6 +99,8 @@ class Unit:
     sets: tuple = ()                               # (class, ids of its skills), for the menu
     spent: set = field(default_factory=set)        # passives that only work once a fight
     home: str = ""                                 # the kind of ground they fight best on
+    guest: bool = False                            # on your side, but the computer moves them
+    breed: str = ""                                # the kind of monster, if it goes by a name of its own
     pal: bool = False                              # called in for this fight only
 
     def __post_init__(self):
@@ -107,6 +109,11 @@ class Unit:
     @property
     def up(self):
         return self.hp > 0
+
+    @property
+    def yours(self):
+        """Do you get to move them?"""
+        return self.side == "squad" and not self.guest
 
     def has(self, passive):
         return passive == self.trait or passive in self.extra
@@ -157,7 +164,7 @@ class Battle:
         self.copper = self.max_copper = copper
         self.mast = next(((x, y) for y, row in enumerate(tiles) for x, t in enumerate(row) if t.kind == "mast"), None)
         for side in ("squad", "foe"):
-            if len(self.side(side)) > MAX_SIDE:
+            if sum(not u.guest for u in self.side(side)) > MAX_SIDE:
                 raise ValueError(f"No more than {MAX_SIDE} units a side")
         spots = [u.pos for u in units]
         if len(set(spots)) != len(spots) or any(self.tile(p).solid for p in spots):
@@ -179,6 +186,7 @@ class Battle:
         self.vents = [(x, y) for y, row in enumerate(tiles) for x, t in enumerate(row) if t.kind == "vent"]
         self.steam = VENTS * len(units)     # the turn they go off next
         self.zone = []              # where you can place your squad
+        self.protect = ""           # a guest who has to stay up
         self.most = MAX_SIDE        # how many can come
         self.hidden = False         # an ambush: you can't see them until it starts
         self.tries = {}             # monster -> how many times you've tried to tame it
@@ -208,9 +216,11 @@ class Battle:
     @property
     def result(self):
         foes = self.side("foe")
-        if not any(u.up for u in foes) or any(u.id == self.leader and not u.up for u in foes):
+        if not any(u.up for u in foes) or any(u.id == self.leader and (not u.up or u.side == "squad") for u in self.units):
             return "won"
-        if not any(u.up and not u.pal for u in self.side("squad")):
+        if any(u.id == self.protect and not u.up for u in self.units):
+            return "guest down"
+        if not any(u.up and not u.pal and not u.guest for u in self.side("squad")):
             return "ambush" if self.ambush else "squad down"
         if self.mast and self.max_copper and self.copper <= 0:
             return "mast down"
@@ -290,8 +300,8 @@ class Battle:
 
     def begin(self, squad):
         """Everybody's in place. Whoever isn't in the squad stays behind."""
-        self.units = [u for u in self.units if u.side != "squad" or u in squad]
-        self.earned = {u.id: 0 for u in self.side("squad")}
+        self.units = [u for u in self.units if not u.yours or u in squad]
+        self.earned = {u.id: 0 for u in self.side("squad") if u.yours}
         for u in self.units:
             foes = self.foes_of(u)
             if foes:
@@ -878,7 +888,7 @@ class Battle:
                 self.tries[t.id] = self.tries.get(t.id, 0) + 1
                 self.events.append(("note", t, "Broke free"))
                 return
-            self.tamed.append((t.name, t.level))
+            self.tamed.append((t.breed or t.name, t.level))
             t.side, t.pal = u.side, True
             t.status.clear()
             self.events.append(("join", t))

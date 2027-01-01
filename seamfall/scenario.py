@@ -336,3 +336,4 @@ FIGHTS = (
 )
 SPEAKERS = {"redactor": "???", "radio": "The radio", "foreman": "Rusk"}
 FACES = {"joss": "wanderer"}
+LOOKS_LIKE = {}          # people without a portrait: who -> (art, class). side.py fills this in

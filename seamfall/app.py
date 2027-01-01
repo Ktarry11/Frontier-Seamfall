@@ -10,7 +10,7 @@ from .lowbridge import PLACES, Story
 from .menus import Controls, Settings, Title, Wheel
 from .party import FOR_WINNING, first_party, new_party
 from .screen import Screen
-from .world import Card, Hire, NameIt, Shop, Talk, Town, WorldMap
+from .world import Card, Hire, Log, NameIt, Shop, Talk, Town, WorldMap
 
 
 class App:
@@ -88,14 +88,37 @@ class App:
     def camp(self):
         self.scene = Camp(self, self.story.party)
 
-    def town(self):
+    def town(self, place="town"):
         st = self.story
+        if place != "town":
+            if place not in st.done:
+                st.win(place)
+                self.keep()
+            self.scene = Town(self, self.view(place), place)
+            return
         still = self.picture(f"town{st.part}", lambda: diorama.town((W, H), st.part))
         if "town" not in st.done:
             st.win("town")
             self.keep()
             return self.say(still, lowbridge.ARRIVE, self.town)
         self.scene = Town(self, still)
+
+    def view(self, place):
+        """A picture of somewhere, with the three of them in it."""
+        return self.picture(f"view {place}", lambda: diorama.view((W, H), place))
+
+    def log(self):
+        self.scene = Log(self)
+
+    def explore(self, place):
+        """Somebody notices something, and then it's in your bag or on your map."""
+        lines = lowbridge.EXPLORE[place][0]
+
+        def done():
+            found = self.story.explore(place)
+            self.keep()
+            self.map(found=found)
+        self.say(self.view(place), lines, done)
 
     def hire(self):
         self.scene = Hire(self, self.picture("town1", lambda: diorama.town((W, H), 1)))
@@ -146,6 +169,10 @@ class App:
         self.keep()
         if first and place == "pines":
             return self.say(self.picture("fire", lambda: diorama.Campfire((W, H))), lowbridge.CAMPFIRE, lambda: self.map(news, found))
+        who = lowbridge.side.JOINS.get(place) if first else None
+        if who and st.room:
+            found.append(st.join(lowbridge.side.person(who, round(sum(p.level for p in st.party) / len(st.party)))))
+            self.keep()
         self.name_them(new, lambda: self.map(news, found))
 
     def quit(self):

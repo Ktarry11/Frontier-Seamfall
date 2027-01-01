@@ -124,3 +124,26 @@ class Campfire(Still):
             self.marks[key] = im
         im = self.marks[key]
         s.blit(im, (x - im.get_width() // 2, y - im.get_height() // 2), special_flags=pygame.BLEND_RGB_ADD)
+
+
+def view(size, place):
+    """Somewhere on the map, with whoever lives there and the three of them looking round."""
+    from .lowbridge import FOLK, PLACES, _try_map
+    from .party import new_party
+    from .scenario import LOOKS_LIKE
+    camp = place in FOLK
+    if camp:
+        tiles = make_tiles(FIRE_HEIGHTS, [row.replace("t", "P") for row in ("tttgtttgtt", "tthggggttt", "tgggggghtg", "gg,ggg,gtt", "tggdddgg,t", "gggdfdlgrg", "rggdddgggt", "ggwgggcogg", "tggwg~~~~g")])
+        spots = ((3, 6), (4, 7), (5, 7), (5, 4), (2, 4))
+    else:
+        for seed in range(99):
+            tiles = _try_map(random.Random(seed), PLACES[place].look, 14, 12)
+            spots = ((6, 6), (7, 7), (8, 6))
+            if all(not tiles[y][x].solid and tiles[y][x].kind != "water" and tiles[y][x].h < 4 for x, y in spots):
+                break
+    who = [p.unit(at, way) for p, at, way in zip(new_party(), spots, ("right", "up", "left"))]
+    for w, at in zip(FOLK.get(place, ()), spots[3:]):
+        u = unit(w, w.capitalize(), LOOKS_LIKE[w][1], "squad", at, 50, "down")
+        u.art = LOOKS_LIKE[w][0]
+        who.append(u)
+    return Still(size, Battle(tiles, who), 1.35, spots[1], (0 if not camp else 130, 30))

@@ -54,18 +54,18 @@ class Scene(Hud):
         self.paint()
 
     def close_news(self):
-        self.news = []
+        self.news, self.found = [], []
 
     def results(self):
         """What everyone got out of the last fight."""
         self.shade(pygame.Rect(0, 0, W, 720), (4, 6, 14), 170)
         self.buttons = []
-        most = max(len(lines) for _, _, lines in self.news)
+        most = max((len(lines) for _, _, lines in self.news), default=0)
         rows = -(-len(self.news) // 3)
-        h = 190 + (most * 28 + 62) * rows - 62 + 26 * len(self.found)
+        h = (190 + (most * 28 + 62) * rows - 62 if rows else 150) + 26 * len(self.found)
         r = pygame.Rect(W // 2 - 400, 340 - h // 2, 800, h)
         self.frame(r, 22, corners=True)
-        self.text("Results", W // 2, r.y + 24, 27, GOLD, True, True)
+        self.text("Results" if rows else "You found something", W // 2, r.y + 24, 27, GOLD, True, True)
         for i, (name, amount, lines) in enumerate(self.news):
             x, top = r.x + 40 + i % 3 * 245, r.y + 76 + i // 3 * (most * 28 + 62)
             self.text(name, x, top, 21, PALE, True)

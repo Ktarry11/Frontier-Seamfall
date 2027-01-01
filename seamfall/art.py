@@ -248,6 +248,12 @@ def face(u, size):
     return _cache[key]
 
 
+def head(who, job, size):
+    """The head off somebody's sprite, for a list."""
+    from types import SimpleNamespace
+    return face(SimpleNamespace(id=f"{who} {job}", art=who, job=job, portrait=""), size)
+
+
 def frame(name, size, edge, cut):
     """Stretches a frame without stretching its corners."""
     key = ("frame", name, size, edge)

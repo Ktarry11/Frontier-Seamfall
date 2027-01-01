@@ -8,6 +8,7 @@ from .hud import BLUE, DIM, GOLD, GREEN, INK, PALE, RED, H, W
 from .lowbridge import PLACES, TOWN
 from .menus import Scene
 from .rules import MAX_SIDE, WEATHER
+from .scenario import LOOKS_LIKE
 
 PACE = 190              # how far you walk in a second on the world map
 
@@ -60,21 +61,21 @@ class WorldMap(Scene):
             return self.leg()
         st.stir()
         self.app.keep()
-        if PLACES[st.at].kind == "town":
-            self.app.town()
+        if PLACES[st.at].kind != "wild":
+            self.app.town(st.at)
 
     def arrive(self):
         """Do whatever there is to do here."""
         st, p = self.story, PLACES[self.story.at]
-        if p.kind == "town":
-            self.app.town()
+        if p.kind != "wild":
+            self.app.town(p.id)
         elif st.at in st.trouble or st.at in st.done:
             self.app.wild(st.at)
         else:
             self.app.fight(p.id)
 
     def key(self, k):
-        if self.news:
+        if self.news or self.found:
             if k in (pygame.K_RETURN, pygame.K_SPACE, pygame.K_ESCAPE):
                 self.close_news()
         elif k == pygame.K_ESCAPE:
@@ -132,7 +133,7 @@ class WorldMap(Scene):
             trouble, new = p.id in st.trouble, p.id not in st.done
             if r.collidepoint(self.mouse):
                 over = p
-            if p.kind == "town":
+            if p.kind != "wild":
                 self.badge(x, y)
             else:
                 self.flag(x, y, (214, 62, 52) if trouble else (236, 176, 52) if new else (52, 92, 206), over is p)
@@ -145,13 +146,17 @@ class WorldMap(Scene):
         side = 0 if self.steps else -20
         pygame.draw.ellipse(self.s, (10, 12, 10), (x + side - 14, y - 6, 28, 13))
         self.s.blit(im, im.get_rect(midbottom=(x + side, y + 4 - hop)))
+        wanted = {q.place for q in lowbridge.QUESTS.values() if st.quest(q) == "open"}
         for p in PLACES.values():           # names go over everything
+            if st.open(p.id) and (p.id in wanted or st.can_explore(p.id)):
+                hop = abs(math.sin(self.t * 3)) * 5
+                self.outlined("!" if p.id in wanted else "?", p.pos[0] - 16, p.pos[1] - 50 - hop, 26, GOLD if p.id in wanted else BLUE)
             if st.open(p.id):
-                new = p.id not in st.done and p.kind != "town"
+                new = p.id not in st.done and p.kind == "wild"
                 self.outlined(p.name, p.pos[0], p.pos[1] + 9, 15, GOLD if new else PALE)
         self.top()
         self.card(over or PLACES[st.at])
-        if self.news:
+        if self.news or self.found:
             self.results()
 
     def top(self):
@@ -159,6 +164,8 @@ class WorldMap(Scene):
         self.frame(r, 12)
         w = self.text("Lowbridge Hills", r.x + 24, r.y + 10, 18, GOLD, True)
         self.text(names.fill(self.story.goal()), r.x + 44 + w, r.y + 12, 16)
+        if self.story.part:
+            self.button(pygame.Rect(W - 432, 18, 130, 40), self.app.log, True, False, 16, "Quests")
         self.button(pygame.Rect(W - 292, 18, 130, 40), self.app.camp, not self.steps, False, 16, "Camp")
         self.button(pygame.Rect(W - 152, 18, 130, 40), self.app.title, True, False, 16, "Title")
 
@@ -168,7 +175,7 @@ class WorldMap(Scene):
         self.frame(r, 16, corners=True)
         self.text(p.name, r.x + 28, r.y + 16, 22, GOLD, True)
         done, trouble = p.id in st.done, p.id in st.trouble
-        words = "Enemies are blocking the road." if trouble else p.text if p.kind == "town" or not done else "Cleared. You can still find fights here."
+        words = "Enemies are blocking the road." if trouble else p.text if p.kind != "wild" or not done else "Cleared. You can still find fights here."
         self.wrap(words, r.x + 28, r.y + 48, 290 if here else 410, 15)
         x = r.x + 28
         if p.weather:
@@ -177,8 +184,11 @@ class WorldMap(Scene):
         if done and wild:
             self.text(f"Monsters: {', '.join(wild)}", x, r.bottom - 32, 13, GOLD, True)
         if here and not self.steps:
-            act = "Enter" if p.kind == "town" else "Random Fight" if done else "Fight"
-            self.button(pygame.Rect(r.right - 152, r.y + 42, 130, 42), self.arrive, True, False, 15, act)
+            act = "Enter" if p.kind != "wild" else "Random Fight" if done else "Fight"
+            look = st.can_explore(p.id)
+            self.button(pygame.Rect(r.right - 152, r.y + (16 if look else 42), 130, 40), self.arrive, True, False, 15, act)
+            if look:
+                self.button(pygame.Rect(r.right - 152, r.y + 62, 130, 40), lambda: self.app.explore(p.id), True, True, 15, "Explore")
 
 
 class Talk(Scene):
@@ -202,9 +212,9 @@ class Talk(Scene):
 
 
 class Town(Scene):
-    def __init__(self, app, still):
+    def __init__(self, app, still, place="town"):
         super().__init__(app)
-        self.still, self.story = still, app.story
+        self.still, self.story, self.place, self.told = still, app.story, place, []
 
     def key(self, k):
         if k == pygame.K_ESCAPE:
@@ -212,21 +222,59 @@ class Town(Scene):
         else:
             super().key(k)
 
+    def back(self, told=()):
+        self.app.town(self.place)
+        self.app.scene.told = list(told)
+
     def talk(self, who):
         st = self.story
+        key = f"{who}{st.part}"
+        job = st.business(who) if key in st.talked or self.place != "town" else None
+        if self.place != "town" and key not in st.talked:
+            job = None
+        buns = f"buns {who}"
+        q = lowbridge.QUESTS["buns"]
+        if who in lowbridge.side.BUNS and st.quest(q) == "open" and buns not in st.talked:
+            st.talked |= {buns, key}
+            self.app.keep()
+            return self.app.say(self.still, list(lowbridge.side.BUNS[who]), self.back)
+        if job:
+            q, stage = job
+            if stage == "won":
+                return self.app.say(self.still, list(q.thanks), lambda: self.paid(q))
+            return self.app.say(self.still, list(q.ask), lambda: self.take(q))
+        if self.place != "town":
+            first, again = lowbridge.FOLK[self.place][who]
+            self.app.say(self.still, list(again if key in st.talked else first), self.back)
+            st.talked.add(key)
+            self.app.keep()
+            return
         key = f"{who}{st.part}"
         first, again = TOWN[st.part][who]
         self.app.say(self.still, again if key in st.talked else first, self.app.town)
         st.talked.add(key)
         self.app.keep()
 
+    def take(self, q):
+        """A new quest. It might put somewhere on your map."""
+        self.story.talked |= {f"took {q.id}"} | ({f"found {q.place}"} if q.place else set())
+        self.app.keep()
+        self.back([f"New quest: {q.name}"])
+
+    def paid(self, q):
+        told = self.story.finish(q)
+        self.app.keep()
+        self.back([f"Finished: {q.name}", *told])
+
     def paint(self):
         self.still.show(self.s, self.t)
         st = self.story
-        who = st.people()
-        r = pygame.Rect(W - 372, 90, 340, 238 + 86 * len(who))
+        who, home = st.people(self.place), self.place == "town"
+        r = pygame.Rect(W - 372, 90 if len(who) < 4 else 50, 340, (238 if home else 184) + 86 * len(who))
         self.frame(r, 20, corners=True)
-        self.text("Lowbridge", r.centerx, r.y + 24, 30, GOLD, True, True)
+        self.text(PLACES[self.place].name, r.centerx, r.y + (24 if home else 30), 30 if home else 23, GOLD, True, True)
+        for i, words in enumerate(self.told):
+            self.outlined(words, 420, 60 + i * 34, 24, GOLD)
         for i, w in enumerate(who):
             b = pygame.Rect(r.x + 26, r.y + 78 + i * 86, r.w - 52, 78)
             self.button(b, lambda w=w: self.talk(w))
@@ -234,13 +282,20 @@ class Town(Scene):
             pygame.draw.rect(self.s, (30, 46, 90), box)
             face = {"joss": "wanderer"}.get(w, w)
             im = art.portrait(face, (82, 82) if face == "wanderer" else (130, 130))
-            self.s.blit(im, box, pygame.Rect(max(0, im.get_width() - 60) // 2, 0, 60, 60))
+            if im:
+                self.s.blit(im, box, pygame.Rect(max(0, im.get_width() - 60) // 2, 0, 60, 60))
+            else:
+                self.s.blit(art.head(*LOOKS_LIKE[w], box.size), box)
             pygame.draw.rect(self.s, GOLD, box, 1)
             self.text(names.you if w == "joss" else w.capitalize(), box.right + 16, b.y + 14, 20, PALE, True)
             new = f"{w}{st.part}" not in st.talked
-            self.text("New" if new else "Talk", box.right + 16, b.y + 42, 15, GREEN if new else DIM, new)
-        self.button(pygame.Rect(r.x + 26, r.bottom - 144, 138 if st.part else r.w - 52, 46), self.app.shop, True, False, 16, "Shop")
-        if st.part:
+            job = None if new else st.business(w)
+            buns = w in lowbridge.side.BUNS and st.quest(lowbridge.QUESTS["buns"]) == "open" and f"buns {w}" not in st.talked
+            word, col = ("New", GREEN) if new else ("Quest" if job[1] == "new" else "Quest done", GOLD) if job else ("Give buns", GOLD) if buns else ("Talk", DIM)
+            self.text(word, box.right + 16, b.y + 42, 15, col, word != "Talk")
+        if home:
+            self.button(pygame.Rect(r.x + 26, r.bottom - 144, 138 if st.part else r.w - 52, 46), self.app.shop, True, False, 16, "Shop")
+        if st.part and home:
             self.button(pygame.Rect(r.right - 164, r.bottom - 144, 138, 46), self.app.hire, True, False, 16, "Hire")
         self.button(pygame.Rect(r.x + 26, r.bottom - 92, 138, 46), self.app.camp, True, False, 16, "Camp")
         self.button(pygame.Rect(r.right - 164, r.bottom - 92, 138, 46), self.app.map, True, False, 16, "World Map")
@@ -365,6 +420,40 @@ class Shop(Scene):
             self.button(pygame.Rect(r.x + 40, r.bottom - 62, 120, 42), lambda: self.page(-6), self.at > 0, False, 15, "Previous")
             self.button(pygame.Rect(r.x + 170, r.bottom - 62, 120, 42), lambda: self.page(6), self.at + 6 < len(rows), False, 15, "Next")
         self.button(pygame.Rect(r.right - 164, r.bottom - 62, 124, 42), self.app.town, True, False, 16, "Back")
+
+
+class Log(Scene):
+    """Every quest you've been given, and what's left to do."""
+
+    def key(self, k):
+        if k == pygame.K_ESCAPE:
+            self.app.map()
+        else:
+            super().key(k)
+
+    def paint(self):
+        st = self.app.story
+        self.s.blit(art.world_map("lowbridge", (W, H)), (0, 0))
+        self.shade(pygame.Rect(0, 0, W, H), (6, 10, 24), 150)
+        r = pygame.Rect(210, 30, 860, 660)
+        self.frame(r, 22, corners=True)
+        self.text("Quests", r.x + 44, r.y + 26, 32, GOLD, True)
+        rows = [(q, st.quest(q)) for q in lowbridge.QUESTS.values() if st.quest(q) in ("open", "won", "done")]
+        rows.sort(key=lambda x: ("won", "open", "done").index(x[1]))
+        if not rows:
+            self.text("Nobody's asked you for anything yet. Talk to people.", r.centerx, r.y + 260, 18, DIM, False, True)
+        for i, (q, stage) in enumerate(rows):
+            b = pygame.Rect(r.x + 34, r.y + 92 + i * 88, r.w - 68, 80)
+            self.shade(b, (255, 255, 255), 6 if stage == "done" else 16)
+            self.text(q.name, b.x + 20, b.y + 10, 20, DIM if stage == "done" else PALE, True)
+            who = names.fill(q.giver.capitalize())
+            words = "Done" if stage == "done" else f"Go back to {who}." if stage == "won" else names.fill(q.goal)
+            self.wrap(words, b.x + 20, b.y + 42, b.w - 170, 15, DIM if stage == "done" else BLUE)
+            self.text({"won": "Finished", "open": "To do", "done": "Done"}[stage], b.right - 20, b.y + 28, 16, {"won": GREEN, "open": GOLD, "done": DIM}[stage], True, False, True)
+        left = sum(st.open(p) and st.can_explore(p) for p in PLACES)
+        if left:
+            self.text(f"Places you haven't explored yet: {left}", r.x + 44, r.bottom - 52, 15, GREEN)
+        self.button(pygame.Rect(r.right - 164, r.bottom - 66, 124, 44), self.app.map, True, False, 16, "Back")
 
 
 class NameIt(Scene):

@@ -348,6 +348,8 @@ class Place:
     foes: tuple = ()            # who turns up in random fights
     weather: str = None         # what the weather's like there, some of the time
     look: str = "hills"
+    hidden: bool = False        # somewhere you have to find
+    reward: tuple = (0, ())     # gold and items, the first time
     wild: tuple = ()            # monsters from Chapter 1 on: (kind, your level when they turn up)
 
 
@@ -404,6 +406,9 @@ LOOKS = {               # ground, height, chance of each solid thing, patches of
     "pines": ("g", 3, {"P": .12, "t": .03, "u": .02, "l": .02}, (",", ",", "p", "p", "m", "w"), "d"),
     "quarry": ("d", 5, {"b": .05, "r": .03, "O": .02, "X": .02}, ("v", "v", "v", "x", "x", "!", "!"), "d"),
     "hills": ("g", 5, {"b": .05, "A": .04, "r": .02}, ("v", "v", ",", "=", "p", "w"), "d"),
+    "marsh": ("g", 2, {"A": .03, "u": .05, "R": .012}, ("m", "m", "~", "~", "p", "p", ","), "d"),
+    "cave": ("d", 5, {"X": .06, "b": .05, "O": .012}, ("x", "x", "x", "v", "v", "!", "!", "!"), "d"),
+    "graves": ("g", 2, {"R": .02, "b": .02, "u": .04}, ("p", "p", "p", "=", "=", "m", ","), "="),
     "road": ("g", 3, {"R": .015, "b": .03, "P": .04, "t": .02}, ("=", "=", ",", "p", "m", "x"), "="),
 }
 
@@ -440,47 +445,54 @@ def _try_map(r, look, w, d):
         for (x, y), now in kinds.items():
             if now == ground and ((x - cx) ** 2 + (y - cy) ** 2) ** .5 <= wide + r.uniform(-.4, .3):
                 kinds[x, y] = k
+                if k == "~":
+                    heights[x, y] = 0
     return [[Tile(max(0, min(6, round(heights[x, y]))), KINDS[kinds[x, y]], KINDS[ground]) for x in range(w)] for y in range(d)]
 
 
-def wild_fight(place, seed):
-    """A fight on a map that nobody has drawn. The same seed always gives the same one."""
-    p = PLACES[place]
+def wild_fight(place, seed, gang=None, guest=None, boss=None, look=None, weather=None):
+    """A fight on a map that nobody has drawn. The same seed always gives the same one.
 
+    Quests choose who's there: gang is a list of kinds, guest makes somebody for your side, and boss changes the first enemy."""
     def build(saved=None, party=None):
+        p = PLACES[place]
         party = party or first_party()
         r = random.Random(seed)
-        weather = p.weather if p.weather and r.random() < .6 else None
+        sky = weather or (p.weather if p.weather and r.random() < .6 else None)
         part, level = party[0].id != "hugo", sum(p.level for p in party) / len(party)
-        who = group(r, p, min(6, r.choice((0, 0, 1)) + max(3, len(party))), part, level)
+        who = [(k, "front" if i % 3 != 1 else "back") for i, k in enumerate(gang[:max(4, len(party))])] if gang else group(r, p, min(6, r.choice((0, 0, 1)) + max(3, len(party))), part, level)
         while True:
             w, d = (16, 14) if part else (14, 12)
-            tiles = _try_map(r, p.look, w, d)
+            tiles = _try_map(r, look or p.look, w, d)
             free = lambda rows: [(x, y) for y in rows for x in range(w) if not tiles[y][x].solid and tiles[y][x].kind != "water"]
             low = free((d - 2, d - 1))
             if not low:
                 continue
             start = r.choice(low)
-            mine = sorted(low, key=lambda q: abs(q[0] - start[0]) + abs(q[1] - start[1]))[:len(party)]
+            mine = sorted(low, key=lambda q: abs(q[0] - start[0]) + abs(q[1] - start[1]))[:len(party) + bool(guest)]
             high = free(range(1, d // 2 - 1))
-            if len(high) < len(who) or len(mine) < len(party):
+            if len(high) < len(who) or len(mine) < len(party) + bool(guest):
                 continue
             spots = sorted(r.sample(high, len(who)), key=lambda q: -q[1])      # fighters stand nearest to you
             who.sort(key=lambda k: ("front", "back", "help").index(k[1]))
             squad = [one.unit(at) for one, at in zip(party, mine)]
-            gang = match([foe(k, i, at) for i, ((k, _), at) in enumerate(zip(who, spots))], party[:4])
-            for u in gang:                      # they learn skills as they level up, like you
-                j = EVERY.get(u.job) or BEASTS.get(u.name)
+            foes = match([foe(k, i, at) for i, ((k, _), at) in enumerate(zip(who, spots))], party[:4])
+            for u in foes:                      # they learn skills as they level up, like you
+                j = EVERY.get(u.job) or BEASTS.get(u.breed or u.name)
                 if j:
                     u.skills = tuple(s for need, s in j.skills if need <= max(2, min(20, u.level)))[-6:]
                 elif u.mag or u.job in ("Tank", "Melee", "Ranged"):
                     u.skills = u.skills[:2 + (u.level >= 4) + (u.level >= 8)]
-            b = Battle(tiles, squad + gang, weather=weather)
+            if boss:
+                boss(foes[0])
+            if guest:
+                squad.append(guest(round(level), mine[-1]))
+            b = Battle(tiles, squad + foes, weather=sky)
             # everybody has to be able to walk to everybody, both ways
             if all({o.pos for o in b.units} <= set(b._paths(u, 999, through_units=True)[0]) for u in b.units):
                 return b
 
-    return Fight("wild", p.name, "Defeat all enemies", build, lambda saved: [], (), LOST, "You won")
+    return Fight("wild", PLACES[place].name if place in PLACES else place, "Defeat all enemies", build, lambda saved: [], (), LOST, "You won")
 
 
 # ---- chests
@@ -507,9 +519,12 @@ def _spread(b, start, n, taken, apart):
     return out
 
 
+QUESTS, FOLK, EXPLORE, WON = {}, {}, {}, {}         # side.py fills these in
+
+
 def place_zone(b, r, wild, ambush):
     """Where the squad can start. Sometimes that's one patch, sometimes two or three, and some are better than others."""
-    squad = b.side("squad")
+    squad = [u for u in b.side("squad") if u.yours]
     home = squad[0].pos
     n = len(squad) + r.randrange(3, 8)
     if not wild:
@@ -593,6 +608,8 @@ class Story:
     def open(self, place):
         if place in self.done or place == "ford":
             return True
+        if PLACES[place].hidden:
+            return self.part == 1 and f"found {place}" in self.talked
         return {"town": "ford" in self.done, "orchard": "nell0" in self.talked, "pines": "joss0" in self.talked,
                 "quarry": "pines" in self.done, "hill": "pines" in self.done, "road": self.part == 1}[place]
 
@@ -607,7 +624,7 @@ class Story:
                     out.append(a)
                     a = seen[a]
                 return out[::-1]
-            if a != self.at and PLACES[a].kind != "town" and a not in self.done:
+            if a != self.at and PLACES[a].kind == "wild" and a not in self.done:
                 continue                    # you can't walk past a fight
             for b in next_to(a):
                 if b not in seen and self.open(b):
@@ -627,13 +644,54 @@ class Story:
         have = {p.id for p in self.party + self.rest}
         return [p for p in (hireling(1000 + self.fights * 3 + i, level) for i in range(3)) if p.id not in have]
 
-    def people(self):
+    # ---- quests and exploring. All of it is kept in "talked", as words like "took mill" and "found camp".
+    def quest(self, q):
+        """new, open, won, done, or None if nobody would ask you yet."""
+        if f"done {q.id}" in self.talked:
+            return "done"
+        if f"took {q.id}" in self.talked:
+            return "won" if q.place in self.done and not q.steps or q.steps and all(s in self.talked for s in q.steps) else "open"
+        ready = self.part == 1 and f"{q.giver}1" in self.talked and all(f"done {n}" in self.talked for n in q.after)
+        return "new" if ready else None
+
+    def business(self, who):
+        """(quest, what stage) if somebody has a job for you, or thanks to give."""
+        mine = [(q, self.quest(q)) for q in QUESTS.values() if q.giver == who]
+        return next(((q, s) for want in ("won", "new") for q, s in mine if s == want), None)
+
+    def finish(self, q):
+        """The thanks, and the pay. Gives back what to say about it."""
+        self.talked.add(f"done {q.id}")
+        gold, items = q.reward
+        self.gold += gold
+        for i in items:
+            self.put(i)
+        return ([f"Gold +{gold}"] if gold else []) + ([f"Found {', '.join(ITEMS[i].name for i in items)}"] if items else [])
+
+    def can_explore(self, place):
+        return self.part == 1 and place in self.done and place in EXPLORE and f"explored {place}" not in self.talked
+
+    def explore(self, place):
+        """Have a proper look round. There's one thing to find in each place."""
+        _, gold, items, finds = EXPLORE[place]
+        self.talked.add(f"explored {place}")
+        self.gold += gold
+        for i in items:
+            self.put(i)
+        if finds:
+            self.talked.add(f"found {finds}")
+        return ([f"Gold +{gold}"] if gold else []) + ([f"Found {', '.join(ITEMS[i].name for i in items)}"] if items else []) + (
+            [f"Found a new place: {PLACES[finds].name}"] if finds else [])
+
+    def people(self, place="town"):
+        if place != "town":
+            return list(FOLK[place])
         who = [w for w in TOWN[self.part] if w != "abel" or "orchard" in self.talked]
         return who
 
     def goal(self):
         if self.part:
-            return "Find out what happened on the Copper Hill" if "road" not in self.done else "The story stops here for now. You can keep fighting and levelling."
+            return "Find out what happened on the Copper Hill" if "road" not in self.done else "The main story stops here for now. Look for quests and hidden places."
         if "ford" not in self.done:
             return "Win the fight at the Ford"
         if "town" not in self.done:
@@ -699,6 +757,8 @@ class Story:
         """Gold for the fight, and anything worth keeping. Gives back what to say about it."""
         gold = sum(18 + 4 * u.level for u in b.side("foe")) + b.gold
         found = [{"quarry": "hammer_s", "road": "sword_s"}[place]] if first and place in ("quarry", "road") else []
+        if first:
+            gold, found = gold + PLACES[place].reward[0], found + list(PLACES[place].reward[1])
         found += b.loot
         out = [f"Gold +{gold}"] + ([f"Found {', '.join(ITEMS[i].name for i in found)}"] if found else [])
         if first and place == "road" and self.packs:
@@ -728,3 +788,6 @@ class Story:
         self.party, self.part, self.at = new_party(level), 1, "town"
         self.done |= {"ford", "town", "orchard", "pines", "quarry", "hill"}
         self.trouble.clear()
+
+
+from . import side  # noqa: E402, F401      it adds the quests and the side places

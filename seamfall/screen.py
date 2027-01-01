@@ -7,7 +7,7 @@ import pygame
 
 from . import ai, art, effects, light, settings
 from .gear import ITEMS
-from .hud import BLUE, DIM, GOLD, GREEN, INK, PALE, RED, H, Hud, W
+from .hud import BLUE, DIM, GOLD, GUEST, GREEN, INK, PALE, RED, H, Hud, W
 from .rules import COVER, DIRS, direction
 from .terrain import GROUND
 from .scenario import FIGHTS, beat, start_ambush
@@ -53,7 +53,7 @@ class Screen(Hud):
         self.bench = []                         # who isn't coming
         self.mode = "talk" if self.lines else "wait"
         if self.b.zone and not self.quick:
-            self.bench = self.b.side("squad")[self.b.most:]
+            self.bench = [u for u in self.b.side("squad") if u.yours][self.b.most:]
             if not self.lines:
                 self.mode = "place"
         self.pause, self.menu, self.sheet = 0, None, None
@@ -353,7 +353,7 @@ class Screen(Hud):
 
     # ---- before the fight
     def placed(self):
-        return [u for u in self.b.side("squad") if u not in self.bench]
+        return [u for u in self.b.side("squad") if u.yours and u not in self.bench]
 
     def hold(self, u):
         """Pick somebody up, or put them down."""
@@ -485,11 +485,11 @@ class Screen(Hud):
             pass
         elif self.b.active is None:
             u = self.b.next_turn()
-            if u.up and u.side == "squad" and not self.b.ambush:
+            if u.up and u.yours and not self.b.ambush:
                 events, self.b.events = self.b.events, []       # don't play these again after a rewind
                 self.history = [*self.history[-(REWINDS):], copy.deepcopy(self.b)]
                 self.b.events = events
-        elif self.b.active.side == "foe":
+        elif not self.b.active.yours:
             ai.take_turn(self.b)
         else:
             self.mode = "facing" if self.b.moved and self.b.acted else "act"
@@ -514,7 +514,7 @@ class Screen(Hud):
             self.view[a[0].id] = [*map(float, a[1]), float(self.b.tile(a[1]).h)]
         elif kind == "turn":
             self.look_at(a[0].pos)
-            self.pause = .45 if a[0].side == "foe" else .1
+            self.pause = .1 if a[0].yours else .45
         elif kind == "use":
             self.pop(a[0], a[1].name, GOLD)
             self.look_at(a[2] if a[2] != self.b.mast else a[0].pos)
@@ -593,7 +593,7 @@ class Screen(Hud):
     def think(self):
         """Work out once a frame what the map and the cards both need."""
         b, u = self.b, self.b.active
-        mine = u and u.side == "squad"
+        mine = u and u.yours
         self.reach = b.reachable(u) if mine and self.mode == "act" and not b.moved else {}
         self.path = b.path_to(self.hover, self.reach[self.hover]) if self.hover in self.reach else []
         self.aims = b.targets(u, self.skill) if self.mode == "aim" else []
@@ -992,7 +992,7 @@ class Screen(Hud):
         z = self.zoom
         x, y, h = self.view[u.id]
         cx, cy = self.middle(x, y, h)
-        team = BLUE if u.side == "squad" else RED
+        team = GUEST if u.guest else BLUE if u.side == "squad" else RED
         big = (round(110 * z * u.size), round(86 * z * u.size))
         if not u.up and self.hp[u.id] <= 0 and u.id not in self.fading:
             im = pygame.transform.rotate(art.sprite(u.art, u.job, "down", big), 90)

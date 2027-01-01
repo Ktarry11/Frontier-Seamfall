@@ -5,7 +5,7 @@ import pygame
 
 from . import art, classes, names
 from .rules import WEATHER
-from .scenario import FACES, SPEAKERS, last_words
+from .scenario import FACES, LOOKS_LIKE, SPEAKERS, last_words
 from .party import EVERY
 from . import terrain
 from .skills import PASSIVES, facts, needs_words
@@ -21,6 +21,7 @@ CARD_L = pygame.Rect(12, 572, 440, 138)         # whoever's turn it is
 CARD_R = pygame.Rect(828, 572, 440, 138)        # whoever you're looking at
 MIDDLE = pygame.Rect(460, 590, 360, 120)        # what'll happen
 BANNER = pygame.Rect(428, 8, 744, 40)
+GUEST = (96, 222, 196)
 STATES = (("braced", "Braced", BLUE), ("marked", "Marked", GOLD), ("pinned", "Can't move", RED), ("soaked", "Slowed", BLUE),
           ("challenged", "Challenged", RED), ("poison", "Poisoned", GREEN), ("disarmed", "Can't attack", RED), ("blessed", "Blessed", GOLD),
           ("focused", "Focused", BLUE), ("guarded", "Protected", BLUE), ("hidden", "Hidden", DIM),
@@ -124,7 +125,7 @@ class Hud:
         u = self.b.active
         if u:
             self.draw_card(u, CARD_L)
-        if u and u.side == "squad":
+        if u and u.yours:
             self.draw_menu(u)
         other = self.looking_at()
         if other and other is not u:
@@ -138,12 +139,12 @@ class Hud:
         self.draw_banner()
         self.draw_corner()
         here = self.placed()
-        r = pygame.Rect(10, 14, 316, 96 + 66 * len(b.side("squad")))
+        r = pygame.Rect(10, 14, 316, 96 + 66 * len(self.placed() + self.bench))
         self.frame(r, 16, corners=True)
         self.text("Place Your Squad", r.x + 24, r.y + 16, 20, GOLD, True)
         self.text(f"{len(here)} of {min(b.most, len(b.side('squad')))}", r.right - 24, r.y + 20, 16, PALE, True, False, True)
         self.text("Click somebody, then a tile. Right-click to leave them out.", r.x + 24, r.y + 46, 10, DIM)
-        for i, u in enumerate(b.side("squad")):
+        for i, u in enumerate([u for u in b.side("squad") if u.yours]):
             row = pygame.Rect(r.x + 16, r.y + 68 + i * 66, r.w - 32, 60)
             out = u in self.bench
             self.button(row, lambda u=u: self.hold(u), True, u is self.held_one, words=f"Place {u.name}", size=1)
@@ -206,7 +207,7 @@ class Hud:
         """Who goes next, top to bottom. It moves as you think about what to do."""
         b, u = self.b, self.b.active
         self.text("Turn order", LINE.centerx, 14, 14, GOLD, True, True)
-        mine = u and u.side == "squad" and self.mode in ("act", "aim", "facing")
+        mine = u and u.yours and self.mode in ("act", "aim", "facing")
         moved = b.moved or b.walked or (self.mode == "act" and self.hover in self.reach)
         acted = b.acted or self.mode == "aim"
         y, seen = LINE.y, 0
@@ -260,7 +261,7 @@ class Hud:
             self.text(n, chip.x + 7, chip.y + 1, 13, c, True)
             cx = chip.right + 6
         if not chips and u is b.active:
-            self.text("Enemy turn" if u.side == "foe" else "Your turn", x, r.y + 96, 14, team)
+            self.text("Enemy turn" if u.side == "foe" else "Guest" if u.guest else "Your turn", x, r.y + 96, 14, team)
 
     def entries(self, u):
         """What's in the menu. With a lot of skills, each class gets its own list. A string is one of those lists."""
@@ -393,7 +394,9 @@ class Hud:
                       x, r.bottom - 27, 12, DIM)
             return
         tip = ""
-        if u and u.side == "squad":
+        if u and u.guest:
+            tip = f"{u.name}'s turn. Guests move by themselves."
+        elif u and u.side == "squad":
             tip = {"act": "Move or use a skill" if not b.moved and not b.acted else "Use a skill or end turn" if not b.acted
                    else "Move or end turn", "facing": "Choose a direction to face"}.get(self.mode, "")
             if b.ambush and u.skills is b.last_stand and not b.saved:
@@ -426,6 +429,8 @@ class Hud:
         self.frame(r, 18, corners=True)
         im = art.portrait(FACES.get(who, who), (320, 330))
         x = r.x + 44
+        if im is None and who in LOOKS_LIKE:
+            im = art.sprite(*LOOKS_LIKE[who], "down", (310, 300))
         if im is None and (u := next((u for u in (self.b.units if getattr(self, "b", None) else ()) if u.id == who), None)):
             im = art.sprite(u.art, u.job, "down", (310, 300))
         if im:

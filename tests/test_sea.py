@@ -82,8 +82,6 @@ def test_the_whole_chapter(app, key, across, whale, lucan, end):
     skip(app)
     app.scene.draw()
     assert app.scene.title == "End of Chapter 3"
-    app.scene.then()
-    app.scene.draw()
     assert {"take": "bastian", "hide": "lucan", "give": "hester"}[end] in here()
     assert end in endings.seen() and paths.leading(st.talked)
     back = save.load()

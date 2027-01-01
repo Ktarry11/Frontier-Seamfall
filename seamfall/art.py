@@ -202,11 +202,12 @@ def skill_icon(skill, size, lit=True):
     return _cache[key]
 
 
-def prop(name, size):
-    key = ("prop", name, size)
+def prop(name, size, grey=False):
+    key = ("prop", name, size, grey)
     if key not in _cache:
         im = _load(ROOT / "props" / f"{name}.png", size)
-        _cache[key] = pixels(im, 2) if settings.now["pixels"] else im
+        im = pixels(im, 2) if settings.now["pixels"] else im
+        _cache[key] = pygame.transform.grayscale(im) if grey else im
     return _cache[key]
 
 

@@ -140,6 +140,38 @@ def _coral():
 
 
 CORAL = _coral()
+def _saffron():
+    """Streets that go round and round, with a dye pit in the middle and flowers wherever there's room."""
+    n, c = 21, 10
+    at = _ring((30, 75, 120, 165, 210, 255, 300, 345), "H", 5, c) | _ring((52, 142, 232, 322), "h", 8, c) | {(c - 3, c - 1): "o", (c + 2, c + 3): "c", (c + 8, c): "A", (c - 8, c - 2): "A", (c, c - 7): "S"}
+    return _round(n, lambda far, a, x, y: at.get((x, y), "~" if far < 1.3 else "=" if far < 3.7 or 5.9 < far < 7.1 or abs(x - c) < 1 and y > c else "w"))
+
+
+# one long street in the grey, with one yard
+BARGES = ["ggggAgggggggAggggggg",
+          "ggHgggghgggggghgggAg",
+          "dddddddddddddddddddd",
+          "dddddddddddddddddddd",
+          "~~~kk~~~~~kk~~~~kk~~",
+          "~kkUkk~~kkkUkk~kkUk~",
+          "~kkkkk~~kkkkkk~kkkk~",
+          "~~~~~~~~~kk~~~~~~~~~",
+          "ddddddddddkkdddddddd",
+          "ggSgggggdddgggggcgog",
+          "gggghgggdddgggggHggg",
+          ".gggggAggdddggggggg."]
+ATTIC = ["...kkkkkkkkkkkkk...",
+         "..kkkkkkkkkkkkkkk..",
+         ".kkTkkkTkkkTkkkTkk.",
+         ".kkkkkkkkkkkkkkkkk.",
+         "kkokkkkkkkkkkkkkckk",
+         "kkkkkkkkkfkkkkkkkkk",
+         "kkckkkkkkkkkkkkkokk",
+         ".kkkkkkkkkkkkkkkkk.",
+         ".kkTkkkTkkkTkkkTkk.",
+         "..kkkkkkkkkkkkkkk..",
+         "...kkkokkkkkkckk..."]
+SAFFRON = _saffron()
 # name: (ground, a height for each row, where the squad stands, how close the camera is, and the buildings that are only here)
 TOWNS = {
     "town": (LOW, "33322221100111111100"[:14], (8, 5), 1.0, {}),
@@ -152,6 +184,10 @@ TOWNS = {
     "wrecks": (WRECK, [[3 if k in "kUTSof" and y < 6 else 2 if k in "kUTSof" else 0 for k in row] for y, row in enumerate(WRECK)], (9, 7), .95, {"U": "hull"}),
     "whitecity": (WHITE, [[max(0, h - 1) if k == "~" else h for k in row] for h, row in zip((5, 5, 4, 4, 3, 2, 2, 2, 2, 2, 2, 1, 1, 1, 0, 0), WHITE)], (10, 9), .9,
                   {"H": "cottage_white", "I": "inn_white", "S": "store_white", "Q": "chapel_white"}),
+    "saffron": (SAFFRON, [[0 if k == "~" else 1 if math.hypot(x - 10, y - 10) < 4.5 else 2 if math.hypot(x - 10, y - 10) < 7.5 else 3 for x, k in enumerate(row)] for y, row in enumerate(SAFFRON)], (10, 13), .95,
+                {"S": "store_brick", "H": "cottage", "h": "cottage_salt"}),
+    "barges": (BARGES, "332200000111", (9, 8), .95, {"U": "hull"}),
+    "attic": (ATTIC, [[2 if y < 4 and abs(x - 9) < 7 else 1 for x in range(19)] for y in range(11)], (9, 7), 1.1, {}),
     "greenship": (GREEN, "43322222222222334"[:17], (8, 9), 1.15, {}),
 }
 

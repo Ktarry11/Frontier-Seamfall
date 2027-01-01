@@ -107,8 +107,8 @@ def _skills():
 
 
 TAUGHT = _skills()
-METAL, WOOD = ("Iron", "Steel", "Silver", "Royal"), ("Ash", "Yew", "Oak", "Royal")
-MADE = {"staff": WOOD, "rod": WOOD, "bow": WOOD, "fists": ("Leather", "Studded", "Plated", "Royal"), "tome": ("Worn", "Bound", "Gilded", "Royal")}
+METAL, WOOD = ("Iron", "Steel", "Silver", "Royal", "Scarlet"), ("Ash", "Yew", "Oak", "Royal", "Scarlet")
+MADE = {"staff": WOOD, "rod": WOOD, "bow": WOOD, "fists": ("Leather", "Studded", "Plated", "Royal", "Scarlet"), "tome": ("Worn", "Bound", "Gilded", "Royal", "Scarlet")}
 SPECIAL = {"sword": ("Rusk's Cleaver", {"atk": 5}, False), "dagger": ("Pickpocket's Knife", {"atk": 4, "speed": 1}, True), "spear": ("Long Pike", {"atk": 5}, True),
            "hammer": ("Quarry Hammer", {"atk": 5}, False), "staff": ("Lantern Staff", {"mag": 5, "atk": 1}, True), "rod": ("Frost Rod", {"mag": 5}, True),
            "axe": ("Mooring Axe", {"atk": 6, "dfn": -2}, True), "mace": ("Bell Mace", {"atk": 4, "res": 5}, True), "greatsword": ("Old Warsword", {"atk": 8, "speed": -1}, True),
@@ -121,15 +121,15 @@ def _all():
         main, other = ("mag", "atk") if kind in ("staff", "rod", "tome") else ("atk", None)
         more = {"axe": (1, {"dfn": -2}), "mace": (0, {"res": 3}), "greatsword": (3, {"speed": -1}), "greataxe": (5, {"speed": -2}), "hammer": (3, {"speed": -1}), "halberd": (2, {"speed": -1}),
                 "tome": (-1, {"res": 4}), "rifle": (2, {"speed": -1})}.get(kind, (0, {}))           # what makes each kind different
-        for i, (made, up, price) in enumerate(zip(MADE.get(kind, METAL), (3, 7, 12, 18), (120, 420, 980, 2100))):
+        for i, (made, up, price) in enumerate(zip(MADE.get(kind, METAL), (3, 7, 12, 18, 25), (120, 420, 980, 2100, 3900))):
             stats = {main: up + more[0], **({other: i + 1} if other else {}), **more[1]}
             yield Item(f"{kind}{i + 1}", f"{made} {name}", "weapon", kind, price, stats, part=i, tint=made.lower())
         name, stats, sold = SPECIAL[kind]
         yield Item(f"{kind}_s", name, "weapon", kind, 300, stats, TAUGHT[kind], 1, "special", sold)
-    for kind, rows in {"heavy": (("Iron Armor", {"hp": 8, "dfn": 5}), ("Steel Armor", {"hp": 18, "dfn": 10}), ("Silver Armor", {"hp": 32, "dfn": 14}), ("Royal Armor", {"hp": 50, "dfn": 18})),
-                       "light": (("Leather Armor", {"hp": 7, "dfn": 3}), ("Studded Armor", {"hp": 14, "dfn": 5, "speed": 1}), ("Scaled Armor", {"hp": 24, "dfn": 8, "speed": 2}), ("Royal Leathers", {"hp": 38, "dfn": 11, "speed": 3})),
-                       "robe": (("Wool Robe", {"hp": 5, "mag": 1, "res": 5}), ("Silk Robe", {"hp": 10, "mag": 3, "res": 10}), ("Starlit Robe", {"hp": 18, "mag": 6, "res": 14}), ("Royal Robe", {"hp": 30, "mag": 10, "res": 18}))}.items():
-        for i, ((name, stats), price) in enumerate(zip(rows, (110, 400, 950, 2000))):
+    for kind, rows in {"heavy": (("Iron Armor", {"hp": 8, "dfn": 5}), ("Steel Armor", {"hp": 18, "dfn": 10}), ("Silver Armor", {"hp": 32, "dfn": 14}), ("Royal Armor", {"hp": 50, "dfn": 18}), ("Scarlet Armor", {"hp": 72, "dfn": 22})),
+                       "light": (("Leather Armor", {"hp": 7, "dfn": 3}), ("Studded Armor", {"hp": 14, "dfn": 5, "speed": 1}), ("Scaled Armor", {"hp": 24, "dfn": 8, "speed": 2}), ("Royal Leathers", {"hp": 38, "dfn": 11, "speed": 3}), ("Scarlet Leathers", {"hp": 56, "dfn": 14, "speed": 4})),
+                       "robe": (("Wool Robe", {"hp": 5, "mag": 1, "res": 5}), ("Silk Robe", {"hp": 10, "mag": 3, "res": 10}), ("Starlit Robe", {"hp": 18, "mag": 6, "res": 14}), ("Royal Robe", {"hp": 30, "mag": 10, "res": 18}), ("Scarlet Robe", {"hp": 44, "mag": 14, "res": 22}))}.items():
+        for i, ((name, stats), price) in enumerate(zip(rows, (110, 400, 950, 2000, 3700))):
             yield Item(f"{kind}{i + 1}", name, "armor", kind, price, stats, part=i, tint=name.split()[0].lower())
     for id, name, price, stats, part in (("boots", "Travel Boots", 350, {"move": 1}, 0), ("rope", "Climbing Rope", 180, {"climb": 1}, 0), ("scarf", "Warm Scarf", 120, {"hp": 10}, 0),
                                          ("ring", "Iron Ring", 160, {"atk": 2}, 0), ("charm", "Glass Charm", 160, {"mag": 2}, 0), ("belt", "Thick Belt", 260, {"dfn": 5}, 1),
@@ -138,6 +138,7 @@ def _all():
     for id, name, price, stats, skill, part, tint in (
             ("shield1", "Wooden Shield", 110, {"dfn": 4}, None, 0, "yew"), ("shield2", "Iron Shield", 300, {"dfn": 8, "res": 4}, None, 1, "iron"),
             ("shield3", "Royal Shield", 1400, {"dfn": 14, "res": 9}, None, 3, "royal"),
+            ("shield5", "Scarlet Shield", 2800, {"dfn": 19, "res": 13}, None, 4, "scarlet"),
             ("shield_s", "Tower Shield", 420, {"dfn": 14, "speed": -1}, Skill("g_wall", "Shield Wall", "guard", "self", "Adjacent allies take 30% less damage until your next turn."), 1, "steel")):
         yield Item(id, name, "shield", "shield", price, stats, skill, part, tint)
     yield Item("pasangs_rope", "Pasang's Rope", "accessory", "rope", 400, {"move": 1, "climb": 2, "hp": 10}, part=1, tint="gold", sold=False)
@@ -154,6 +155,12 @@ def _all():
             ("dagger_k", "Clerk's Knife", "weapon", "dagger", 1500, {"atk": 16, "speed": 2}, "dagger", "starlit"), ("crown", "Crown With No Name", "accessory", "ring", 1500, {"atk": 4, "mag": 4, "hp": 12}, None, "gold"),
             ("winter", "The Last Winter", "weapon", "greatsword", 4000, {"atk": 30, "res": 10}, "greatsword", "starlit"), ("anchor", "Ship's Anchor", "weapon", "hammer", 5000, {"atk": 36, "hp": 30, "speed": -2}, "hammer", "gold"),
             ("fivecrown", "Crown of Five Kings", "accessory", "ring", 7000, {"atk": 10, "mag": 10, "hp": 40, "res": 10}, None, "royal"), ("friday", "Friday's Drink", "accessory", "charm", 9999, {"atk": 8, "mag": 8, "speed": 4, "move": 1, "hp": 40}, None, "gold"),
+            ("redcoat", "The Last Red", "accessory", "scarf", 2400, {"hp": 30, "res": 20, "speed": 2}, None, "scarlet"), ("biscuit", "Dog Whistle", "accessory", "charm", 1600, {"speed": 3, "atk": 5}, None, "oak"),
+            ("hat", "One of Maud's Hats", "accessory", "veil", 1500, {"hp": 44, "res": 8}, None, "scarlet"), ("spade", "Tenth Spade", "weapon", "halberd", 3600, {"atk": 30, "hp": 20}, "halberd", "oak"),
+            ("hook_b", "Lock Keeper's Hook", "weapon", "spear", 3200, {"atk": 23, "hp": 24}, "spear", "gold"), ("bow_b", "Eel Bow", "weapon", "bow", 3200, {"atk": 24, "speed": 2}, "bow", "scaled"),
+            ("light_b", "Tarred Coat", "armor", "light", 3000, {"hp": 52, "dfn": 18, "speed": 2}, None, "steel"), ("eel", "Jar of Eels", "accessory", "belt", 1900, {"hp": 30, "dfn": 8}, None, "scaled"),
+            ("sword_a", "Cooper's Long Knife", "weapon", "sword", 3200, {"atk": 23, "speed": 3}, "sword", "starlit"), ("tome_a", "Book of Everybody", "weapon", "tome", 3200, {"mag": 23, "res": 14, "hp": 14}, "tome", "scarlet"),
+            ("robe_a", "Coat of Posters", "armor", "robe", 3000, {"hp": 40, "mag": 12, "res": 30}, None, "gold"), ("paste", "Pot of Paste", "accessory", "ring", 1900, {"atk": 5, "mag": 5, "speed": 2}, None, "oak"),
             ("dev_rope", "Dev's Half of the Rope", "accessory", "rope", 900, {"climb": 2, "speed": 1, "hp": 14}, None, "starlit"), ("quill", "Maren's Spare Pen", "accessory", "charm", 900, {"mag": 4, "speed": 1, "res": 6}, None, "gold")):
         yield Item(id, name, slot, kind, price, stats, TAUGHT.get(taught), 1, tint, False)
     yield Item("whistle", "Hunter's Whistle", "accessory", "charm", 240, {"speed": 1}, TAME, 1, "gold")
@@ -170,7 +177,7 @@ def name_of(kinds):
 
 # ---- pictures. The second of everything is the first one in another colour.
 TINTS = {"steel": ((150, 186, 255), 24), "yew": ((255, 150, 110), 0), "studded": ((150, 130, 140), 0), "gold": ((255, 196, 84), 0), "silver": ((214, 232, 255), 52), "oak": ((214, 160, 92), 0), "plated": ((190, 200, 220), 20), "gilded": ((255, 214, 130), 18),
-         "scaled": ((140, 190, 170), 10), "starlit": ((150, 160, 255), 20), "royal": ((196, 160, 255), 34)}
+         "scaled": ((140, 190, 170), 10), "starlit": ((150, 160, 255), 20), "royal": ((196, 160, 255), 34), "scarlet": ((255, 92, 78), 14)}
 _drawn = {}
 
 

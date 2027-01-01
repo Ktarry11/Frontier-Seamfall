@@ -402,11 +402,12 @@ ROADS = {                       # where the road bends on the way
 }
 
 # each map: (name, picture)
-REGIONS = {"low": ("Lowbridge Hills", "lowbridge"), "high": ("The High Country", "highcountry"), "sea": ("The Petrified Sea", "stonesea")}
+REGIONS = {"low": ("Lowbridge Hills", "lowbridge"), "high": ("The High Country", "highcountry"), "sea": ("The Petrified Sea", "stonesea"), "grey": ("The Colourless Country", "greycountry")}
 # from one map to the next: where the road leaves it, and which way that is
-EXITS = {("low", "high"): ((652, 96), (0, -1)), ("high", "low"): ((640, 676), (0, 1)), ("high", "sea"): ((1206, 96), (1, 0)), ("sea", "high"): ((66, 130), (-1, 0))}
+EXITS = {("low", "high"): ((652, 96), (0, -1)), ("high", "low"): ((640, 676), (0, 1)), ("high", "sea"): ((1206, 96), (1, 0)), ("sea", "high"): ((66, 130), (-1, 0)),
+         ("low", "grey"): ((66, 300), (-1, 0)), ("grey", "low"): ((1214, 330), (1, 0))}
 AFLOAT = set()                      # places you sail between
-TOWNS = ("town", "halfway", "press", "newhalifax", "saltstair", "coral", "wrecks", "whitecity")         # with a shop, and people to hire
+TOWNS = ("town", "halfway", "press", "newhalifax", "saltstair", "coral", "wrecks", "whitecity", "saffron", "barges", "attic")         # with a shop, and people to hire
 GOODS = {}                          # town -> things nobody else sells
 AFTER = {}                          # place -> what changes the first time you win there
 CHANGES = {}                        # fight -> what earlier choices do to it
@@ -450,6 +451,11 @@ LOOKS = {               # ground, height, chance of each solid thing, patches of
     "spring": ("n", 3, {"b": .05, "P": .05}, ("!", "!", "!", "w", "w", "m", "m"), "d"),
     "garden": ("g", 3, {"t": .05, "A": .05, "X": .02}, ("w", "w", "w", "p", ",", ",", "m"), "d"),
     "road": ("g", 3, {"R": .015, "b": .03, "P": .04, "t": .02}, ("=", "=", ",", "p", "m", "x"), "="),
+    "grey": ("g", 4, {"t": .05, "b": .03, "u": .02, "R": .008}, (",", ",", "p", "w", "v"), "d"),
+    "yard": ("g", 1, {"H": .007, "h": .006, "o": .03, "c": .025, "t": .025}, ("=", "=", "d", "d", "w"), "="),
+    "moor": ("g", 3, {"b": .05, "u": .03, "R": .012}, ("m", "m", "~", ",", ",", "v", "w"), "d"),
+    "village": ("g", 2, {"A": .03, "c": .025, "o": .015, "l": .01}, ("=", "=", "d", "w"), "="),
+    "dye": ("g", 3, {"A": .07, "t": .04, "o": .015}, ("w",) * 7 + (",",), "d"),
     "sea": ("z", 4, {"b": .04, "X": .015, "c": .008}, ("x", "v", "v", "~"), "z"),
     "shore": ("v", 3, {"b": .04, "c": .02, "o": .012}, ("z", "z", "d", "="), "d"),
     "whale": ("z", 4, {"b": .06, "X": .03}, ("v", "v", "p", "x", "x", "!"), "v"),
@@ -501,6 +507,15 @@ def _decks(r, w, d):
             row.append(Tile(h, kind, "planks"))
         out.append(row)
     return out
+
+
+STILL_BRIGHT = set()                # places in the Colourless Country that have kept theirs
+
+
+def faded(tiles):
+    """Every tile that's lost its colour. It hangs on for longest round flowers and crystals."""
+    keep = {(x + dx, y + dy) for y, row in enumerate(tiles) for x, t in enumerate(row) if t.kind in ("flowers", "crystal", "crystals") for dx in (-1, 0, 1) for dy in (-1, 0, 1) if abs(dx) + abs(dy) < 2}
+    return {(x, y) for y, row in enumerate(tiles) for x in range(len(row)) if (x, y) not in keep}
 
 
 def _try_map(r, look, w, d):
@@ -606,6 +621,8 @@ def wild_fight(place, seed, gang=None, guest=None, boss=None, look=None, weather
             if part:
                 put_landmark(tiles, place, look or p.look, seed, {u.pos for u in squad + foes})
             b = Battle(tiles, squad + foes, weather=sky)
+            if place in PLACES and PLACES[place].region == "grey" and place not in STILL_BRIGHT:
+                b.grey = faded(tiles)
             # everybody has to be able to walk to everybody, both ways
             if all({o.pos for o in b.units} <= set(b._paths(u, 999, through_units=True)[0]) for u in b.units):
                 return b
@@ -763,14 +780,31 @@ class Story:
         KNOWN_SECRETS.clear()
         KNOWN_SECRETS.update(secrets.learned(self.talked))
 
+    @property
+    def era(self):
+        """What people in Lowbridge talk about: before, after, or six months later."""
+        return 4 if "chapter 4" in self.talked else self.part
+
+    def switch(self, *ids):
+        """Play as somebody else for a while. Everybody keeps what they're wearing."""
+        level = max((p.level for p in self.party), default=1)
+        everybody = self.party + self.rest + self.away
+        self.party = [next((p for p in everybody if p.id == id), None) or HEROES[id].person(level) for id in ids]
+        for p in self.party:
+            p.level = max(p.level, level)
+        self.rest, self.away = [], [p for p in everybody if p not in self.party]
+        self.dress()
+
     def open(self, place):
+        if chapter4.shut(self, place):
+            return False
         if place in self.done or place == "ford":
             return True
         if PLACES[place].hidden:
             return self.part == 1 and f"found {place}" in self.talked
         return {**dict.fromkeys(PLACES, False), "town": "ford" in self.done, "orchard": "nell0" in self.talked, "pines": "joss0" in self.talked,
                 "quarry": "pines" in self.done, "hill": "pines" in self.done, "road": self.part == 1,
-                **chapter2.opens(self), **chapter3.opens(self),
+                **chapter2.opens(self), **chapter3.opens(self), **chapter4.opens(self),
                 "pass": self.part == 1 and "road" in self.done, "mast": "pass" in self.done, "house": "mast" in self.done}[place]
 
     def route(self, to):
@@ -794,7 +828,7 @@ class Story:
 
     def stir(self, r=random):
         """After a walk, somebody might turn up somewhere that was quiet."""
-        quiet = [p for p in self.done if PLACES[p].foes and p != self.at and p not in self.trouble]
+        quiet = [p for p in self.done if PLACES[p].foes and self.open(p) and p != self.at and p not in self.trouble]
         if quiet and len(self.trouble) < 2 and r.random() < .35:
             self.trouble[r.choice(sorted(quiet))] = r.randrange(10 ** 6)
 
@@ -884,13 +918,13 @@ class Story:
     def people(self, place="town"):
         if place != "town":
             return [w for w in FOLK[place] if w not in WHEN or WHEN[w](self)]
-        who = [w for w in TOWN[self.part] if w != "abel" or "orchard" in self.talked]
+        who = [w for w in TOWN[self.era] if (self.era < 4 or w not in WHEN or WHEN[w](self)) and ( w != "abel" or "orchard" in self.talked)]
         return who
 
     def goal(self):
         if self.part:
             for place, words in (("road", "Find out what happened on the Copper Hill"), ("pass", "Follow the signal north, over the Snow Gate"), ("mast", "Find the next mast"),
-                                 ("house", "Go to the house at the end of the signal"), *chapter2.goals(self), *chapter3.goals(self)):
+                                 ("house", "Go to the house at the end of the signal"), *chapter2.goals(self), *chapter3.goals(self), *chapter4.goals(self)):
                 if place not in self.done:
                     return words
             return "That's the story so far. There are still quests and hidden places."
@@ -999,7 +1033,7 @@ class Story:
 
     def stock(self, place="town"):
         """What's in the shop. Some towns have things that nobody else sells."""
-        return [ITEMS[i] for i in GOODS.get(place, ())] + [i for i in ITEMS.values() if i.sold and i.part <= self.part + ("halfway" in self.done) + ("whitecity" in self.done)]
+        return [ITEMS[i] for i in GOODS.get(place, ())] + [i for i in ITEMS.values() if i.sold and i.part <= self.part + ("halfway" in self.done) + ("whitecity" in self.done) + ("friday" in self.done)]
 
     def spoils(self, place, b, first):
         """Gold for the fight, and anything worth keeping. Gives back what to say about it."""
@@ -1039,6 +1073,6 @@ class Story:
         self.trouble.clear()
 
 
-from . import side, chapter1, highroad, highside, chapter2, chapter3, seaside, choices  # noqa: E402, F401      they add the quests, the side places and the rest of the chapter
-CHAPTERS = (chapter2, chapter3)
+from . import side, chapter1, highroad, highside, chapter2, chapter3, seaside, choices, chapter4, greyside  # noqa: E402, F401      they add the quests, the side places and the rest of the chapter
+CHAPTERS = (chapter2, chapter3, chapter4)
 choices.settle()

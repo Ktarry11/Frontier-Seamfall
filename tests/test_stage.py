@@ -12,7 +12,9 @@ FIGHTS = [p.id for p in PLACES.values() if p.fight]
 
 
 def start(place, app, n=6):
-    party = [p for p in squad(n, 9) if p.id != PLACES[place].fight.build(None, None).leader]
+    b = PLACES[place].fight.build(None, None)
+    there = {b.leader} | {u.id for u in b.units if u.guest}          # nobody can be in two places
+    party = [p for p in squad(n, 9) if p.id not in there]
     return Screen(app.s, fight=lowbridge.stocked(PLACES[place].fight, place, party, 1, True, story=Story(party, 1)), party=party)
 
 

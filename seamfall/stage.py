@@ -23,6 +23,17 @@ CLOSE = 1.4                     # how far the camera leans in
 #   ("go", who, to)       walks up to somebody, or "ahead", or "back"
 #   ("away", who)         turns their back
 CUES = {
+    "buckets": {0: ["foes"], 3: [("go", "rusk", "ahead")], 5: [("?", "kieran")], 7: [("...", "kieran")], 10: [("go", "joss", "ahead")]},
+    "dam": {0: ["leader"], 2: [("...", "tarek")], 5: [("...", "gunnar")], 6: ["foes"]},
+    "ward": {0: ["foes"], 2: [("...", "freja")], 4: [("go", "marit", "ahead")], 6: [("go", "freja", "ahead")]},
+    "friday": {4: ["foes"], 7: [("go", "joss", "ahead")], 10: [("...", "joss")], 12: [("?", "kieran")]},
+    "press4": {0: ["leader", ("!", "percy")], 3: [("go", "tarek", "ahead")], 7: ["foes"]},
+    "hunters": {0: ["foes"], 1: [("?", "joss")], 2: [("!", "isla")], 6: [("...", "freja")]},
+    "orchard4": {0: ["look"], 5: ["shake", "foes"]},
+    "ridge": {0: ["look"], 1: ["foes"], 6: [("!", "martin")], 7: [("...", "freja")]},
+    "cadets": {0: ["foes"], 1: [("go", "joss", "ahead")], 4: [("...", "jory")]},
+    "pines4": {0: ["leader"], 3: [("go", "joss", "ahead")], 7: [("...", "joss")], 8: ["foes"]},
+    "hill4": {0: ["look"], 4: ["leader"], 5: [("!", "joss")], 7: [("go", "freja", "ahead")], 13: ["foes"]},
     "ford": {4: [("go", "oliver", "wyatt")], 7: ["look", ("?", "oliver")], 8: ["foes", ("go", "hugo", "ahead")], 10: [("...", "oliver")]},
     "orchard": {0: ["foes"], 2: [("go", "hugo", "ahead")]},
     "pines": {2: [("...", "wyatt")], 3: ["foes"]},

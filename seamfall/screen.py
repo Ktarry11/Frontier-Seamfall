@@ -839,7 +839,7 @@ class Screen(Hud):
             for o in sorted(where.get(self.turned(*p), []), key=lambda o: (o.up, sum(self.turned(*self.view[o.id][:2])))):
                 self.draw_token(o) if self.flat else self.draw_unit(o, o is point)
             if b.tile(p).kind == "tall" and not self.flat:      # it comes up to their knees
-                im = art.prop("tuft", (round(40 * z), round(24 * z)))
+                im = art.prop("tuft", (round(40 * z), round(24 * z)), p in self.grey)
                 self.s.blit(im, (cx - im.get_width() // 2 - round(9 * z), cy + round(17 * z) - im.get_height()))
         if self.mode == "facing":
             self.draw_ways(u)
@@ -876,7 +876,7 @@ class Screen(Hud):
         z = self.zoom
         if kind in DECO:
             what, w, h = DECO[kind]
-            im = art.prop(what, (round(w * z), round(h * z)))
+            im = art.prop(what, (round(w * z), round(h * z)), p in self.grey)
             side = (p[0] * 7 + p[1] * 13) % 5 - 2
             self.s.blit(im, (cx - im.get_width() // 2 + round(side * 5 * z), cy + round((6 if kind != "spores" else 2) * z) - im.get_height()))
         elif kind == "vent":
@@ -990,7 +990,7 @@ class Screen(Hud):
             pygame.draw.aalines(self.s, (210, 210, 190), True, self.diamond(cx, cy - up))
         elif t.kind in COVER:
             w, h = PROPS[t.kind]
-            im = art.prop(t.kind, (round(w * z), round(h * z)))
+            im = art.prop(t.kind, (round(w * z), round(h * z)), grey)
             if h > 80 and any((mx - ox, my - oy) in ((1, 0), (0, 1), (1, 1), (2, 1), (1, 2), (2, 2)) for mx, my in [self.turned(x, y)]
                               for ox, oy in [*(self.turned(*o.pos) for o in self.b.units if o.up), *(self.turned(*p) for p in self.boxes)]):
                 im = im.copy()              # don't hide whoever's behind it

@@ -200,6 +200,7 @@ class Battle:
         self.fallen = 0             # how many have gone down, on either side
         self.vents = [(x, y) for y, row in enumerate(tiles) for x, t in enumerate(row) if t.kind == "vent"]
         self.steam = VENTS * len(units)     # the turn they go off next
+        self.late = []              # friends who turn up halfway through: (which turn, somebody)
         self.traitor = None         # (somebody who's about to change sides, somebody who turns up to warn you)
         self.turned = ""            # who did
         self.gave = False           # did they just give back what they'd stored?
@@ -304,6 +305,11 @@ class Battle:
             o.ct = ct[o.id]
         self.active, self.moved, self.acted, self.walked, self._undo = u, False, False, False, None
         self.turns += 1
+        for n, friend in [x for x in self.late if x[0] <= self.turns]:
+            self.late.remove((n, friend))
+            self._turn_up(friend).ct = 70
+            self.earned[friend.id] = 0
+            self.events.append(("note", friend, "Arrived"))
         for body in [x for x in self.bodies if x[2] <= self.turns]:
             self.bodies.remove(body)
             gold, items = self.chests.get(body[1], (0, ()))

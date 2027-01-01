@@ -155,7 +155,7 @@ Every chapter has two or three endings, the story branches, and it's meant to be
 | 1. The Weatherman (built) | On foot | | Tell everybody, or keep Walter's secret |
 | 2. Black Ink (built) | On foot, in the mountains | The Paper Mill and Fiona if you told, the Quiet Tents and Graham if you didn't | Let Pasang go, send Isla after him, or ask him to come back (only if somebody's close to him) |
 | 3. Stone and Salt (built) | **By ship**, over the Petrified Sea | How you left Pasang: Hester's fleet, Isla's signal fire, or the line of knots | Take the last record, hide it again, or give it to the people it's about |
-| 4. Wanted (plan) | Alone, then together | Six months later. Who's hunting you, who's hiding you, and who turns up at Nell's on a Friday | To come |
+| 4. Wanted (built) | Alone, then together | Which four of six places you get to, and who remembers you | Let them forget, burn the book, or read it aloud |
 | 5. Caelora (plan) | **By airship** | Which of the three peoples will talk to you, after what you did with the record | Which of them you stand with |
 | 6. Thunvald (plan) | By airship | Who's still with you, and whether Pasang is there | One of five, picked by everything you've chosen |
 
@@ -253,9 +253,23 @@ Ten main fights out of twelve written, four towns (you find three), eight quests
 - **Three endings,** and somebody different joins for each: Bastian, Lucan or Hester.
 - **Then he ruins you instead of killing you.** Posters in black ink say that the squad broke the sea. They split up so that they can't be followed, and agree to meet at Nell's on a Friday. Nobody says which one.
 
-## Chapter 4: Wanted (plan, Kyle's idea)
-A time skip of six months. The party's broken up, everybody knows their faces, and they're the villains now. Play them in small groups before they find each other again. Joss gets a new look: a long black coat, Wyatt's torn red cloak as a half cape, and his green scarf round his sword grip. One clean shape, no clutter (Kyle). Art prompts are in `docs/art_prompts.md`.
+## Chapter 4: Wanted (built 1 Jan 2027)
+Six months later. Ten main fights out of fifteen written, three towns (you find two), six quests and six hidden places. **Spoilers.**
 
+- **It starts three times.** Joss is carrying water to eleven farms with Kieran, who owes each of them somebody. Tarek's holding a dam shut for a town that's forgotten it has one. Freja's a nurse called Anna. Nobody can go anywhere else until Friday.
+- **What the Redactor's doing now:** he's stopped killing people. He sits at a little table and anybody who wants to can tell him what they can't carry. He writes it down and crosses it out, and they go home singing. He never makes anybody. The colour goes out of a place once enough people there have forgotten. Nobody knows why.
+- **Friday:** the other two turn up in the middle of the fight, two turns and five turns in. Lowbridge has voted to forget, a hundred and forty to a hundred and twelve, and Abel voted for it.
+- **Six places, and time for four:** the poster press, Isla (who's been leading the hunters the wrong way for six months), the last red tree, Walter's house, the record, and the nineteen cadets. Whoever you don't reach doesn't come back, and the people who do notice. The one about the record is a different fight for each ending of Chapter 3.
+- **The way they went:** the Pines again. Left is Abel. Right is the bog that Wyatt drew as a duck.
+- **The Copper Hill, again,** on the same map as the first time. Pasang asked to have it all crossed out, and doesn't know who you are. He holds back anyway.
+- **Three endings:** cross out the ones who asked (Lowbridge forgets you, and Gunnar joins), burn the book (nobody can ever do it again, and nobody gets anything back, and Jory joins), or read every name out on the radio (only if somebody kept Walter on the air, and Pasang comes back).
+- **Dissociation again, from the other side:** a name on a poster stops being a person. Helen in Ashby was killed because she looked a bit like Freja.
+
+## Choices (Kyle, 1 Jan 2027: "That's a hallway with like 2 doors")
+Nearly every main fight now has something to decide before it or after it. There are about 50 in four chapters. Some change which side you're on, some skip the fight, and the People page in the quest log shows who remembers what. Shops charge more or less because of it, and old choices change later fights.
+
+## Off the wheel, and bosses that don't get easier (Kyle, 1 Jan 2027)
+A few classes aren't on the wheel, never turn into anything, and aren't mentioned until you find them. A few bosses have one level, whatever yours is. Where they are is in `secrets.py`.
 ## Choices open and close places (Kyle, 1 Jan 2027)
 Choices can lock you out of towns, cities, shops and secrets, or open different ones. **Choices must matter.** So every chapter from here on needs at least one town or shop that only exists on one side of a choice, and a secret on each side too.
 
@@ -288,7 +302,7 @@ Sophia stays at Walter's to catch whoever brings the notes, and Saoirse comes in
 
 ## Still to come
 - Airship travel, and maps for Caelora and Thunvald.
-- Chapters 4 to 6.
+- Chapters 5 and 6.
 
 ## Levels, classes and gear (built 31 Dec 2026)
 - People go up to level 99. Classes go up to level 20, because 24 classes at 99 each would take thousands of fights.

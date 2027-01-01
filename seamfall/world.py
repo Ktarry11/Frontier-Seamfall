@@ -273,7 +273,7 @@ class Town(Scene):
 
     def talk(self, who):
         st = self.story
-        key = f"{who}{st.part}"
+        key = f"{who}{st.part if self.place != 'town' else st.era}"
         job = st.business(who) if key in st.talked or self.place != "town" else None
         if self.place != "town" and key not in st.talked:
             job = None
@@ -303,8 +303,8 @@ class Town(Scene):
             st.talked.add(key)
             self.app.keep()
             return
-        key = f"{who}{st.part}"
-        first, again = TOWN[st.part][who]
+        key = f"{who}{st.era}"
+        first, again = TOWN[st.era][who]
         self.app.say(self.still, again if key in st.talked else first, self.app.town)
         st.talked.add(key)
         self.app.keep()
@@ -343,7 +343,7 @@ class Town(Scene):
                 self.s.blit(art.head(*LOOKS_LIKE[w], box.size), box)
             pygame.draw.rect(self.s, GOLD, box, 1)
             self.text(names.you if w == "joss" else w.capitalize(), box.right + 16, b.y + (14 if step > 80 else 8), 20, PALE, True)
-            new = f"{w}{st.part}" not in st.talked or w in lowbridge.chapter1.AFTER and "house" in st.done and f"after {w}" not in st.talked
+            new = f"{w}{st.part if self.place != 'town' else st.era}" not in st.talked or w in lowbridge.chapter1.AFTER and "house" in st.done and f"after {w}" not in st.talked
             job = None if new else st.business(w)
             hand = st.hand(w)
             word, col = ("New", GREEN) if new else ("Quest" if job[1] == "new" else "Quest done", GOLD) if job else (lowbridge.side.HANDS[hand], GOLD) if hand else ("Talk", DIM)

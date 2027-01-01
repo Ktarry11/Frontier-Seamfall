@@ -20,7 +20,7 @@ def load():
         talked = {t for t in d["talked"] if isinstance(t, str)}
         trouble = {p: int(n) for p, n in d["trouble"].items() if p in done and PLACES[p].foes}
         names.call(d.get("you", names.DEFAULT))
-        party = unpack(d["party"] if isinstance(d["party"], list) else [], first_party if part == 0 else new_party)
+        party = unpack(d["party"] if isinstance(d["party"], list) else [], first_party if part == 0 else list if "chapter 4" in talked else new_party)
     except (OSError, ValueError, KeyError, TypeError, AttributeError):
         return None
     if part not in (0, 1) or at not in PLACES or saved not in (None, *SAVED) or not done:
@@ -36,6 +36,11 @@ def load():
     st.bag = {i: n for i, n in bag.items() if i in ITEMS and type(n) is int and 0 < n < 1000} if isinstance(bag, dict) else {}
     st.rest = unpack(d["rest"], list, MOST_RESERVE) if isinstance(d.get("rest"), list) else []
     st.away = [p for p in unpack(d["away"], list, 99) if p.id not in {o.id for o in st.party + st.rest}] if isinstance(d.get("away"), list) else []
+    if part:                                # nobody who matters ever goes missing
+        have = {o.id for o in st.party + st.rest + st.away}
+        st.party += [p for p in new_party() if p.id not in have]
+    if not st.party:
+        return None
     for row in [r for k in ("party", "rest") for r in (d.get(k) or []) if isinstance(r, dict) and isinstance(r.get("gear"), dict)]:
         p = next((p for p in st.party + st.rest if p.id == row.get("id")), None)
         for i in row["gear"].values():          # from before something changed hands: it goes back in the bag

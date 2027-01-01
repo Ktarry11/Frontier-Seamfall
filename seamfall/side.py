@@ -2,7 +2,7 @@
 from dataclasses import dataclass
 
 from . import lowbridge as low
-from .party import HEROES, hireling
+from .party import HEROES, hireling, OWN_ART
 from .rules import FOG
 from .scenario import LOOKS_LIKE
 
@@ -40,6 +40,7 @@ def person(name, level):
     seed, job = PEOPLE[name]
     p = hireling(seed, level)
     p.name = name
+    p.art = OWN_ART.get(name, p.art)
     p.classes, p.second = {job: [max(3, min(12, level)), 0]}, ""
     p.job = job
     return p

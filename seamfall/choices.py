@@ -36,7 +36,7 @@ ALL = {}                        # key -> (pick, place)
 
 
 def _ask(table, place, lines, title, *picks):
-    table[place] = tuple(lines), title, picks
+    table[place] = lines if callable(lines) else tuple(lines), title, picks
     for p in picks:
         ALL[p.key] = p, place
 
@@ -395,6 +395,8 @@ def outcome(st, key):
     pick, _ = ALL[key]
     st.talked.add(f"chose {key}")
     out = []
+    if key in low.chapter4.JOINS_BY:
+        out += st.comes(low.chapter4.JOINS_BY[key])
     if pick.gold:
         change = max(-st.gold, pick.gold)
         st.gold += change
@@ -426,7 +428,7 @@ def open_to(st, place):
 def fight_at(st, place):
     """The fight that's really happening there, after what you decided."""
     pick = next((p for p in BEFORE.get(place, ((), "", ()))[2] if f"chose {p.key}" in st.talked), None)
-    return pick.fight if pick and pick.fight else low.PLACES[place].fight
+    return pick.fight if pick and pick.fight else low.chapter4.VARIANT[place](st) if place in low.chapter4.VARIANT else low.PLACES[place].fight
 
 
 chose = lambda story, *keys: any(f"chose {k}" in story.talked for k in keys)

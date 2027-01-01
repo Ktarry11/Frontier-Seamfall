@@ -6,7 +6,7 @@ from . import save
 CHAPTERS = (
     ("Chapter 1", "The Weatherman", (("truth", "Everybody knows"), ("secret", "Walter's secret"))),
     ("Chapter 2", "Black Ink", (("let go", "Let him go"), ("after", "Isla goes after him"), ("ask", "Not yet"))),
-    ("Chapter 3", "Stone and Salt", (("take", "Out of the city"), ("hide", "One more month"), ("give", "Theirs to read"))), ("Chapter 4", "", ()), ("Chapter 5", "", ()), ("Chapter 6", "", ()),
+    ("Chapter 3", "Stone and Salt", (("take", "Out of the city"), ("hide", "One more month"), ("give", "Theirs to read"))), ("Chapter 4", "Wanted", (("forget", "They voted for it"), ("ashes", "It burns blue"), ("aloud", "Everybody's name"))), ("Chapter 5", "", ()), ("Chapter 6", "", ()),
 )
 KNOWN = {k for _, _, some in CHAPTERS for k, _ in some}
 

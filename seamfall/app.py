@@ -93,8 +93,14 @@ class App:
 
     def next_chapter(self, c, news, found):
         """Each chapter starts where the last one ended, and not everybody's coming."""
+        first = getattr(c, "FIRST", False)
+        if first:                           # this one's already started without you
+            c.begin(self.story)
+            self.pictures.clear()
+            self.keep()
+
         def go():
-            more = c.begin(self.story)
+            more = c.begin(self.story) if not first else []
             self.keep()
             self.map(news, [*found, *more])
         self.scene = Card(self, *c.TITLE, lambda: self.say(self.view(c.FROM), c.START, go))
@@ -108,8 +114,13 @@ class App:
         def chose(key):
             more = c.outcome(self.story, key)
             self.keep()
-            self.say(still, then[key], lambda: self.map(news, [*found, *more]))
+            self.say(still, then[key], lambda: self.night(place, lambda: self.map(news, [*found, *more])))
         self.scene = Choose(self, still, title, rows, chose)
+
+    def night(self, place, then):
+        """What's said round the fire afterwards, if anybody has anything to say."""
+        fire = lowbridge.chapter4.fire(self.story, place)
+        self.say(self.fire(fire), fire, then) if fire else then()
 
     def last_choice(self, c, news, found):
         """How a chapter ends."""
@@ -148,8 +159,20 @@ class App:
         for c in lowbridge.CHAPTERS:
             if c.due(self.story):
                 return self.next_chapter(c, news, found)
+        part = lowbridge.chapter4.next_part(self.story)
+        if part:
+            return self.next_part(part, news, found)
         self.scene = WorldMap(self, news)
         self.scene.found = list(found)
+
+    def next_part(self, part, news, found):
+        """Somebody else's week, somewhere else."""
+        def go():
+            found.extend(lowbridge.chapter4.turn_to(self.story, part))
+            self.keep()
+            self.say(self.view(part.at), part.lines, lambda: self.map(news, found))
+        found = list(found)
+        self.scene = Card(self, part.title, part.text, go)
 
     def camp(self):
         self.scene = Camp(self, self.story.party)
@@ -166,7 +189,7 @@ class App:
                     return self.say(self.view(place), lowbridge.chapter2.ARRIVE[place], lambda: self.town(place))
             self.scene = Town(self, self.view(place), place)
             return
-        still = self.picture(f"town{st.part}", lambda: diorama.town((W, H), st.part))
+        still = self.lowbridge()
         if "town" not in st.done:
             st.win("town")
             self.keep()
@@ -174,11 +197,23 @@ class App:
             return self.say(still, lowbridge.ARRIVE, self.town)
         self.scene = Town(self, still)
 
+    def lowbridge(self):
+        st = self.story
+        if st.era == 4:
+            who = st.people()
+            return self.picture(f"town4 {' '.join(who)}", lambda: diorama.town((W, H), 1, ("joss", "tarek", "freja"), who))
+        return self.picture(f"town{st.part}", lambda: diorama.town((W, H), st.part))
+
     def view(self, place):
         """A picture of somewhere, with the three of them in it."""
+        late = self.story.era == 4          # and by then it isn't always the same three of you
+        squad = [p for p in self.story.party if not p.hired][:3] if late else ()
         if place in diorama.HIGH:           # not everybody's always there
             who = self.story.people(place)
-            return self.picture(f"view {place} {' '.join(who)}", lambda: diorama.halfway((W, H), who, place))
+            us = tuple(p.id for p in squad) or ("joss", "tarek", "freja")
+            return self.picture(f"view {place} {' '.join(who)} {us}", lambda: diorama.halfway((W, H), who, place, us))
+        if late:
+            return self.picture(f"view {place} {' '.join(p.id + p.job for p in squad)}", lambda: diorama.view((W, H), place, squad))
         return self.picture(f"view {place}", lambda: diorama.view((W, H), place))
 
     def fire(self, lines):
@@ -224,11 +259,11 @@ class App:
         self.say(self.view(place), lines, done)
 
     def hire(self):
-        self.scene = Hire(self, self.view(self.where) if self.where != "town" else self.picture("town1", lambda: diorama.town((W, H), 1)))
+        self.scene = Hire(self, self.view(self.where) if self.where != "town" else self.lowbridge())
 
     def shop(self):
         st = self.story
-        self.scene = Shop(self, self.view(self.where) if self.where != "town" else self.picture(f"town{st.part}", lambda: diorama.town((W, H), st.part)))
+        self.scene = Shop(self, self.view(self.where) if self.where != "town" else self.lowbridge())
 
     def say(self, still, lines, then):
         self.scene = Talk(self, still, lines, then)
@@ -236,6 +271,7 @@ class App:
     def crossroads(self, place, ask):
         """Something to decide before you go in. It might be a different fight, or no fight at all."""
         st, (lines, title, picks) = self.story, ask
+        lines = lines(st) if callable(lines) else lines
         still = self.view(place)
 
         def chose(key):
@@ -252,7 +288,7 @@ class App:
         st.win(place)
         st.at = place
         self.keep()
-        fire = lowbridge.chapter2.FIRES.get(place) if place == "deck" else None
+        fire = lowbridge.chapter2.FIRES.get(place) if place == "deck" else lowbridge.chapter4.fire(st, place)
         on = lambda: self.map(found=told)
         self.say(self.fire(fire), fire, on) if fire else on()
 
@@ -338,7 +374,7 @@ class App:
             self.keep()
 
         def on(told=()):
-            fire = (lowbridge.chapter2.FIRE if place == "steps" else lowbridge.chapter2.FIRES.get(place)) if first else None
+            fire = (lowbridge.chapter2.FIRE if place == "steps" else lowbridge.chapter2.FIRES.get(place) or lowbridge.chapter4.fire(st, place)) if first else None
             go = lambda: self.map(news, [*found, *told])
             self.name_them(new, (lambda: self.say(self.fire(fire), fire, go)) if fire else go)
         if first and place in lowbridge.choices.AFTERWARDS and not (place == "hunt" and b.tamed):

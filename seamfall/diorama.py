@@ -16,6 +16,9 @@ GROUND = ["tddggggsggtg", "dd*dgggsgggg", "gddggrg~gggg", "ggdgggg~ggcg", "tgddd
           "gg##dds~sggg", "rggddgg~gggg", "gggddgg~ggrg", "tggddgs~sggt", "ggdddgg~gggg"]
 
 
+SMALL = {"william": .68, "bea": .68, "tilda": .85}           # children
+
+
 def unit(id, name, job, side, pos, hp, facing, left=None):
     u = Unit(id, name, job, side, FACES.get(id, id), pos, hp, 14, 4, 10, (), facing)
     u.hp = left or hp
@@ -104,8 +107,10 @@ def Battle_h(x, y):
     return int(HEIGHTS[y][x])
 
 
-def town(size, part):
+def town(size, part, squad=None, people=()):
     """Lowbridge, before and after."""
+    if squad:
+        return settled(size, "town", squad, people, 60)
     who = ("hugo", "wyatt", "oliver", "nell", "ruth", "joss") if not part else ("joss", "tarek", "freja", "nell", "ruth", "abel", "maud")
     return settled(size, "town", who[:3], who[3:], 0 if not part else 40)
 
@@ -120,6 +125,7 @@ def settled(size, place, squad, who, night=0):
     for w, at in zip(who, spots):
         u = unit(w, w.capitalize(), LOOKS_LIKE.get(w, (w, ""))[1], "squad", at, 50, "left")
         u.art = FACES.get(w) or LOOKS_LIKE.get(w, (w, ""))[0]
+        u.size = SMALL.get(w, 1)
         mine.append(u)
     b.units = mine                      # a fight only has room for six
     _, _, middle, zoom, _ = towns.TOWNS[place]
@@ -171,13 +177,13 @@ class Campfire(Still):
         s.blit(im, (x - im.get_width() // 2, y - im.get_height() // 2), special_flags=pygame.BLEND_RGB_ADD)
 
 
-def view(size, place):
+def view(size, place, squad=None):
     """Somewhere on the map, with whoever lives there and the three of them looking round."""
-    from .lowbridge import FOLK, LANDMARK, PLACES, _try_map
+    from .lowbridge import FOLK, LANDMARK, PLACES, STILL_BRIGHT, _try_map, faded
     from .party import new_party
     from .scenario import LOOKS_LIKE
     if place in HIGH:
-        return halfway(size, FOLK[place], place)
+        return halfway(size, FOLK[place], place, squad or ("joss", "tarek", "freja"))
     camp = place in FOLK
     if camp:
         tiles = make_tiles(FIRE_HEIGHTS, [row.replace("t", "P") for row in ("tttgtttgtt", "tthggggttt", "tgggggghtg", "gg,ggg,gtt", "tggdddgg,t", "gggdfdlgrg", "rggdddgggt", "ggwgggcogg", "tggwg~~~~g")])
@@ -208,16 +214,19 @@ def view(size, place):
                 tiles[y][x].h, tiles[y][x].kind = tiles[6][6].h, "marble"
         tiles[4][6].under, tiles[4][6].kind, tiles[2][11].under, tiles[2][11].kind = "marble", "statue", "marble", "statue"
         tiles[3][10].under, tiles[3][10].kind = "marble", "fire"
-    who = [p.unit(at, way) for p, at, way in zip(new_party(), spots, ("right", "up", "left"))]
+    who = [p.unit(at, way) for p, at, way in zip(squad or new_party(), spots, ("right", "up", "left"))]
     for w, at in zip(FOLK.get(place, ()), spots[3:]):
         u = unit(w, w.capitalize(), LOOKS_LIKE[w][1], "squad", at, 50, "down")
         u.art = LOOKS_LIKE[w][0]
         who.append(u)
-    extra = {"record": "redactor", "house": "walter", "paper": "papermaker", "steps": "tom"}.get(place)
+    extra = {"record": "redactor", "hill4": "redactor", "house": "walter", "paper": "papermaker", "steps": "tom"}.get(place)
     at = next((p for p in ((7, 5), (8, 5), (5, 5), (6, 5), (8, 7)) if not tiles[p[1]][p[0]].solid and tiles[p[1]][p[0]].kind != "water"), None)
     if place == "record":
         at = (9, 4)
     if extra and at:
         who.append(unit(extra, extra.capitalize(), "", "squad", at, 50, "down"))
         who[-1].art = extra
-    return Still(size, Battle(tiles, who), 1.35, spots[1], (0 if not camp else 130, 30))
+    b = Battle(tiles, who)
+    if PLACES[place].region == "grey" and place not in STILL_BRIGHT:
+        b.grey = faded(tiles)
+    return Still(size, b, 1.35, spots[1], (0 if not camp else 130, 30))

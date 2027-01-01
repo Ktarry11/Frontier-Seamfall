@@ -249,7 +249,8 @@ def match(foes, party):
     early, late = min(level - 1, 4), max(0, level - 5)
     hp, atk, most = KEEP_UP
     worn = sum(min(2400, sum(ITEMS[i].price for i in p.gear.values())) for p in party) / len(party) / 2400
-    extra = 1 + most * worn * min(1, late / 4)          # the better your gear is, the better theirs is
+    best = sum(min(8000, max(0, sum(ITEMS[i].price for i in p.gear.values()) - 2400)) for p in party) / len(party) / 8000
+    extra = 1 + (most * worn + .2 * best) * min(1, late / 4)          # the better your gear is, the better theirs is
     for i, u in enumerate(foes):
         below = 0 if i == 0 or level <= 5 else 1 + (i * 2 + level) % 3
         u.level += level - 1 - below

@@ -11,6 +11,8 @@ LEANS = {
     "let go": (2, {"road": 2, "quiet": 1}), "after": (2, {"truth": 2, "stay": 1}), "ask": (2, {"line": 2, "stay": 1}),
     "villagers": (3, {"truth": 1, "stay": 1}), "wakeful": (3, {"road": 1, "quiet": 1}), "hand": (3, {"quiet": 1, "stay": 1}), "bring": (3, {"line": 1, "road": 1}),
     "take": (3, {"stay": 2, "road": 1}), "hide": (3, {"quiet": 2, "line": 1}), "give": (3, {"truth": 2, "line": 1}),
+    "press burned": (4, {"quiet": 1, "stay": 1}), "press kept": (4, {"truth": 1, "line": 1}),
+    "forget": (4, {"quiet": 2, "line": 1}), "ashes": (4, {"road": 2, "stay": 1}), "aloud": (4, {"truth": 2, "stay": 1}),
 }
 
 

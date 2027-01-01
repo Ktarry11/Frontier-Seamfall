@@ -230,6 +230,8 @@ HEROES = {
     "edric": Hero("Edric", "Knight", {"atk": 2}), "jory": Hero("Jory", "Ranger", {"move": 1}), "bastian": Hero("Bastian", "Oathbearer", {"hp": 5}),
     "lucan": Hero("Lucan", "Assassin", {"speed": 1}), "hester": Hero("Hester", "Tidecaller", {"res": 3}, True), "maren": Hero("Maren", "Mage", {"mag": 2}, True),
     "salvador": Hero("Salvador", "Wanderer", {"atk": 1, "hp": 3}),
+    # not much of a hero. He'd say so himself
+    "kieran": Hero("Kieran", "Assassin", {"hp": 4}),
 }
 CORE = ("tarek", "freja", "joss", "hugo", "wyatt", "oliver")      # these always come along
 
@@ -275,6 +277,9 @@ MEN = ("Bram", "Colm", "Garrick", "Ned", "Perrin", "Tobin", "Wick", "Alder", "Ho
 WOMEN = ("Cora", "Tess", "Mabel", "Edda", "Hattie", "Orla", "Una", "Birdie", "Mavis", "Sorrel")
 
 
+OWN_ART = {"Dev": "dev"}         # people who can be any class, but look like themselves
+
+
 def hireling(seed, level):
     """Somebody looking for work. The same seed is always the same person."""
     r = random.Random(seed)
@@ -309,6 +314,8 @@ def unpack(rows, start=None, most=6):
                 party.append(hireling(int(who[4:]), 1))
             elif who in HEROES:
                 party.append(HEROES[who].person(1))
+            elif who in LOOKS:
+                party.append(next(p for p in new_party() if p.id == who))
             elif who.startswith("beast") and who[5:].isdigit() and d.get("job") in BEASTS:
                 party.append(tamed(int(who[5:]), d["job"], 1))
     for p in party:
@@ -322,6 +329,7 @@ def unpack(rows, start=None, most=6):
             continue
         if p.hired and names.good(d.get("name")):
             p.name = d["name"]
+            p.art = OWN_ART.get(p.name, p.art)
         p.classes, p.job, p.level, p.xp = classes, d["job"], level, xp
         worn = d.get("gear") if isinstance(d.get("gear"), dict) else {}
         p.gear = {s: i for s, i in worn.items() if isinstance(i, str) and i in ITEMS and ITEMS[i].slot == s and ITEMS[i].fits(p.job)}

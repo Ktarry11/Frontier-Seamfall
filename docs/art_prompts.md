@@ -10,9 +10,120 @@
 
 Cut sheets up with `tools/slice_sheet.py` (see the README). Hero outfits go in `assets/sprites/<who>/tier2` and `tier3`.
 
-**Nothing's waiting.** The six local heroes straight below are made and in the game (1 Jan 2027).
+**Waiting:** the twelve people of Chapter 4, straight below. Everything else is made and in the game, including the time skip (1 Jan 2027).
 
-## Waiting for art: the time skip (Chapter 4)
+## Waiting for art: the people of Chapter 4
+
+Chapter 4 is playable without any of these. Right now these twelve wear their class's outfit, so they look like anybody you could hire. Do the portraits first, then attach your new portrait sheet to the other two.
+
+### 1. Twelve portraits (attach time_skip_people.png)
+```
+Create ONE sheet of twelve character portraits for a fantasy tactics game. Landscape canvas, 3072 x 2304.
+
+LAYOUT
+- A strict grid of 4 columns and 3 rows, one person per cell.
+- Head and shoulders, turned slightly to the viewer's left, eyes on the viewer. Every head is the same size and centred in its cell, with empty space all round it. Nothing crosses into another cell.
+
+STYLE
+- Match the painted faces in the attached image exactly: semi-realistic hand-painted fantasy portraits, soft brushwork, warm light from the upper left, clean edges. These are twelve NEW people. Don't copy anybody's face from the attached image.
+
+THE PEOPLE
+Ordinary people in a hard year. Nobody is a villain, and nobody is glamorous.
+
+TOP ROW
+1. HOLLIS, about 45, a toll keeper. Square jaw, short grey-brown beard, red-rimmed eyes that haven't slept. Plain steel breastplate over a brown wool coat, and a brass town badge.
+2. MARIT, late 30s, Norwegian. Strong face, braided dark blonde hair, broken nose. Padded grey coat with a steel collar. Angry and close to tears.
+3. PERCY, about 50, an office clerk. Thin, balding, round glasses, ink on his cheek and his cuffs. A buttoned brown waistcoat and a limp tie. Ashamed and polite.
+4. CORWIN, about 35. Handsome, with one long old scar from his forehead to his jaw. Short black hair. A white and grey city guard's coat. Stubborn and sad.
+MIDDLE ROW
+5. ILSE, about 65. Long silver hair, loose. A white robe with no marks on it at all. A very peaceful smile that doesn't reach her eyes.
+6. WILLIAM, a boy of 7. Messy fair hair, gap in his front teeth, serious grey eyes. A blanket round his shoulders with a paper label pinned to it. Fully clothed, innocent and warm.
+7. COLIN, about 55, a headmaster. Grey side parting, soft face, cardigan under a patched coat, reading glasses on a string. Somebody who can't forgive himself.
+8. MARTIN, about 45, from Hull. Big, red-faced, unshaven, woolly hat. A thick fisherman's jumper. Shouting because he's frightened.
+BOTTOM ROW
+9. KEEL, about 25, a bargeman. Wide grin, curly dark brown hair, freckles, tarred waistcoat over a striped shirt.
+10. TAM, about 35, Lebanese, a farmer and a dad. Kind tired eyes, short black beard, red and yellow dye on his hands and his collar.
+11. ADA, about 30, Mexican. Short black hair tied in a scarf, paste on her sleeve, a knowing half smile. A dark coat with too many pockets.
+12. MRS ALDOUS, about 68, a farmer. Weathered, thin, white hair under a headscarf, sharp blue eyes. A black shawl.
+
+BACKGROUND
+- One flat, solid magenta, exactly #FF00FF, everywhere behind the art. No gradient, no floor, no shadows on the ground, no glow spilling onto the background.
+- Don't use magenta, hot pink or bright purple on the people.
+
+DON'T ADD
+- No text, labels, numbers, grid lines, borders, frames, or extra characters.
+- Everything is an original design. Don't copy any existing game, film or brand.
+```
+
+### 2. Hollis, Marit, Percy, Corwin, Ilse and William (attach style.png first, then your new portrait sheet)
+```
+Create ONE sprite sheet for a fantasy tactics game. Portrait canvas, 2048 x 3072.
+
+LAYOUT
+- A strict grid of 4 columns and 6 rows, 24 sprites in total. One person per row.
+- Columns, left to right: 1) front view, facing the viewer. 2) side view, facing LEFT. 3) side view, facing RIGHT. 4) back view, facing away.
+- All four views in a row are the same person, in the same outfit and colours, at the same size. Everybody on the sheet is drawn to the same scale.
+- Every sprite is centred in its own cell with its feet on the same line, and plenty of empty space around it. Nothing touches or crosses into another cell, including weapons and cloaks.
+
+STYLE
+- Match the first attached image exactly: detailed hand-painted retro fantasy sprites with a clean dark outline, soft shading, and light from the upper left.
+- Full body, standing calmly, seen from very slightly above.
+
+THE PEOPLE
+The second attached image shows their portraits. Keep each face, hair, beard, skin tone and age exactly the same. Faces must be visible: no helmets, masks, or hoods up.
+
+ROWS
+1. HOLLIS. A plain steel breastplate over a brown wool coat, a brass badge on his chest, and a long pike.
+2. MARIT. A padded grey coat with steel shoulders and a steel collar, and a long war hammer.
+3. PERCY. A brown waistcoat, rolled-up sleeves with ink up to the elbows, and a big printer's ledger under one arm.
+4. CORWIN. A white and grey guard's coat, light steel plates, a white half cloak, and a spear.
+5. ILSE. A long white robe with no marks on it, bare feet, and a blank open book in her hands.
+6. WILLIAM. A nightshirt over trousers, a blanket round his shoulders like a cape, one shoe on and one foot in a sock. He's a child, and a bit more than half the height of the adults.
+
+BACKGROUND
+- One flat, solid magenta, exactly #FF00FF, everywhere behind the art. No gradient, no floor, no shadows on the ground, no glow spilling onto the background.
+- Don't use magenta, hot pink or bright purple on the people.
+
+DON'T ADD
+- No text, labels, numbers, grid lines, borders, frames, or extra characters.
+- Everything is an original design. Don't copy any existing game, film or brand.
+```
+
+### 3. Colin, Martin, Keel, Tam, Ada and Mrs Aldous (attach style.png first, then your new portrait sheet)
+```
+Create ONE sprite sheet for a fantasy tactics game. Portrait canvas, 2048 x 3072.
+
+LAYOUT
+- A strict grid of 4 columns and 6 rows, 24 sprites in total. One person per row.
+- Columns, left to right: 1) front view, facing the viewer. 2) side view, facing LEFT. 3) side view, facing RIGHT. 4) back view, facing away.
+- All four views in a row are the same person, in the same outfit and colours, at the same size. Everybody on the sheet is drawn to the same scale.
+- Every sprite is centred in its own cell with its feet on the same line, and plenty of empty space around it. Nothing touches or crosses into another cell, including weapons and cloaks.
+
+STYLE
+- Match the first attached image exactly: detailed hand-painted retro fantasy sprites with a clean dark outline, soft shading, and light from the upper left.
+- Full body, standing calmly, seen from very slightly above.
+
+THE PEOPLE
+The second attached image shows their portraits. Keep each face, hair, beard, skin tone and age exactly the same. Faces must be visible: no helmets, masks, or hoods up.
+
+ROWS
+1. COLIN. A cardigan under a long patched coat, glasses on a string, and a tall wooden staff with a school bell tied to the top.
+2. MARTIN. A thick navy fisherman's jumper, heavy boots, a woolly hat, and a wooden club.
+3. KEEL. A tarred waistcoat over a striped shirt, bare forearms, and a long barge pole with a hook.
+4. TAM. A linen shirt and apron splashed with red and yellow dye, a short bow on his back, and a paintbrush in one hand.
+5. ADA. A dark coat with many pockets, a headscarf, a bucket of paste in one hand and a wide brush in the other.
+6. MRS ALDOUS. A black shawl, a long grey skirt, a headscarf, and a dog's lead held in both hands.
+
+BACKGROUND
+- One flat, solid magenta, exactly #FF00FF, everywhere behind the art. No gradient, no floor, no shadows on the ground, no glow spilling onto the background.
+- Don't use magenta, hot pink or bright purple on the people.
+
+DON'T ADD
+- No text, labels, numbers, grid lines, borders, frames, or extra characters.
+- Everything is an original design. Don't copy any existing game, film or brand.
+```
+
+## Done: the time skip (Chapter 4)
 
 Kyle, 1 Jan 2027: "joss gets new outfit in ch4 bro. That's fucking iconic." Chapter 4 is six months after Chapter 3. Everybody's scattered and wanted, and Joss has to look like a legend: one clean shape, black and red. Wyatt's torn red cloak is the half cape, and his own green scarf is wound round the sword. (Claude's first try had him carrying five keepsakes. Kyle: "Make him look cool. Not like a sears display rack.")
 

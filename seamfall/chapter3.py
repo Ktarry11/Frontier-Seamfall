@@ -585,7 +585,7 @@ LAST = [
     ("freja", "Which Friday?"),
     ("joss", "I don't know. I'll be there on all of them."),
 ]
-TO_COME = "Six months later, everybody knows your name. That's Chapter 4, and it isn't here yet. Until then, you can finish whatever you left behind."
+TO_COME = "Nobody says which Friday."
 
 ASKS, FIRES, ARRIVE = highroad.ASKS, highroad.FIRES, highroad.ARRIVE
 ROAD = ("under", "saltstair", "quay", ("toll", "beacon", "knots"), "whale", "deck", "steps3", "whitecity", "library", "tombs", "thaw", "record")

@@ -46,7 +46,7 @@ FOES = {
 def raider(job, n, pos, facing="down"):
     """Somebody with a class of their own, on the other side."""
     j = JOBS[job]
-    return Unit(f"{job.lower()}{n}", f"Bandit {job}", job, "foe", f"raider_{'mf'[(n + pos[0]) % 2]}", pos, round(j.hp * .7), round(j.atk * .78), j.move, j.speed,
+    return Unit(f"{job.lower()}{n}", f"Bandit {job}", job, "foe", f"raider_{'mmfm'[(n + pos[0]) % 4]}", pos, round(j.hp * .7), round(j.atk * .78), j.move, j.speed,
                 tuple(s for _, s in j.skills[:3]), facing, climb=j.climb, mag=round(j.mag * .78), dfn=j.dfn // 2, res=j.res // 2, home=HOMES.get(job, ""))
 
 
@@ -63,7 +63,7 @@ def foe(kind, n, pos, facing="down", **change):
     if kind in BEASTS:
         return monster(kind, n, pos, facing)
     name, job, art, hp, atk, move, speed, climb, skills, *more = FOES[kind]
-    art = art.replace("{}", "mf"[(n + pos[0]) % 2])
+    art = art.replace("{}", "mmfm"[(n + pos[0]) % 4])
     change = {**(more[0] if more else {}), **change}
     u = Unit(f"{kind}{n}", name, job, "foe", art, pos, hp, atk, move, speed, skills, facing, climb=climb, home=HOMES.get(name) or HOMES.get(kind, ""), size=SIZES.get(name, 1.0), portrait=art if job == "Beast" else "")
     for k, v in change.items():
@@ -671,7 +671,12 @@ class Story:
         """Three people looking for work. Different ones each time you've fought."""
         level = round(sum(p.level for p in self.party) / len(self.party))
         have = {p.id for p in self.party + self.rest}
-        return [p for p in (hireling(1000 + self.fights * 3 + i, level) for i in range(3)) if p.id not in have]
+        out = []
+        for n in range(self.fights * 3, self.fights * 3 + 3):
+            look = "m" if random.Random(f"look {n}").random() < .75 else "f"            # about three in four are men
+            some = (hireling(10000 + n * 30 + k, level) for k in range(30))
+            out.append(next(p for p in some if p.look == look))
+        return [p for p in out if p.id not in have]
 
     # ---- friends
     def bond(self, a, b):

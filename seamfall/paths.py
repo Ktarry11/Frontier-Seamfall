@@ -1,0 +1,28 @@
+"""Which of the five endings you're heading for. Every choice leans towards some of them, and the later ones count for more.
+
+The game never shows the score, and none of the five is the best one. It's worked out from the choices you've made,
+so it works for games that were started before this was here. The endings themselves are in docs/design.md."""
+ENDINGS = ("truth", "quiet", "line", "stay", "road")
+WEIGHT = {1: 2, 2: 2, 3: 3, 4: 3, 5: 4}                # what a choice in each chapter is worth
+# choice -> (chapter, what it leans towards, and how strongly)
+LEANS = {
+    "truth": (1, {"truth": 2, "road": 1}), "secret": (1, {"quiet": 2, "line": 1}),
+    "let go": (2, {"road": 2, "quiet": 1}), "after": (2, {"truth": 2, "stay": 1}), "ask": (2, {"line": 2, "stay": 1}),
+}
+
+
+def score(talked):
+    """Points for each ending, from every choice so far."""
+    out, last = dict.fromkeys(ENDINGS, 0), {}
+    for key, (chapter, leans) in LEANS.items():
+        if f"chose {key}" in talked:
+            for e, n in leans.items():
+                out[e] += n * WEIGHT[chapter]
+                last[e] = max(last.get(e, 0), chapter)
+    return out, last
+
+
+def leading(talked):
+    """The ending you'd get now. If two are level, it's the one you leaned towards most recently."""
+    points, last = score(talked)
+    return max(ENDINGS, key=lambda e: (points[e], last.get(e, 0))) if any(points.values()) else None

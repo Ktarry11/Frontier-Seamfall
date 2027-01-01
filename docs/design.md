@@ -156,13 +156,39 @@ Every chapter has two or three endings, the story branches, and it's meant to be
 | 2. Black Ink (built) | On foot, in the mountains | The Paper Mill and Fiona if you told, the Quiet Tents and Graham if you didn't | Let Pasang go, send Isla after him, or ask him to come back (only if somebody's close to him) |
 | 3. The Forgotten Kingdom (plan) | **By ship**, over the Petrified Sea | Who takes you across: an honest captain, Isla's signal fire, or somebody who knows Pasang's knots | Take the last record, hide it again, or give it to the people it's about |
 | 4. Caelora (plan) | **By airship** | Which of the three peoples will talk to you, after what you did with the record | Which of them you stand with |
-| 5. Thunvald (plan) | By airship | Who's still with you, and whether Pasang is there | Burn the record, hide it or share it, and then what each person does with their life |
+| 5. Thunvald (plan) | By airship | Who's still with you, and whether Pasang is there | One of five, picked by everything you've chosen |
 
 - **Not every story is a betrayal.** Pasang's is the big one. Most people who leave just leave, and most come back.
 - **People come and go.** When somebody leaves, their gear goes back in the bag, and they keep their levels for when they return.
 - **Bonds stay after a betrayal**, and nothing in the game warns you. He holds back against whoever he's closest to.
-- New people are mostly white men and women where it fits (Kyle). The ones already here stay as they are.
 - Ships and airships aren't built yet.
+
+## Five final endings (Kyle, 1 Jan 2027)
+There's no ultimate ending. There are **five endings with five different final fights**, and the one you get is picked by a score from your choices in all five chapters. Chapters still end in two or three ways, and those choices are what add to the score.
+
+**How the score works (built, in `paths.py`):** every choice leans strongly towards one ending and a little towards another. Chapters 3, 4 and 5 count for more. If two are level, the one you leaned towards last wins. The game never shows any of it.
+
+**The five (proposal):**
+
+| Ending | What happens to the record | The last fight |
+|---|---|---|
+| Truth | Walter reads it out on the radio | The Redactor, who's sure it'll ruin everybody |
+| Quiet | You burn it | Sophia and Fiona, who came to save it |
+| The Thin Line | You hide it, and take over the book of names so that nobody else gets crossed out | The people of the Forgotten Kingdom, who want it back |
+| Stay | You give it to the Haldrun, and go home to Lowbridge | The chained leviathan, when the giants' chain gives way |
+| The Road | You leave it unread and keep looking | Everybody who followed you this far and can't bear to go on |
+
+- None of them is the good one, and every one costs you somebody.
+- The player still never sees what the record says.
+- Bonds decide who's standing next to you, and what becomes of each person afterwards.
+
+## The cast (Kyle, 1 Jan 2027)
+- About **75% men and 25% women**, for heroes and for everyday recruits and enemies.
+- Mostly white, **with Middle Eastern and Latino men and women too**. It isn't exclusive.
+- The heroes so far lean towards women, so most of the next ones should be men.
+
+## How long it should be (Kyle, 1 Jan 2027)
+About **75 hours**. That's about 15 hours a chapter: roughly 12 story fights, 8 side fights, and the rest is random fights, hunting, bosses and time at camp. So it needs about 100 fights made by hand. There are about 24 so far, and Chapter 2's main road is only 3 fights long.
 
 ## Chapter 2 (built 1 Jan 2027)
 Sophia stays at Walter's to catch whoever brings the notes, and Saoirse comes instead. Isla guards a hut on the Ice Steps, and Tom is alive in it. In the middle it's Fiona, who says one of you is the carrier and nobody checks, or Graham, who's protecting a dying man from the truth. At the High Bridge, Henrik won't let anybody across, and Sophia runs in: no letters have come since Pasang joined. He carries the names, and crosses out anybody he can turn round. He was a day late for Hugo, Wyatt and Oliver. He changes sides in the middle of the fight, in whatever you gave him to wear, then cuts the bridge.

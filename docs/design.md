@@ -286,6 +286,21 @@ In the second week, four men with a cart came to the bakery for flour. They thou
 | 3 | He hopes that it was Colin's people, and it wasn't. He admits that he only told the three about the mast so that they'd leave |
 | 4 | He's using his brother's name. Ruth says that she was in the loft, and he eats a bun. In a hidden place, he meets one of the four men, who's had it crossed out and doesn't know (three choices). On the Copper Hill, the Redactor offers to take it away, and he says no |
 
+## One thing in every chapter that you'd tell a friend about (Kyle, 1 Jan 2027)
+Kyle: "I want each chapter to be an 'omfg' moment. Like something players remember from chapter to chapter." **It has to happen to the player, not only in the talking:** the screen, the rules or something of yours changes. Every new chapter gets one before it's called done. **Spoilers.**
+
+| Chapter | The moment | What it does to you |
+|---|---|---|
+| Opening | You can't win the last fight | It takes your skills away one by one, and then all three of them |
+| 1 | The radio comes on by itself, and it isn't Walter | It reads out everybody you've got, by the names that you gave them, and crosses them out. It knows who burned the porridge, so somebody with you told him |
+| 2 | Pasang changes sides in the middle of a fight | He's wearing what you gave him |
+| 3 | The stone sea turns back into water, and sixty boats of sailors stand up. Daniel wants to know if his tea's still hot | The world map itself changes from stone to sea |
+| 4 | The Redactor crosses people out while you fight on the Copper Hill | Everybody who remembers you is on a page on the screen, and one goes every four turns. They're gone for good, unless you read the book aloud |
+| 5 and 6 | Still to design | |
+
+## Faces (Kyle, 1 Jan 2027)
+Nine more for main and long-standing people, five for everybody else, and a colder set for Joss, Tarek and Freja from Chapter 4 on ("Hurt, different, innocence lost"). `moods.py` picks one for each line, `tools/slice_faces.py` cuts the sheets, and the prompts are in `docs/expression_prompts.md`. Anybody without them keeps the portrait they've got.
+
 ## Choices (Kyle, 1 Jan 2027: "That's a hallway with like 2 doors")
 Nearly every main fight now has something to decide before it or after it. There are about 50 in four chapters. Some change which side you're on, some skip the fight, and the People page in the quest log shows who remembers what. Shops charge more or less because of it, and old choices change later fights.
 

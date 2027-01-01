@@ -330,7 +330,7 @@ _ask(AFTERWARDS, "toll", [
     ("hester", "I could bring him up today. Daniel. It's soft enough, if there were four of us with bars."),
     ("salvador", "And if the stone cracks with the ship on it?"),
 ], "Do you help Hester now?",
-    Pick("Bring Daniel up", "daniel up", (("hester", "Gently. Gently. Mind his hand."), ("freja", "He looks as if he's just about to say something."), ("hester", "He always did.")), "Hester", True, "You dug her husband out of the sea with your hands.", heart=("freja", 6), lean={"stay": 1, "truth": 1}),
+    Pick("Bring Daniel up", "daniel up", (("hester", "Gently. Gently. Mind his hand."), ("freja", "He looks as if he's just about to say something."), ("hester", "He always did. Put him back in his boat. He'd want to be in his boat.")), "Hester", True, "You dug her husband out of the sea with your hands.", heart=("freja", 6), lean={"stay": 1, "truth": 1}),
     Pick("It isn't safe. Keep moving", "daniel left", (("hester", "No. I understand. I've waited eight years. What's a bit longer?")), "Hester", False, "You told her that her husband could wait.", 120, lean={"quiet": 1, "road": 1}))
 _ask(AFTERWARDS, "beacon", [
     ("neil", "I've got a wife. She's real. I mean, she's. Oh, you know what I mean. What happens to us?"),

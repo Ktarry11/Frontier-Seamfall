@@ -427,6 +427,7 @@ CADET_LINES = [
     ("jory", "Hello, Joss. I said that I wouldn't shoot first."),
     ("joss", "You came for the ship."),
     ("jory", "Saltstair wants to go. All of it. There's water in the cellars now, and nobody'll sleep by it. I told them what you did that day. I told them every night for a month. They'd rather that it was you, Joss. It's easier to hate somebody than a wave."),
+    ("jory", "Sixty boats came home that day, and eleven people didn't. Nobody ever counts the boats."),
     ("jory", "There are two hundred of them, and one ship that still floats. Ines is out there. And Bea."),
     ("cadet", "She's the captain's, sir. He told us to keep her until he got back."),
 ]
@@ -484,7 +485,7 @@ WATCH_HIDE = [
     ("joss", "Nobody knows that it's here. Only us and you."),
     ("edric", "You talk in your sleep, lad. You always did. You were at that inn in Ashby, in the next bed to a man I know."),
     ("tarek", "Edric. It won't say what you want it to."),
-    ("edric", "There's the whole front of my barn showing now. It came up in April. There's a swing. I'd forgotten that I ever made them a swing. So don't you tell me that it's not coming back, because I've sat on it!"),
+    ("edric", "There's the whole front of my barn showing now. It came up in April. And you saw that fleet, lad. Sixty boats, all standing up and asking for their tea. Don't you tell me that it can't happen! There's a swing. I'd forgotten that I ever made them a swing. So don't you tell me that it's not coming back, because I've sat on it!"),
     ("freja", "Did you see them?"),
     ("edric", "I saw a hand. At a window. It was only for a second. It was small. Now let me dig!"),
 ]
@@ -605,7 +606,8 @@ HILL_TALK = [
 ]
 HILL_MOMENTS = (
     (("turn", 3), [("pasang", "You put your feet where I would have put mine."), ("joss", "You showed me! On the Snow Gate! You said, twice round, and then under!"), ("pasang", "That's good advice. I wonder who told me.")]),
-    (("turn", 6), [("redactor", "That's Ruth's light going out. She's always the last. She'll have been up, making something for the morning.")]),
+    (("turn", 2), [("redactor", "I'll make a start, if you don't mind. I thought that I'd do the ones who know you first. It seemed kinder."), ("freja", "He's crossing them out! Joss, he's doing it now, while we're standing here!"), ("joss", "Then hurry!")]),
+    (("turn", 9), [("redactor", "That's Ruth's light going out. She's always the last. She'll have been up, making something for the morning.")]),
     (("hurt", "pasang", .5), [("pasang", "I don't know why I can't hit you properly. My arm won't do it."), ("freja", "Your arm remembers us!")]),
 )
 HILL_WON = (
@@ -859,7 +861,10 @@ def page(st):
 
 
 def goodbye(st):
-    return GOODBYE[:1] + [x for key, lines in WITH.items() if f"chose {key}" in st.talked for x in lines][:9] + page(st) + GOODBYE[1:]
+    gone = forgotten(st)
+    done = [("redactor", f"I got as far as {gone[-1] if 'Nell' not in gone else 'Nell'}, before you stopped me. {'That one was' if len(gone) == 1 else f'That makes {len(gone)} of them'}. They were asleep. They won't have felt it.") ,
+            ("joss", "They don't know who I am."), ("redactor", "No.")] if gone else []
+    return GOODBYE[:1] + done + [x for key, lines in WITH.items() if f"chose {key}" in st.talked for x in lines][:9] + page(st) + GOODBYE[1:]
 
 
 def choices(st):
@@ -867,8 +872,15 @@ def choices(st):
     return CHOICES + ((ALOUD,) if "ridge" in st.done else ())
 
 
+def forgotten(st):
+    """Everybody he got to before you could stop him."""
+    return sorted(t[7:] for t in st.talked if t.startswith("forgot "))
+
+
 def decide(st, key):
     st.talked.add(f"chose {key}")
+    if key == "aloud":                      # he's heard it read out. They all have
+        st.talked -= {f"forgot {who}" for who in forgotten(st)}
     told = st.comes({"forget": "gunnar", "ashes": "jory", "aloud": "pasang"}[key])
     return told + st.comes("salvador") + st.comes("maren")
 
@@ -986,6 +998,17 @@ def _friday(b, story):
 
 
 low.CHANGES["friday"] = _friday
+
+
+def _his_book(b, story):
+    """One name every four turns. They're gone for good, unless you read them out."""
+    us = {p.name for p in story.party + story.rest + story.away}
+    known = dict.fromkeys(who for who, *_ in remembered(story) if who not in us and who not in ("The Redactor", "Tarek and Freja"))
+    b.book = [*list(known)[-8:], "Maud", "Abel", "Ruth", "Nell"] if story.part else []
+    b.book = list(dict.fromkeys(b.book))
+
+
+low.CHANGES["hill4"] = _his_book
 STRONG = {"buckets": 1.2, "ward": 1.57, "press4": 2.09, "orchard4": 1.66, "cadets": 2.18, "hill4": 1.62, "deerwood": 1.25, "ashby": 2.2, "night4": 2.2, "watch4 hide": 0.91,
           "dam": 1.62, "friday": 1.85, "hunters": 2.2, "ridge": 1.22, "pines4": 2.18, "toproad": 1.66, "table": 1.39, "lock4": 1.39, "watch4 take": 2.18, "watch4 give": 2.2}
 

@@ -33,7 +33,9 @@ def answer(app, keys):
     for _ in range(400):
         app.scene.draw()
         kind = type(app.scene).__name__
-        if kind == "Talk":
+        if kind == "OnTheRadio":
+            app.scene.then()
+        elif kind == "Talk":
             app.scene.line = len(app.scene.lines)
             app.scene.then()
         elif kind == "Card":

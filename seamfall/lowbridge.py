@@ -419,6 +419,25 @@ ROADS = {                       # where the road bends on the way
 }
 
 # each map: (name, picture)
+def picture(st, region):
+    """The sea's only made of stone until it isn't."""
+    return "livesea" if region == "sea" and "thaw" in st.done else REGIONS[region][1]
+
+
+WET = {"saltstair": "A harbour with a tide again. The boats won't keep still.", "toll": "There used to be a rope across here. It floated off.", "knots": "Somebody tied a rope from rock to rock. It's under the water now.",
+       "whale": "It swam here once. Now it's got a front door, and a wet step.", "boats": "Thirty boats on ropes, with the tide under them. Something's nesting in them.", "pearl": "It was a reef, then it was a hole. Now it's a reef again.", "reef": "You can see down through the water. There are lights."}
+
+
+def about(st, place):
+    """What the map says about somewhere, which changes once the sea's back."""
+    p = PLACES[place]
+    return WET.get(place, p.text) if picture(st, p.region) == "livesea" else p.text
+
+
+def region_name(st, region):
+    return "The Saltstair Sea" if picture(st, region) == "livesea" else REGIONS[region][0]
+
+
 REGIONS = {"low": ("Lowbridge Hills", "lowbridge"), "high": ("The High Country", "highcountry"), "sea": ("The Petrified Sea", "stonesea"), "grey": ("The Colourless Country", "greycountry")}
 # from one map to the next: where the road leaves it, and which way that is
 EXITS = {("low", "high"): ((652, 96), (0, -1)), ("high", "low"): ((640, 676), (0, 1)), ("high", "sea"): ((1206, 96), (1, 0)), ("sea", "high"): ((66, 130), (-1, 0)),

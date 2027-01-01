@@ -200,6 +200,7 @@ class Battle:
         self.fallen = 0             # how many have gone down, on either side
         self.vents = [(x, y) for y, row in enumerate(tiles) for x, t in enumerate(row) if t.kind == "vent"]
         self.steam = VENTS * len(units)     # the turn they go off next
+        self.book, self.crossed = [], []        # people who are about to forget you, and the ones who have
         self.late = []              # friends who turn up halfway through: (which turn, somebody)
         self.traitor = None         # (somebody who's about to change sides, somebody who turns up to warn you)
         self.turned = ""            # who did
@@ -305,6 +306,9 @@ class Battle:
             o.ct = ct[o.id]
         self.active, self.moved, self.acted, self.walked, self._undo = u, False, False, False, None
         self.turns += 1
+        if self.book and self.turns % 4 == 0:
+            self.crossed.append(self.book.pop(0))
+            self.events.append(("crossed", self.crossed[-1]))
         for n, friend in [x for x in self.late if x[0] <= self.turns]:
             self.late.remove((n, friend))
             self._turn_up(friend).ct = 70

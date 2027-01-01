@@ -8,7 +8,7 @@ from .scenario import LOOKS_LIKE
 side.PEOPLE.update({n: (side.somebody(n, look, job), job) for n, look, job in (("Dev", "m", "Ranger"), ("Pell", "m", "Cleric"), ("Idris", "m", "Monk"), ("Ruby", "f", "Engineer"), ("Teo", "m", "Engineer"), ("Petr", "m", "Knight"))})
 side.TOUGH.update(Dev=2, Pell=2.2, Idris=2, Ruby=2, Teo=2.2, Petr=1.8)
 side.JOINS.update(ducks="Dev", hold="Ruby", pearl="Idris")
-for who, art, job in (("ines", "folk_f", "Mage"), ("bea", "folk_f", "Wanderer"), ("tilda", "folk_f", "Wanderer"), ("arturo", "folk_m", "Thornwarden"), ("gwen", "folk_f", "Cleric"), ("cadet", "folk_m", "Ranger"), ("dave", "folk_m", "Engineer"), ("kieran", "folk_m", "Assassin")):
+for who, art, job in (("daniel", "folk_m", "Tidecaller"), ("ines", "folk_f", "Mage"), ("bea", "folk_f", "Wanderer"), ("tilda", "folk_f", "Wanderer"), ("arturo", "folk_m", "Thornwarden"), ("gwen", "folk_f", "Cleric"), ("cadet", "folk_m", "Ranger"), ("dave", "folk_m", "Engineer"), ("kieran", "folk_m", "Assassin")):
     LOOKS_LIKE[who] = (art, job)
 LOOKS_LIKE.update(maud=("folk_f", "Cleric"), jory=("jory", "Ranger"), hester=("hester", "Tidecaller"), lucan=("lucan", "Assassin"), salvador=("salvador", "Wanderer"), redactor=("redactor", ""))
 
@@ -18,6 +18,7 @@ low.WHEN.update({
     "idris": lambda st: "pearl" not in st.done,
     "ruby": lambda st: "hold" not in st.done,
     "hester": lambda st: "thaw" not in st.done,
+    "daniel": lambda st: "thaw" in st.done,
 })
 low.FOLK["saltstair"] = {
     "ines": ((("ines", "You came in with Jory. He's told me about the tunnel. He left out the part where he nearly died, and Bea put it back in."), ("joss", "Where were you, when it happened?"), ("ines", "On a tram, in Lisbon. The 28. I had shopping. I remember that I was annoyed, because it was late. And then there wasn't any tram. I was sitting in a field, with the shopping."),
@@ -28,6 +29,9 @@ low.FOLK["saltstair"] = {
     "hester": ((("hester", "Daniel was on the side of the boat, mending a net. He'd got one hand in the water. I was up here, hanging out the washing. I shouted down that his tea was ready."), ("freja", "I'm sorry."), ("hester", "I walk out there on Sundays. You can still see that he's laughing. Somebody must have said something."), ("freja", "My husband was on the other side. I don't know if he's alive."),
                 ("hester", "I don't know which of us has got it worse, love. I really don't.")),
                (("hester", "It's wet by his hand. I've told them, and nobody listens."),)),
+    "daniel": ((("daniel", "I went out after breakfast. I was gone for a morning. Then I look up, and my wife's got grey hair, and there's a wee lass on the quay who calls me Uncle and she's taller than I am."), ("freja", "Don't you remember any of it?"), ("daniel", "Somebody said something funny. I was still laughing. And my hand was wet."),
+                ("daniel", "She's had eight years of being angry with me, and I've had none. I'll have to catch up.")),
+               (("daniel", "She won't let me near the boat. I don't blame her. I'm mending nets in the kitchen."),)),
     "jory": ((("jory", "I'm home. I don't know if I'm forgiven."), ("joss", "You didn't do anything wrong."), ("jory", "I pointed an arrow at you."), ("joss", "You missed."), ("jory", "I've never missed anything in my life, Joss."), ("joss", "I know.")),
              (("jory", "Bea's asked for a dog. She says that you promised."),)),
     "cadet": ((("cadet", "I was seventeen when we landed. I'm twenty-five now. I've been at sea for eight years, and I've never seen a wave."), ("joss", "Do you want to go home?"), ("cadet", "My mother thinks that I drowned. I'd like to tell her that I didn't. After that, I don't know. The captain's taught me everything I've got.")),

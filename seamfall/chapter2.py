@@ -12,7 +12,7 @@ LOOKS_LIKE["papermaker"] = ("papermaker", "")
 LOOKS_LIKE["arthur"] = ("folk_m", "Cleric")
 
 START = [
-    ("joss", "Three names. And he said please."),
+    ("joss", "It's all our names. He's got every one of them right. And he said please."),
     ("sophia", "Somebody puts these on your desk, Walter. At night, while you're asleep."),
     ("walter", "I never heard a thing. I thought that I'd lock the door, and then I thought, what good would that do?"),
     ("sophia", "Then I'll stay here, and I won't sleep at all. I'd like to see who it is."),
@@ -199,6 +199,7 @@ BRIDGE_WON = (
 )
 AFTERWARDS = [
     ("tarek", "He's left his pack here. It's everything we gave him. He's folded it."),
+    ("joss", "'He burned the porridge.' There was only us there. He was sitting right next to me, and he laughed."),
     ("sophia", "I heard it. Weeks ago. Every time he said sorry, it was a bit too big for what he'd done. I thought he was shy."),
     ("joss", "I told Nell he was coming for Sunday lunch."),
 ]

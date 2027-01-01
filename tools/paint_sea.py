@@ -71,7 +71,12 @@ def statue():
     out.save(PROPS / "statue.png")
 
 
-def chart():
+# (x, y, how big) for what's still stone afterwards
+FLATS = ((624, 456, 46), (720, 358, 34), (764, 578, 36), (748, 210, 34), (646, 158, 36), (418, 516, 34), (600, 646, 30), (226, 368, 40))
+
+
+def chart(alive=False):
+    """The Petrified Sea, or the same sea a week after it starts to move."""
     """The Petrified Sea: the ice on the left, the White City on the right, and stone waves between."""
     yy, xx = np.mgrid[0:H, 0:W]
     rough, fine = noise(44, (5, 11, 23, 47, 95, 190), .55), noise(49, (60, 130, 260), .6)
@@ -98,6 +103,14 @@ def chart():
     stone = mix(stone, (84, 104, 116), np.clip(sea - .9, 0, 1) * .6)
     cracks = (np.abs(noise(5, (9, 19, 39), .6) * 2 - 1) < .018) & (sea > .5)
     stone = mix(stone, (70, 190, 206), cracks.astype(float) * .85)        # and a few places where it's starting to move
+    if alive:                       # only a few flats are still hard, round the places people live
+        deep = np.clip(sea * 1.1 - .3 + (rough - .5) * .8, 0, 1)
+        water = mix(np.ones((H, W, 3)) * np.array((64, 158, 172), float), (22, 74, 124), deep)
+        foam = np.clip((np.sin((yy * .9 + xx * .34 + (rough - .5) * 190) / 6.2) - .93) * 12, 0, 1) * (fine > .45)
+        water = mix(water, (232, 244, 244), foam * .8)
+        bend = (noise(44, (30, 70, 140), .6) - .5) * 90
+        flats = np.clip(1.25 - np.minimum.reduce([np.hypot(xx - x + bend, (yy - y + bend * .7) * 1.35) / r for x, y, r in FLATS]) + (fine - .5) * .7, 0, 1) ** .5
+        stone = mix(water, (150, 160, 152), np.where(flats > .5, .8, flats * .6))
     a = np.where(land[..., None], ground, stone) * (light * (.92 + fine * .16))[..., None]
     im = Image.fromarray(a.clip(0, 255).astype("uint8"))
     shore = Image.fromarray((land * 255).astype("uint8")).filter(ImageFilter.FIND_EDGES).filter(ImageFilter.GaussianBlur(1))
@@ -121,12 +134,15 @@ def chart():
     a = a * .92 + np.array((186, 180, 160)) * .08
     edge = np.clip(1.1 - (((xx - W / 2) / (W * .62)) ** 2 + ((yy - H / 2) / (H * .66)) ** 2) * .5, .35, 1)
     a = a * edge[..., None] * 1.06
-    to = ROOT / "assets" / "maps" / "stonesea.jpg"
+    to = ROOT / "assets" / "maps" / ("livesea.jpg" if alive else "stonesea.jpg")
     Image.fromarray(a.clip(0, 255).astype("uint8")).save(to, quality=88, optimize=True)
     print(to, to.stat().st_size // 1024, "KB")
 
 
 if __name__ == "__main__":
-    grounds()
-    statue()
+    import sys
+    if "map" not in sys.argv:
+        grounds()
+        statue()
     chart()
+    chart(True)

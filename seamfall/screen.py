@@ -583,6 +583,8 @@ class Screen(Hud):
             self.pop(a[0], f"+{a[1]}", GREEN)
             self.glows.append([0.0, a[0].id])
             self.pause = .5
+        elif kind == "crossed":
+            self.struck, self.pause = self.t, 1.1
         elif kind == "note":
             self.pop(a[0], a[1], BLUE, .2)
             self.pause = .4

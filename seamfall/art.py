@@ -141,6 +141,14 @@ def portrait_size(who):
     return _cache["size", who]
 
 
+def face_for(who, words):
+    """The portrait to use while somebody's saying something: one of their faces, or the normal one."""
+    from . import moods
+    there = lambda m: portrait_size(f"moods/{who}_{m}")[0] > 0
+    m = moods.best(there, moods.mood("joss" if who in ("wanderer", "joss2") else who.rstrip("2"), words))
+    return f"moods/{who}_{m}" if m else who
+
+
 def portrait(who, size):
     if ("portrait", who, size) in _cache:
         return _cache["portrait", who, size]

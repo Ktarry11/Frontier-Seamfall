@@ -198,12 +198,24 @@ THEN = {
     ],
 }
 LAST = [
-    ("walter", "There's one more thing. This was on the desk this morning. It's the same ink."),
-    ("freja", "What does it say?"),
-    ("walter", "It's three names again. Tarek, Freja and Joss."),
-    ("tarek", "Is that all?"),
-    ("walter", "No. Underneath, it says, 'Please turn round.'"),
-    ("joss", "Please?"),
+    ("walter", "You'll stay for the six o'clock, won't you? I only ever read it to the wall."),
+    ("freja", "Of course we will."),
+    ("walter", "Sit anywhere. Now, where did I put my glasses?"),
+    ("saoirse", "Walter. The radio's on."),
+    ("walter", "It can't be, love. I'm the one who does it, and I'm standing here."),
+]
+# then the radio talks, and it isn't him. {names} is everybody you've got, whatever you've called them
+RADIO = ("Good evening.", "This isn't Walter.", "Last night you slept behind the long wall, out of the wind.", "{you} took the second watch. He burned the porridge, and nobody minded.", "There are {many} of you.")
+RADIO_END = ("I'd hate to have to read these out again.", "Please turn round.")
+AFTER_RADIO = [
+    ("tarek", "Turn it off."),
+    ("walter", "It is off. It isn't even plugged in."),
+    ("freja", "That was our names. That was all of our names."),
+    ("joss", "There wasn't anybody there last night. I was on watch. I'd have seen them. There was only us."),
+    ("sophia", "He wasn't making it up. I know what that sounds like. He was reading. Somebody's written all of that down for him."),
+    ("saoirse", "Who'd know about the porridge?"),
+    ("walter", "There's a sheet of paper on my desk. It wasn't there when I got up to look for my glasses. The ink's still wet."),
+    ("pasang", "It's getting dark. We should go."),
 ]
 # what people at home say afterwards, once
 AFTER = {

@@ -10,7 +10,7 @@ from .lowbridge import PLACES, Story
 from .menus import Controls, Endings, Settings, Title, Wheel
 from .party import FOR_WINNING, first_party, new_party
 from .screen import Screen
-from .world import Evolving, Card, Choose, Hire, Log, NameIt, Shop, Talk, Town, WorldMap
+from .world import Evolving, Card, Choose, Hire, Log, NameIt, OnTheRadio, Shop, Talk, Town, WorldMap
 
 
 class App:
@@ -88,7 +88,8 @@ class App:
             self.story.talked.add(f"chose {key}")
             endings.mark(key)
             self.keep()
-            self.say(still, c.THEN[key] + c.LAST, lambda: setattr(self, "scene", Card(self, "End of Chapter 1", "There's more to come.", lambda: self.map(news, found))))
+            end = lambda: setattr(self, "scene", Card(self, "End of Chapter 1", "There's more to come.", lambda: self.map(news, found)))
+            self.say(still, c.THEN[key] + c.LAST, lambda: setattr(self, "scene", OnTheRadio(self, c.RADIO, c.RADIO_END, lambda: self.say(still, c.AFTER_RADIO, end))))
         self.say(still, c.WALTER, lambda: setattr(self, "scene", Choose(self, still, "What do you tell people?", c.CHOICES, chose)))
 
     def next_chapter(self, c, news, found):
@@ -335,6 +336,7 @@ class App:
             st.talked.add("secret Stray")           # with nothing on, and it didn't matter
             st.dress()
             found.append("Secret class: Stray")
+        st.talked |= {f"forgot {who}" for who in b.crossed}
         st.win(place)
         st.at = place
         if first and place == "hill":

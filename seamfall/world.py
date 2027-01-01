@@ -1,5 +1,6 @@
 """Getting about: the world map, the town, people talking, and title cards."""
 import math
+import random
 import re
 
 import pygame
@@ -117,7 +118,7 @@ class WorldMap(Scene):
         pygame.draw.rect(self.s, (38, 62, 120), (x - 2, y + 3, 5, 7))
 
     def paint(self):
-        _, picture = lowbridge.REGIONS[self.region]
+        picture = lowbridge.picture(self.story, self.region)
         self.s.blit(art.world_map(picture, (W, H)), (0, 0))
         st, over = self.story, None
         here = lambda p: PLACES[p].region == self.region and st.open(p)
@@ -167,7 +168,7 @@ class WorldMap(Scene):
             if st.open(a) and st.open(b) and self.region in (PLACES[a].region, PLACES[b].region) and PLACES[a].region != PLACES[b].region:
                 there = b if here(a) else a
                 (x, y), (ax, ay) = lowbridge.EXITS[self.region, PLACES[there].region]
-                words = f"To {lowbridge.REGIONS[PLACES[there].region][0]}".replace("To The", "To the")
+                words = f"To {lowbridge.region_name(st, PLACES[there].region)}".replace("To The", "To the")
                 r = pygame.Rect(x - 90, y - 24, 180, 48)
                 hop = abs(math.sin(self.t * 3)) * 3
                 arrow = lambda grow: [(x + ax * (16 + hop + grow), y + ay * (16 + hop + grow)), *((x + ax * (hop - grow) + ay * k * (15 + grow * 1.3), y + ay * (hop - grow) + ax * k * (15 + grow * 1.3)) for k in (-1, 1))]
@@ -193,7 +194,7 @@ class WorldMap(Scene):
     def top(self):
         r = pygame.Rect(20, 16, 760, 44)
         self.frame(r, 12)
-        w = self.text(lowbridge.REGIONS[self.region][0], r.x + 24, r.y + 10, 18, GOLD, True)
+        w = self.text(lowbridge.region_name(self.story, self.region), r.x + 24, r.y + 10, 18, GOLD, True)
         self.text(names.fill(self.story.goal()), r.x + 44 + w, r.y + 12, 16)
         if self.story.part:
             self.button(pygame.Rect(W - 432, 18, 130, 40), self.app.log, True, False, 16, "Quests")
@@ -206,7 +207,7 @@ class WorldMap(Scene):
         self.frame(r, 16, corners=True)
         self.text(p.name, r.x + 28, r.y + 16, 22, GOLD, True)
         done, trouble = p.id in st.done, p.id in st.trouble
-        words = "Enemies are blocking the road." if trouble else p.text if p.kind != "wild" or not done else "Cleared. You can still find fights here."
+        words = "Enemies are blocking the road." if trouble else lowbridge.about(self.story, p.id) if p.kind != "wild" or not done else "Cleared. You can still find fights here."
         self.wrap(words, r.x + 28, r.y + 48, 290 if here else 410, 15)
         x = r.x + 28
         if p.weather:
@@ -515,8 +516,11 @@ class Log(Scene):
             b = pygame.Rect(r.x + 34, r.y + 96 + i * 76, r.w - 68, 68)
             self.shade(b, (110, 220, 140) if good else (240, 90, 80), 20)
             pygame.draw.rect(self.s, GREEN if good else RED, (b.x, b.y, 4, b.h))
-            self.text(who, b.x + 20, b.y + 9, 19, PALE, True)
-            self.text(did, b.x + 20, b.y + 38, 15, DIM)
+            lost = f"forgot {who}" in self.app.story.talked
+            w = self.text(who, b.x + 20, b.y + 9, 19, DIM if lost else PALE, True)
+            self.text("They don't know who you are any more." if lost else did, b.x + 20, b.y + 38, 15, DIM)
+            if lost:
+                pygame.draw.line(self.s, (8, 8, 12), (b.x + 14, b.y + 23), (b.x + 28 + w, b.y + 20), 8)
         return len(rows), 6
 
     def page(self, by):
@@ -530,7 +534,7 @@ class Log(Scene):
 
     def paint(self):
         st = self.app.story
-        self.s.blit(art.world_map(lowbridge.REGIONS[PLACES[st.at].region][1], (W, H)), (0, 0))
+        self.s.blit(art.world_map(lowbridge.picture(st, PLACES[st.at].region), (W, H)), (0, 0))
         self.shade(pygame.Rect(0, 0, W, H), (6, 10, 24), 150)
         r = pygame.Rect(210, 30, 860, 660)
         self.frame(r, 22, corners=True)
@@ -632,6 +636,70 @@ class Card(Scene):
         self.text(self.title, W // 2, 284, 64, col(GOLD), True, True)
         for i, words in enumerate(re.split(r"(?<=\.) (?=[A-Z])", self.more)):          # a sentence to a line
             self.text(words, W // 2, 372 + i * 38, 26, col(PALE), False, True)
+
+
+class OnTheRadio(Scene):
+    """The voice that isn't Walter's. First it talks in the dark, and then you see the page that he's reading from."""
+    PAPER, BLACK = (233, 226, 206), (20, 18, 22)
+
+    def __init__(self, app, before, after, then):
+        super().__init__(app)
+        st = app.story
+        people = st.party + st.rest
+        self.names = [(p.name if p.id != "joss" else names.you, p.job if p.hired else "") for p in people][:16]
+        fill = lambda w: w.format(you=names.you, many={n: w for n, w in enumerate("none one two three four five six seven eight nine ten eleven twelve".split())}.get(len(people), str(len(people))))
+        self.steps = [("say", fill(w)) for w in before] + [("name", i) for i in range(len(self.names))] + [("cross", "")] + [("say", w) for w in after]
+        self.then, self.at, self.since = then, 0, 0.0
+
+    def update(self, dt):
+        super().update(dt)
+        self.since += dt
+        if self.steps[self.at][0] == "name" and self.since > .55:               # the names keep coming, whether you like it or not
+            self.on()
+
+    def on(self):
+        self.at, self.since = self.at + 1, 0.0
+        if self.at >= len(self.steps):
+            self.at = len(self.steps) - 1
+            self.then()
+
+    def handle(self, e):
+        if (e.type == pygame.MOUSEBUTTONDOWN and e.button == 1 or e.type == pygame.KEYDOWN and e.key in (pygame.K_SPACE, pygame.K_RETURN)) and self.since > .35:
+            kind, words = self.steps[self.at]
+            if kind == "say" and self.since * 26 < len(words):
+                self.since = len(words) / 26            # the first click finishes the line
+            elif kind != "cross" or self.since > 1.6:
+                self.on()
+
+    def draw(self):
+        self.buttons, self.blocks = [], []
+        kind, words = self.steps[self.at]
+        if kind == "say":
+            self.s.fill((6, 7, 10))
+            rng = random.Random(int(self.t * 14))
+            for _ in range(70):                         # static
+                y = rng.randrange(H)
+                pygame.draw.line(self.s, (rng.randrange(12, 26),) * 3, (rng.randrange(W), y), (rng.randrange(W), y))
+            glow = 60 + round(24 * math.sin(self.t * 5))
+            pygame.draw.circle(self.s, (glow * 2, glow, 20), (W // 2, 250), 7)
+            self.text(words[:round(self.since * 26)], W // 2, 350, 30, (226, 220, 204), False, True)
+            return
+        self.s.fill(self.PAPER)
+        for y in range(90, H, 62):
+            pygame.draw.line(self.s, (214, 205, 182), (150, y), (W - 150, y))
+        shown = words if kind == "name" else len(self.names) - 1
+        two = len(self.names) > 8
+        for i, (name, job) in enumerate(self.names[:shown + 1]):
+            x, y = (210 + i // 8 * 450 if two else 420), 102 + i % 8 * 62
+            w = self.text(name, x, y, 36, self.BLACK, True)
+            if job:
+                self.text(job, x + w + 16, y + 15, 18, (120, 108, 96))
+            if kind == "cross":                         # one long stroke each, top to bottom
+                k = min(1, max(0, self.since * 9 - i) / 2)
+                if k:
+                    pygame.draw.line(self.s, self.BLACK, (x - 12, y + 26), (x - 12 + (w + 24) * k, y + 22), 9)
+        if kind == "cross" and self.since > 1.6:
+            self.text("Click to continue", W - 180, H - 46, 15, (130, 118, 104))
 
 
 class Evolving(Scene):

@@ -170,6 +170,8 @@ class Hud:
             self.draw_card(other, CARD_R, right=True)
         self.draw_middle()
         self.draw_corner()
+        if self.b.crossed or self.b.book:
+            self.draw_book()
 
     def draw_place(self):
         """Before the fight: who's coming, and where they stand."""
@@ -460,12 +462,32 @@ class Hud:
             self.text(name, r.centerx, r.y + 48, 15, PALE, False, True)
             self.wrap(what, r.x + 24, r.y + 70, r.w - 40, 14, GREEN if u and t.kind == u.home else DIM)
 
+    def draw_book(self):
+        """The page he's working his way down, while you're busy."""
+        b, now = self.b, self.t - getattr(self, "struck", -9)
+        names_ = [*b.crossed, *b.book]
+        first = max(0, min(len(b.crossed) - 3, len(names_) - 7))
+        rows = names_[first:first + 7]
+        r = pygame.Rect(W - 246, 226, 226, 46 + 27 * len(rows))
+        page = pygame.Surface(r.size, pygame.SRCALPHA)
+        page.fill((233, 226, 206, 236))
+        self.s.blit(page, r)
+        pygame.draw.rect(self.s, (120, 104, 80), r, 2)
+        self.text("People who know you", r.x + 14, r.y + 10, 15, (110, 96, 78), True)
+        for i, who in enumerate(rows, first):
+            y, done = r.y + 38 + (i - first) * 27, i < len(b.crossed)
+            size = next((z for z in (17, 15, 13, 11) if art.font(z, False).size(who)[0] < r.w - 30), 11)
+            w = self.text(who, r.x + 14, y, size, (130, 120, 108) if done else (20, 18, 22))
+            if done:
+                k = min(1, now / .5) if i == len(b.crossed) - 1 else 1
+                pygame.draw.line(self.s, (20, 18, 22), (r.x + 9, y + 12), (r.x + 9 + (w + 10) * k, y + 10), 5)
+
     def draw_talk(self):
         self.shade(pygame.Rect(0, 0, W, H), (4, 6, 14), 30 if getattr(self, "stage", None) and self.stage.full else 120)
         who, words, *more = self.lines[min(self.line, len(self.lines) - 1)]
         r = pygame.Rect(170, 520, W - 340, 172)
         self.frame(r, 18, corners=True)
-        im = art.portrait(FACES.get(who, who), (320, 330))
+        im = art.portrait(art.face_for(FACES.get(who, who), words), (320, 330))
         x = r.x + 44
         if im is None and who in LOOKS_LIKE:
             im = art.sprite(*LOOKS_LIKE[who], "down", (310, 300))

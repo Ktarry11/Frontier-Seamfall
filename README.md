@@ -101,7 +101,7 @@ The pixel art and the lighting can each be turned off in Settings. Turning off t
 - The font is Lora, under the Open Font License (`assets/fonts/Lora-OFL.txt`).
 - `python -m pytest` runs the tests (install pytest first). `python tools/sim.py` plays each fight 200 times and counts who wins. `python tools/journey.py` plays the whole story in order, levelling up on the way.
 - `python tools/screenshots.py` plays a fight through the real screen and saves pictures in `shots/`.
-- `tools/slice_sheet.py` cuts up a four-way sprite sheet, `slice_icons.py` a sheet of item pictures, and `slice_effects.py` a sheet of battle effects.
+- `tools/slice_sheet.py` cuts up a four-way sprite sheet, `slice_icons.py` a sheet of item pictures, `slice_effects.py` a sheet of battle effects, and `slice_faces.py` a sheet of expressions. `seamfall/moods.py` picks the face for each line, and the prompts are in `docs/expression_prompts.md`.
 - Battle effects: `assets/effects/<name>.png` is a strip of six frames. Anything without one is drawn in code. The names are in `effects.py`.
 - A colour after a colon dyes an enemy's clothes, such as `mage_m:green`. The colours are in `art.py`.
 - Heroes keep one look in every starter class. Put a better outfit in `assets/sprites/<who>/tier2/` for the intermediate classes and `tier3/` for the master ones, and it's used by itself.

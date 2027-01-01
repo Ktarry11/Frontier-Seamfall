@@ -28,6 +28,9 @@ def skip(app):
         if type(app.scene).__name__ == "Choose" and app.scene.title in AFTER:          # the first answer will do
             app.scene.then(app.scene.rows[0][1])
             continue
+        if type(app.scene).__name__ == "OnTheRadio":
+            app.scene.then()
+            continue
         if type(app.scene).__name__ != "Talk":
             return
         app.scene.line = len(app.scene.lines)

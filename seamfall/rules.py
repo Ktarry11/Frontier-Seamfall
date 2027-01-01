@@ -3,6 +3,8 @@ import heapq
 import random
 from dataclasses import dataclass, field
 
+from .bonds import BONUS, pair
+
 MAX_SIDE = 6
 DIRS = {"down": (0, 1), "left": (-1, 0), "right": (1, 0), "up": (0, -1)}
 MOVE_COST = {"water": 2, "mud": 2}
@@ -99,6 +101,7 @@ class Unit:
     sets: tuple = ()                               # (class, ids of its skills), for the menu
     spent: set = field(default_factory=set)        # passives that only work once a fight
     home: str = ""                                 # the kind of ground they fight best on
+    bond: dict = field(default_factory=dict)       # friend's id -> how close they are, 1 to 3
     guest: bool = False                            # on your side, but the computer moves them
     breed: str = ""                                # the kind of monster, if it goes by a name of its own
     pal: bool = False                              # called in for this fight only
@@ -186,6 +189,7 @@ class Battle:
         self.vents = [(x, y) for y, row in enumerate(tiles) for x, t in enumerate(row) if t.kind == "vent"]
         self.steam = VENTS * len(units)     # the turn they go off next
         self.zone = []              # where you can place your squad
+        self.closer = {}            # pair -> how much closer they got in this fight
         self.protect = ""           # a guest who has to stay up
         self.most = MAX_SIDE        # how many can come
         self.hidden = False         # an ambush: you can't see them until it starts
@@ -313,6 +317,9 @@ class Battle:
         self._collect()
         self.events.clear()
 
+    def _near(self, a, b, n):
+        self.closer[pair(a.id, b.id)] = self.closer.get(pair(a.id, b.id), 0) + n
+
     def _collect(self):
         """Anybody in the squad who's standing on a chest opens it."""
         got = False
@@ -371,6 +378,9 @@ class Battle:
         if facing:
             u.facing = facing
         self._collect()
+        for o in self.units:
+            if u.yours and o.yours and o.up and u.up and o is not u and dist(o.pos, u.pos) == 1 and not o.pal and not u.pal:
+                self._near(u, o, 1)
         if u.has("steps") and (self.moved or self.walked) and u.up and u.hp < u.max_hp:
             self._restore(u, round(u.max_hp * .08))
         u.ct -= self.turn_cost(self.moved or self.walked, self.acted)
@@ -686,6 +696,11 @@ class Battle:
             if u.has("web") and ("pinned" in target.status or "soaked" in target.status):
                 amount *= 1.3
                 why.append("trapped")
+            if u.bond:
+                best = max((u.bond.get(o.id, 0) for o in self.units if o.up and o is not u and dist(o.pos, frm) == 1), default=0)
+                if best:
+                    amount *= 1 + BONUS * best
+                    why.append("bond")
             if "blessed" in u.status:
                 amount *= 1.25
                 why.append("blessed")
@@ -838,6 +853,8 @@ class Battle:
         if p != u.pos:
             u.facing = direction(u.pos, p, u.facing)
         t = self.at(p)
+        if t and t is not u and t.yours and u.yours and skill.target in ("ally", "other", "down") and not t.pal and not u.pal:
+            self._near(u, t, 2)
         self.events.append(("use", u, skill, p))
         if t and t.untouchable and t is not u and skill.kind != "light":
             self.events.append(("note", t, "No effect"))

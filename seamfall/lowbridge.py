@@ -3,6 +3,7 @@ import random
 from dataclasses import dataclass, replace
 
 from .party import CORE, EVERY, MOST_RESERVE, first_party, hireling, new_party, tamed
+from . import bonds
 from .beasts import BEASTS, NAMES, SIZES, art_of, family
 from .gear import ITEMS
 from .rules import FOG, MAX_SIDE, RAIN, SUMMONS, WIND, Battle, Skill, Tile, Unit
@@ -564,7 +565,7 @@ def place_zone(b, r, wild, ambush):
         u.pos = at                  # the toughest ones in front, until you say otherwise
 
 
-def stocked(fight, seed, party, part, drops, ambush=False):
+def stocked(fight, seed, party, part, drops, ambush=False, story=None):
     """The same fight with chests to find and a zone to start in. In story fights, whoever falls leaves a chest too."""
     def build(saved=None, squad=None):
         b, r = fight.build(saved, squad), random.Random(f"chests {seed}")
@@ -579,6 +580,8 @@ def stocked(fight, seed, party, part, drops, ambush=False):
         place_zone(b, r, not drops, ambush)
         b.chests = {p: loot for p, loot in b.chests.items() if p not in b.zone}
         b.hidden = ambush
+        for u in b.side("squad") if story else ():
+            u.bond = {o.id: story.bond(u.id, o.id) for o in b.side("squad") if o is not u and story.bond(u.id, o.id)}
         if drops:
             b.drops = {u.id: _find(r, party, part, level, False) for u in b.side("foe")}
         return b
@@ -600,11 +603,13 @@ class Story:
     bag: dict = None            # item -> how many spare
     packs: list = None          # what Hugo, Wyatt and Oliver were wearing
     rest: list = None           # everybody waiting at camp
+    bonds: dict = None          # pair -> points
     trouble: dict = None        # place -> which random fight is waiting there
 
     def __post_init__(self):
         self.done, self.talked, self.trouble = self.done or set(), self.talked or set(), self.trouble or {}
         self.bag, self.packs, self.rest = self.bag or {}, self.packs or [], self.rest or []
+        self.bonds = self.bonds or {}
 
     def open(self, place):
         if place in self.done or place == "ford":
@@ -645,6 +650,27 @@ class Story:
         level = round(sum(p.level for p in self.party) / len(self.party))
         have = {p.id for p in self.party + self.rest}
         return [p for p in (hireling(1000 + self.fights * 3 + i, level) for i in range(3)) if p.id not in have]
+
+    # ---- friends
+    def bond(self, a, b):
+        return bonds.level(self.bonds.get(bonds.pair(a, b), 0))
+
+    def closer(self, b):
+        """Adds what happened in a fight. Gives back what to say about it."""
+        out, who = [], {p.id: p.name for p in self.party}
+        for k, n in b.closer.items():
+            one, two = k.split("|")
+            if one in who and two in who:
+                before = self.bond(one, two)
+                self.bonds[k] = self.bonds.get(k, 0) + min(n, 8)
+                if self.bond(one, two) > before:
+                    out.append(f"{who[one]} and {who[two]} are now {bonds.HEARTS[self.bond(one, two)].lower()}")
+        return out
+
+    def talk_left(self, k):
+        """Which camp talk a pair have ready, or None."""
+        n = sum(f"bond {k} {i}" in self.talked for i in range(3))
+        return n if n < len(bonds.TALKS.get(k, ())) and n < bonds.level(self.bonds.get(k, 0)) else None
 
     # ---- quests and exploring. All of it is kept in "talked", as words like "took mill" and "found camp".
     def quest(self, q):
@@ -773,6 +799,7 @@ class Story:
         self.gold += gold
         for i in found:
             self.put(i)
+        out += self.closer(b)
         for n, (kind, level) in enumerate(b.tamed):
             if self.room:
                 out.append(self.join(tamed(self.fights * 10 + n, kind, level)))

@@ -3,7 +3,7 @@ import math
 
 import pygame
 
-from . import art, classes, gear
+from . import art, bonds, classes, gear
 from .hud import BLUE, DIM, GOLD, GREEN, INK, PALE, RED, H, W
 from .menus import Scene
 from .world import NameIt
@@ -195,7 +195,9 @@ class Camp(Scene):
     # ---- drawing
     def paint(self):
         self.s.blit(self.floor, (0, 0))
-        if self.page == "squad":
+        if self.page == "bonds":
+            self.friends(pygame.Rect(88, 148, 1168, 556))
+        elif self.page == "squad":
             self.squad(pygame.Rect(88, 148, 1168, 556))
         elif self.person.beast and self.page != "gear":
             self.beast(pygame.Rect(88, 148, 1168, 556))
@@ -250,8 +252,8 @@ class Camp(Scene):
             gap = then[k] - now[k]
             if gap:
                 self.text(f"{gap:+}", sx + 204, sy, 15, GREEN if gap > 0 else RED, True, False, True)
-        for i, (page, words) in enumerate((("ring", "Classes"), ("skills", "Skills"), ("gear", "Gear"), ("squad", "Squad"))):
-            self.button(pygame.Rect(W - 378 + i * 90, 14, 86, 42), lambda page=page: self.turn_page(page), page != "ring" or not p.beast, self.page == page, 15, words)
+        for i, (page, words) in enumerate((("ring", "Classes"), ("skills", "Skills"), ("gear", "Gear"), ("squad", "Squad"), ("bonds", "Bonds"))):
+            self.button(pygame.Rect(W - 378 + i * 73, 14, 70, 42), lambda page=page: self.turn_page(page), page != "ring" or not p.beast, self.page == page, 13, words)
         self.button(pygame.Rect(W - 378, 62, 176, 42), self.app.map, True, False, 16, "World Map")
         self.text(f"{self.app.story.gold} gold", W - 22, 74, 17, GOLD, True, False, True)
 
@@ -451,6 +453,47 @@ class Camp(Scene):
             self.shade(b, (255, 255, 255), 14 if knows else 5)
             self.row(sk, unit, b.x + 14, b.y + 4, b.w - 20, knows)
             self.text("Learned" if knows else f"Level {need}", b.right - 14, b.y + 6, 14, GREEN if knows else DIM, False, False, True)
+
+    # ---- who likes who
+    def friends(self, r):
+        """Every pair who've got to know each other, closest first."""
+        st = self.app.story
+        self.frame(r, 18, corners=True)
+        self.text("Bonds", r.x + 30, r.y + 18, 22, GOLD, True)
+        self.text("End turns next to each other, or help each other, to get closer. Close friends deal 5% more damage side by side for each heart.", r.x + 120, r.y + 25, 13, DIM)
+        who = {p.id: p for p in st.party + st.rest}
+        rows = [(n, k) for k, n in st.bonds.items() if all(i in who for i in k.split("|"))]
+        rows.sort(key=lambda x: (st.talk_left(x[1]) is None, -x[0], x[1]))
+        if not rows:
+            self.text("Nobody knows anybody very well yet.", r.centerx, r.y + 250, 18, DIM, False, True)
+        for i, (n, k) in enumerate(rows[:12]):
+            b = pygame.Rect(r.x + 24 + i % 2 * 564, r.y + 62 + i // 2 * 78, 552, 70)
+            self.shade(b, (255, 255, 255), 14)
+            pals = [who[x] for x in k.split("|")]
+            for j, p in enumerate(pals):
+                box = pygame.Rect(b.x + 8 + j * 62, b.y + 7, 56, 56)
+                pygame.draw.rect(self.s, (30, 46, 90), box)
+                self.s.blit(art.face(p.unit((0, 0)), box.size), box)
+                pygame.draw.rect(self.s, GOLD, box, 1)
+            x, have = b.x + 146, bonds.level(n)
+            self.text(f"{pals[0].name} and {pals[1].name}", x, b.y + 8, 17, PALE, True)
+            for j in range(3):
+                self.heart(x + 10 + j * 24, b.y + 48, j < have)
+            if have < 3:
+                low = bonds.STEPS[have - 1] if have else 0
+                self.bar(pygame.Rect(x + 84, b.y + 44, 130, 8), (n - low) / (bonds.STEPS[have] - low), (236, 110, 130))
+            else:
+                self.text(bonds.HEARTS[3], x + 84, b.y + 38, 14, (236, 110, 130), True)
+            left = st.talk_left(k)
+            if left is not None:
+                self.button(pygame.Rect(b.right - 100, b.y + 16, 88, 38), lambda k=k, left=left: self.app.bond_talk(k, left), True, True, 15, "Talk")
+
+    def heart(self, x, y, full):
+        col = (236, 84, 112) if full else (58, 66, 100)
+        for grow, c in ((2, INK), (0, col)):
+            pygame.draw.circle(self.s, c, (x - 4, y - 3), 5 + grow)
+            pygame.draw.circle(self.s, c, (x + 4, y - 3), 5 + grow)
+            pygame.draw.polygon(self.s, c, [(x - 9 - grow, y - 1), (x + 9 + grow, y - 1), (x, y + 9 + grow)])
 
     # ---- who comes along
     def squad(self, r):

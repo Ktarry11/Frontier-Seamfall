@@ -3,7 +3,7 @@ import random
 
 import pygame
 
-from . import art, diorama, lowbridge, names, save, settings
+from . import art, bonds, diorama, lowbridge, names, save, settings
 from .camp import Camp
 from .hud import H, W
 from .lowbridge import PLACES, Story
@@ -120,6 +120,16 @@ class App:
     def log(self):
         self.scene = Log(self)
 
+    def bond_talk(self, k, n):
+        """Two people by the fire."""
+        camp = self.scene
+
+        def done():
+            self.story.talked.add(f"bond {k} {n}")
+            self.keep()
+            self.scene = camp
+        self.say(self.view("camp"), list(bonds.TALKS[k][n]), done)
+
     def explore(self, place):
         """Somebody notices something, and then it's in your bag or on your map."""
         lines = lowbridge.EXPLORE[place][0]
@@ -143,14 +153,14 @@ class App:
     def fight(self, place):
         st = self.story
         self.place = place
-        self.scene = Screen(self.s, leave=self.map if st.done else self.title, fight=lowbridge.stocked(PLACES[place].fight, place, st.party, st.part, True), saved=st.saved, party=st.party, go_on=self.won)
+        self.scene = Screen(self.s, leave=self.map if st.done else self.title, fight=lowbridge.stocked(PLACES[place].fight, place, st.party, st.part, True, story=st), saved=st.saved, party=st.party, go_on=self.won)
 
     def wild(self, place, ambush=False):
         """A random fight. It waits there until you win it. Walk into one and it might be an ambush."""
         st = self.story
         self.place = place
         seed = st.trouble.setdefault(place, random.randrange(10 ** 6))
-        self.scene = Screen(self.s, leave=self.map, fight=lowbridge.stocked(lowbridge.wild_fight(place, seed), seed, st.party, st.part, False, ambush and seed % 2 == 0), saved=st.saved, party=st.party, go_on=self.won)
+        self.scene = Screen(self.s, leave=self.map, fight=lowbridge.stocked(lowbridge.wild_fight(place, seed), seed, st.party, st.part, False, ambush and seed % 2 == 0, st), saved=st.saved, party=st.party, go_on=self.won)
 
     def won(self, saved):
         b, st, place = self.scene.b, self.story, self.place

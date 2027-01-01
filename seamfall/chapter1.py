@@ -86,7 +86,7 @@ PASS_TALK = [
     ("pasang", "Then I'll turn you round. I'm sorry. I'm very tired of carrying people."),
 ]
 PASS_MOMENTS = (
-    (("turn", 4), [("pasang", "You're breathing too fast."), ("joss", "We're in a fight!"), ("pasang", "Yes. That's when it matters.")]),
+    (("turn", 4), [("pasang", "Slow your breathing. You won't get enough air up here."), ("joss", "We're in a fight!"), ("pasang", "Yes. That's when it matters.")]),
     (("hurt", "pasang", .5), [("freja", "You know the way. You could take us!"), ("pasang", "I used to take people up. Nineteen seasons. Here, I only ever bring them down.")]),
 )
 PASS_WON = (
@@ -111,12 +111,12 @@ MAST_TALK = [
     ("sophia", "He's making it up. There's no weather in Halifax. There's just a man somewhere, being kind."),
     ("joss", "You can't know that."),
     ("sophia", "I can. And people leave their children to go and find him. So it's coming down, and they'll hate me for it, and they'll stay at home."),
-    ("gunnar", "I'd like it noted that I wanted to have lunch first."),
+    ("gunnar", "I told her somebody would come. I said that we should talk to them first."),
 ]
 MAST_MOMENTS = (
-    (("turn", 4), [("pasang", "Is Mina here?"), ("sophia", "She's in the tent, with a cough. She's all right."), ("pasang", "Thank you."), ("sophia", "You're still hitting us."), ("pasang", "Yes. Sorry.")]),
+    (("turn", 4), [("pasang", "Is Mina here?"), ("sophia", "She's in the tent, with a cough. She's all right."), ("pasang", "Thank you."), ("sophia", "You could stop, now that you know that."), ("pasang", "I promised these ones, too.")]),
     (("hurt", "sophia", .5), [("joss", "What if you're wrong?"), ("sophia", "Then I've hurt a lot of people for nothing. I think about that every day. Don't you?")]),
-    (("foes down", 2), [("gunnar", "We could still have lunch!"), ("tarek", "What is it?"), ("gunnar", "Fish!"), ("tarek", "Maybe later.")]),
+    (("foes down", 2), [("gunnar", "We can still stop this! Nobody's been killed yet!"), ("tarek", "Then leave the mast alone!"), ("gunnar", "That's not up to me!")]),
 )
 MAST_WON = (
     ("sophia", "Leave it up, then. One of us is right, and I honestly hope it's you."),
@@ -137,12 +137,12 @@ HOUSE_TALK = [
     ("saoirse", "I know what you want. You want to know if it's real. Then you'll go home and tell everybody."),
     ("saoirse", "I've twenty-two young ones down in the valley. Every morning they stop messing for two whole minutes and listen to the weather. It's the only time they're ever quiet. You're not taking that off them."),
     ("sophia", "Even if it isn't true?"),
-    ("saoirse", "I tell them they've a chance of winning on Saturday, too."),
+    ("saoirse", "Eleven of them have nobody. That voice is the only thing in their day that's the same as it was before the worlds joined. So no. Even if it isn't true."),
     ("tarek", "We've come a long way. We're going in."),
-    ("saoirse", "You're going through me, then. It's nothing personal. I'm great fun, normally."),
+    ("saoirse", "You're going through me, then. I'm sorry. I don't want to do this."),
 ]
 HOUSE_MOMENTS = (
-    (("turn", 4), [("saoirse", "That's it! Weight on the front foot! Good!"), ("freja", "Are you coaching me?"), ("saoirse", "I can't help it!")]),
+    (("turn", 4), [("saoirse", "I don't want to hurt you! Just go home!"), ("freja", "Then move!"), ("saoirse", "I can't! I gave them my word!")]),
     (("hurt", "saoirse", .5), [("joss", "Three people died trying to meet him! They were my friends!"), ("saoirse", "What were their names?"), ("joss", "Hugo. Wyatt. Oliver."), ("saoirse", "Then I'm sorry. I really am. But I've still got to stand here.")]),
 )
 HOUSE_WON = (

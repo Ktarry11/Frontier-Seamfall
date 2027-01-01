@@ -185,3 +185,20 @@ def test_everybody_who_talks_has_a_face():
     said |= {who for folk in lowbridge.FOLK.values() for two in folk.values() for lines in two for who, *_ in lines} | {w for q in QUESTS.values() for w, *_ in (*q.ask, *q.thanks)}
     for who in said - {"boss"}:
         assert who in LOOKS_LIKE or art.portrait({"joss": "wanderer"}.get(who, who), (60, 60)), who
+
+
+@pytest.mark.parametrize("walter,who", [("truth", "anselm"), ("secret", "yusuf")])
+def test_somebody_you_beat_comes_along_to_the_letter_house(app, walter, who):
+    st = far(walter)
+    fight = lowbridge.stocked(PLACES["letters"].fight, "letters", st.party, 1, True, story=st)
+    b = fight.build(None, st.party)
+    u = next(u for u in b.units if u.id == who)
+    assert u.guest and u.side == "squad" and sum(v.id == who for v in b.units) == 1 and len({v.pos for v in b.units}) == len(b.units)
+    b.turns = 2
+    assert fight.moment(b, set())[1][0][0] == who
+    assert not any(v.id in ("anselm", "yusuf") and v.id != who for v in b.units)
+
+
+def test_joss_asks_about_earth_round_the_fire():
+    for place, lines in chapter2.FIRES.items():
+        assert place in PLACES and {w for w, *_ in lines} <= {"joss", "tarek", "freja", "pasang"}

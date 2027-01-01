@@ -311,12 +311,14 @@ class Fight:
         ("foes down", 1)       that many enemies are down
         ("hurt", "foreman", .5)  they're on half health or less, and still up
         ("turned", .5)         the same, for somebody who changed sides
+        ("with", "yusuf", 2)   they're in this fight, and it's turn 2 or later
         ("copper", 5)          that much copper or less is left"""
         who = {u.id: u for u in b.units}
         for i, ((what, *n), lines) in enumerate(self.moments):
             if i in seen or any(w in who and not who[w].up for w, *_ in lines):
                 continue
             if what == "turn" and b.turns >= n[0] or what == "copper" and b.copper <= n[0] \
+                    or what == "with" and n[0] in who and b.turns >= n[1] \
                     or what == "foes down" and sum(not u.up for u in b.side("foe")) >= n[0] \
                     or what == "turned" and b.turned and who[b.turned].hp <= who[b.turned].max_hp * n[0] \
                     or what == "hurt" and n[0] in who and who[n[0]].hp <= who[n[0]].max_hp * n[1]:

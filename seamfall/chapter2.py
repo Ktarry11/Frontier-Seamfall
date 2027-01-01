@@ -14,16 +14,16 @@ LOOKS_LIKE["arthur"] = ("folk_m", "Cleric")
 START = [
     ("joss", "Three names. And he said please."),
     ("sophia", "Somebody puts these on your desk, Walter. At night, while you're asleep."),
-    ("walter", "I do sleep very well. It's the tea."),
+    ("walter", "I never heard a thing. I thought that I'd lock the door, and then I thought, what good would that do?"),
     ("sophia", "Then I'll stay here, and I won't sleep at all. I'd like to see who it is."),
     ("tarek", "On your own?"),
-    ("sophia", "I've got Walter. He's going to teach me how he does the wind."),
+    ("sophia", "I've got Walter. And I've got a loud voice. If he comes, half the ridge will know."),
     ("pasang", "It's a cold house at night. Take my blanket."),
     ("sophia", "You'll need it."),
     ("pasang", "I've been cold before. Take it."),
     ("saoirse", "I'll go along with the rest of you, so. One of my young ones came home last month and told me a man in the woods had asked her how to spell her name. She's nine. I'd like a word with him."),
     ("freja", "What about your knee?"),
-    ("saoirse", "It'll complain the whole way, and so will I."),
+    ("saoirse", "It'll hold."),
     ("joss", "This is good paper. It's thick. Nobody in Lowbridge has paper like this."),
     ("walter", "There's a mill, over the Ice Steps. It's the only place that makes it."),
     ("pasang", "I know the way. It's a long one. We could still go home."),
@@ -48,7 +48,7 @@ STEPS_TALK = [
     ("isla", "Then I'm sorry. I don't miss, and I'd rather not prove it today."),
 ]
 STEPS_MOMENTS = (
-    (("turn", 4), [("isla", "You breathe out before you swing, big man. I can hear it from up here."), ("tarek", "Is that bad?"), ("isla", "It's a gift, is what it is.")]),
+    (("turn", 4), [("isla", "I'm not aiming to kill you! Don't make me change my mind!"), ("tarek", "We're not your enemy!"), ("isla", "You're his! That's the trouble!")]),
     (("hurt", "isla", .5), [("freja", "We buried three people after that hill! We know what he does!"), ("isla", "Aye. Then you know why I'm up here, and not down there helping you.")]),
 )
 STEPS_WON = (
@@ -94,14 +94,14 @@ PAPER_TALK = [
     ("fiona", "It usually is."),
     ("saoirse", "Are you looking at me?"),
     ("fiona", "You came from the ridge, didn't you?"),
-    ("saoirse", "I've a bad knee and twenty-two children! When would I have the time?"),
+    ("saoirse", "One of my own girls is on his list! You think I'd carry it for him?"),
     ("fiona", "I'm having all your bags. You can have them back when I've read them."),
     ("freja", "There's medicine in mine. People need it. No."),
     ("fiona", "Then we'll do it the long way."),
 ]
 PAPER_MOMENTS = (
-    (("turn", 4), [("fiona", "Just empty your pockets!"), ("joss", "It's three biscuits and a button!"), ("fiona", "That's exactly what a courier would say!")]),
-    (("hurt", "fiona", .5), [("fiona", "I've been right eleven times in my life, and nobody's once said thank you."), ("freja", "That sounds awful."), ("fiona", "It is, aye. Thank you.")]),
+    (("turn", 4), [("fiona", "Just empty your bags! If I'm wrong, I'll say so!"), ("joss", "And if you're right?"), ("fiona", "Then I've just saved your life!")]),
+    (("hurt", "fiona", .5), [("fiona", "I've been right eleven times in my life, and nobody's once said thank you."), ("freja", "I'm sorry. That sounds lonely."), ("fiona", "Aye. Well. It is.")]),
 )
 PAPER_WON = (
     ("fiona", "All right. All right! Read it yourselves, then."),
@@ -136,7 +136,7 @@ TENTS_TALK = [
     ("graham", "No, I know. Nobody ever can. Come on, then. Keep your voices down."),
 ]
 TENTS_MOMENTS = (
-    (("turn", 4), [("graham", "Could you fall over a bit more quietly?"), ("tarek", "Sorry."), ("graham", "You're all right.")]),
+    (("turn", 4), [("graham", "Keep it down, please! He's only just got off to sleep!"), ("tarek", "Then let us past!"), ("graham", "You know I can't.")]),
     (("hurt", "graham", .5), [("arthur", "Graham? Is that thunder?"), ("graham", "Yes, Arthur! It's only thunder!"), ("arthur", "He never said thunder."), ("joss", "He said some cloud, later on!"), ("arthur", "Oh! That's all right, then.")]),
 )
 TENTS_WON = (
@@ -185,7 +185,7 @@ TURNING = [
     ("henrik", "I don't know who any of you are. But he's right. Nobody crosses my bridge."),
 ]
 BRIDGE_MOMENTS = (
-    (("turn", 3), [("henrik", "You're standing on the weakest part!"), ("tarek", "Where should I stand?"), ("henrik", "In Denmark!")]),
+    (("turn", 3), [("henrik", "You're standing on the weakest part!"), ("tarek", "Then let us across!"), ("henrik", "If it goes, forty people starve! Do you understand that?")]),
     (("turned", .5), [("pasang", "You've got better. Your breathing's good."), ("joss", "Shut up! Shut up, Pasang!"), ("pasang", "Yes. Good. Stay angry. It keeps you warm.")]),
 )
 BRIDGE_WON = (
@@ -219,7 +219,7 @@ THEN = {
     "let go": [
         ("joss", "Come on. We're going."),
         ("freja", "Aren't you going to say anything to him?"),
-        ("joss", "No. I'd only say something nice."),
+        ("joss", "No. If I start, I won't be able to leave."),
         ("tarek", "He's waving."),
         ("joss", "I know. I can see him."),
         ("isla", "I'll come along with you, if you'll have me. You're short of somebody who can see what's coming."),

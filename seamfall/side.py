@@ -113,29 +113,29 @@ CHAPEL_WON = (
     ("odile", "I don't know. Nobody's needed me before who could say so. Could I walk with you for a bit?"),
 )
 CHAPEL_MOMENTS = (
-    (("turn", 5), [("odile", "That's Mister Hale. He kept bees."), ("tarek", "He's trying to bite me."), ("odile", "He never liked visitors.")]),
+    (("turn", 5), [("odile", "That's Mister Hale. He kept bees."), ("tarek", "Can he hear you?"), ("odile", "I don't know. I talk to him anyway.")]),
     (("foes down", 2), [("odile", "Goodnight. Mind the step."), ("joss", "You say that to all of them?"), ("odile", "Somebody should.")]),
 )
 # ---- the hunt
 HUNT_TALK = [
     ("bryn", "That's him. Old Marrow. I've been after him for nine years."),
     ("joss", "He's the size of a house."),
-    ("bryn", "He was smaller when I started."),
-    ("freja", "Why are you after him? Did he hurt somebody?"),
-    ("bryn", "He stole my sandwich."),
-    ("tarek", "Nine years ago."),
-    ("bryn", "It was a very good sandwich. If you've got a whistle, you can try to talk to him. I won't stop you."),
+    ("bryn", "He was smaller when he took my brother."),
+    ("freja", "I'm sorry. What was his name?"),
+    ("bryn", "Tam. I was supposed to be on watch, and I fell asleep."),
+    ("tarek", "That was nine years ago."),
+    ("bryn", "It was this morning. It's always this morning. If you've got a whistle, you can try it on him. I don't know if I want you to."),
 ]
 HUNT_WON = (
     ("bryn", "Well. That's that, then."),
     ("joss", "Are you all right?"),
-    ("bryn", "Nine years. I don't know what I'll do with my mornings."),
-    ("freja", "You could make a sandwich."),
-    ("bryn", "You know, I think I will."),
+    ("bryn", "I thought I'd feel something. I've thought about it every day for nine years."),
+    ("freja", "What was he like? Tam?"),
+    ("bryn", "Nobody's asked me that since he died. Sit down. I'll tell you about him."),
 )
 HUNT_MOMENTS = (
-    (("turn", 4), [("bryn", "Don't stand in front of him!"), ("tarek", "Somebody has to."), ("bryn", "Then don't stand there and look so tasty.")]),
-    (("hurt", "boss", .5), [("bryn", "He's slowing down. So am I, mind you."), ("joss", "Do you want to stop?"), ("bryn", "Don't you dare.")]),
+    (("turn", 4), [("bryn", "Don't stand in front of him!"), ("tarek", "Somebody has to!")]),
+    (("hurt", "boss", .5), [("bryn", "He's slowing down. He's old. I never thought of him getting old."), ("joss", "Do you want to stop?"), ("bryn", "I don't know.")]),
 )
 # ---- the Crystal Hollow
 CAVE_TALK = [
@@ -152,11 +152,11 @@ CAVE_WON = (
     ("joss", "It's that way. Mind your head."),
     ("clive", "I've drawn you a map of the whole cave. It's very accurate. I had two days."),
     ("freja", "Come and eat something first."),
-    ("clive", "Do you need a surveyor? I can also fix things. And I can count really quite loudly."),
+    ("clive", "Do you need a surveyor? I can fix things, too. And I don't want to be on my own again. Not for a while."),
 )
 CAVE_MOMENTS = (
-    (("turn", 3), [("clive", "Vents! Everybody off the vents!"), ("joss", "How long have we got?"), ("clive", "I'll count it. Loudly.")]),
-    (("foes down", 2), [("clive", "That was a statue. We've broken a statue. That's probably worth a lot of money."), ("tarek", "It bit me."), ("clive", "Less, then.")]),
+    (("turn", 3), [("clive", "Vents! Everybody off the vents!"), ("joss", "How long have we got?"), ("clive", "Forty seconds! I'll count!")]),
+    (("foes down", 2), [("clive", "There were three of us. The other two ran. I heard it happen."), ("tarek", "Stay behind me, Clive.")]),
 )
 # ---- the Old Battlefield
 GRAVES_TALK = [
@@ -218,9 +218,7 @@ low.QUESTS.update({q.id: q for q in (
            ("tarek", "Who would you like to have them?"),
            ("ruth", "Abel never cooks for himself. And there are hunters camped somewhere past the Pines. Find them, would you?")),
           (("ruth", "Did they like them?"),
-           ("joss", "Abel had three. The hunters are asking if you'll marry them."),
-           ("ruth", "All of them?"),
-           ("joss", "It was a group decision."),
+           ("joss", "Abel had three. The hunters want to know if you'll marry them."),
            ("ruth", "Oh, that's made me laugh. I haven't laughed since. Well. Take the last ones, love. Hugo would've wanted you to have them.")), (60, ("boots",)), steps=("buns abel", "buns bryn")),
     Quest("chapel", "Singing at Night", "ruth", "chapel", "Go to the Drowned Chapel, on the coast past Abel's Orchard.",
           (("ruth", "You'll think I'm silly. There's singing at night, down at the old chapel by the sea."),
@@ -235,8 +233,8 @@ low.QUESTS.update({q.id: q for q in (
     Quest("hunt", "Nine Years", "bryn", "hunt", "Help Bryn find Old Marrow. His den is just past the camp.",
           (("bryn", "You lot look like you can handle yourselves. I'm going up to the den tomorrow, and I'd rather not go alone."),
            ("freja", "What's in the den?"),
-           ("bryn", "A bear. He and I have some old business.")),
-          (("bryn", "I made two sandwiches this morning. I left one up at the den."), ("joss", "Bryn. Is that for the bear?"), ("bryn", "Mind your own business.")), (150, ("whistle",)), steps=()),
+           ("bryn", "The bear that killed my brother.")),
+          (("bryn", "I went up this morning and put a stone there, for Tam. I should have done that first, nine years ago."), ("joss", "Do you want us to come up with you?"), ("bryn", "Next time. I'd like that.")), (150, ("whistle",)), steps=()),
 )})
 
 low.FOLK["camp"] = {
@@ -264,5 +262,5 @@ low.EXPLORE.update({         # what's said, gold, items, and a place it leads to
     "chapel": ((("freja", "The bell's still up there. You can see it when the tide's out."), ("joss", "There's a box tied under it. It's dry inside."), ("tarek", "Candles, and a veil. Somebody was going to be married here.")), 0, ("veil", "bracelet"), None),
     "cave": ((("joss", "It hums. The whole cave. Put your hand on it."), ("freja", "It's warm."), ("tarek", "I don't like it."), ("joss", "You don't like anything that hums."), ("tarek", "That's correct.")), 0, ("staff_s",), None),
     "graves": ((("joss", "There are two flags on the same pole. They've buried both sides together."), ("freja", "Somebody sensible did that."), ("tarek", "There's a sword here. It's had more care than the flags.")), 0, ("sword2",), None),
-    "hunt": ((("joss", "He's got a whole collection in here. Boots. A hat. A frying pan."), ("freja", "Is that a sandwich?"), ("joss", "It was.")), 110, (), None),
+    "hunt": ((("joss", "There are boots in here. And a hat, with a name sewn in it. Tam."), ("freja", "Give it to me. I'll take it to her.")), 110, (), None),
 })

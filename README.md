@@ -90,7 +90,7 @@ People who end turns side by side, or help each other, get closer. Friends deal 
 The pixel art and the lighting can each be turned off in Settings. Turning off the lighting helps on a slow computer.
 
 ## For whoever's building it
-- `seamfall/chapter1.py` has the rest of Chapter 1, `chapter2.py` has Chapter 2 with its main road in `highroad.py` and its side places in `highside.py`, `endings.py` the list of endings, `bosses.py` the bosses, `side.py` the quests, guests and hidden places, `bonds.py` the camp talks, and `stage.py` the scenes (the `CUES` at the top say who does what, and when).
+- `seamfall/chapter1.py` has the rest of Chapter 1, `chapter2.py` has Chapter 2 with its main road in `highroad.py` and its side places in `highside.py`, `endings.py` the list of endings, `bosses.py` the bosses, `side.py` the quests, guests and hidden places, `bonds.py` the camp talks, `life.py` what people do at camp and in town, and `stage.py` the scenes (the `CUES` at the top say who does what, and when).
 - `seamfall/terrain.py` says what each kind of ground does and who's at home on it.
 - `seamfall/beasts.py` has the monsters. `FOES` and `group` in `lowbridge.py` have the everyday enemies and who turns up together.
 - `seamfall/gear.py` has the items, and `effects.py` has the attack animations.

@@ -15,137 +15,142 @@ LOOKS_LIKE["ivy"] = ("folk_f", "Cleric")
 
 # ---- the White Mile
 WHITE_TALK = [
-    ("tom", "Halfway's just across there. It's only a mile."),
-    ("tarek", "I can't see a mile. I can't see my feet."),
-    ("tom", "That's why they call it the White Mile. You follow the poles. There's a pole every twenty steps."),
-    ("joss", "Where's the next pole?"),
-    ("tom", "It was there yesterday."),
+    ("tom", "Halfway's straight across there. It's only a mile, but people die on it every winter."),
+    ("tarek", "I can't see a mile. I can barely see my own feet."),
+    ("tom", "You follow the poles. There's one every twenty steps. If you lose them, you stop walking, and you shout."),
+    ("joss", "Where's the next one?"),
+    ("tom", "It should be right here."),
     ("pasang", "Everybody stop. Don't talk. Something's walking when we walk."),
     ("freja", "How many?"),
     ("pasang", "Enough. Tom, get in the middle and stay there."),
 ]
 WHITE_MOMENTS = (
-    (("turn", 4), [("tom", "I've found a pole!"), ("joss", "Is it standing up?"), ("tom", "No!")]),
-    (("foes down", 2), [("tarek", "They're hungry. Look at their ribs."), ("freja", "Then let them go if they run.")]),
+    (("turn", 4), [("tom", "I can't feel my hands."), ("freja", "Put them under your arms, and stay behind me. We're nearly done.")]),
+    (("foes down", 2), [("tarek", "They're starving. Look at their ribs."), ("freja", "So is everything up here. If they run, let them go.")]),
 )
 WHITE_WON = (
-    ("tom", "Lights! Look, that's the inn!"),
-    ("joss", "It was right there the whole time."),
-    ("pasang", "It usually is. Most people lie down a hundred steps from the door."),
-    ("freja", "Is that true?"),
-    ("pasang", "Yes. So I always walk a hundred more. That's the whole secret. People think there's another one."),
+    ("tom", "Lights! There! That's the inn!"),
+    ("joss", "We were that close the whole time?"),
+    ("pasang", "It's usually close. Most of the people I find are a hundred steps from a door."),
+    ("freja", "How do you keep going, when you can't see it?"),
+    ("pasang", "I tell myself it's a hundred more. Then I tell myself again. Come on. He needs a fire."),
 )
 HALFWAY = [
-    ("ivor", "Door! Shut the door! Were you born in a field?"),
-    ("joss", "Nearly."),
-    ("ivor", "Six of you. And Tom, who owes me for a window. Sit down. It's soup. It's always soup."),
+    ("ivor", "Shut the door! Quick, get them by the fire. Is that Tom? We buried a coat for you, lad."),
+    ("joss", "He was at the hut. He's cold, but he's all right."),
+    ("ivor", "Then he's luckier than most. Sit down, all of you. There's soup. It's thin, but it's hot, and nobody pays for the first bowl."),
     ("mina", "Pasang?"),
     ("joss", "Do you two know each other?"),
-    ("mina", "He turned me round on a mountain once. I was furious with him. Hello, you."),
-    ("pasang", "Hello, Mina. You look well."),
-    ("mina", "I am well. That's what's so annoying about it."),
+    ("mina", "He turned me round on the mountain last winter. I hated him for it. The four people I was with kept going."),
+    ("pasang", "Hello, Mina. I'm glad you're well."),
+    ("mina", "I'm alive. I still haven't decided if I've forgiven you."),
 ]
 
 # ---- if you told people the truth: the Drying Sheds
 SHEDS_TALK = [
-    ("anselm", "That's close enough. That's forty thousand sheets drying in there, and one spark would do it."),
-    ("fiona", "Morning, Anselm. This is the man who makes it."),
+    ("anselm", "That's close enough. There's forty thousand sheets drying in there. One spark, and this valley doesn't eat this winter."),
+    ("fiona", "Anselm. This is the man who makes it."),
     ("anselm", "I make paper. I don't make what goes on it."),
     ("joss", "People die when he writes on it!"),
-    ("anselm", "I know that. I can read. My own cousin was on a sheet I'd pressed myself."),
+    ("anselm", "I know that. My own cousin was on a sheet that I'd pressed myself."),
     ("tarek", "Then why do you still sell it to him?"),
-    ("anselm", "There were forty people starving in this valley before he came. He pays at the start of the month, and he's never once been late. You tell me which forty to send home."),
+    ("anselm", "Because we lost nineteen people to hunger the winter before he came, and we haven't lost one since. He pays on the first of the month. You tell me which nineteen to give back."),
     ("freja", "We only want to know where it goes."),
-    ("anselm", "And if I tell you, he stops buying. So no. I'm sorry. I've got the whole shift behind me, and they've all got children."),
+    ("anselm", "And if I tell you, he stops buying. I'm sorry. I've got forty people behind me, and every one of them has somebody at home."),
 ]
 SHEDS_MOMENTS = (
-    (("turn", 4), [("anselm", "Mind the racks! That's a week's work!"), ("tarek", "I'm being careful!"), ("anselm", "You're the size of a barn!")]),
-    (("hurt", "anselm", .5), [("fiona", "Nobody wants to shut you down, Anselm!"), ("anselm", "You've said that at every place you ever shut down, I'll bet!"), ("fiona", "Aye, well. That's fair.")]),
+    (("turn", 4), [("anselm", "Keep away from the racks! That's our bread!"), ("tarek", "Then call them off!"), ("anselm", "And do what in January?")]),
+    (("hurt", "anselm", .5), [("fiona", "I'm not here to shut you down, Anselm."), ("anselm", "How many places have you said that to?"), ("fiona", "Too many. I mean it this time.")]),
 )
 SHEDS_WON = (
-    ("anselm", "Enough. Put the poles down, all of you. Nobody's getting hurt for a stack of paper."),
+    ("anselm", "Enough. Put them down, all of you. I won't have anybody killed for this."),
     ("joss", "We're not going to burn it."),
     ("anselm", "You're not?"),
     ("joss", "You've got forty people to feed."),
-    ("fiona", "They wrap bread in paper, you know. And books. Somebody in Lowbridge would take ten thousand sheets by spring."),
-    ("anselm", "Would they? Nobody's ever asked me for anything but the thick white."),
-    ("anselm", "It goes to the Letter House. It's down the valley, past the crooked tree. They copy things out there. I've never gone in. I told myself that I didn't want to know."),
+    ("fiona", "People need paper for more than lists. Bread, seed, medicine. I know someone in Lowbridge who buys for the whole valley. I'll write to her tonight."),
+    ("anselm", "If that falls through, we starve."),
+    ("anselm", "It goes to the Letter House. Down the valley, past the crooked tree. I've never gone in. I told myself that I didn't want to know."),
     ("freja", "And now?"),
-    ("anselm", "Now I know. I think I knew already."),
+    ("anselm", "I always knew. I had children to feed."),
+    ("anselm", "I'll walk there with you. If I've been feeding that place for six years, I ought to have to look at it."),
 )
 
 # ---- if you kept Walter's secret: the Long Night
 NIGHT_TALK = [
-    ("yusuf", "Good evening. Please, come to the fire. We heard that you've been to the house."),
+    ("yusuf", "Good evening. Come to the fire, please. We heard that you've been to the house."),
     ("joss", "Who told you that?"),
-    ("yusuf", "Nobody did. You came down from there, and you won't look at the radio."),
-    ("yusuf", "My name's Yusuf. I drove a taxi in Halifax for eleven years. The real one. There are sixty of us now. We're walking to the place where the voice comes from."),
+    ("yusuf", "Nobody did. You came down from there, and none of you will look at the radio."),
+    ("yusuf", "My name's Yusuf. I drove a taxi in Halifax for eleven years. There were ninety of us when we set off, and there are sixty now. We're going to the place where the voice comes from."),
     ("freja", "You're from Halifax?"),
-    ("yusuf", "My wife has a flower shop on the corner by the park. Every day he tells me whether she'll put the buckets outside. Do you understand? So I only need you to say that it's true."),
-    ("joss", "It's a long walk, Yusuf. People die on it."),
+    ("yusuf", "My wife has a flower shop by the park. Every morning he tells me if it's raining on her. That's all I've had for eight years. So I need you to say that it's true."),
+    ("joss", "You've lost thirty people, Yusuf. There's worse ahead."),
     ("yusuf", "That isn't what I asked you."),
-    ("tarek", "We can't take sixty people over that pass."),
-    ("yusuf", "Then we'll take the map, and we'll take ourselves. I'm sorry. I'd have liked to be friends."),
+    ("tarek", "We can't take sixty people over that pass. Half of them would die."),
+    ("yusuf", "Then give us the map, and we'll take ourselves. I can't tell them that the thirty were for nothing. I'm sorry."),
 ]
 NIGHT_MOMENTS = (
-    (("turn", 4), [("yusuf", "You could simply say it! One word!"), ("joss", "I don't want to lie to you!"), ("yusuf", "Then you've already told me something!")]),
-    (("hurt", "yusuf", .5), [("freja", "What sort of flowers?"), ("yusuf", "What?"), ("freja", "In the shop. What sort does she sell?"), ("yusuf", "Tulips. In April it's all tulips.")]),
+    (("turn", 4), [("yusuf", "You could just say it! One word!"), ("joss", "I won't lie to you!"), ("yusuf", "Then you've already told me something.")]),
+    (("hurt", "yusuf", .5), [("freja", "What sort of flowers does she sell?"), ("yusuf", "What?"), ("freja", "Your wife."), ("yusuf", "Tulips. In April it was always tulips.")]),
 )
 NIGHT_WON = (
-    ("yusuf", "All right. We won't follow you. I'm too old to run at people with spears."),
-    ("joss", "He's a good man. The one on the radio. He really does want it to be sunny for you."),
+    ("yusuf", "Stop. Please, stop. There are children here."),
+    ("joss", "He's a good man, the one on the radio. He really does want it to be sunny for you."),
     ("yusuf", "That's a strange thing to say about a weatherman."),
     ("joss", "Yes."),
-    ("yusuf", "I've driven a lot of people home from hospitals. They all say something like that, when they don't want to say the other thing."),
-    ("yusuf", "I won't tell the others. Not tonight. They're singing."),
+    ("yusuf", "I drove a lot of people home from the hospital. That's how they talk, when they can't say the other thing yet."),
+    ("yusuf", "I won't tell the others. Not tonight. Let them sleep."),
     ("freja", "What will you do?"),
-    ("yusuf", "Stay the winter. Plant something. There's a place down the valley that they call the Letter House. They came and asked for all of our names. I didn't like how neatly they wrote them. You should go and look."),
+    ("yusuf", "Stop walking. Get them through the winter. And you should look at the Letter House, down the valley. Two men came from there and wrote down all of our names. Nine of those people are dead now."),
+    ("joss", "We'll go tomorrow."),
+    ("yusuf", "Then I'm coming with you. Nine of mine. I want to see who wrote it down."),
 )
 
 # ---- the Letter House
 LETTERS_TALK = [
     ("pasang", "Let me go in first."),
     ("joss", "Why?"),
-    ("pasang", "I'm quiet."),
-    ("percy", "Deliveries round the back, please! Oh. You're not a delivery. Well, one of you is."),
-    ("pasang", "We've never met."),
-    ("percy", "Haven't we? No. No, I see. My mistake. I see so many people."),
+    ("pasang", "In case it goes wrong."),
+    ("percy", "You're early. The next bag isn't ready until Friday. Oh. There are more of you."),
+    ("pasang", "You've mistaken me for somebody else."),
+    ("percy", "Have I? Yes. Of course. I'm sorry. I see a great many people."),
     ("freja", "What is this place?"),
-    ("percy", "It's an office. Nine till five, with a stove and a half-day on Friday. A list comes in, and we make six good copies of it, and they go out."),
+    ("percy", "It's an office. A list comes in, and we make six good copies, and they go out. It's warm, and we're fed twice a day."),
     ("tarek", "Lists of names."),
     ("percy", "We don't write the names, sir. We only copy them."),
     ("joss", "Do you know what happens to them?"),
-    ("percy", "We've asked not to be told. It was a whole meeting. I'm afraid I can't let you touch the files. I did sign something."),
+    ("percy", "There were fourteen clerks here when I came. One of them asked that question, and the next morning there were thirteen. I can't let you touch those files. Please don't make me."),
 ]
 LETTERS_MOMENTS = (
-    (("turn", 4), [("percy", "Please don't bleed on the G's!"), ("tarek", "Whose blood is it?"), ("percy", "I don't mind whose it is!")]),
-    (("hurt", "percy", .5), [("joss", "There's a name on your sleeve! It's come off on your sleeve!"), ("percy", "It washes out."), ("joss", "Does it?"), ("percy", "No. No, it doesn't, actually.")]),
+    (("with", "anselm", 2), [("anselm", "That's my paper. All of it, up to the ceiling."), ("percy", "You're the paper maker? It's very good paper."), ("anselm", "Don't. Don't you dare say that to me.")]),
+    (("with", "yusuf", 2), [("yusuf", "You came to my camp! You sat at my fire, and you asked how to spell my friend's name!"), ("percy", "I only sent them out to check the spelling! I didn't know!"), ("yusuf", "You didn't ask!")]),
+    (("turn", 4), [("percy", "If a single page is missing, he'll know!"), ("tarek", "Then come with us!"), ("percy", "And go where?")]),
+    (("hurt", "percy", .5), [("joss", "There's ink all up your arms."), ("percy", "It doesn't wash off. I've tried.")]),
 )
 LETTERS_WON = (
-    ("percy", "I was a clerk at the passport office. I liked it. People came in with nothing, and went out able to go anywhere."),
-    ("percy", "I thought this was the same sort of thing. I thought that for about a week."),
+    ("percy", "I used to work at the passport office. People came in with nothing, and went out able to go anywhere. I was proud of that."),
+    ("percy", "I thought this was the same sort of thing. I believed it for about a week."),
     ("freja", "How long have you been here?"),
     ("percy", "Six years."),
     ("joss", "How many are waiting to go out?"),
     ("percy", "Two hundred and twelve. They're in the blue trays. They go on Friday."),
-    ("percy", "I'm going to go and make some tea now, and I'll be quite a long time. Whatever you do with the blue trays, I shan't have seen it."),
+    ("percy", "I'm going to go into the back room and close the door. Whatever you do with those trays, I didn't see it. That's as brave as I get."),
 )
 LETTERS_THEN = {
     "burn": [
         ("joss", "All of them. Put them in the stove."),
         ("tarek", "He'll write them again."),
-        ("joss", "Then it'll take him a while, won't it?"),
+        ("joss", "Then that's two hundred people who get a few more weeks."),
         ("pasang", "Be careful with that one. No. It's nothing. Put it in."),
-        ("percy", "Is something burning? No, don't tell me. It smells like a half-day."),
+        ("percy", "I can smell it from here. Go out the back way, and don't stop. He'll come and see why it's late."),
     ],
     "warn": [
-        ("joss", "We've got two hundred and twelve addresses. So we'll write to them first."),
+        ("joss", "We've got two hundred and twelve addresses. So we write to them first."),
         ("freja", "Saying what?"),
-        ("joss", "'Somebody's written your name down. Go and stay with a friend.'"),
-        ("pasang", "That's good. Keep it short. People read short ones."),
+        ("joss", "'Your name's been written down. Don't stay at home, and don't be alone.'"),
+        ("pasang", "Good. Keep it short. They won't read a long one."),
         ("joss", "You sound like you've done this before."),
-        ("pasang", "I've had a lot of letters."),
-        ("percy", "You'll need stamps. Top drawer. I haven't seen you take those, either."),
+        ("pasang", "I've had letters like that. They were too long."),
+        ("percy", "Put them in the Friday bag, with the others. The rider doesn't look. I'll see that it goes."),
     ],
 }
 
@@ -155,24 +160,24 @@ LAKE_TALK = [
     ("joss", "Who's asking?"),
     ("tobias", "My name's Tobias. I mend boats. That's my daughter on the bank there, in the green coat. That's Ivy."),
     ("ivy", "Dad, don't do this! Dad!"),
-    ("tobias", "Her name's in the book. I went and asked him what it'd cost to take it out. He said three. He said any three, and then he gave me yours."),
+    ("tobias", "Her name's in the book. I went and asked him what it would cost to take it out. He said three. Any three, he said, and then he gave me yours."),
     ("freja", "He's lying to you."),
     ("tobias", "Maybe he is. What would you do, if it was maybe?"),
     ("tarek", "I don't know."),
-    ("tobias", "No. I didn't either. I've been sick twice this morning. I'm sorry. The ice is thin by the reeds, so keep off it. I don't want anybody to drown."),
+    ("tobias", "No. I didn't either. She's nineteen. She's all I've got left. I'm sorry."),
 ]
 LAKE_MOMENTS = (
-    (("turn", 4), [("ivy", "I'd rather be on the list than have you do this!"), ("tobias", "I know you would, love! That's why I didn't ask you!")]),
+    (("turn", 4), [("ivy", "I'd rather be on the list than have you do this!"), ("tobias", "I know you would! That's why I didn't ask you!")]),
     (("hurt", "tobias", .5), [("tarek", "You don't want to do this. Your hands are shaking."), ("tobias", "They've shaken for a month.")]),
 )
 LAKE_WON = (
     ("ivy", "Dad. Stop now. Please. Sit down."),
-    ("tobias", "I can't even do it properly."),
-    ("ivy", "Good! I'm glad you can't! What was I supposed to do afterwards? Say thank you?"),
+    ("tobias", "I had to try, Ivy."),
+    ("ivy", "And what was I supposed to do after that? How was I supposed to live with it?"),
     ("freja", "Let me look at that arm."),
-    ("tobias", "You should leave it. After what I did."),
-    ("freja", "I should do a lot of things. Hold still."),
-    ("tobias", "Is her name still in there? You've been to the Letter House. Just tell me."),
+    ("tobias", "You should leave it, after what I did."),
+    ("freja", "Probably. Hold still."),
+    ("tobias", "You've been to the Letter House. Is her name still in there? Just tell me."),
 )
 LAKE_THEN = {
     "safe": [
@@ -181,57 +186,57 @@ LAKE_THEN = {
         ("joss", "With a thin line. Yes."),
         ("tobias", "Oh, thank God. Thank God. Ivy, did you hear that?"),
         ("ivy", "I heard, Dad."),
-        ("ivy", "You're a terrible liar. But he hasn't slept in a month. So thank you."),
-        ("tobias", "We'll go to Halfway. I'll find work there. Here, take this shield. I never want to hold it again."),
+        ("ivy", "I know that wasn't true. But he hasn't slept in a month. So thank you."),
+        ("tobias", "We'll go to Halfway, and I'll find work there. Take this shield. I never want to hold it again."),
     ],
     "know": [
         ("joss", "We don't know. We didn't find it, and we didn't find it crossed out. I'm sorry."),
         ("tobias", "You could have just said that it was."),
         ("joss", "I know."),
-        ("ivy", "I'd rather know that nobody knows. It's better than being told that it's fine."),
-        ("tobias", "Then it's not finished. And I'm not going to sit at home and listen for the door."),
+        ("ivy", "I'd rather have that than a lie. At least I know to be careful."),
+        ("tobias", "Then it isn't finished. And I'm not going to sit at home and listen for the door."),
         ("tobias", "Ivy's going to stay at Halfway, where there are people. And I'm coming with you, if you'll have a man who just tried to kill you."),
-        ("tarek", "It was a very polite try."),
+        ("tarek", "I've got no children. But I think I'd have done the same. Come on."),
     ],
 }
 
 # ---- three more people from Earth
 THREE_TALK = [
-    ("cal", "Hey! Hello! Are you the ones who've been up to the house?"),
+    ("cal", "Hello? Hey! Please, wait! Are you the ones who've been up to the house?"),
     ("joss", "Who are you?"),
-    ("cal", "I'm Cal! I coach football. Well, I did. That's Mateo, he climbs things, and Sami's the clever one. We've been following that radio for two months!"),
-    ("sami", "We heard there was a mast past the bridge. Nobody's been up there yet, so we're going to be first."),
-    ("mateo", "I've already thought of a name for it."),
+    ("cal", "I'm Cal. That's Mateo, and Sami. We've been following the radio for two months. There were five of us."),
+    ("sami", "There's a mast past the bridge. If we get there, we can find out where he's sending from. We might be able to talk to home."),
+    ("mateo", "My little girl was two when I came here. She's ten now."),
     ("joss", "Three of you."),
-    ("cal", "Three's plenty! Could you just tell us which path to take? Left or right?"),
+    ("cal", "Three's enough. We've got food for four days. Just tell us which path to take. Left or right?"),
     ("joss", "No."),
-    ("cal", "Sorry?"),
-    ("joss", "I said no. Go home. All of you, turn round and go home!"),
+    ("cal", "What do you mean, no?"),
+    ("joss", "I mean go back. All of you. Turn round and go back to Halfway."),
     ("freja", "Joss."),
-    ("joss", "I told the last three which path to take, Freja! I told them, and they said thank you! I'm not doing it again. If I have to knock them down and carry them to Halfway, then that's what I'll do."),
-    ("mateo", "Are you being serious?"),
-    ("pasang", "Yes. This is what serious looks like."),
+    ("joss", "I told the last three which path to take, Freja. They said thank you, and I never saw them again. I'm not doing that twice. If I have to carry these three down the mountain, I'll carry them."),
+    ("mateo", "You don't get to decide that. She's my daughter. Get out of the way."),
+    ("pasang", "He won't. I know that look."),
 ]
 THREE_MOMENTS = (
     (("turn", 4), [("cal", "We're on the same side!"), ("joss", "I know we are! That's why I'm doing it!")]),
-    (("hurt", "cal", .5), [("sami", "Cal, stop! They don't want to hurt us! Look where they're aiming!"), ("cal", "Then why are they winning?")]),
+    (("hurt", "cal", .5), [("sami", "Cal, stop! Look where they're aiming! They're not trying to kill us!"), ("cal", "Then what do they want?"), ("joss", "I want you to still be alive next week!")]),
 )
 THREE_WON = (
-    ("cal", "All right! We'll go back! Blimey."),
-    ("joss", "There's soup at Halfway. Ask for Ivor. He'll shout at you about the door."),
+    ("cal", "All right. That's enough. We can't get past you."),
+    ("joss", "There's an inn at Halfway. Ask for Ivor. He won't turn you away."),
     ("sami", "Who were they? The last three?"),
-    ("joss", "Hugo shouted a lot. Wyatt named things. Oliver wrote it all down."),
-    ("mateo", "Oh."),
-    ("joss", "They were really nice. You'd have got on."),
-    ("cal", "Can I just say, I think you're a bit mad. But nobody's ever fought me to make me stay alive before. So, thanks?"),
+    ("joss", "Hugo, Wyatt and Oliver. I knew them for one evening."),
+    ("mateo", "And if it was your daughter on the other end of that radio?"),
+    ("joss", "Then I'd hate me too. If we find a way to talk to Earth, I'll come and get you myself. I promise."),
+    ("cal", "You'd better. We lost two people getting this far. Don't make it for nothing."),
 )
 THREE_FIRE = [
-    ("joss", "You're very quiet."),
-    ("pasang", "I'm always quiet."),
-    ("joss", "I know what you're going to say. I had no right to do that to them."),
-    ("pasang", "No. I was going to say that you did it well."),
-    ("joss", "They hated me."),
-    ("pasang", "A bit. They'll hate you from inside a warm room, with soup. It's a good way to be hated."),
+    ("joss", "You haven't said anything since this morning."),
+    ("pasang", "I didn't think you wanted me to."),
+    ("joss", "I had no right to do that to them. He just wants to hear his daughter's voice."),
+    ("pasang", "No, you didn't have the right. And he's alive tonight."),
+    ("joss", "They hate me."),
+    ("pasang", "Yes. But they're doing it from inside a warm room."),
     ("joss", "Is that what it's like for you? On the mountain?"),
     ("pasang", "Every time."),
     ("joss", "And does it get easier?"),
@@ -240,74 +245,117 @@ THREE_FIRE = [
     ("pasang", "Go to sleep, Joss."),
 ]
 
+# ---- round the fire. Joss was born here, and wants to know
+EARTH_FIRE = [
+    ("joss", "Can I ask you something? What did you do there? Before, on Earth."),
+    ("tarek", "Water. I kept it running, in Cairo. Twenty million people turned on a tap every morning, and nobody ever wondered where it came from."),
+    ("joss", "Twenty million? In one town?"),
+    ("freja", "He thinks you're making it up."),
+    ("joss", "There were four hundred people in Lowbridge when I was born. I thought that was all of them."),
+    ("freja", "I was a midwife, in Denmark. I was on my way home from a night shift when the worlds joined. I'd texted my husband to put the coffee on."),
+    ("joss", "What's his name?"),
+    ("freja", "William. He's an idiot, and I'd know his voice anywhere. I've checked every list I've ever seen. He isn't on them."),
+    ("pasang", "Maybe he stayed there."),
+    ("freja", "Maybe. Then he's had cold coffee for eight years."),
+    ("tarek", "And you, Joss? Nobody ever asks your people what it was like."),
+    ("joss", "I was nineteen. I was feeding the hens. There was a noise like a door closing, and then there was a train in the river."),
+    ("joss", "We pulled people out all day. They kept on thanking us, and asking where they were, and I didn't know what to say. I said 'Lowbridge'."),
+    ("tarek", "That's what somebody said to me. It helped, you know. It was the first thing that anybody had been sure about."),
+]
+OURS_FIRE = [
+    ("tarek", "Was it better here, before we came? You can say so."),
+    ("joss", "It was quieter. My gran hated it. She said you'd all brought your hurry with you."),
+    ("joss", "And there were farms that just weren't there any more. Edric Vane had a wife and two boys, and the next morning there was a car park where the house was."),
+    ("freja", "I didn't know that."),
+    ("joss", "People here don't say it to you. You'd all lost everything as well. It didn't seem like a thing to bring up."),
+    ("tarek", "You should bring it up."),
+    ("joss", "But then there's Ruth, and there's medicine, and my friend Jory married a girl from Lisbon, and they've got a daughter who talks both ways at once. I don't know how you'd add all that up."),
+    ("freja", "You don't. You just look after who's there."),
+]
+STREET_FIRE = [
+    ("freja", "Six houses on Tuesday, and three today. Four coats by the door. I can't stop thinking about it."),
+    ("tarek", "I saw a bridge go like that once, in a flood. It doesn't all fall at the same time. First you lose the bits at the edge."),
+    ("joss", "Lose them where?"),
+    ("tarek", "If that street came here from Earth, then maybe it's gone back."),
+    ("freja", "You think that the worlds are coming apart."),
+    ("tarek", "I think that something which was joined isn't joined as well as it was."),
+    ("joss", "Mina wrote to Lowbridge about those houses. She told me so. She wrote it all down, and she signed it."),
+    ("freja", "And her name was in the book."),
+    ("joss", "All of them. That's what they've got in common. They all saw something go missing, and they all told somebody."),
+    ("joss", "Hugo and Wyatt and Oliver were about to climb a mast and listen for Earth. They'd have heard it. They'd have heard it going."),
+    ("tarek", "So he isn't punishing anybody. He's keeping it quiet."),
+    ("freja", "Pasang? You've gone very pale."),
+    ("pasang", "I'm cold. That's all it is. Go to sleep, all of you. Please."),
+]
+
 # ---- where the street was
 STREET_TALK = [
-    ("tarek", "That's a road. That's a proper road, with a line down the middle."),
+    ("tarek", "That's a road. A proper road, with a line down the middle."),
     ("freja", "It's from Earth. All of it. There's a post box."),
     ("joss", "Mina said there were six houses up here."),
     ("tarek", "I can see three."),
     ("joss", "She was here on Tuesday."),
     ("freja", "Look at the edge of that one. It isn't broken. It just stops. There's half a staircase."),
     ("pasang", "I don't like this. Where did the other half go?"),
-    ("tarek", "There's something in the kitchen."),
+    ("tarek", "Quiet. There's something in the kitchen."),
 ]
 STREET_MOMENTS = (
-    (("turn", 4), [("joss", "Somebody's left the kettle on the stove."), ("tarek", "Eight years ago."), ("joss", "It's warm, Tarek.")]),
-    (("foes down", 2), [("freja", "Was that lamp post there before?"), ("tarek", "Which lamp post?"), ("freja", "Oh.")]),
+    (("turn", 4), [("joss", "There's a kettle on that stove."), ("tarek", "It'll be eight years old."), ("joss", "It's warm, Tarek.")]),
+    (("foes down", 2), [("freja", "That lamp post. Was it there when we came in?"), ("tarek", "Which lamp post?"), ("freja", "It was there a second ago.")]),
 )
 STREET_WON = (
     ("joss", "It's quiet now."),
-    ("freja", "There's a calendar on the wall. It's this year's. Somebody's been living here."),
-    ("tarek", "Somebody from Earth?"),
-    ("freja", "It doesn't say. It says 'bins' every Thursday."),
+    ("freja", "There's a calendar on the wall, and it's this year's. Somebody's been living here."),
+    ("tarek", "There are four coats by the door. Two of them are small."),
+    ("freja", "The table's set for dinner."),
     ("joss", "So where are they?"),
-    ("pasang", "We should move on. I don't want to be standing here if it happens again."),
+    ("pasang", "We should go. I don't want to be standing here if it happens again."),
     ("joss", "If what happens again?"),
-    ("pasang", "I don't know. That's why I don't want to be standing here."),
+    ("pasang", "I don't know. But six houses were here on Tuesday."),
 )
 
 # ---- the Bridge Gate
 GATE_TALK = [
     ("marit", "The bridge is shut. Mr Dahl's orders."),
     ("joss", "How long for?"),
-    ("marit", "Until he says it isn't. I've got a stool, and a flask, and a very big hammer, so I'm happy either way."),
-    ("marit", "Hang on. I know you, don't I? You're the one who brings the post over."),
+    ("marit", "Until he says it isn't. Nobody crosses, either way. I've turned back better armed people than you this week."),
+    ("marit", "Wait. I know you, don't I? You're the one who brings the letters over."),
     ("pasang", "No."),
-    ("marit", "You are. Big lad, sad face. You bring me humbugs."),
-    ("pasang", "I did carry some post, once. Before I met you all."),
+    ("marit", "You are. Every month, since the autumn. You don't usually come with anybody."),
+    ("pasang", "I did carry some letters, once. Before I met you all."),
     ("joss", "You never said you'd been over the bridge."),
     ("pasang", "You never asked me."),
-    ("freja", "Pasang, we've asked you about six times."),
-    ("marit", "Well, it doesn't matter who you are. Nobody's going past this gate today. There are forty people living over there, and I've told them they can sleep."),
+    ("freja", "We have asked you, Pasang. More than once."),
+    ("marit", "I don't care who he is. There are forty people on the other side of this gate, and some of them have names in that book. I promised them they could sleep. Go back."),
 ]
 GATE_MOMENTS = (
-    (("turn", 4), [("marit", "I was a school caretaker! I've thrown out bigger than you!"), ("tarek", "Bigger than me?"), ("marit", "All right, no! But louder!")]),
-    (("hurt", "marit", .5), [("pasang", "Marit, please sit down. You'll hurt your back again."), ("marit", "How do you know about my back?"), ("pasang", "You're leaning.")]),
+    (("turn", 4), [("marit", "I held this gate for three nights in the winter! I'll hold it now!"), ("tarek", "Against what?"), ("marit", "He only ever came alone! I never even saw his face!")]),
+    (("hurt", "marit", .5), [("pasang", "Marit, please. Stay down."), ("marit", "I never told you my name.")]),
 )
 GATE_WON = (
-    ("marit", "Oh, go on, then. But you'll have to get past Mr Dahl, and he's worse than me. He does sums at people."),
-    ("joss", "We'll be polite."),
-    ("marit", "You'd better be. And you, post boy. Whatever you're up to, stop it. You've not got the face for it."),
-    ("pasang", "No. Everybody says that."),
-    ("joss", "What did she mean?"),
-    ("pasang", "I owe her for some humbugs. Come on. It's getting dark."),
+    ("marit", "Go on, then. But you'll have to get past Mr Dahl, and he's more frightened than I am."),
+    ("joss", "We don't want to hurt anybody over there."),
+    ("marit", "Nobody ever does. And you. Every time you bring the letters, somebody dies the week after. I've only just worked that out."),
+    ("pasang", "I'm sorry."),
+    ("joss", "Pasang, what did she mean?"),
+    ("pasang", "She's hurt, and she's tired. Come on. It's getting dark."),
 )
 
 # ---- the two towns. What you did about Walter decides which of them is there for you, and you never see the other
 PRESSGATE = [
-    ("anselm", "Well, this is it. Pressgate. It isn't on any map, because he didn't want it to be."),
-    ("joss", "It's a whole town!"),
-    ("anselm", "It was forty people and a boiler. But your friend wrote to somebody in Lowbridge about wrapping bread, and the cart came this morning. It's a real order. It's for real paper, for putting round buns."),
-    ("fiona", "I told you. Ten thousand sheets."),
-    ("anselm", "I had to sit down. Have a look round. The shop's open. We've never had anybody to open it for."),
+    ("anselm", "This is Pressgate. It isn't on any map. He didn't want it to be."),
+    ("joss", "It's a whole town."),
+    ("anselm", "Forty people and a boiler. I told them all last night what we've been making the paper for. Some of them already knew. Two families have packed up and left."),
+    ("fiona", "The answer came from Lowbridge this morning. They'll take ten thousand sheets by spring."),
+    ("anselm", "It's less than he paid. But it might get us through. The shop's open, if you need anything. We've never had anybody to open it for."),
 ]
 NEWHALIFAX = [
-    ("yusuf", "Mind the ropes! Welcome, welcome! We've stopped walking, so we had to call it something."),
+    ("yusuf", "Mind the ropes. We've stopped walking, so we had to call it something."),
     ("joss", "'New Halifax.'"),
-    ("yusuf", "The children painted the sign. That's supposed to be a seagull."),
-    ("freja", "Yesterday there was only a fire."),
-    ("yusuf", "And today there's a street. It's not a straight one. Sixty people can do a great deal when they aren't going anywhere."),
-    ("yusuf", "Come and see. We've got a shop, and a school, and somebody's already complaining about the parking."),
+    ("yusuf", "The children painted the sign."),
+    ("freja", "There was only a fire here last night."),
+    ("yusuf", "Nobody slept. We've got sixty people, and it'll drop to twenty below next week. If these aren't up by then, we'll lose the old ones first."),
+    ("yusuf", "There's a shop, of a sort. People have put out what they can spare. Take what you need, and pay what you can."),
 ]
 ARRIVE = {"halfway": HALFWAY, "press": PRESSGATE, "newhalifax": NEWHALIFAX}
 
@@ -316,7 +364,7 @@ ASKS = {
     "letters": ("What do you do with the letters?", (("Burn them all", "burn"), ("Warn everybody on the list", "warn")), LETTERS_THEN),
     "lake": ("Is Ivy's name still in the book?", (("Tell him it's gone", "safe"), ("Tell him you don't know", "know")), LAKE_THEN),
 }
-FIRES = {"three": THREE_FIRE}
+FIRES = {"pass": EARTH_FIRE, "sheds": OURS_FIRE, "night": OURS_FIRE, "three": THREE_FIRE, "street": STREET_FIRE}
 
 
 def _fewer(key):
@@ -328,7 +376,19 @@ def _fewer(key):
     return change
 
 
-low.CHANGES.update(lake=_fewer("burn"), gate=_fewer("warn"))
+def _joins_in(b, story):
+    """Whoever you beat last time has their own reasons for coming along to the Letter House."""
+    from .highside import side
+    name = "Anselm" if "chose truth" in story.talked else "Yusuf"
+    if any(u.id == name.lower() for u in b.units):
+        return
+    squad = b.side("squad")
+    near = squad[0].pos
+    at = min((p for p in b._paths(squad[0], 999, through_units=True)[0] if not b.at(p) and b.tile(p).kind != "water"), key=lambda p: (abs(p[0] - near[0]) + abs(p[1] - near[1]), p))
+    b.units.append(side.guest(name)(round(sum(u.level for u in squad) / len(squad)), at))
+
+
+low.CHANGES.update(letters=_joins_in, lake=_fewer("burn"), gate=_fewer("warn"))
 
 Place = low.Place
 SNOW = (("Ram", 1), ("Snow Leopard", 5), ("Spinewolf", 3), ("Gargoyle", 6), ("Young White Dragon", 12), ("Wraith", 7))

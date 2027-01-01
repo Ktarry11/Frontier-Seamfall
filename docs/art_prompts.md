@@ -10,6 +10,140 @@
 
 Cut sheets up with `tools/slice_sheet.py` (see the README). Hero outfits go in `assets/sprites/<who>/tier2` and `tier3`.
 
+**Waiting for Kyle:** six local heroes, straight below.
+
+## Local heroes 1: the portraits (attach heroes.png)
+```
+Create ONE sheet of six character portraits for a fantasy tactics game. Landscape canvas, 3072 x 2048.
+
+LAYOUT
+- A strict grid of 3 columns and 2 rows, 6 portraits in total. One person per cell.
+- Each portrait shows the head, shoulders and chest, turned very slightly to one side, with the face large and clear.
+- Every portrait is centred in its own cell at the same scale, with empty space above the head. Nothing crosses into another cell.
+
+STYLE
+- Match the three large portraits in the attached image exactly: realistic, hand-painted fantasy portraits with warm light from the upper left and fine detail in the hair, skin and cloth.
+- They live through hard winters and a dangerous world. They look tired, weathered and real, and every one of them is good-looking in their own way. No smiling for the camera.
+
+THE PEOPLE, left to right, top row first
+1. EDRIC VANE. Man, 41. Broad shoulders, shoulder-length dark blond hair tied back, short beard with a little grey, pale blue eyes, a scar through one eyebrow. Worn grey plate over a dark grey coat, a faded yellow cloth tied round his upper arm. He looks like a man who has already lost everything.
+2. JORY PIKE. Man, 28. Lean and fit, short curly dark brown hair, light stubble, warm brown eyes, sun-browned skin with freckles. Dark green hunter's coat with a high collar, a leather strap across his chest, and a child's braided bracelet on his wrist. Open, worried face.
+3. BASTIAN ROE. Man, 55. Very big and heavy-set, bald, with a full grey beard and kind, stubborn eyes. Heavy brown leather and dented steel, with a thick dark blue cloak. Somebody that people would follow.
+4. LUCAN THORNE. Man, 23. Slim, black hair falling over one eye, olive skin, dark eyes, clean-shaven, and a small ink stain on his jaw. A close-fitting black coat with a high collar and silver buttons. Guarded and very young.
+5. HESTER MARSH. Woman, 47. Strong, weathered face, long dark hair with grey streaks in a loose braid, brown skin, sea-green eyes. A heavy teal oilskin coat with brass clasps, and a coil of rope over one shoulder.
+6. MAREN HOLT. Woman, 31. Short messy copper-red hair, pale freckled skin, tired hazel eyes, ink on her fingers. A dark ochre coat with many pockets, a rolled map under one arm, and a brass compass on a chain.
+
+BACKGROUND
+- One flat, solid magenta, exactly #FF00FF, everywhere behind the people. No gradient, scenery, frame or glow.
+- Don't use magenta, hot pink or bright purple on the people.
+
+DON'T ADD
+- No text, labels, numbers, grid lines, borders, or extra characters.
+- Everything is an original design. Don't copy any existing game, film or brand.
+```
+
+## Local heroes 2: Edric and Jory (attach style.png, then your new portrait sheet)
+```
+Create ONE sprite sheet for a fantasy tactics game. Portrait canvas, 2048 x 3072.
+
+LAYOUT
+- A strict grid of 4 columns and 6 rows, 24 sprites in total. One outfit per row.
+- Columns, left to right: 1) front view, facing the viewer. 2) side view, facing LEFT. 3) side view, facing RIGHT. 4) back view, facing away.
+- All four views in a row are the same person, in the same outfit and colours, at the same size.
+- Every sprite is centred in its own cell with its feet on the same line, and plenty of empty space around it. Nothing touches or crosses into another cell, including weapons and cloaks.
+
+STYLE
+- Match the first attached image exactly: detailed hand-painted retro fantasy sprites with a clean dark outline, soft shading, and light from the upper left.
+- Full body, standing calmly, seen from very slightly above.
+
+THE PEOPLE
+The second attached image is a sheet of portraits. Use only the two people named below. Keep each face, hair, beard, skin tone, build and main colour exactly the same in all three outfits. Only the clothes and weapons get better. Faces must be visible: no helmets, hoods up or masks.
+
+ROWS
+1. EDRIC VANE, first outfit. Broad man, 41, dark blond hair tied back, short greying beard. Worn grey plate over a dark grey coat, a faded yellow cloth round his upper arm, and a plain two-handed sword.
+2. EDRIC VANE, second outfit. The same man. Better steel plate with a long grey coat under it, the same yellow cloth, and a longer two-handed sword with a dark grip.
+3. EDRIC VANE, final outfit. The same man. Full dark steel plate with dull gold edges, a torn grey cape, the same yellow cloth, and a huge, plain two-handed sword.
+4. JORY PIKE, first outfit. Lean man, 28, short curly dark brown hair, stubble, freckles. Dark green hunter's coat, brown trousers and boots, a longbow and a quiver.
+5. JORY PIKE, second outfit. The same man. The green coat now has leather armor over it and fur at the collar, with a bigger bow and a hunting knife.
+6. JORY PIKE, final outfit. The same man. A long dark green coat with light steel shoulder guards and a short fur cloak, and a tall, beautifully made bow.
+
+BACKGROUND
+- One flat, solid magenta, exactly #FF00FF, everywhere behind the sprites. No gradient, no floor, no shadows on the ground, no glow spilling onto the background.
+- Don't use magenta, hot pink or bright purple on the sprites.
+
+DON'T ADD
+- No text, labels, numbers, grid lines, borders, frames, or extra characters.
+- Everything is an original design. Don't copy any existing game, film or brand.
+```
+
+## Local heroes 3: Bastian and Lucan (attach style.png, then your new portrait sheet)
+```
+Create ONE sprite sheet for a fantasy tactics game. Portrait canvas, 2048 x 3072.
+
+LAYOUT
+- A strict grid of 4 columns and 6 rows, 24 sprites in total. One outfit per row.
+- Columns, left to right: 1) front view, facing the viewer. 2) side view, facing LEFT. 3) side view, facing RIGHT. 4) back view, facing away.
+- All four views in a row are the same person, in the same outfit and colours, at the same size.
+- Every sprite is centred in its own cell with its feet on the same line, and plenty of empty space around it. Nothing touches or crosses into another cell, including weapons and cloaks.
+
+STYLE
+- Match the first attached image exactly: detailed hand-painted retro fantasy sprites with a clean dark outline, soft shading, and light from the upper left.
+- Full body, standing calmly, seen from very slightly above.
+
+THE PEOPLE
+The second attached image is a sheet of portraits. Use only the two people named below. Keep each face, hair, beard, skin tone, build and main colour exactly the same in all three outfits. Only the clothes and weapons get better. Faces must be visible: no helmets, hoods up or masks.
+
+ROWS
+1. BASTIAN ROE, first outfit. Very big man, 55, bald, full grey beard. Brown leather and dented steel, a dark blue cloak, a heavy mace and a round wooden shield.
+2. BASTIAN ROE, second outfit. The same man. Solid steel chest and shoulder plates over brown leather, the dark blue cloak, a flanged mace and a round steel shield.
+3. BASTIAN ROE, final outfit. The same man. Massive dark steel armor with brass rivets, a long dark blue cloak with a fur collar, a great iron mace and a tall steel shield.
+4. LUCAN THORNE, first outfit. Slim man, 23, black hair over one eye, olive skin. A close-fitting black coat with a high collar and silver buttons, black gloves, and two thin daggers.
+5. LUCAN THORNE, second outfit. The same man. A longer black coat with dark leather armor at the shoulders and forearms, a grey scarf, and two curved daggers.
+6. LUCAN THORNE, final outfit. The same man. A split black coat with fine silver edging, light black steel armor, a long grey scarf, and two long silver daggers.
+
+BACKGROUND
+- One flat, solid magenta, exactly #FF00FF, everywhere behind the sprites. No gradient, no floor, no shadows on the ground, no glow spilling onto the background.
+- Don't use magenta, hot pink or bright purple on the sprites.
+
+DON'T ADD
+- No text, labels, numbers, grid lines, borders, frames, or extra characters.
+- Everything is an original design. Don't copy any existing game, film or brand.
+```
+
+## Local heroes 4: Hester and Maren (attach style.png, then your new portrait sheet)
+```
+Create ONE sprite sheet for a fantasy tactics game. Portrait canvas, 2048 x 3072.
+
+LAYOUT
+- A strict grid of 4 columns and 6 rows, 24 sprites in total. One outfit per row.
+- Columns, left to right: 1) front view, facing the viewer. 2) side view, facing LEFT. 3) side view, facing RIGHT. 4) back view, facing away.
+- All four views in a row are the same person, in the same outfit and colours, at the same size.
+- Every sprite is centred in its own cell with its feet on the same line, and plenty of empty space around it. Nothing touches or crosses into another cell, including weapons and cloaks.
+
+STYLE
+- Match the first attached image exactly: detailed hand-painted retro fantasy sprites with a clean dark outline, soft shading, and light from the upper left.
+- Full body, standing calmly, seen from very slightly above.
+
+THE PEOPLE
+The second attached image is a sheet of portraits. Use only the two people named below. Keep each face, hair, beard, skin tone, build and main colour exactly the same in all three outfits. Only the clothes and weapons get better. Faces must be visible: no helmets, hoods up or masks.
+
+ROWS
+1. HESTER MARSH, first outfit. Strong woman, 47, long dark braid with grey streaks, brown skin. A heavy teal oilskin coat with brass clasps, sea boots, a coil of rope, and a long wooden boat hook.
+2. HESTER MARSH, second outfit. The same woman. The teal coat now has dark leather armor at the chest and shoulders, with a steel-tipped boat hook and a small brass lantern on her belt.
+3. HESTER MARSH, final outfit. The same woman. A long teal and dark blue coat with brass scale armor at the shoulders, and a tall brass and dark wood staff shaped like a boat hook, holding a pale green light.
+4. MAREN HOLT, first outfit. Woman, 31, short messy copper-red hair, freckles. A dark ochre coat with many pockets, a satchel of rolled maps, a brass compass on a chain, and a thick leather book.
+5. MAREN HOLT, second outfit. The same woman. A longer ochre coat with leather shoulder guards, brass measuring tools on her belt, and a bigger book with brass corners.
+6. MAREN HOLT, final outfit. The same woman. A long dark ochre and brown coat with gold stitching like the lines on a map, light brass armor at the shoulders, and a large open book with pages that glow softly gold.
+
+BACKGROUND
+- One flat, solid magenta, exactly #FF00FF, everywhere behind the sprites. No gradient, no floor, no shadows on the ground, no glow spilling onto the background.
+- Don't use magenta, hot pink or bright purple on the sprites.
+
+DON'T ADD
+- No text, labels, numbers, grid lines, borders, frames, or extra characters.
+- Everything is an original design. Don't copy any existing game, film or brand.
+```
+
 ## 1. Hero outfits (attach style.png, heroes.png)
 ```
 Create ONE sprite sheet for a fantasy tactics game. Portrait canvas, 2048 x 3072.

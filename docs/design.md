@@ -206,6 +206,14 @@ There's no ultimate ending. There are **five endings with five different final f
 ## How long it should be (Kyle, 1 Jan 2027)
 About **75 hours**. That's about 15 hours a chapter: roughly 12 story fights, 8 side fights, and the rest is random fights, hunting, bosses and time at camp. So it needs about 100 fights made by hand. Kyle: about **10 main fights a chapter**, and lots of the hours come from side quests and hidden places. There are about 45 so far, counting every branch.
 
+## How people talk (Kyle, 1 Jan 2027)
+- **People are trying to survive.** They're cold, hungry, frightened and tired, and they talk like it. Every scene says what somebody needs or stands to lose.
+- **Jokes are fine, but not from everybody.** At most one light moment in a scene, and only from somebody it suits. No town full of comedians, and no silly reasons for serious fights. Hugo, Wyatt and Oliver stay as warm as they are.
+- **Nobody hides that the worlds joined.** It was 8 years ago, and everybody lived through it. They say where they were that day. Joss asks people about Earth, and they ask him what it was like here.
+- **Some heroes are local.** Joss isn't the only one born here. Heroes can be for you or against you, because everybody's the hero of their own story.
+- **Enemies can turn into allies for a while.** Whoever you beat at the Drying Sheds or the Long Night comes along to the Letter House.
+- **What the Redactor hides:** the worlds are coming apart again, and everybody on his list saw it happen and told somebody. The squad works that out after Where the Street Was. This is what the whole story is heading for.
+
 ## Choices open and close places (Kyle, 1 Jan 2027)
 Choices can lock you out of towns, cities, shops and secrets, or open different ones. **Choices must matter.** So every chapter from here on needs at least one town or shop that only exists on one side of a choice, and a secret on each side too.
 
@@ -296,6 +304,8 @@ Kyle: the whole prologue is about the three who die. Make them so likeable that 
 Kyle: people talking mid-fight, between turns, is how the story moves forward. Every story fight has some. A scene is set off by a turn number, somebody getting hurt, enemies going down, or the copper running low (`Fight.moments`). Each one plays once, and nobody talks once they're down.
 
 **The end of the Copper Hill** has its own set. Each of them has one last skill that works on him, once: Hugo's Save (he takes the hit for somebody), Wyatt's Rope and Oliver's Bright Light. Every order they can fall in has its own goodbye.
+
+**Words type themselves**, with a breath at commas and a longer one at the end of a sentence. A click finishes the line (Settings has the speed). **At camp and in town** people wander, look about, and turn to whoever's talking, and your own squad sits round the fire.
 
 **Scenes on the map (Kyle, 1 Jan 2027: "that classic style").** You walk into a place, people look round and talk, and then something happens. Every story fight opens and closes with one. Enemies turn up when they're talked about, not before. New fights get a sensible scene without being told, and `CUES` in `seamfall/stage.py` directs them line by line.
 

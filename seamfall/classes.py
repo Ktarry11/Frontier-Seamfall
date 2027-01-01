@@ -1,30 +1,32 @@
 """The class wheel. Each ring sits between the two below it."""
 
-STARTERS = (("Knight", "Blocks the way and shoves enemies."),
-            ("Cleric", "Heals allies and revives the fallen."),
-            ("Wanderer", "Walks over rough ground without slowing down."),
-            ("Assassin", "Does a lot of damage from behind."),
-            ("Mage", "Sets tiles on fire."),
-            ("Engineer", "Builds cover and machines."),
-            ("Monk", "Stops enemies from moving or attacking."),
-            ("Ranger", "Shoots from far away, and further from high ground."))
-ADVANCED = (("Oathbearer", "Makes a promise each fight and gets stronger by keeping it."),
-            ("Tidecaller", "Uses water to push and pull people."),
-            ("Veildancer", "Leaves a thread behind when moving, then snaps it on enemies."),
-            ("Necromancer", "Uses the last skill of anyone who has fallen."),
-            ("Hourwright", "Marks a tile, then turns it back to how it was."),
-            ("Juggernaut", "Breaks the ground and throws people."),
-            ("Beastmaster", "Fights with animals and herds enemies around."),
-            ("Skylancer", "Climbs anything and drops on enemies from above."))
-MASTERS = (("Legionnaire", "Stores the damage they take, then hits back with it."),
-           ("Oracle", "Sees enemy turns before they happen and changes one."),
-           ("Tideweaver", "Floods the map, with skills for high and low water."),
-           ("Falseface", "Takes the face of someone who has fallen."),
-           ("Void Sage", "Removes an enemy's turn."),
-           ("Sky Corsair", "Raises platforms and rides the wind."),
-           ("Warsaint", "Charges through everything in a line."),
-           ("Thornwarden", "Grows trees that block, heal and hurt."))
+STARTERS = (("Knight", "Tank. High Health and Defense."),
+            ("Cleric", "Healer. Heals, shields and revives allies."),
+            ("Wanderer", "Fast melee fighter. High Speed and Move."),
+            ("Assassin", "Melee damage. Strongest from behind."),
+            ("Mage", "Ranged magic damage and area spells."),
+            ("Engineer", "Support. Builds cover, heals and throws bombs."),
+            ("Monk", "Melee control. Stops enemies moving or attacking."),
+            ("Ranger", "Ranged damage. Strongest from high ground."))
+ADVANCED = (("Oathbearer", "Tank and support. Completes oaths to gain power."),
+            ("Tidecaller", "Support. Pushes and pulls units with water."),
+            ("Veildancer", "Melee damage. Leaves a trail that damages enemies."),
+            ("Necromancer", "Magic damage. Uses the skills of fallen units."),
+            ("Hourwright", "Magic support. Returns a tile to an earlier turn."),
+            ("Juggernaut", "Melee damage. Breaks terrain and throws enemies."),
+            ("Beastmaster", "Summoner. Fights alongside animals."),
+            ("Skylancer", "Mobile damage. Jumps onto enemies from above."))
+MASTERS = (("Legionnaire", "Tank. Stores damage taken and deals it back."),
+           ("Oracle", "Support. Sees enemy turns early and changes one."),
+           ("Tideweaver", "Area magic. Floods the map."),
+           ("Falseface", "Copies fallen units."),
+           ("Void Sage", "Magic control. Removes an enemy's turn."),
+           ("Sky Corsair", "Mobile damage. Raises platforms."),
+           ("Warsaint", "Melee damage. Charges through a line of enemies."),
+           ("Thornwarden", "Support. Grows trees that block, heal and damage."))
 RINGS = (("Starter", STARTERS), ("Advanced", ADVANCED), ("Master", MASTERS))
+
+UNLOCK = 5          # the level both classes have to be
 
 
 def needs(ring, i):

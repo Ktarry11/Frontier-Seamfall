@@ -72,9 +72,9 @@ INTRO = [
     ("hugo", "Then we get up that hill before they finish. Stay close to me, and don't stand near a ledge."),
 ]
 ENDINGS = {
-    "mast down": ("The mast came down",
+    "mast down": ("The copper was stolen",
                   [("oliver", "It's gone quiet. I can't hear anything on any of the channels.")]),
-    "squad down": ("Nobody's left standing",
+    "squad down": ("Your squad was defeated",
                    [("wyatt", "I should've stayed off the low ground.")]),
 }
 
@@ -166,11 +166,11 @@ def match(foes, party):
 
 FOUND = {
     "radio": [("joss", "There's a radio here in the grass, and it's still on."),
-              ("radio", "On the lower road this morning, expect company.", "The radio warned you. Your squad goes first."),],
+              ("radio", "On the lower road this morning, expect company.", "Your squad goes first this fight."),],
     "map": [("joss", "Somebody dropped a map. It has all the relays on it, and a short cut I didn't know about.",
-             "You took the short cut. There's one less scavenger to fight."),],
+             "One less enemy this fight."),],
     "journal": [("joss", "It's somebody's journal. He wrote down how these scavengers fight.",
-                 "You know how they fight. Everyone gets 15% more Defense."),],
+                 "Your squad gets 15% more Defense this fight."),],
     None: [("joss", "Somebody's been fighting here. The grass is all torn up.")],
 }
 
@@ -208,13 +208,12 @@ class Fight:
     lost: dict                          # result -> (title, lines)
     after: str = ""                     # the title once it's over
     ambush: bool = False
-    foes: str = "The scavengers are moving"
 
 
 FIGHTS = (
-    Fight("hill", "The Copper Hill", "Clear the hill before they strip the mast", copper_hill, lambda saved: INTRO, tuple(AMBUSH), ENDINGS,
-          "There's nobody left on the hill", True),
-    Fight("road", "The Lower Road", "Defeat Rusk, the foreman", lower_road, road_intro, tuple(ROAD_WON),
+    Fight("hill", "The Copper Hill", "Defeat all enemies before they steal the copper", copper_hill, lambda saved: INTRO, tuple(AMBUSH), ENDINGS,
+          "Hugo, Wyatt and Oliver are dead", True),
+    Fight("road", "The Lower Road", "Defeat Rusk", lower_road, road_intro, tuple(ROAD_WON),
           {"squad down": ("Your squad was defeated", [("foreman", "Take what they've got and get moving.")])}, "You won the Lower Road"),
 )
 SPEAKERS = {"redactor": "???", "radio": "The radio", "foreman": "Rusk"}

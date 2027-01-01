@@ -651,7 +651,7 @@ class Battle:
             if skill.kind == "trip" and t.up:
                 self.events.append(("note", t, "Delayed"))
             if skill.kind == "pin" and t.up:
-                self.events.append(("note", t, "Pinned"))
+                self.events.append(("note", t, "Can't move"))
             for kind, state, words in (("poison", "poison", "Poisoned"), ("slow", "soaked", "Slowed"), ("disarm", "disarmed", "Can't attack")):
                 if skill.kind == kind and t.up:
                     t.status[state] = 3 if kind == "poison" else True

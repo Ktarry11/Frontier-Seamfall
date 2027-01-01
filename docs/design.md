@@ -17,6 +17,7 @@ A standalone tactics game built from Frontier's homebrew. The first fight is pla
 - The giants are the **Haldrun**.
 - The first three, Hugo, Wyatt and Oliver, are **disposable**. They all die at the end of the first fight.
 - **Frontier's recruits are never enemies.** Most enemies are people, with some beasts and monsters mixed in, and they use enemy art.
+- Skills show range, potency (100 is a normal attack), damage and cooldown, then one short line. Locked classes are silhouettes that only say what they require.
 - The **Redactor** kills them. He's *a* big bad, one of several.
 - The real squad is **Tarek** (the tank, a Knight), **Freja** (the healer, a Cleric) and a **new character** who isn't in Frontier.
 - The squad starts at **3 people**, and a fight never has more than **6 a side**.

@@ -24,6 +24,9 @@ You need Python 3.10 or newer. On Windows, double-click `play.bat`. Anywhere els
 | Go back a turn, up to 10 times | B |
 | End the turn | E or Space, then an arrow key for the way to face |
 
+## Skills
+Every skill lists its range, potency, damage and cooldown. Potency 100 is a normal attack, so potency 150 hits half again as hard.
+
 ## Between fights
 - Spin the ring at camp to change class (left and right, the mouse wheel, or click somebody). The stats show what would change.
 - There are eight classes so far, with six skills and a passive each. Fighting levels up your class, and that unlocks its skills.

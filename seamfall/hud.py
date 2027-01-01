@@ -3,7 +3,7 @@ import pygame
 
 from . import art, classes
 from .scenario import FACES, SPEAKERS, last_words
-from .skills import JOBS
+from .skills import JOBS, facts
 
 W, H = 1280, 720
 NAVY, EDGE, GOLD, PALE, DIM = (13, 20, 38), (40, 56, 98), (226, 186, 98), (240, 236, 222), (164, 172, 196)
@@ -19,6 +19,9 @@ BANNER = pygame.Rect(428, 8, 744, 40)
 STATES = (("braced", "Braced", BLUE), ("marked", "Marked", GOLD), ("pinned", "Can't move", RED), ("soaked", "Slowed", BLUE),
           ("challenged", "Challenged", RED), ("poison", "Poisoned", GREEN), ("disarmed", "Can't attack", RED), ("blessed", "Blessed", GOLD),
           ("focused", "Focused", BLUE), ("guarded", "Protected", BLUE), ("hidden", "Hidden", DIM))
+
+WHY = {"from behind": "Back attack", "from the side": "Side attack", "uphill": "Low ground", "in cover": "Target in cover",
+       "under half health": "Target below 50% health", "in water": "Target in water", "marked": "Target marked"}
 
 
 class Hud:
@@ -180,7 +183,7 @@ class Hud:
         w = self.text(u.name, x, r.y + 14, 23, PALE, True)
         self.text(u.job, x + w + 10, r.y + 23, 15, GOLD)
         if u.untouchable:
-            self.text("Attacks don't work on him.", x, r.y + 54, 15, DIM)
+            self.text("Immune to damage", x, r.y + 54, 15, DIM)
             return
         after = None
         if self.guess and self.guess[0] is u:
@@ -198,7 +201,7 @@ class Hud:
             self.text(n, chip.x + 7, chip.y + 1, 13, c, True)
             cx = chip.right + 6
         if not chips and u is b.active:
-            self.text("Their turn" if u.side == "foe" else "Your turn", x, r.y + 96, 14, team)
+            self.text("Enemy turn" if u.side == "foe" else "Your turn", x, r.y + 96, 14, team)
 
     def draw_menu(self, u):
         b, yours = self.b, self.mode in ("act", "aim")
@@ -222,9 +225,10 @@ class Hud:
         self.button(pygame.Rect(MENU.x, y, MENU.w, 38), self.undo, yours and b.moved and not b.acted, False, 15, "Undo Move", "U")
         self.button(pygame.Rect(MENU.x, y + 42, MENU.w, 38), self.start_facing, yours, self.mode == "facing", 15, "End Turn", "E")
 
-    @staticmethod
-    def says(skill, u):
-        return skill.text.replace("{n}", str(round((u.mag if skill.magic else u.atk) * skill.power)))
+    def facts(self, sk, u, x, y, size=13, col=BLUE):
+        """Range 1, Potency 100, Damage 16, Cooldown 2."""
+        for words in facts(sk, u):
+            x += self.text(words, x, y, size, col, True) + 14
 
     def draw_middle(self):
         """What the skill does, what the hit will do, or what's under the mouse."""
@@ -238,44 +242,46 @@ class Hud:
             for i, (o, n, _) in enumerate(self.hits[:3]):
                 left = max(0, o.hp - max(0, n - o.ward))
                 w = self.text(f"{n}", x, r.y + 32 + i * 25, 20, RED, True)
-                self.text(f"{o.name}, {o.hp} to {left}" + ("" if left else ", down"), x + w + 12, r.y + 35 + i * 25, 16)
+                self.text(f"{o.name}, {o.hp} to {left}" + ("" if left else ", defeated"), x + w + 12, r.y + 35 + i * 25, 16)
             if not self.hits:
-                self.text("Nobody's there", r.centerx, r.y + 50, 16, DIM, False, True)
+                self.text("No targets", r.centerx, r.y + 50, 16, DIM, False, True)
             return
         if self.mode == "aim" and o and self.hover in self.aims and sk.target != "tile":
             self.text(sk.name, r.centerx, r.y + 9, 15, GOLD, True, True)
             if sk.kind in ("heal", "cleanse") or sk.target == "foe" and sk.kind not in ("challenge", "mark"):
                 n, why = (self.guess[2], self.guess[3]) if self.guess else (0, [])
                 self.outlined(f"{n}", r.x + 72, r.y + 38, 38, RED if sk.target == "foe" else GREEN)
-                self.text("damage" if sk.target == "foe" else "healed", r.x + 72, r.y + 84, 13, DIM, False, True)
+                self.text("damage" if sk.target == "foe" else "healing", r.x + 72, r.y + 84, 13, DIM, False, True)
                 left = self.guess[1] if self.guess else o.hp
-                self.text(f"{o.hp} to {left}" if left else f"{o.hp} to 0, down", x + 118, r.y + 34, 18, PALE, True)
+                self.text(f"{o.hp} to {left}" if left else f"{o.hp} to 0, defeated", x + 118, r.y + 34, 18, PALE, True)
                 for i, w in enumerate(why[:3]):
-                    self.text(w[0].upper() + w[1:], x + 118, r.y + 58 + i * 17, 14, GOLD)
+                    self.text(WHY.get(w, w[0].upper() + w[1:]), x + 118, r.y + 58 + i * 17, 14, GOLD)
             else:
-                self.wrap(self.says(sk, u), x, r.y + 38, wide, 15)
+                self.facts(sk, u, x, r.y + 34)
+                self.wrap(sk.text, x, r.y + 56, wide, 15)
             return
         if self.mode == "aim" or self.told:
             sk = self.told or sk
-            self.text(sk.name, x, r.y + 12, 18, GOLD, True)
-            self.wrap(self.says(sk, u), x, r.y + 40, wide, 15)
+            self.text(sk.name, x, r.y + 9, 17, GOLD, True)
+            self.facts(sk, u, x, r.y + 33)
+            self.wrap(sk.text, x, r.y + 51, wide, 14)
             n = u.cooldowns.get(sk.id, 0)
-            self.text(f"Ready in {n} turn{'s' if n > 1 else ''}" if n else "Click a target, or right-click to go back" if self.mode == "aim" else "",
-                      x, r.bottom - 28, 13, DIM)
+            self.text(f"Ready in {n} turn{'s' if n > 1 else ''}" if n else "Choose a target. Right-click to cancel." if self.mode == "aim" else "",
+                      x, r.bottom - 27, 12, DIM)
             return
         tip = ""
         if u and u.side == "squad":
-            tip = {"act": "Walk somewhere or pick a skill" if not b.moved and not b.acted else "Pick a skill or end the turn" if not b.acted
-                   else "Walk somewhere or end the turn", "facing": "Which way should they face?"}.get(self.mode, "")
+            tip = {"act": "Move or use a skill" if not b.moved and not b.acted else "Use a skill or end turn" if not b.acted
+                   else "Move or end turn", "facing": "Choose a direction to face"}.get(self.mode, "")
             if b.ambush and u.skills is b.last_stand and not b.saved:
                 tip = "You can't win. Save one thing."
         elif u:
-            tip = "He's moving" if b.ambush else self.fight.foes
+            tip = "Enemy turn"
         self.text(tip, r.centerx, r.y + 14, 16, GOLD, True, True)
         if self.hover:
             t = b.tile(self.hover)
-            name = {"grass": "Grass", "dirt": "Old road", "stone": "Ford", "water": "Stream, slow to cross", "mast": "The relay mast"}.get(
-                t.kind, "Cover: 40% less from shots across it")
+            name = {"grass": "Grass", "dirt": "Road", "stone": "Ford", "water": "Water (slows movement)", "mast": "Relay mast"}.get(
+                t.kind, "Cover (40% less ranged damage)")
             self.text(name, r.centerx, r.y + 48, 15, PALE, False, True)
             self.text(f"Height {t.h}", r.centerx, r.y + 70, 14, DIM, False, True)
 
@@ -295,7 +301,7 @@ class Hud:
         y = self.wrap(words, x, r.y + 60, r.right - x - 40, 20)
         if more:
             self.text(more[0], x, y + 4, 17, BLUE, True)
-        self.text("Click to go on", r.right - 34, r.bottom - 34, 13, DIM, False, False, True)
+        self.text("Click to continue", r.right - 34, r.bottom - 34, 13, DIM, False, False, True)
 
     def window(self, h, title, more=""):
         """A window in the middle with only its own buttons."""
@@ -365,17 +371,16 @@ class Hud:
                 y += 62
                 continue
             self.text(sk.name, sx, y, 18, PALE, True)
-            if sk.cooldown:
-                self.text(f"{sk.cooldown} turn cooldown", sx + wide, y + 2, 14, DIM, False, False, True)
-            y = self.wrap(self.says(sk, u), sx, y + 23, wide, 14, DIM) + 7
+            self.facts(sk, u, sx + 170, y + 4)
+            y = self.wrap(sk.text, sx, y + 23, wide, 14, DIM) + 7
         spot = classes.find(u.job)
         ups = classes.leads(*spot) if spot else []
         if ups and y < r.bottom - 170:
             y = max(y + 6, r.bottom - 176)
             pygame.draw.line(self.s, (70, 88, 136), (sx, y), (sx + wide, y))
-            self.text("Can become", sx, y + 12, 18, GOLD, True)
+            self.text("Unlocks", sx, y + 12, 18, GOLD, True)
             for i, o in enumerate(ups):
                 other = next(classes.name(*n) for n in classes.needs(*o) if n != spot)
                 w = self.text(classes.name(*o), sx, y + 42 + i * 27, 17, PALE, True)
-                self.text(f"with {other}", sx + w + 10, y + 43 + i * 27, 16, DIM)
+                self.text(f"with {other} level {classes.UNLOCK}", sx + w + 10, y + 43 + i * 27, 16, DIM)
         self.button(pygame.Rect(r.right - 176, r.bottom - 66, 140, 42), self.close_sheet, True, False, 17, "Close")

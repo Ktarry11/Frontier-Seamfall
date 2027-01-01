@@ -9,7 +9,7 @@ from .menus import Scene
 from .party import MOST_SKILLS, NEXT
 from .skills import BY_ID, JOBS
 
-RING = list(JOBS)
+TIERS = [[n for n, _ in row] for _, row in classes.RINGS]
 STATS = (("hp", "Health", ""), ("atk", "Attack", ""), ("mag", "Magic", ""), ("dfn", "Defense", "%"), ("res", "Resistance", "%"),
          ("speed", "Speed", ""), ("move", "Move", ""), ("climb", "Climb", ""))
 
@@ -19,7 +19,8 @@ class Camp(Scene):
         super().__init__(app)
         self.party, self.news = party, list(news)
         self.who = 0
-        self.turn = self.to = float(RING.index(party[0].job))
+        self.tier = 0
+        self.turn = self.to = float(self.row.index(party[0].job))
         self.over = None
 
     @property
@@ -27,9 +28,21 @@ class Camp(Scene):
         return self.party[self.who]
 
     @property
+    def row(self):
+        return TIERS[self.tier]
+
+    @property
+    def open(self):
+        """Can you play the class at the front? Only the starters are built so far."""
+        return self.job in JOBS
+
+    def show_tier(self, tier):
+        self.tier = tier % len(TIERS)
+
+    @property
     def job(self):
         """The class at the front of the ring."""
-        return RING[round(self.to) % len(RING)]
+        return self.row[round(self.to) % len(self.row)]
 
     def update(self, dt):
         super().update(dt)
@@ -40,15 +53,16 @@ class Camp(Scene):
 
     def face_job(self, job):
         """Turn the short way round."""
-        gap = (RING.index(job) - self.to) % len(RING)
-        self.to += gap if gap <= len(RING) / 2 else gap - len(RING)
+        gap = (self.row.index(job) - self.to) % len(self.row)
+        self.to += gap if gap <= len(self.row) / 2 else gap - len(self.row)
 
     def pick_person(self, i):
         self.who = i % len(self.party)
+        self.show_tier(0)
         self.face_job(self.person.job)
 
     def become(self):
-        if self.job != self.person.job:
+        if self.open and self.job != self.person.job:
             self.person.become(self.job)
             self.app.keep()
 
@@ -73,6 +87,8 @@ class Camp(Scene):
             self.spin(-1)
         elif k in (pygame.K_RIGHT, pygame.K_d):
             self.spin(1)
+        elif k in (pygame.K_UP, pygame.K_DOWN):
+            self.show_tier(self.tier + (1 if k == pygame.K_UP else -1))
         elif k == pygame.K_TAB:
             self.pick_person(self.who + 1)
         elif k in (pygame.K_RETURN, pygame.K_SPACE):
@@ -87,6 +103,8 @@ class Camp(Scene):
         self.button(pygame.Rect(W - 352, 18, 176, 40), self.app.next_fight, True, False, 16, self.app.next_words)
         for i, p in enumerate(self.party):
             self.card(p, pygame.Rect(30, 78 + i * 104, 262, 96), i)
+        for i, (words, _) in enumerate(classes.RINGS):
+            self.button(pygame.Rect(345 + i * 137, 18, 130, 40), lambda i=i: self.show_tier(i), True, i == self.tier, 16, words)
         self.ring()
         self.stats(pygame.Rect(30, 398, 262, 300))
         self.skills(pygame.Rect(806, 78, 446, 620))
@@ -106,7 +124,7 @@ class Camp(Scene):
 
     def ring(self):
         """The classes stand in a circle. Whoever's at the front is the one you're looking at."""
-        cx, cy, n = 548, 360, len(RING)
+        cx, cy, n = 548, 360, len(self.row)
         floor = pygame.Rect(0, 0, 456, 168)
         floor.center = cx, cy
         for grow, col in ((26, (26, 38, 72)), (0, (16, 24, 48))):
@@ -114,36 +132,45 @@ class Camp(Scene):
         pygame.draw.ellipse(self.s, GOLD, floor.inflate(26, 10), 2)
         pygame.draw.ellipse(self.s, (92, 80, 52), floor.inflate(-150, -56), 1)
         spots = []
-        for i, job in enumerate(RING):
+        for i, job in enumerate(self.row):
             a = (i - self.turn) * 2 * math.pi / n
             spots.append((math.cos(a), i, job, cx + math.sin(a) * 204, cy + math.cos(a) * 72))
         for front, i, job, x, y in sorted(spots):
             k = (front + 1) / 2
             h = round(108 + 92 * k)
-            im = art.class_figure(job, (h, h), round((1 - k) * 8))
+            im = art.class_figure(job, (h, h), round((1 - k) * (8 if self.open else 3)))
             r = im.get_rect(midbottom=(round(x), round(y) + 8))
             pygame.draw.ellipse(self.s, (6, 8, 14), (r.centerx - h // 5, r.bottom - 12, h // 5 * 2, 16))
             self.s.blit(im, r)
             if job == self.person.job and job != self.job:
-                self.text("Now", r.centerx, r.y - 20, 14, GREEN, True, True)
+                self.text("Current", r.centerx, r.y - 20, 14, GREEN, True, True)
             self.buttons.append((r.inflate(-r.w // 3, 0), lambda job=job: self.face_job(job)))
         self.button(pygame.Rect(312, 340, 44, 44), lambda: self.spin(-1), True, False, 18, "<")
         self.button(pygame.Rect(740, 340, 44, 44), lambda: self.spin(1), True, False, 18, ">")
-        job, p = JOBS[self.job], self.person
-        known = self.job in p.classes
-        self.text(job.name, cx, 88, 34, GOLD, True, True)
-        self.text(f"Class level {p.class_level(self.job)}" if known else f"{p.name} hasn't tried this yet", cx, 132, 16, PALE if known else DIM, False, True)
-        self.wrap(classes.text(*classes.find(self.job)), 404, 486, 300, 17)
-        self.text("Passive", 404, 536, 15, GOLD, True)
-        self.wrap(job.trait_text, 404, 556, 300, 15)
-        same = self.job == p.job
-        self.button(pygame.Rect(cx - 130, 638, 260, 50), self.become, not same, False, 18,
-                    f"{p.name} is a {self.job}" if same else f"Become {'an' if self.job[0] in 'AE' else 'a'} {self.job}")
+        p = self.person
+        self.text(self.job, cx, 88, 34, GOLD, True, True)
+        if not self.open:
+            self.text("Locked", cx, 132, 16, DIM, False, True)
+            self.text("Requires", cx, 492, 18, GOLD, True, True)
+            for i, n in enumerate(classes.needs(*classes.find(self.job))):
+                name = classes.name(*n)
+                have = p.class_level(name) if name in p.classes else 0
+                self.text(f"{name} level {classes.UNLOCK}", 420, 526 + i * 30, 18, PALE, True)
+                self.text(f"{have} / {classes.UNLOCK}", 676, 526 + i * 30, 18, GREEN if have >= classes.UNLOCK else DIM, True, False, True)
+            self.text("Not in the game yet", cx, 654, 15, DIM, False, True)
+            return
+        job, known, same = JOBS[self.job], self.job in p.classes, self.job == p.job
+        self.text(f"Level {p.class_level(self.job)}" if known else "Level 1", cx, 132, 16, PALE if known else DIM, False, True)
+        self.wrap(classes.text(*classes.find(self.job)), 394, 486, 320, 16)
+        self.text("Passive", 394, 540, 15, GOLD, True)
+        self.wrap(job.trait_text, 394, 560, 320, 15)
+        self.button(pygame.Rect(cx - 130, 638, 260, 50), self.become, not same, False, 18, "Current class" if same else f"Change to {self.job}")
 
     def stats(self, r):
         """Theirs now, and what they'd be in the class at the front."""
         self.frame(r, 16)
-        now, then = self.person.stats(), self.person.stats(self.job)
+        now = self.person.stats()
+        then = self.person.stats(self.job) if self.open else now
         self.text("Stats", r.x + 24, r.y + 16, 18, GOLD, True)
         for i, (k, words, unit) in enumerate(STATS):
             y = r.y + 46 + i * 29
@@ -154,10 +181,10 @@ class Camp(Scene):
                 self.text(f"{gap:+}", r.right - 22, y, 15, GREEN if gap > 0 else RED, True, False, True)
 
     def skills(self, r):
-        p, job = self.person, JOBS[self.job]
+        p, job = self.person, JOBS.get(self.job)
         self.frame(r, 18, corners=True)
         x, wide = r.x + 28, r.w - 56
-        self.text("Bringing", x, r.y + 20, 18, GOLD, True)
+        self.text("Equipped Skills", x, r.y + 20, 18, GOLD, True)
         self.text(f"{len(p.picked)} of {MOST_SKILLS}", r.right - 28, r.y + 22, 15, DIM, False, False, True)
         for i in range(MOST_SKILLS):
             b = pygame.Rect(x + i % 2 * (wide // 2 + 3), r.y + 48 + i // 2 * 38, wide // 2 - 3, 34)
@@ -169,7 +196,10 @@ class Camp(Scene):
                 self.text("Empty", b.centerx, b.y + 7, 14, (92, 104, 138), False, True)
         y = r.y + 176
         pygame.draw.line(self.s, (70, 88, 136), (x, y - 6), (r.right - 28, y - 6))
-        self.text(f"{job.name} skills", x, y, 18, GOLD, True)
+        self.text(f"{self.job} Skills", x, y, 18, GOLD, True)
+        if not job:
+            self.text("Locked", x, y + 34, 16, DIM)
+            return
         y += 30
         for need, sk in job.skills:
             row = pygame.Rect(x - 8, y, wide + 16, 64)
@@ -179,10 +209,13 @@ class Camp(Scene):
             if on:
                 pygame.draw.rect(self.s, GOLD, (row.x, row.y + 4, 3, row.h - 10))
             self.text(sk.name, x + 4, y + 2, 16, PALE if knows else (112, 122, 152), True)
-            note = "Bringing" if on else "Add" if knows and len(p.picked) < MOST_SKILLS else "Full" if knows else f"Class level {need}"
-            self.text(note, r.right - 28, y + 3, 14, GOLD if on else GREEN if note == "Add" else DIM, False, False, True)
+            note = "Equipped" if on else "Equip" if knows and len(p.picked) < MOST_SKILLS else "Learned" if knows else "" if need <= p.class_level(self.job) or need == 1 else f"Requires level {need}"
+            self.text(note, r.right - 28, y + 3, 14, GOLD if on else GREEN if note == "Equip" else DIM, False, False, True)
             unit = p.unit((0, 0))
-            self.wrap(self.says(sk, unit), x + 4, y + 24, wide - 8, 13, DIM if knows else (92, 102, 132))
+            then = p.stats(self.job)            # the numbers they'd have as this class
+            unit.atk, unit.mag = then["atk"], then["mag"]
+            self.facts(sk, unit, x + 4, y + 24, 13, BLUE if knows else (80, 98, 140))
+            self.wrap(sk.text, x + 4, y + 42, wide + 4, 13, DIM if knows else (92, 102, 132))
             if knows:
                 self.buttons.append((row, lambda s=sk.id: self.toggle(s)))
             y += 67
@@ -195,11 +228,11 @@ class Camp(Scene):
         h = 190 + most * 28
         r = pygame.Rect(W // 2 - 400, 340 - h // 2, 800, h)
         self.frame(r, 22, corners=True)
-        self.text("After the fight", W // 2, r.y + 24, 27, GOLD, True, True)
+        self.text("Results", W // 2, r.y + 24, 27, GOLD, True, True)
         for i, (name, amount, lines) in enumerate(self.news):
             x = r.x + 40 + i * 245
             self.text(name, x, r.y + 76, 21, PALE, True)
-            self.text(f"+{amount} experience", x, r.y + 104, 15, BLUE)
+            self.text(f"+{amount} XP", x, r.y + 104, 15, BLUE)
             for j, words in enumerate(lines):
                 self.text(words, x, r.y + 130 + j * 26, 16, GREEN if words.startswith("Learned") else PALE, words.startswith("Learned"))
         self.button(pygame.Rect(W // 2 - 90, r.bottom - 58, 180, 42), self.close_news, True, False, 17, "Close")

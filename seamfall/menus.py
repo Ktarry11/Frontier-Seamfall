@@ -3,11 +3,11 @@ import math
 
 import pygame
 
-from . import classes, save, settings
+from . import art, classes, save, settings
 from .skills import JOBS
 from .hud import BLUE, DIM, GOLD, GREEN, INK, PALE, H, Hud, W
 
-CONTROLS = (("Walk", "Click a blue tile"), ("Use a skill", "Click it, or 1 to 4"), ("Go back", "Right-click or Esc"),
+CONTROLS = (("Move", "Click a blue tile"), ("Use a skill", "Click it, or 1 to 6"), ("Go back", "Right-click or Esc"),
             ("Undo your move", "U"), ("Go back a turn", "B, up to 10 times"), ("End your turn", "E or Space"), ("Pick a direction", "Arrow keys or click"),
             ("See an enemy's reach", "Put the mouse on them"), ("Character sheet", "C"), ("Flat map", "T"),
             ("Speed up", "Hold F"), ("Look around", "Mouse wheel or arrow keys"))
@@ -72,7 +72,7 @@ class Title(Scene):
         for i, (words, act) in enumerate((*rows, ("New Game", self.app.new_game), ("Classes", self.app.wheel), ("Settings", self.app.options),
                                           ("Controls", self.app.controls), ("Quit", self.app.quit))):
             self.button(pygame.Rect(72, 300 + i * 60, 280, 50), act, True, False, 21, words)
-        self.text("An early version with two fights.", 74, H - 44, 15, DIM)
+        self.text("Early version", 74, H - 44, 15, DIM)
 
     def key(self, k):
         if k != pygame.K_ESCAPE:
@@ -173,23 +173,25 @@ class Wheel(Scene):
         self.frame(r, 22, corners=True)
         x, wide = r.x + 34, r.w - 68
         self.text(classes.name(*c), x, r.y + 34, 32, GOLD, True)
-        self.text(classes.RINGS[c[0]][0] + " class" + ("" if c[0] == 0 else ", not ready yet"), x, r.y + 76, 17, BLUE)
-        y = self.wrap(classes.text(*c), x, r.y + 118, wide, 20) + 22
+        self.text(classes.RINGS[c[0]][0] + " class" + ("" if c[0] == 0 else ", locked"), x, r.y + 76, 17, BLUE)
         job = JOBS.get(classes.name(*c))
+        if not job:
+            im = art.class_figure(classes.name(*c), (230, 230))
+            self.s.blit(im, im.get_rect(midbottom=(r.centerx, r.y + 346)))
+            self.text("Requires", x, r.y + 366, 18, GOLD, True)
+            for i, o in enumerate(classes.needs(*c)):
+                self.text(f"{classes.name(*o)} level {classes.UNLOCK}", x, r.y + 396 + i * 28, 18, PALE, True)
+            self.text("Not in the game yet", x, r.bottom - 60, 15, DIM)
+            return
+        y = self.wrap(classes.text(*c), x, r.y + 118, wide, 18) + 18
         if job:
             self.text("Skills", x, y, 18, GOLD, True)
             for i, (need, sk) in enumerate(job.skills):
                 self.text(sk.name, x + 4, y + 28 + i * 23, 16, PALE)
                 self.text(f"Level {need}", r.right - 34, y + 29 + i * 23, 14, DIM, False, False, True)
             y += 28 + 23 * len(job.skills) + 12
-        for title, cs, none in (*([] if job else [("Needs", classes.needs(*c), "")]),
-                                ("Leads to", classes.leads(*c), "Nothing. This is the top.")):
-            self.text(title, x, y, 18, GOLD, True)
-            y += 30
-            for o in cs:
-                self.text(classes.name(*o), x + 4, y, 18, PALE, True)
-                y = y + 24 if job else self.wrap(classes.text(*o), x + 4, y + 24, wide - 4, 15, DIM) + 8
-            if not cs:
-                self.text(none, x + 4, y, 16, DIM)
-                y += 26
-            y += 12
+        self.text("Unlocks", x, y, 18, GOLD, True)
+        for i, o in enumerate(classes.leads(*c)):
+            other = next(classes.name(*n) for n in classes.needs(*o) if n != c)
+            w = self.text(classes.name(*o), x + 4, y + 30 + i * 26, 16, PALE, True)
+            self.text(f"with {other} {classes.UNLOCK}", x + w + 14, y + 31 + i * 26, 14, DIM)

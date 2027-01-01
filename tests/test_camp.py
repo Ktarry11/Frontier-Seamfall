@@ -26,10 +26,20 @@ def test_the_ring_spins_all_the_way_round(camp):
     assert sorted(seen) == sorted(JOBS) and camp.scene.job == first
 
 
+def test_locked_classes_say_what_they_need_and_cannot_be_picked(camp):
+    for tier in ("Advanced", "Master"):
+        press(camp, tier)
+        for _ in range(8):
+            camp.scene.draw()
+            camp.scene.become()
+            press(camp, ">")
+    assert camp.party[0].job == "Knight"
+
+
 def test_changing_class_is_kept(camp):
     p = camp.party[0]
     camp.scene.face_job("Mage")
-    press(camp, "Become a Mage")
+    press(camp, "Change to Mage")
     assert p.job == "Mage"
     assert save.load()[2][0].job == "Mage"
 
@@ -72,3 +82,18 @@ def test_nobody_from_the_squad_or_the_class_ring_is_ever_an_enemy():
         for u in f.build(None, new_party()).units:
             if u.side == "foe":
                 assert u.art not in ours and u.art.lower() not in {j.lower() for j in JOBS}
+
+
+def test_skill_text_fits_and_has_numbers():
+    pygame.init()
+    from seamfall import art
+    from seamfall.skills import facts
+    for job in JOBS.values():
+        p = new_party()[0]
+        p.become(job.name)
+        for _, sk in job.skills:
+            line = facts(sk, p.unit((0, 0)))
+            assert art.font(13, False).size(sk.text)[0] <= 394, sk.name
+            assert sum(art.font(13, True).size(w)[0] + 14 for w in line) <= 404, sk.name
+            assert line[0].startswith(("Range", "Self"))
+            assert not sk.power or any(w.startswith("Potency") for w in line)

@@ -146,7 +146,7 @@ def class_figure(job, size, dim=0):
     """Somebody dressed for a class. Dim goes from 0 to 10."""
     key = ("figure", job, size, dim)
     if key not in _cache:
-        im = _load(ROOT / "classes" / f"{job.lower()}.png", size).copy()
+        im = _load(ROOT / "classes" / f"{job.lower().replace(' ', '_')}.png", size).copy()
         k = 255 - dim * 17
         im.fill((k, k, min(255, k + 12), 255), special_flags=pygame.BLEND_RGBA_MULT)
         _cache[key] = im

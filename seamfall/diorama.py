@@ -95,6 +95,25 @@ def town(size, part):
     return Still(size, Battle(make_tiles(TOWN_HEIGHTS, TOWN_GROUND), people(*who)), 1.15, (6, 5), (150, 20), 0 if not part else 60)
 
 
+# the two towns you can only ever find one of: Pressgate, all sheds and stores, and New Halifax, mostly tents
+HIGH = {"halfway": {}, "press": {"I": "S", "h": "M"}, "newhalifax": {"I": "T", "H": "T", "h": "T", "c": "w"}}
+
+
+def halfway(size, who, place="halfway"):
+    """The same kind of town, a long way further up, in the snow."""
+    from .scenario import LOOKS_LIKE
+    ground = [row.replace("g", "n").replace("t", "P").replace("~", "i").replace("s", "i") for row in ("tggggtgggggtgg", "gHggggIgggggPt", "gggggggggggggg", "ggggggdddggggg", "ghggdddgggHggg", "ggggdddddddddd", "ddddddddgggggg", "ggogdddgggcggt", "tggggddggggggg", "~~~~~ss~~~~~~~", "~~~~~ss~~~~~~~")]
+    ground = ["".join(HIGH[place].get(k, k) for k in row) for row in ground]
+    here = people(("joss", (6, 5), "right"), ("tarek", (5, 6), "right"), ("freja", (6, 7), "up"))
+    for w, at in zip(who, ((7, 3), (8, 5), (9, 6), (8, 7), (4, 4), (10, 5))):
+        u = unit(w, w.capitalize(), LOOKS_LIKE[w][1], "squad", at, 50, "left")
+        u.art = LOOKS_LIKE[w][0]
+        here.append(u)
+    b = Battle(make_tiles(TOWN_HEIGHTS, ground), here[:3])
+    b.units += here[3:]                 # a fight only has room for six
+    return Still(size, b, 1.15, (6, 5), (150, 20), 40)
+
+
 def evening(size):
     """The inn on Friday."""
     who = (("joss", (8, 4), "down"), ("nell", (7, 3), "down"), ("tarek", (6, 6), "right"), ("freja", (7, 5), "right"))
@@ -131,6 +150,8 @@ def view(size, place):
     from .lowbridge import FOLK, LANDMARK, PLACES, _try_map
     from .party import new_party
     from .scenario import LOOKS_LIKE
+    if place in HIGH:
+        return halfway(size, FOLK[place], place)
     camp = place in FOLK
     if camp:
         tiles = make_tiles(FIRE_HEIGHTS, [row.replace("t", "P") for row in ("tttgtttgtt", "tthggggttt", "tgggggghtg", "gg,ggg,gtt", "tggdddgg,t", "gggdfdlgrg", "rggdddgggt", "ggwgggcogg", "tggwg~~~~g")])
@@ -148,7 +169,7 @@ def view(size, place):
                 tiles[y][x].kind = "snow"
         tiles[4][6].kind, tiles[3][9].kind, tiles[5][4].kind = "walter", "mast", "logs"
     elif place in LANDMARK:             # the bridge only gets looked at once it's down
-        tiles[4][6].under, tiles[4][6].kind = tiles[4][6].under if tiles[4][6].solid else tiles[4][6].kind, "bridgecut" if place == "bridge" else LANDMARK[place]
+        tiles[4][6].under, tiles[4][6].kind = tiles[4][6].under if tiles[4][6].solid else tiles[4][6].kind, "bridgecut" if place == "bridge" else LANDMARK[place][0]
         for x, y in ((5, 5), (6, 5), (7, 5), (7, 4), (5, 4)):
             if tiles[y][x].solid:
                 tiles[y][x].kind = tiles[y][x].under

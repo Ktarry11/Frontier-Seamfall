@@ -12,11 +12,14 @@ from .terrain import HOMES
 LOOKS_LIKE["walter"] = ("walter", "")
 
 
+OTHERS = {}             # people with a name and a reason who wear their class's outfit: who -> (name, art)
+
+
 def leader(u, id, job, hp):
     """Turns the first enemy into somebody with a name, a class, and a reason."""
-    h, j = HEROES[id], EVERY[job]
+    h, j = HEROES.get(id), EVERY[job]
     level = u.level
-    u.id, u.name, u.job, u.art, u.portrait = id, h.name, job, id, id
+    u.id, u.name, u.job, u.art, u.portrait = id, h.name if h else OTHERS[id][0], job, id if h else OTHERS[id][1], id if h else ""
     u.hp = u.max_hp = round((j.hp + 3 * level) * hp)
     u.atk, u.mag = round((j.atk + level * .8) * .82), round((j.mag + level * .8) * .9)
     u.dfn, u.res, u.speed, u.move, u.climb, u.trait, u.home = j.dfn, j.res, j.speed, j.move, j.climb, j.trait, HOMES[job]
@@ -33,7 +36,7 @@ def guest(id):
     return make
 
 
-def chapter_fight(id, name, goal, seed, gang, talk, won, moments, who, job, hp=1.7, second=None, along=None, look="snow", mast=0, weather=None, betrayal=(), traitor=None, friend=None):
+def chapter_fight(id, name, goal, seed, gang, talk, won, moments, who, job, hp=1.7, second=None, along=None, look="snow", mast=0, weather=None, betrayal=(), traitor=None, friend=None, others=None):
     made = low.wild_fight(id, seed, gang, guest(along) if along else None, None, look, weather)
 
     def build(saved=None, party=None):
@@ -42,6 +45,8 @@ def chapter_fight(id, name, goal, seed, gang, talk, won, moments, who, job, hp=1
         leader(foes[0], who, job, hp)
         if second:
             leader(foes[2], *second)
+        for i, more in (others or {}).items():
+            leader(foes[i], *more)
         b.leader, b.protect = who, along or ""
         if betrayal:
             level = round(sum(u.level for u in b.side("squad")) / len(b.side("squad")))

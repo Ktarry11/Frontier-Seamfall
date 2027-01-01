@@ -27,6 +27,8 @@ def somebody(name, look, job):
     return next(s for s in range(9000, 9999) if hireling(s, 1).art == f"folk_{look}" and s not in _USED and not _USED.add(s))
 
 
+ART = {}                    # guests with a picture of their own
+TOUGH = {}                  # and the ones who can look after themselves a bit better
 _USED = set()
 PEOPLE = {n: (somebody(n, look, job), job) for n, look, job in (
     ("Wren", "f", "Ranger"), ("Odile", "f", "Necromancer"), ("Clive", "m", "Engineer"), ("Bryn", "f", "Beastmaster"))}
@@ -46,8 +48,8 @@ def person(name, level):
 def guest(name):
     def make(level, at):
         u = person(name, level).unit(at)
-        u.id, u.guest = name.lower(), True
-        u.hp = u.max_hp = round(u.hp * 1.3)      # so that one bad turn doesn't lose you the fight
+        u.id, u.guest, u.art = name.lower(), True, ART.get(name, u.art)
+        u.hp = u.max_hp = round(u.hp * TOUGH.get(name, 1.3))      # so that one bad turn doesn't lose you the fight
         return u
     return make
 
@@ -245,10 +247,12 @@ low.FOLK["camp"] = {
               ("joss", "Does it always work?"), ("hask", "I've got seven fingers. What do you think?")),
              (("hask", "Every beast has ground it likes. Fight a wolf in the long grass and you deserve what you get."),)),
 }
-BUNS = {
+# things to hand over: quest -> who -> what's said. Each one counts as the step "quest who"
+GIVE = {"buns": {
     "abel": (("joss", "Ruth sent these."), ("abel", "Are those the ones with the sugar on top?"), ("joss", "Like snow."), ("abel", "He told me about them, you know. The tall one. He said they'd be worth waiting for."), ("abel", "He was right.")),
     "bryn": (("bryn", "Is that bread? Is that sweet bread?"), ("tarek", "They're from the baker in Lowbridge."), ("bryn", "Hask! Put the stew down! We don't need the stew!"), ("bryn", "You tell that baker that if she ever wants a husband, there are four of us.")),
-}
+}}
+HANDS = {"buns": "Give buns"}
 low.EXPLORE.update({         # what's said, gold, items, and a place it leads to
     "ford": ((("joss", "There's an old boat under the bank. It's been here for years."), ("tarek", "There's something wrapped up in the front of it."), ("freja", "Rope. Good rope, too. And somebody's savings."), ("joss", "Do we take it?"), ("freja", "There's a note. It says, 'If I'm not back by spring, have it.' It's dated six years ago.")), 90, ("rope",), None),
     "orchard": ((("freja", "Look up. There, in the big tree."), ("joss", "Is that a pair of glasses?"), ("tarek", "He's hung up the spare pair. So the tree can see him back, I suppose."), ("joss", "Leave them. There's a basket of apples here with our names on it, though.")), 60, ("charm",), None),

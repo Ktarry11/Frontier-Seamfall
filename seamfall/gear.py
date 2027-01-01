@@ -101,8 +101,8 @@ def _skills():
 
 
 TAUGHT = _skills()
-METAL, WOOD = ("Iron", "Steel"), ("Ash", "Yew")
-MADE = {"staff": WOOD, "rod": WOOD, "bow": WOOD, "fists": ("Leather", "Studded"), "tome": ("Worn", "Bound")}
+METAL, WOOD = ("Iron", "Steel", "Silver"), ("Ash", "Yew", "Oak")
+MADE = {"staff": WOOD, "rod": WOOD, "bow": WOOD, "fists": ("Leather", "Studded", "Plated"), "tome": ("Worn", "Bound", "Gilded")}
 SPECIAL = {"sword": ("Rusk's Cleaver", {"atk": 5}, False), "dagger": ("Pickpocket's Knife", {"atk": 4, "speed": 1}, True), "spear": ("Long Pike", {"atk": 5}, True),
            "hammer": ("Quarry Hammer", {"atk": 5}, False), "staff": ("Lantern Staff", {"mag": 5, "atk": 1}, True), "rod": ("Frost Rod", {"mag": 5}, True),
            "axe": ("Mooring Axe", {"atk": 6, "dfn": -2}, True), "mace": ("Bell Mace", {"atk": 4, "res": 5}, True), "greatsword": ("Old Warsword", {"atk": 8, "speed": -1}, True),
@@ -115,15 +115,15 @@ def _all():
         main, other = ("mag", "atk") if kind in ("staff", "rod", "tome") else ("atk", None)
         more = {"axe": (1, {"dfn": -2}), "mace": (0, {"res": 3}), "greatsword": (3, {"speed": -1}), "greataxe": (5, {"speed": -2}), "hammer": (3, {"speed": -1}), "halberd": (2, {"speed": -1}),
                 "tome": (-1, {"res": 4}), "rifle": (2, {"speed": -1})}.get(kind, (0, {}))           # what makes each kind different
-        for i, (made, up, price) in enumerate(zip(MADE.get(kind, METAL), (3, 7), (120, 420))):
+        for i, (made, up, price) in enumerate(zip(MADE.get(kind, METAL), (3, 7, 12), (120, 420, 980))):
             stats = {main: up + more[0], **({other: i + 1} if other else {}), **more[1]}
             yield Item(f"{kind}{i + 1}", f"{made} {name}", "weapon", kind, price, stats, part=i, tint=made.lower())
         name, stats, sold = SPECIAL[kind]
         yield Item(f"{kind}_s", name, "weapon", kind, 300, stats, TAUGHT[kind], 1, "special", sold)
-    for kind, rows in {"heavy": (("Iron Armor", {"hp": 8, "dfn": 5}), ("Steel Armor", {"hp": 18, "dfn": 10})),
-                       "light": (("Leather Armor", {"hp": 7, "dfn": 3}), ("Studded Armor", {"hp": 14, "dfn": 5, "speed": 1})),
-                       "robe": (("Wool Robe", {"hp": 5, "mag": 1, "res": 5}), ("Silk Robe", {"hp": 10, "mag": 3, "res": 10}))}.items():
-        for i, ((name, stats), price) in enumerate(zip(rows, (110, 400))):
+    for kind, rows in {"heavy": (("Iron Armor", {"hp": 8, "dfn": 5}), ("Steel Armor", {"hp": 18, "dfn": 10}), ("Silver Armor", {"hp": 32, "dfn": 14})),
+                       "light": (("Leather Armor", {"hp": 7, "dfn": 3}), ("Studded Armor", {"hp": 14, "dfn": 5, "speed": 1}), ("Scaled Armor", {"hp": 24, "dfn": 8, "speed": 2})),
+                       "robe": (("Wool Robe", {"hp": 5, "mag": 1, "res": 5}), ("Silk Robe", {"hp": 10, "mag": 3, "res": 10}), ("Starlit Robe", {"hp": 18, "mag": 6, "res": 14}))}.items():
+        for i, ((name, stats), price) in enumerate(zip(rows, (110, 400, 950))):
             yield Item(f"{kind}{i + 1}", name, "armor", kind, price, stats, part=i, tint=name.split()[0].lower())
     for id, name, price, stats, part in (("boots", "Travel Boots", 350, {"move": 1}, 0), ("rope", "Climbing Rope", 180, {"climb": 1}, 0), ("scarf", "Warm Scarf", 120, {"hp": 10}, 0),
                                          ("ring", "Iron Ring", 160, {"atk": 2}, 0), ("charm", "Glass Charm", 160, {"mag": 2}, 0), ("belt", "Thick Belt", 260, {"dfn": 5}, 1),
@@ -134,6 +134,13 @@ def _all():
             ("shield_s", "Tower Shield", 420, {"dfn": 14, "speed": -1}, Skill("g_wall", "Shield Wall", "guard", "self", "Adjacent allies take 30% less damage until your next turn."), 1, "steel")):
         yield Item(id, name, "shield", "shield", price, stats, skill, part, tint)
     yield Item("pasangs_rope", "Pasang's Rope", "accessory", "rope", 400, {"move": 1, "climb": 2, "hp": 10}, part=1, tint="gold", sold=False)
+    # only sold in one town each, and you only ever find one of the two
+    for id, name, slot, kind, price, stats, taught, tint in (
+            ("tome_p", "Anselm's Blank Book", "weapon", "tome", 720, {"mag": 10, "atk": 2, "res": 6}, "tome", "scaled"), ("hammer_p", "Boiler Hammer", "weapon", "hammer", 720, {"atk": 14, "speed": -1}, "hammer", "gold"),
+            ("light_p", "Printer's Apron", "armor", "light", 640, {"hp": 20, "dfn": 7, "res": 8}, None, "oak"), ("ink", "Bottle of Blue Ink", "accessory", "charm", 480, {"mag": 4, "speed": 1}, None, "starlit"),
+            ("mace_n", "Mayor's Gavel", "weapon", "mace", 720, {"atk": 10, "res": 10}, "mace", "oak"), ("spear_n", "Tent Pole", "weapon", "spear", 720, {"atk": 11, "hp": 10}, "spear", "yew"),
+            ("robe_n", "Patchwork Robe", "armor", "robe", 640, {"hp": 24, "mag": 3, "res": 10}, None, "yew"), ("tulip", "Pressed Tulip", "accessory", "veil", 480, {"hp": 16, "speed": 1, "res": 5}, None, "yew")):
+        yield Item(id, name, slot, kind, price, stats, TAUGHT.get(taught), 1, tint, False)
     yield Item("whistle", "Hunter's Whistle", "accessory", "charm", 240, {"speed": 1}, TAME, 1, "gold")
 
 
@@ -147,7 +154,8 @@ def name_of(kinds):
 
 
 # ---- pictures. The second of everything is the first one in another colour.
-TINTS = {"steel": ((150, 186, 255), 24), "yew": ((255, 150, 110), 0), "studded": ((150, 130, 140), 0), "gold": ((255, 196, 84), 0)}
+TINTS = {"steel": ((150, 186, 255), 24), "yew": ((255, 150, 110), 0), "studded": ((150, 130, 140), 0), "gold": ((255, 196, 84), 0), "silver": ((214, 232, 255), 52), "oak": ((214, 160, 92), 0), "plated": ((190, 200, 220), 20), "gilded": ((255, 214, 130), 18),
+         "scaled": ((140, 190, 170), 10), "starlit": ((150, 160, 255), 20)}
 _drawn = {}
 
 
@@ -158,7 +166,9 @@ def icon(item, size=52):
     key = item.id, size
     if key not in _drawn:
         own = ROOT / "icons" / f"{item.id}.png"
-        im = pygame.image.load(str(own if own.exists() else ROOT / "icons" / f"{item.kind}.png")).convert_alpha()
+        kind = ROOT / "icons" / f"{item.kind}.png"
+        plain = own if own.exists() else kind if kind.exists() else ROOT / "icons" / f"{item.kind}2.png"      # armor has no plain one
+        im = pygame.image.load(str(plain)).convert_alpha()
         if not own.exists() and item.tint in TINTS:
             times, plus = TINTS[item.tint]
             im = pygame.transform.grayscale(im) if item.tint == "gold" else im

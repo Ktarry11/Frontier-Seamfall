@@ -204,7 +204,28 @@ There's no ultimate ending. There are **five endings with five different final f
 | Graham | Dark Knight | Spends his own health, and hits harder the more he's hurt |
 
 ## How long it should be (Kyle, 1 Jan 2027)
-About **75 hours**. That's about 15 hours a chapter: roughly 12 story fights, 8 side fights, and the rest is random fights, hunting, bosses and time at camp. So it needs about 100 fights made by hand. There are about 24 so far, and Chapter 2's main road is only 3 fights long.
+About **75 hours**. That's about 15 hours a chapter: roughly 12 story fights, 8 side fights, and the rest is random fights, hunting, bosses and time at camp. So it needs about 100 fights made by hand. Kyle: about **10 main fights a chapter**, and lots of the hours come from side quests and hidden places. There are about 45 so far, counting every branch.
+
+## Choices open and close places (Kyle, 1 Jan 2027)
+Choices can lock you out of towns, cities, shops and secrets, or open different ones. **Choices must matter.** So every chapter from here on needs at least one town or shop that only exists on one side of a choice, and a secret on each side too.
+
+In Chapter 2 (the details are Claude's):
+
+| Choice | One way | The other way |
+|---|---|---|
+| Walter's secret (Chapter 1) | Told: Fiona, the Drying Sheds, then the town of **Pressgate** | Kept: Graham, the Long Night, then the town of **New Halifax** |
+| The two hundred letters | Burned: fewer hunters at the lake, and the Strongroom | Warned everybody: fewer guards at the gate, and the Yellow Door |
+| Tobias and his daughter | Told it's fine: he settles at Halfway and gives you a Tower Shield | Told nobody knows: he joins you |
+
+Each of the two towns has its own shop goods, three people, a quest and a fight.
+
+## The High Country (built 1 Jan 2027)
+Chapter 2 has its own map, with an exit at the edge of each one. The main road is ten fights: the Ice Steps, the White Mile, two in the middle that depend on Walter, the Letter House, the Frozen Lake, Three More, Where the Street Was, the Bridge Gate and the High Bridge. Halfway is the town in between.
+
+- **Three More** is three cheerful people from Earth who want to know which path to take. Joss fights them to make them go home, which is exactly what Pasang does to people.
+- **The Letter House** is an office that copies the lists. Percy, who runs it, "only copies them".
+- **Dev**, Wyatt's climbing partner, is alive and went over the bridge before you. Two different secrets say so. He's for Chapter 3.
+- **Joaquin**, a mail pilot, saw a ship in the sky. That leads to the airship.
 
 ## Chapter 2 (built 1 Jan 2027)
 Sophia stays at Walter's to catch whoever brings the notes, and Saoirse comes instead. Isla guards a hut on the Ice Steps, and Tom is alive in it. In the middle it's Fiona, who says one of you is the carrier and nobody checks, or Graham, who's protecting a dying man from the truth. At the High Bridge, Henrik won't let anybody across, and Sophia runs in: no letters have come since Pasang joined. He carries the names, and crosses out anybody he can turn round. He was a day late for Hugo, Wyatt and Oliver. He changes sides in the middle of the fight, in whatever you gave him to wear, then cuts the bridge. Whoever you met in the middle joins you for good: Fiona if you told the truth, Graham if you kept the secret.

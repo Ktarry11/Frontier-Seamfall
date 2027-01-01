@@ -94,12 +94,18 @@ def test_the_whole_chapter(app, walter, key):
     skip(app)
     here = lambda: {p.id for p in st.party + st.rest}
     assert "sophia" not in here() and "saoirse" in here() and [p.id for p in st.away] == ["sophia"]
-    way = ["steps", "paper" if walter == "truth" else "tents", "bridge"]
+    way = chapter2.road(st)
+    assert len([p for p in way if PLACES[p].fight]) == 10
     assert not st.open("tents" if walter == "truth" else "paper")
     for place in way:
         app.scene.draw()
         assert st.open(place) and st.route(place), place
         st.at = place
+        if PLACES[place].kind == "town":
+            app.town(place)
+            skip(app)
+            app.scene.draw()
+            continue
         app.fight(place)
         while app.scene.mode == "talk":
             app.scene.draw()
@@ -119,7 +125,10 @@ def test_the_whole_chapter(app, walter, key):
             app.scene.draw()
         app.scene.go_on(None)
         if place != "bridge":
-            if place == "steps":
+            skip(app)
+            if place in chapter2.ASKS:
+                app.scene.draw()
+                app.scene.then(chapter2.ASKS[place][1][0][1])
                 skip(app)
             app.scene.draw()
             app.scene.close_news()
@@ -175,7 +184,7 @@ def test_every_weapon_has_somebody_to_use_it_and_a_picture():
     from seamfall import gear
     for kind in WEAPONS:
         some = [i for i in ITEMS.values() if i.kind == kind]
-        assert len(some) == 3 and any(i.skill for i in some) and any(kind in gear.USES[j] for j in JOBS), kind
+        assert len(some) >= 4 and any(i.skill for i in some) and any(kind in gear.USES[j] for j in JOBS), kind
         assert all(gear.icon(i) for i in some)
     assert set(TWO) < set(WEAPONS)
     for job in JOBS:                            # everybody gets a real choice

@@ -2,12 +2,12 @@
 
 What you decided about Walter sends you one of two ways in the middle. Somebody who loves you changes sides at the end,
 and he isn't wrong about everything. Most people who leave just leave, and most of them come back."""
+from . import highroad
 from . import lowbridge as low
 from .chapter1 import chapter_fight
 from .rules import FOG, WIND
 from .scenario import LOOKS_LIKE
 
-LOOKS_LIKE["tom"] = ("tom", "")
 LOOKS_LIKE["papermaker"] = ("papermaker", "")
 LOOKS_LIKE["arthur"] = ("folk_m", "Cleric")
 
@@ -262,6 +262,41 @@ NELL = {
 }
 
 
+ASKS, FIRES, ARRIVE = highroad.ASKS, highroad.FIRES, highroad.ARRIVE
+# the main road, in order. In the middle it goes one of two ways
+ROAD = ("steps", "white", "halfway", ("paper", "tents"), ("sheds", "night"), "letters", "lake", "three", "street", "gate", "bridge")
+WORDS = {"steps": "Follow the paper, over the Ice Steps", "white": "Cross the White Mile with Tom", "halfway": "Get warm at Halfway", "paper": "Go to the Paper Mill", "tents": "Get past the tents on the road to the mill",
+         "sheds": "Find out where the paper goes", "night": "Get past the people round the fire", "letters": "Go to the Letter House, past the crooked tree", "lake": "Cross the Frozen Lake",
+         "three": "Find out who's on the road ahead", "street": "Go on towards the bridge", "gate": "Get through the Bridge Gate", "bridge": "Cross the High Bridge"}
+
+
+def road(st):
+    """The places on your way through the chapter, which depends on what you did about Walter."""
+    return [p if isinstance(p, str) else p["chose truth" not in st.talked] for p in ROAD]
+
+
+def opens(st):
+    """Each one opens once you've done the one before."""
+    way = road(st)
+    town = {"press": "sheds" in st.done, "newhalifax": "night" in st.done}         # only ever one of these
+    return {p: before in st.done for before, p in zip(["house"] + way, way)} | town
+
+
+def goals(st):
+    return [(p, WORDS[p]) for p in road(st)]
+
+
+def outcome(st, key):
+    """What a choice along the way changes. Gives back what to say about it."""
+    st.talked.add(f"chose {key}")
+    if key == "safe":
+        st.put("shield_s")
+        return ["Found Tower Shield"]
+    if key == "know" and st.room:
+        return [st.join(low.side.person("Tobias", round(sum(p.level for p in st.party) / len(st.party))))]
+    return []
+
+
 def due(st):
     """Chapter 1's over, and nobody's said anything about what's next."""
     return "house" in st.done and "chapter 2" not in st.talked
@@ -304,14 +339,21 @@ def decide(st, key):
 Place = low.Place
 SNOW = (("Ram", 1), ("Snow Leopard", 5), ("Young White Dragon", 12), ("Spinewolf", 3), ("Gargoyle", 6), ("Wraith", 7))
 low.PLACES.update({p.id: p for p in (
-    Place("steps", "The Ice Steps", (806, 122), "Somebody cut these by hand, a long time ago.", look="snow", foes=low.GANG, wild=SNOW, weather=WIND, reward=(220, ("rifle1",)),
+    Place("steps", "The Ice Steps", (620, 590), "Somebody cut these by hand, a long time ago.", look="snow", foes=low.GANG, wild=SNOW, weather=WIND, reward=(220, ("rifle1",)), region="high",
           fight=chapter_fight("steps", "The Ice Steps", "Defeat Isla", 2, ("thrower", "guard", "axeman", "crossbow", "healer", "spearman"), STEPS_TALK, STEPS_WON, STEPS_MOMENTS, "isla", "Ranger", 2.0, weather=WIND)),
-    Place("paper", "The Paper Mill", (938, 108), "The only place that makes the thick white paper.", look="river", foes=low.GANG, wild=SNOW, reward=(260, ("tome2",)),
+    Place("paper", "The Paper Mill", (480, 330), "The only place that makes the thick white paper.", look="river", foes=low.GANG, wild=SNOW, reward=(260, ("tome2",)), region="high",
           fight=chapter_fight("paper", "The Paper Mill", "Defeat Fiona", 5, ("guard", "fire", "axeman", "thrower", "healer", "cutthroat"), PAPER_TALK, PAPER_WON, PAPER_MOMENTS, "fiona", "Oathbearer", 1.8, look="river")),
-    Place("tents", "The Quiet Tents", (938, 108), "There's a radio playing in one of them, very softly.", look="snow", foes=low.GANG, wild=SNOW, weather=FOG, reward=(260, ("staff2",)),
+    Place("tents", "The Quiet Tents", (480, 330), "There's a radio playing in one of them, very softly.", look="snow", foes=low.GANG, wild=SNOW, weather=FOG, reward=(260, ("staff2",)), region="high",
           fight=chapter_fight("tents", "The Quiet Tents", "Defeat Graham", 7, ("hexer", "guard", "spearman", "frost", "healer", "axeman"), TENTS_TALK, TENTS_WON, TENTS_MOMENTS, "graham", "Necromancer", 1.5)),
-    Place("bridge", "The High Bridge", (1066, 124), "It's a very long way down.", look="snow", foes=low.GANG, wild=SNOW, weather=WIND, reward=(350, ("greatsword2",)),
+    Place("bridge", "The High Bridge", (1092, 130), "It's a very long way down.", look="snow", foes=low.GANG, wild=SNOW, weather=WIND, reward=(350, ("greatsword2",)), region="high",
           fight=chapter_fight("bridge", "The High Bridge", "Defeat Henrik", 4, ("guard", "axeman", "frost", "thrower", "healer", "spearman"), BRIDGE_TALK, BRIDGE_WON, BRIDGE_MOMENTS, "henrik", "Hourwright", 1.3,
                               betrayal=(3, 24, TURNING, "Defeat Pasang"), traitor="pasang", friend="sophia")),
 )})
-low.ROADS.update({("pass", "steps"): ((640, 84),), ("steps", "paper"): ((872, 132),), ("steps", "tents"): ((872, 132),), ("paper", "bridge"): ((1002, 92),), ("tents", "bridge"): ((1002, 92),)})
+low.ROADS.update({
+    ("pass", "steps"): (), ("steps", "white"): ((560, 600),), ("white", "halfway"): ((400, 490),), ("halfway", "paper"): ((410, 350),), ("halfway", "tents"): ((410, 350),), ("paper", "sheds"): ((560, 380),), ("tents", "night"): ((560, 380),),
+    ("sheds", "press"): ((610, 430),), ("night", "newhalifax"): ((610, 430),),
+    ("sheds", "letters"): ((730, 400),), ("night", "letters"): ((730, 400),), ("letters", "lake"): ((880, 400),), ("lake", "three"): ((900, 330),), ("three", "street"): ((880, 260),), ("street", "gate"): ((990, 190),), ("gate", "bridge"): ((1060, 190),),
+    # off the road
+    ("steps", "sled"): ((680, 620),), ("halfway", "spring"): ((250, 350),), ("spring", "cellar"): ((222, 320),), ("paper", "garden"): ((570, 260),), ("tents", "garden"): ((570, 260),), ("white", "school"): ((400, 540),),
+    ("halfway", "busstop"): ((260, 440),), ("press", "boiler"): ((556, 490),), ("newhalifax", "signal"): ((556, 490),), ("three", "yellow"): ((770, 280),), ("three", "strongroom"): ((770, 280),), ("letters", "rope"): ((850, 500),), ("lake", "hollow"): ((1010, 460),), ("street", "nest"): ((970, 120),),
+})

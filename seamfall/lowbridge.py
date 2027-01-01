@@ -359,6 +359,7 @@ class Place:
     hidden: bool = False        # somewhere you have to find
     reward: tuple = (0, ())     # gold and items, the first time
     wild: tuple = ()            # monsters from Chapter 1 on: (kind, your level when they turn up)
+    region: str = "low"         # which map it's on
 
 
 FIGHTS = (
@@ -388,12 +389,22 @@ ROADS = {                       # where the road bends on the way
     ("hill", "road"): ((262, 204),),
 }
 
+# each map: (name, picture, where the road leaves it, what it says there)
+REGIONS = {"low": ("Lowbridge Hills", "lowbridge", (652, 96), "To the High Country"), "high": ("The High Country", "highcountry", (640, 676), "To Lowbridge Hills")}
+TOWNS = ("town", "halfway", "press", "newhalifax")         # with a shop, and people to hire
+GOODS = {}                          # town -> things nobody else sells
+CHANGES = {}                        # fight -> what earlier choices do to it
+
 
 def road(a, b):
     """Points along the road from one place to the next, a few pixels apart."""
     back = (a, b) not in ROADS
     first, last = (b, a) if back else (a, b)
     pts = [PLACES[first].pos, *ROADS[first, last], PLACES[last].pos]
+    if PLACES[a].region != PLACES[b].region:            # off one map and onto the other. The gap is where the map changes
+        go, come = REGIONS[PLACES[a].region][2], REGIONS[PLACES[b].region][2]
+        line = lambda p, q: [(p[0] + (q[0] - p[0]) * i / 20, p[1] + (q[1] - p[1]) * i / 20) for i in range(1, 21)]
+        return [*line(PLACES[a].pos, go), None, *line(come, PLACES[b].pos)]
     pts, out = [pts[0], *pts, pts[-1]], []
     for p, q, r, s in zip(pts, pts[1:], pts[2:], pts[3:]):
         for i in range(1, 41):
@@ -418,11 +429,16 @@ LOOKS = {               # ground, height, chance of each solid thing, patches of
     "cave": ("d", 5, {"X": .06, "b": .05, "O": .012}, ("x", "x", "x", "v", "v", "!", "!", "!"), "d"),
     "graves": ("g", 2, {"R": .02, "b": .02, "u": .04}, ("p", "p", "p", "=", "=", "m", ","), "="),
     "snow": ("n", 5, {"P": .07, "b": .05, "u": .01}, ("i", "i", "i", "v", "x"), "d"),
+    "lake": ("n", 2, {"b": .025, "P": .03, "u": .01}, ("i",) * 11, "i"),
+    "street": ("n", 2, {"R": .02, "P": .03, "c": .01}, ("=", "=", "=", "=", "i", "v"), "="),
+    "spring": ("n", 3, {"b": .05, "P": .05}, ("!", "!", "!", "w", "w", "m", "m"), "d"),
+    "garden": ("g", 3, {"t": .05, "A": .05, "X": .02}, ("w", "w", "w", "p", ",", ",", "m"), "d"),
     "road": ("g", 3, {"R": .015, "b": .03, "P": .04, "t": .02}, ("=", "=", ",", "p", "m", "x"), "="),
 }
 
 # one big thing to fight around: always the same one in some places, and now and then something from Earth, or older
-LANDMARK = {"house": "walter", "steps": "lodge", "paper": "papermill", "tents": "tent", "bridge": "bridge", "chapel": "chapel"}
+LANDMARK = {"house": ("walter",), "steps": ("lodge",), "paper": ("papermill",), "tents": ("tent",), "bridge": ("bridge",), "chapel": ("chapel",), "sheds": ("papermill", "barn"), "night": ("tent",),
+            "letters": ("store",), "street": ("bus", "phonebox"), "gate": ("lodge",), "school": ("cottage",), "busstop": ("bus",), "sled": ("crate",)}
 FOUND = {"hills": ("phonebox", "skull", "stones"), "road": ("bus", "phonebox"), "river": ("bus", "stones"), "orchard": ("phonebox",), "pines": ("stones", "skull", "bus"), "snow": ("skull", "towerdown", "bus"),
          "marsh": ("stones", "skull"), "cave": ("skull",), "graves": ("stones",), "quarry": ("skull", "towerdown")}
 
@@ -430,16 +446,17 @@ FOUND = {"hills": ("phonebox", "skull", "stones"), "road": ("bus", "phonebox"), 
 def put_landmark(tiles, place, look, seed, taken):
     """Somewhere near the middle with room to walk all the way round it."""
     r = random.Random(f"landmark {place} {seed}")
-    kind = LANDMARK.get(place) or (r.choice(FOUND[look]) if r.random() < .4 else None)
+    some = LANDMARK.get(place) or ((r.choice(FOUND[look]),) if look in FOUND and r.random() < .4 else ())
     w, d = len(tiles[0]), len(tiles)
 
     def clear(x, y):
         near = [(x + dx, y + dy) for dx in (-1, 0, 1) for dy in (-1, 0, 1)]
         return all(q not in taken and not tiles[q[1]][q[0]].solid for q in near) and tiles[y][x].kind not in ("water", "vent")
-    spots = [(abs(x - w / 2) + abs(y - d * .4) + r.random() * 3, x, y) for y in range(1, d - 1) for x in range(1, w - 1) if kind and clear(x, y)]
-    if spots:
-        _, x, y = min(spots)
-        tiles[y][x].under, tiles[y][x].kind = tiles[y][x].kind, kind
+    for kind in some:
+        spots = [(abs(x - w / 2) + abs(y - d * .4) + r.random() * 3, x, y) for y in range(1, d - 1) for x in range(1, w - 1) if clear(x, y)]
+        if spots:
+            _, x, y = min(spots)
+            tiles[y][x].under, tiles[y][x].kind = tiles[y][x].kind, kind
 
 
 def _try_map(r, look, w, d):
@@ -561,7 +578,8 @@ def _spread(b, start, n, taken, apart):
     return out
 
 
-QUESTS, FOLK, EXPLORE, WON = {}, {}, {}, {}         # side.py fills these in
+QUESTS, FOLK, EXPLORE, WON = {}, {}, {}, {}         # side.py and highside.py fill these in
+WHEN = {}                                           # who -> whether they're around
 
 
 def place_zone(b, r, wild, ambush):
@@ -617,6 +635,8 @@ def stocked(fight, seed, party, part, drops, ambush=False, story=None):
             spots = [p for p in spots if all(abs(p[0] - x) + abs(p[1] - y) > 4 for x, y in b.chests)]
             if spots:
                 b.chests[r.choice(spots)] = _find(r, party, part, level, True)
+        if story and fight.id in CHANGES:
+            CHANGES[fight.id](b, story)
         if story and b.traitor:             # as they are now, and whoever left earlier on
             b.traitor = tuple(next((p.unit((0, 0)) for p in story.party + story.rest + story.away if u and p.id == u.id), u) for u in b.traitor)
         place_zone(b, r, not drops, ambush)
@@ -660,10 +680,9 @@ class Story:
             return True
         if PLACES[place].hidden:
             return self.part == 1 and f"found {place}" in self.talked
-        return {"town": "ford" in self.done, "orchard": "nell0" in self.talked, "pines": "joss0" in self.talked,
+        return {**dict.fromkeys(PLACES, False), "town": "ford" in self.done, "orchard": "nell0" in self.talked, "pines": "joss0" in self.talked,
                 "quarry": "pines" in self.done, "hill": "pines" in self.done, "road": self.part == 1,
-                "steps": "house" in self.done, "paper": "steps" in self.done and "chose truth" in self.talked, "tents": "steps" in self.done and "chose truth" not in self.talked,
-                "bridge": "paper" in self.done or "tents" in self.done,
+                **chapter2.opens(self),
                 "pass": self.part == 1 and "road" in self.done, "mast": "pass" in self.done, "house": "mast" in self.done}[place]
 
     def route(self, to):
@@ -733,6 +752,10 @@ class Story:
         ready = self.part == 1 and f"{q.giver}1" in self.talked and all(f"done {n}" in self.talked for n in q.after)
         return "new" if ready else None
 
+    def hand(self, who):
+        """The quest that has something in your bag for them, if there is one."""
+        return next((q for q, to in side.GIVE.items() if who in to and self.quest(QUESTS[q]) == "open" and f"{q} {who}" not in self.talked), None)
+
     def business(self, who):
         """(quest, what stage) if somebody has a job for you, or thanks to give."""
         mine = [(q, self.quest(q)) for q in QUESTS.values() if q.giver == who]
@@ -748,11 +771,15 @@ class Story:
         return ([f"Gold +{gold}"] if gold else []) + ([f"Found {', '.join(ITEMS[i].name for i in items)}"] if items else [])
 
     def can_explore(self, place):
-        return self.part == 1 and place in self.done and place in EXPLORE and f"explored {place}" not in self.talked
+        return self.part == 1 and place in self.done and bool(self.look(place)) and f"explored {place}" not in self.talked
+
+    def look(self, place):
+        """What there is to find. Something you chose earlier might have changed it: "three warn" comes before "three"."""
+        return next((e for k, e in EXPLORE.items() if k.startswith(place + " ") and f"chose {k.split()[1]}" in self.talked), EXPLORE.get(place))
 
     def explore(self, place):
         """Have a proper look round. There's one thing to find in each place."""
-        _, gold, items, finds = EXPLORE[place]
+        _, gold, items, finds = self.look(place)
         self.talked.add(f"explored {place}")
         self.gold += gold
         for i in items:
@@ -764,16 +791,14 @@ class Story:
 
     def people(self, place="town"):
         if place != "town":
-            return list(FOLK[place])
+            return [w for w in FOLK[place] if w not in WHEN or WHEN[w](self)]
         who = [w for w in TOWN[self.part] if w != "abel" or "orchard" in self.talked]
         return who
 
     def goal(self):
         if self.part:
             for place, words in (("road", "Find out what happened on the Copper Hill"), ("pass", "Follow the signal north, over the Snow Gate"), ("mast", "Find the next mast"),
-                                 ("house", "Go to the house at the end of the signal"), ("steps", "Follow the paper, over the Ice Steps"),
-                                 ("paper" if "chose truth" in self.talked else "tents", "Go to the Paper Mill" if "chose truth" in self.talked else "Get past the tents on the road to the mill"),
-                                 ("bridge", "Cross the High Bridge")):
+                                 ("house", "Go to the house at the end of the signal"), *chapter2.goals(self)):
                 if place not in self.done:
                     return words
             return "That's the story so far. There are still quests and hidden places."
@@ -877,8 +902,9 @@ class Story:
             if not ITEMS[item].fits(p.job):
                 self.strip(p, slot)
 
-    def stock(self):
-        return [i for i in ITEMS.values() if i.sold and i.part <= self.part]
+    def stock(self, place="town"):
+        """What's in the shop. Some towns have things that nobody else sells."""
+        return [ITEMS[i] for i in GOODS.get(place, ())] + [i for i in ITEMS.values() if i.sold and i.part <= self.part + ("halfway" in self.done)]
 
     def spoils(self, place, b, first):
         """Gold for the fight, and anything worth keeping. Gives back what to say about it."""
@@ -918,4 +944,4 @@ class Story:
         self.trouble.clear()
 
 
-from . import side, chapter1, chapter2  # noqa: E402, F401      they add the quests, the side places and the rest of the chapter
+from . import side, chapter1, highroad, highside, chapter2  # noqa: E402, F401      they add the quests, the side places and the rest of the chapter

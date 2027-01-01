@@ -25,6 +25,10 @@ def load():
         return None
     if part not in (0, 1) or at not in PLACES or saved not in (None, *SAVED) or not done:
         return None
+    if done & {"paper", "tents"}:           # from before there was anything in between
+        done |= {"white", "halfway"}
+    if "bridge" in done:
+        done |= {"sheds" if "paper" in done else "night", "letters", "lake", "three", "street", "gate"}
     fights = d.get("fights", 0)
     st = Story(party, part, at, saved, done, talked, fights if type(fights) is int and fights >= 0 else 0, trouble=trouble)
     gold, bag, packs = d.get("gold", 100), d.get("bag"), d.get("packs")

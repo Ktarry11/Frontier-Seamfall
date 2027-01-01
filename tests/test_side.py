@@ -33,7 +33,7 @@ def test_every_quest_makes_sense():
         assert all(n in QUESTS for n in q.after)
         assert all(i in lowbridge.ITEMS for i in q.reward[1])
     for p, (_, _, items, finds) in EXPLORE.items():
-        assert p in PLACES and all(i in lowbridge.ITEMS for i in items) and (finds is None or PLACES[finds].hidden)
+        assert p.split()[0] in PLACES and all(i in lowbridge.ITEMS for i in items) and (finds is None or PLACES[finds].hidden)
     found = {q.place for q in QUESTS.values()} | {e[3] for e in EXPLORE.values()}
     for p in PLACES.values():
         assert not p.hidden or p.id in found, f"Nothing leads to {p.id}"

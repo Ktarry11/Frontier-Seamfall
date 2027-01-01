@@ -7,6 +7,7 @@ WEIGHT = {1: 2, 2: 2, 3: 3, 4: 3, 5: 4}                # what a choice in each c
 # choice -> (chapter, what it leans towards, and how strongly)
 LEANS = {
     "truth": (1, {"truth": 2, "road": 1}), "secret": (1, {"quiet": 2, "line": 1}),
+    "burn": (2, {"quiet": 1, "stay": 1}), "warn": (2, {"truth": 1, "line": 1}), "safe": (2, {"quiet": 1, "line": 1}), "know": (2, {"truth": 1, "road": 1}),
     "let go": (2, {"road": 2, "quiet": 1}), "after": (2, {"truth": 2, "stay": 1}), "ask": (2, {"line": 2, "stay": 1}),
 }
 

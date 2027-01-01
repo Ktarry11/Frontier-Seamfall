@@ -17,7 +17,7 @@ class App:
     def __init__(self, surface=None):
         settings.load()
         self.s = surface or self.open_window()
-        self.pictures, self.story = {}, None
+        self.pictures, self.story, self.where = {}, None, "town"
         self.done = False
         self.title()
 
@@ -84,6 +84,17 @@ class App:
             self.map(news, [*found, *more])
         self.scene = Card(self, "Chapter 2", "Black Ink", lambda: self.say(self.view("house"), c.START, go))
 
+    def decide(self, place, news, found):
+        """A choice that doesn't end the chapter, but somebody will remember it."""
+        title, rows, then = lowbridge.chapter2.ASKS[place]
+        still = self.view(place)
+
+        def chose(key):
+            more = lowbridge.chapter2.outcome(self.story, key)
+            self.keep()
+            self.say(still, then[key], lambda: self.map(news, [*found, *more]))
+        self.scene = Choose(self, still, title, rows, chose)
+
     def the_bridge(self, news, found):
         """What to do about Pasang."""
         c, st, still = lowbridge.chapter2, self.story, self.view("bridge")
@@ -128,10 +139,13 @@ class App:
 
     def town(self, place="town"):
         st = self.story
+        self.where = place
         if place != "town":
             if place not in st.done:
                 st.win(place)
                 self.keep()
+                if place in lowbridge.chapter2.ARRIVE:
+                    return self.say(self.view(place), lowbridge.chapter2.ARRIVE[place], lambda: self.town(place))
             self.scene = Town(self, self.view(place), place)
             return
         still = self.picture(f"town{st.part}", lambda: diorama.town((W, H), st.part))
@@ -143,6 +157,9 @@ class App:
 
     def view(self, place):
         """A picture of somewhere, with the three of them in it."""
+        if place in diorama.HIGH:           # not everybody's always there
+            who = self.story.people(place)
+            return self.picture(f"view {place} {' '.join(who)}", lambda: diorama.halfway((W, H), who, place))
         return self.picture(f"view {place}", lambda: diorama.view((W, H), place))
 
     def evolve(self, p):
@@ -171,7 +188,7 @@ class App:
 
     def explore(self, place):
         """Somebody notices something, and then it's in your bag or on your map."""
-        lines = lowbridge.EXPLORE[place][0]
+        lines = self.story.look(place)[0]
 
         def done():
             found = self.story.explore(place)
@@ -180,11 +197,11 @@ class App:
         self.say(self.view(place), lines, done)
 
     def hire(self):
-        self.scene = Hire(self, self.picture("town1", lambda: diorama.town((W, H), 1)))
+        self.scene = Hire(self, self.view(self.where) if self.where != "town" else self.picture("town1", lambda: diorama.town((W, H), 1)))
 
     def shop(self):
         st = self.story
-        self.scene = Shop(self, self.picture(f"town{st.part}", lambda: diorama.town((W, H), st.part)))
+        self.scene = Shop(self, self.view(self.where) if self.where != "town" else self.picture(f"town{st.part}", lambda: diorama.town((W, H), st.part)))
 
     def say(self, still, lines, then):
         self.scene = Talk(self, still, lines, then)
@@ -242,12 +259,17 @@ class App:
             return self.ending(news, found)
         if "bridge" in st.done and not any(f"chose {k}" in st.talked for k in lowbridge.chapter2.THEN):
             return self.the_bridge(news, found)
+        if first and place in lowbridge.chapter2.ASKS:
+            return self.decide(place, news, found)
         if first and place == "steps":
             return self.say(self.view("camp"), lowbridge.chapter2.FIRE, lambda: self.map(news, found))
         who = lowbridge.side.JOINS.get(place) if first else None
         if who and st.room:
             found.append(st.join(lowbridge.side.person(who, round(sum(p.level for p in st.party) / len(st.party)))))
             self.keep()
+        fire = lowbridge.chapter2.FIRES.get(place) if first else None
+        if fire:
+            return self.name_them(new, lambda: self.say(self.view("camp"), fire, lambda: self.map(news, found)))
         self.name_them(new, lambda: self.map(news, found))
 
     def quit(self):

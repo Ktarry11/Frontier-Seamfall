@@ -74,6 +74,12 @@ GORE = Skill("gore", "Gore", "hit", "foe", "Basic attack.", 1.0)
 CHARGE = Skill("charge", "Charge", "shove", "foe", "Pushes the enemy back 2 tiles. Falls and crashes add damage.", .7, cooldown=2)
 SNIPE = Skill("snipe", "Long Shot", "hit", "foe", "Long-range attack.", 1.0, 3, 6, True)
 CROSS_OUT = Skill("cross", "Cross Out", "cross", "foe", "Removes one skill from everyone and damages one target.", 0, 1, 4)
+# ---- What the three of them have left on the Copper Hill. He can't take these, and they work once.
+LAST_SKILLS = {
+    "hugo": Skill("save", "Save", "save", "other", "Hugo takes the next hit for an ally.", 0, 1, 5, cooldown=99),
+    "wyatt": Skill("rope", "Rope", "rope", "other", "Pulls an ally to you. They can't be targeted until their next turn.", 0, 2, 7, cooldown=99),
+    "oliver": Skill("light", "Bright Light", "light", "foe", "Blinds the enemy. It loses its next turn.", 0, 1, 5, cooldown=99),
+}
 LAST_STAND = (
     Skill("radio", "Throw the Radio", "throw", "self", "Saves the radio."),
     Skill("map", "Throw Wyatt's Map", "throw", "self", "Saves Wyatt's map."),

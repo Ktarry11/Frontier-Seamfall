@@ -8,7 +8,7 @@ import pygame
 from . import ai, art, settings
 from .hud import BLUE, GOLD, GREEN, INK, PALE, RED, H, Hud, W
 from .rules import COVER, DIRS, direction
-from .scenario import FIGHTS, start_ambush
+from .scenario import FIGHTS, beat, start_ambush
 
 TW, TH, HS = 76, 38, 30                         # a tile's width and depth, and one level of height
 VIEW = pygame.Rect(340, 52, 840, 516)           # the part of the screen that the map has to itself
@@ -38,7 +38,8 @@ class Screen(Hud):
         self.history = []                       # how things stood at the start of your last few turns
         self.sync()
         self.shown_copper = self.b.copper
-        self.skill, self.hover = None, None
+        self.skill, self.hover, self.in_beat = None, None, False
+        self.heard, self.quiet_till = set(), 0     # what they've said between turns, and when they can talk again
         self.lines, self.line = self.fight.intro(self.saved), 0
         self.mode = "talk" if self.lines else "wait"
         self.pause, self.menu, self.sheet = 0, None, None
@@ -245,10 +246,23 @@ class Screen(Hud):
         if self.mode in ("aim", "facing"):
             self.mode, self.skill = "act", None
 
+    def chat(self):
+        """Somebody might have something to say before the next turn."""
+        m = None if self.b.ambush or self.b.turns < self.quiet_till else self.fight.moment(self.b, self.heard)
+        if m:
+            self.heard.add(m[0])
+            self.quiet_till = self.b.turns + 3
+            self.lines, self.line, self.mode, self.in_beat = m[1], 0, "talk", True
+        return bool(m)
+
     def talk_on(self):
         self.line += 1
+        if self.b.ambush and self.line < len(self.lines) and self.lines[self.line][0] == "radio":
+            self.b.weather = "rain"             # here too
         if self.line >= len(self.lines):
-            if self.b.result == "won" and self.fight.ambush:
+            if self.in_beat:
+                self.in_beat, self.mode = False, "wait"
+            elif self.b.result == "won" and self.fight.ambush:
                 start_ambush(self.b)
                 self.sync()
                 self.mode = "wait"
@@ -320,6 +334,8 @@ class Screen(Hud):
                 return
             self.lines = self.fight.won if self.b.result == "won" else self.fight.lost[self.b.result][1]
             self.line, self.mode = 0, "talk" if self.lines else "over"
+        elif self.b.active is None and self.chat():
+            pass
         elif self.b.active is None:
             u = self.b.next_turn()
             if u.up and u.side == "squad" and not self.b.ambush:
@@ -337,6 +353,11 @@ class Screen(Hud):
 
     def start(self, ev):
         kind, *a = ev
+        if kind == "beat":
+            lines = beat(*a)
+            if lines:
+                self.lines, self.line, self.mode, self.in_beat = lines, 0, "talk", True
+            return
         if kind == "move":
             self.play = ["move", a[0], a[1], 0.0]
             self.look_at(a[1][-1])

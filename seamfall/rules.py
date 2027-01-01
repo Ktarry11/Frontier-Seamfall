@@ -193,6 +193,8 @@ class Battle:
         if self.ambush and u.side == "squad" and not self.saved and len([o for o in self.side("squad") if o.up]) == 1:
             u.skills, u.crossed, u.cooldowns = self.last_stand, set(), {}
         self.events.append(("turn", u))
+        if self.ambush and u.skills is self.last_stand and not self.saved:
+            self.events.append(("beat", "alone", u.id, ()))
         self._start_of_turn(u)
         if not u.up:
             self.active = None
@@ -370,6 +372,8 @@ class Battle:
             if ok and (o is u and skill.target == "ally" or o is not u and self.in_range(skill, frm, where)):
                 if skill.kind == "behind" and not (self._free(self.behind(o)) or self.behind(o) == frm):
                     continue
+                if skill.kind == "rope" and not any(self._free((frm[0] + dx, frm[1] + dy)) for dx, dy in DIRS.values()):
+                    continue
                 if skill.kind == "toss" and not self._free((2 * frm[0] - where[0], 2 * frm[1] - where[1])):
                     continue
                 out.append(where)
@@ -487,23 +491,34 @@ class Battle:
 
     def _cross_out(self, target):
         """Everybody loses a skill, and whoever he's looking at gets hurt."""
+        hugo = next((o for o in self.units if o.id == target.status.get("saver") and o.up and o is not target), None)
+        if hugo:                        # he gets there first
+            mate, target = target, hugo
+            del mate.status["saver"]
+            self.events.append(("slide", hugo, hugo.pos, mate.pos))
         for o in self.side("squad"):
             left = [s for s in o.skills if s.id not in o.crossed]
             if o.up and len(left) > 1 and not self.saved:
                 o.crossed.add(left[-1].id)
                 self.events.append(("note", o, f"Lost {left[-1].name}"))
-        self._hurt(target, self.cross_damage(target))
+        self._hurt(target, target.max_hp * 2 if hugo else self.cross_damage(target))
         self.crossings += 1
+        if target.up and self.crossings == 1:
+            self.events.append(("beat", "lost", target.id, ()))
         if not target.up:
+            up = tuple(o.id for o in self.side("squad") if o.up)
+            self.events.append(("beat", "save" if hugo else "down", target.id, (mate.id,) if hugo else up))
             self.grey.add(target.pos)
             target.pos = (-9, -9)
             self.events.append(("erased", target))
 
-    def start_ambush(self, redactor, last_stand):
+    def start_ambush(self, redactor, last_stand, last_skills=None):
         """He walks in on a squad that's just won. They get their breath back first."""
         self.units = [u for u in self.units if u.side == "squad"]
         for u in self.units:
             u.hp, u.ct, u.ward = u.max_hp, 0, 0
+            if (last_skills or {}).get(u.id):
+                u.skills = (last_skills[u.id], *u.skills)
             u.status.clear()
             u.cooldowns.clear()
         spots = [(x, redactor.pos[1]) for x in sorted(range(self.w), key=lambda x: abs(x - redactor.pos[0]))]
@@ -549,7 +564,7 @@ class Battle:
             u.facing = direction(u.pos, p, u.facing)
         t = self.at(p)
         self.events.append(("use", u, skill, p))
-        if t and t.untouchable and t is not u:
+        if t and t.untouchable and t is not u and skill.kind != "light":
             self.events.append(("note", t, "No effect"))
             return
         if skill.kind == "strip":
@@ -564,6 +579,20 @@ class Battle:
             self.saved = skill.id
             u.crossed = {s.id for s in u.skills}
             self.events.append(("note", u, "Saved"))
+            self.events.append(("beat", "thrown", u.id, ()))
+        elif skill.kind == "save":
+            t.status["saver"] = u.id
+            self.events.append(("note", t, "Hugo has you"))
+        elif skill.kind == "rope":
+            near = [(u.pos[0] + dx, u.pos[1] + dy) for dx, dy in DIRS.values()]
+            to = next(q for q in near if self._free(q))
+            self.events.append(("slide", t, t.pos, to))
+            t.pos, t.status["hidden"] = to, True
+            self.events.append(("beat", "rope", u.id, (t.id,)))
+        elif skill.kind == "light":
+            t.ct -= 100
+            self.events.append(("note", t, "Blinded"))
+            self.events.append(("beat", "light", u.id, ()))
         elif skill.kind == "brace":
             u.status["braced"] = True
             self.events.append(("note", u, "Braced"))

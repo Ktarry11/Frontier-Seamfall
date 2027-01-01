@@ -19,7 +19,8 @@ MIDDLE = pygame.Rect(460, 590, 360, 120)        # what'll happen
 BANNER = pygame.Rect(428, 8, 744, 40)
 STATES = (("braced", "Braced", BLUE), ("marked", "Marked", GOLD), ("pinned", "Can't move", RED), ("soaked", "Slowed", BLUE),
           ("challenged", "Challenged", RED), ("poison", "Poisoned", GREEN), ("disarmed", "Can't attack", RED), ("blessed", "Blessed", GOLD),
-          ("focused", "Focused", BLUE), ("guarded", "Protected", BLUE), ("hidden", "Hidden", DIM))
+          ("focused", "Focused", BLUE), ("guarded", "Protected", BLUE), ("hidden", "Hidden", DIM),
+          ("saver", "Hugo has you", GOLD))
 
 WHY = {"from behind": "Back attack", "from the side": "Side attack", "uphill": "Low ground", "in cover": "Target in cover",
        "under half health": "Target below 50% health", "in water": "Target in water", "marked": "Target marked", "rain": "Rain"}
@@ -304,7 +305,8 @@ class Hud:
         if im:
             self.s.blit(im, (r.x + 24, r.bottom - 12 - im.get_height()))
             x = r.x + 360
-        self.text(SPEAKERS.get(who, who.capitalize()), x, r.y + 22, 23, GOLD, True)
+        name = next((u.name for u in (self.b.units if getattr(self, "b", None) else ()) if u.id == who), who.capitalize())
+        self.text(SPEAKERS.get(who, name), x, r.y + 22, 23, GOLD, True)
         y = self.wrap(words, x, r.y + 60, r.right - x - 40, 20)
         if more:
             self.text(more[0], x, y + 4, 17, BLUE, True)

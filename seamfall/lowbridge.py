@@ -131,8 +131,11 @@ CAMPFIRE = [
     ("wyatt", "So what's the first thing you do, if we get home?"),
     ("oliver", "I read it to him. All of it. He'll fall asleep by page ten, and I'll keep going anyway. What about you?"),
     ("wyatt", "I'm going to Halifax. I want to stand in that park and shake that guy's hand."),
-    ("wyatt", "Hugo?"),
+    ("oliver", "Not home first?"),
+    ("wyatt", "I used to climb with a guy called Dev. Twenty years, on the same rope. When I got here, the rope was cut, and he wasn't on it."),
+    ("wyatt", "So, Halifax. What about you, Hugo?"),
     ("hugo", "I was in goal when it happened. Last minute, and a penalty. I went the right way, and I had my fingers on the ball."),
+    ("hugo", "My sister Elin was watching behind the goal. She's a better player than me. She shouted, 'Stay on your line!'"),
     ("hugo", "Then I was here. Eight years, and I don't know if I saved it."),
     ("oliver", "Oh, Hugo."),
     ("wyatt", "You saved it."),
@@ -141,9 +144,9 @@ CAMPFIRE = [
     ("hugo", "Have some more soup."),
 ]
 QUARRY_TALK = [
-    ("wyatt", "Would you look at that wall. My friend Dev would've been halfway up it by now."),
-    ("oliver", "You've never told us about Dev."),
-    ("wyatt", "We climbed together for twenty years. He talked the whole way up, every time. He wasn't next to me when I got here."),
+    ("wyatt", "Would you look at that wall. Dev would've been halfway up it by now."),
+    ("oliver", "What was he like?"),
+    ("wyatt", "Loud. He talked the whole way up, every time. I'd give anything to tell him to shut up again."),
     ("breaker0", "This quarry's taken. Leave your packs and go back the way you came."),
     ("hugo", "We're having a nice conversation! You will wait!"),
 ]
@@ -155,6 +158,27 @@ QUARRY_WON = (
     ("wyatt", "I'm going to need ten minutes. I want to climb that wall."),
     ("hugo", "Why?"),
     ("wyatt", "Nobody's done it, so I get to name it. I'm putting it on the map. Dev's Wall."),
+)
+
+# ---- what they say between turns
+FORD_MOMENTS = (
+    (("turn", 4), [("hugo", "Wyatt! Talk to me! Where are they?"), ("wyatt", "Behind the barrels. You could also just look."),
+                   ("hugo", "Good communication! Yes!")]),
+    (("foes down", 1), [("oliver", "Sorry!"), ("wyatt", "Did you just say sorry to him?"), ("oliver", "He looked so surprised.")]),
+)
+ORCHARD_MOMENTS = (
+    (("turn", 5), [("abel", "Mind the trees!"), ("hugo", "We are minding the trees!"), ("abel", "You're standing on a small one!"), ("hugo", "Sorry!")]),
+    (("foes down", 2), [("wyatt", "That one's stopped to eat an apple. In the middle of a fight."), ("oliver", "Good for him, honestly.")]),
+)
+PINES_MOMENTS = (
+    (("turn", 5), [("oliver", "They're going round us. They want whoever's on their own."), ("hugo", "Then nobody's on their own! Everybody to me!")]),
+    (("foes down", 2), [("wyatt", "I had a dog once. Smaller than this. Nicer."), ("oliver", "What was it called?"), ("wyatt", "Belay. He never listened either.")]),
+)
+QUARRY_MOMENTS = (
+    (("turn", 5), [("breaker0", "Do you know what he pays for one mast? You could go home and never work again."),
+                   ("hugo", "We can't go home. That's the whole problem.")]),
+    (("hurt", "breaker0", .5), [("breaker0", "It's a radio! He said nobody would care!"), ("oliver", "Who said? Who's paying you?"),
+                                ("breaker0", "I never saw his face. He wrote my name down in a book, and he asked me how to spell it.")]),
 )
 
 # ---- Lowbridge. (who, the first talk, what they say after that)
@@ -241,10 +265,10 @@ class Place:
 
 
 FIGHTS = (
-    Fight("ford", "The Ford", "Defeat all enemies", FORD, lambda saved: FORD_TALK, FORD_WON, LOST, "You won the Ford"),
-    Fight("orchard", "Abel's Orchard", "Defeat all enemies", ORCHARD, lambda saved: ORCHARD_TALK, ORCHARD_WON, LOST, "You won Abel's Orchard"),
-    Fight("pines", "The Pines", "Defeat all enemies", PINES, lambda saved: PINES_TALK, (), LOST, "You won the Pines"),
-    Fight("quarry", "The Old Quarry", "Defeat Corrin", QUARRY, lambda saved: QUARRY_TALK, QUARRY_WON, LOST, "You won the Old Quarry"),
+    Fight("ford", "The Ford", "Defeat all enemies", FORD, lambda saved: FORD_TALK, FORD_WON, LOST, "You won the Ford", False, FORD_MOMENTS),
+    Fight("orchard", "Abel's Orchard", "Defeat all enemies", ORCHARD, lambda saved: ORCHARD_TALK, ORCHARD_WON, LOST, "You won Abel's Orchard", False, ORCHARD_MOMENTS),
+    Fight("pines", "The Pines", "Defeat all enemies", PINES, lambda saved: PINES_TALK, (), LOST, "You won the Pines", False, PINES_MOMENTS),
+    Fight("quarry", "The Old Quarry", "Defeat Corrin", QUARRY, lambda saved: QUARRY_TALK, QUARRY_WON, LOST, "You won the Old Quarry", False, QUARRY_MOMENTS),
 )
 ALL = HILL_AND_ROAD + FIGHTS
 _F = {f.id: f for f in ALL}

@@ -10,6 +10,11 @@ def _danger(b, u, p):
 def _score(b, u, skill, p, frm):
     if skill.kind == "throw":
         return 50
+    if skill.kind in ("save", "rope"):
+        t = b.at(p)
+        return (30 if t.hp < t.max_hp * .6 else 0) if "saver" not in t.status and "hidden" not in t.status else 0
+    if skill.kind == "light":
+        return 20 if any(o.side == u.side and o.hp < o.max_hp * .6 for o in b.units if o.up) else 0
     if skill.kind in ("build", "lift", "swap", "focus"):
         return 0                    # needs a person with a plan
     if skill.kind in ("wind", "chi"):
@@ -109,8 +114,10 @@ def plan(b, u):
 def redactor_turn(b):
     """He's in no hurry. He finishes whoever's hurt, and lets the last one have their moment."""
     u, cross = b.active, b.active.skills[0]
-    left = b.foes_of(u)
-    t = min(left, key=lambda f: (f.hp / f.max_hp, dist(f.pos, u.pos)))
+    left = [f for f in b.foes_of(u) if "hidden" not in f.status]
+    if not left:
+        return b.end_turn()
+    t = min(left, key=lambda f: (f.hp / f.max_hp, f.id != "oliver", dist(f.pos, u.pos)))
     reach = b.reachable(u)
     spots = [p for p in [u.pos, *reach] if b.in_range(cross, p, t.pos)]
     if spots:
@@ -119,7 +126,7 @@ def redactor_turn(b):
         to = min([u.pos, *reach], key=lambda p: (dist(p, t.pos), p))
     if to != u.pos:
         b.move(to)
-    if b.in_range(cross, u.pos, t.pos) and (len(left) > 1 or b.saved):
+    if b.in_range(cross, u.pos, t.pos) and (len(b.foes_of(u)) > 1 or b.saved):
         b.use(cross, t.pos)
     b.end_turn(direction(u.pos, t.pos, u.facing))
 

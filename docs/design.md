@@ -161,6 +161,11 @@ Kyle: the whole prologue is about the three who die. Make them so likeable that 
 - **Left behind on purpose:** Nell keeps their bowls out, Ruth gets the cinnamon buns right, Abel can see the leaves, and Wyatt owes Joss a drink on Friday.
 - **Then Chapter 1:** Joss goes to look for them, and Tarek and Freja go with him. They start at the level the first three had reached, so no training is wasted.
 
+## People talk in the middle of fights
+Kyle: people talking mid-fight, between turns, is how the story moves forward. Every story fight has some. A scene is set off by a turn number, somebody getting hurt, enemies going down, or the copper running low (`Fight.moments`). Each one plays once, and nobody talks once they're down.
+
+**The end of the Copper Hill** has its own set. Each of them has one last skill that works on him, once: Hugo's Save (he takes the hit for somebody), Wyatt's Rope and Oliver's Bright Light. Every order they can fall in has its own goodbye.
+
 ## The world map
 Travel between places on roads, not an open world to walk around. Random fights are built from each place's own ground, enemies and weather. Rain: Lightning deals 25% more and fire lasts 1 round. Strong wind: shoves push 1 tile further.
 

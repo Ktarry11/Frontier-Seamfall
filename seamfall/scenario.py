@@ -98,7 +98,69 @@ def redactor():
 
 
 def start_ambush(b):
-    b.start_ambush(redactor(), LAST_STAND)
+    b.start_ambush(redactor(), LAST_STAND, LAST_SKILLS)
+
+
+# What they say while it's happening.
+RAIN_AT_LAST = ("radio", "And in Halifax, it's started to rain. Goodnight, everybody.")
+FIRST_DOWN = {
+    "hugo": [("hugo", "It's nothing! I'm fine! Stay in your positions!"),
+             ("wyatt", "Hugo! Get up! Get up, man!"),
+             ("oliver", "Hugo, look at me. Follow my finger. Hugo!"),
+             ("hugo", "Tell Ruth four buns isn't enough. I'll need six.")],
+    "wyatt": [("wyatt", "Okay. Ow. That's worse than falling off a mountain, and I've done that."),
+              ("oliver", "Don't talk. Let me see. Oh, Wyatt."),
+              ("wyatt", "You're doing the face. Is it bad?"),
+              ("hugo", "Get up! You have a drink on Friday!"),
+              ("wyatt", "Yeah. Tell Joss I'm running late.")],
+    "oliver": [("oliver", "Sorry. I'm so sorry. I think I need to sit down."),
+               ("hugo", "Stop saying sorry and get up! Oliver! Get up!"),
+               ("wyatt", "Hey. Hey, look at me. Tell me what you can see. Describe it for me, like you do."),
+               ("oliver", "It's lovely, Dad. You can see the whole valley. There's a man down there with an apple tree.")],
+}
+SECOND_DOWN = {
+    ("hugo", "wyatt"): [("hugo", "Run, you idiot!"), ("wyatt", "Not a chance."), ("hugo", "No. I know. You're a good lad, Wyatt.")],
+    ("hugo", "oliver"): [("hugo", "Oliver. Am I still very tall?"), ("oliver", "You're the tallest. I'll put it on the last page."), ("hugo", "Good. That's correct.")],
+    ("wyatt", "hugo"): [("wyatt", "Hey, Hugo. The soup was terrible."), ("hugo", "I know! Stay awake, and I'll make you some more!"), ("wyatt", "Oh, no.")],
+    ("wyatt", "oliver"): [("wyatt", "Write something nice about me."), ("oliver", "I already have. It's four pages."), ("wyatt", "How many did Hugo get?"), ("oliver", "Three."), ("wyatt", "Ha!")],
+    ("oliver", "hugo"): [("oliver", "Hugo, my dad. He hasn't heard the end of it."), ("hugo", "I'll read it to him. I'll read it so loud, he'll hear it from here!"), ("oliver", "He'd like you.")],
+    ("oliver", "wyatt"): [("oliver", "Your eyes are fine, by the way. I checked. I always check."), ("wyatt", "No. No, no. Stay here. Don't leave me up here by myself."), ("oliver", "Sorry.")],
+}
+SAVE_MADE = {
+    "wyatt": [("hugo", "MINE!"), ("wyatt", "Hugo!"), ("hugo", "Did you see? I went the right way. I got my hands to it."), ("wyatt", "You saved it. You hear me? You saved it."), ("hugo", "Yes. Yes, yes, yes.")],
+    "oliver": [("hugo", "MINE!"), ("oliver", "Hugo, no!"), ("hugo", "Did I get it? I didn't see. Did I get there?"), ("oliver", "You got there. It was brilliant. You saved it, Hugo."), ("hugo", "Write that down.")],
+}
+ALONE = {
+    "hugo": [("hugo", "Okay. Last minute, and it's only me."), ("hugo", "Come on, then! I've waited eight years for this!")],
+    "wyatt": [("wyatt", "You could have said hello first. That's all I'm saying."), ("wyatt", "I'm not getting out of this. But somebody's going to know we were here.")],
+    "oliver": [("oliver", "I'm sorry, but no. You can't just cross people out."), ("oliver", "Somebody's going to know about them. I'll make sure of it.")],
+}
+THROWN = {
+    "hugo": [("hugo", "Ha! Look how far that went! I always had a good throw!")],
+    "wyatt": [("wyatt", "Catch, Joss.")],
+    "oliver": [("oliver", "There. You missed one.")],
+}
+LAST_DOWN = {
+    "hugo": [("hugo", "Elin, did you see? I didn't move. I stayed on my line."), RAIN_AT_LAST],
+    "wyatt": [("wyatt", "Hey, Dev. Budge up. You won't believe the day I've had."), RAIN_AT_LAST],
+    "oliver": [("oliver", "It's gone dark, Dad. I'll tell you the rest in the morning."), RAIN_AT_LAST],
+}
+
+
+def beat(kind, who, others):
+    """The lines for a moment in the ambush. Others is who's still up, or who it happened to."""
+    if kind == "lost":
+        return [("oliver", "I had a prayer for this. I had it a second ago, and it's gone."), ("wyatt", "He's taking things out of our heads!"),
+                ("hugo", "Then we use what's left! Stay close, and nobody goes down alone!")]
+    if kind == "down":
+        return LAST_DOWN.get(who, []) if not others else SECOND_DOWN.get((who, others[0]), []) if len(others) == 1 else FIRST_DOWN.get(who, [])
+    if kind == "save":
+        return SAVE_MADE.get(others[0], [])
+    if kind == "rope":
+        return [("wyatt", "I've got you! I'm not letting go of anybody else, you hear me?")]
+    if kind == "light":
+        return [("oliver", "I've shone lights in people's eyes for eleven years. Hold still, please!")]
+    return {"alone": ALONE, "thrown": THROWN}[kind].get(who, [])
 
 
 def last_words(b):
@@ -211,13 +273,45 @@ class Fight:
     lost: dict                          # result -> (title, lines)
     after: str = ""                     # the title once it's over
     ambush: bool = False
+    moments: tuple = ()                 # people talking between turns: (what sets it off, lines)
+
+    def moment(self, b, seen):
+        """The next thing somebody has to say, if it's time for it. Each one happens once.
+
+        ("turn", 5)            it's turn 5 or later
+        ("foes down", 1)       that many enemies are down
+        ("hurt", "foreman", .5)  they're on half health or less, and still up
+        ("copper", 5)          that much copper or less is left"""
+        who = {u.id: u for u in b.units}
+        for i, ((what, *n), lines) in enumerate(self.moments):
+            if i in seen or any(w in who and not who[w].up for w, *_ in lines):
+                continue
+            if what == "turn" and b.turns >= n[0] or what == "copper" and b.copper <= n[0] \
+                    or what == "foes down" and sum(not u.up for u in b.side("foe")) >= n[0] \
+                    or what == "hurt" and n[0] in who and who[n[0]].hp <= who[n[0]].max_hp * n[1]:
+                return i, lines
+        return None
 
 
+HILL_MOMENTS = (
+    (("turn", 5), [("wyatt", "I can see the whole valley from here. I can see Nell's chimney."), ("hugo", "Look at the enemy, Wyatt!"),
+                   ("wyatt", "I can do both.")]),
+    (("foes down", 2), [("hugo", "Yes, yes, yes! Two left! Keep going!"), ("oliver", "He's enjoying himself."), ("wyatt", "He's having the best day of his life.")]),
+    (("copper", 5), [("radio", "And in Hali... some cloud by... gentle wind from the..."), ("oliver", "We're losing it! They've got nearly half the copper!"),
+                     ("hugo", "Get them off that mast! Now!")]),
+)
+ROAD_MOMENTS = (
+    (("turn", 6), [("freja", "Tarek, you're bleeding."), ("tarek", "It's a scratch."), ("freja", "You said that about your leg.")]),
+    (("hurt", "foreman", .7), [("foreman", "You'd get yourself killed over three bags?"), ("joss", "They're not your bags."),
+                               ("foreman", "They don't need them now, do they?")]),
+    (("hurt", "foreman", .4), [("foreman", "I didn't touch them! They were gone when we got here. There was a man walking off down the road."),
+                               ("joss", "What man?"), ("foreman", "He had a book. That's all I saw. The grass was grey where he'd been walking.")]),
+)
 FIGHTS = (
     Fight("hill", "The Copper Hill", "Defeat all enemies before they steal the copper", copper_hill, lambda saved: INTRO, tuple(AMBUSH), ENDINGS,
-          "Hugo, Wyatt and Oliver are dead", True),
+          "Hugo, Wyatt and Oliver are dead", True, HILL_MOMENTS),
     Fight("road", "The Lower Road", "Defeat Rusk", lower_road, road_intro, tuple(ROAD_WON),
-          {"squad down": ("Your squad was defeated", [("foreman", "Take what they've got and get moving.")])}, "You won the Lower Road"),
+          {"squad down": ("Your squad was defeated", [("foreman", "Take what they've got and get moving.")])}, "You won the Lower Road", False, ROAD_MOMENTS),
 )
 SPEAKERS = {"redactor": "???", "radio": "The radio", "foreman": "Rusk"}
 FACES = {"joss": "wanderer"}

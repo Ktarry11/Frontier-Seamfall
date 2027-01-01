@@ -11,6 +11,7 @@ from .hud import BLUE, DIM, GOLD, GUEST, GREEN, INK, PALE, RED, H, Hud, W
 from .rules import COVER, DIRS, direction
 from .terrain import GROUND
 from .scenario import FIGHTS, beat, start_ambush
+from .stage import Stage
 
 ZOOMS = (1.0, 1.4)
 SIZES = {}                                      # zoom -> how big a tile is, worked out once
@@ -45,6 +46,7 @@ class Screen(Hud):
 
     def restart(self):
         self.b = self.fight.build(self.saved, self.party)
+        self.stage, self.plain, self.zoom = None, False, 1.0      # whoever's acting, while there's a scene on
         self.history = []                       # how things stood at the start of your last few turns
         self.sync()
         self.shown_copper = self.b.copper
@@ -66,6 +68,9 @@ class Screen(Hud):
         self.burst = 0                          # steam in the air
         self.old, self.fade = None, 0           # the last view, while it fades into the next one
         self.look_at(self.b.units[0].pos, True)
+        if not self.quick and (self.lines or self.fight.id == "boss"):
+            self.mode = "talk"
+            self.stage = Stage(self, "open")
 
     def sync(self):
         """Make what's on screen match the battle."""
@@ -142,7 +147,8 @@ class Screen(Hud):
             ts = self.size[0]
             return (round(self.area.centerx + (x + .5 - self.b.w / 2) * ts), round(self.area.centery + (y + .5 - self.b.d / 2) * ts))
         wx, wy = self.spot(x, y, h)
-        return round(self.area.centerx + wx - self.cam[0]), round(self.area.centery + wy - self.cam[1])
+        jolt = math.sin(self.t * 70) * 7 * self.stage.quake if self.stage and self.stage.quake else 0
+        return round(self.area.centerx + wx - self.cam[0]), round(self.area.centery + wy - self.cam[1] + jolt)
 
     def point_cam(self, x, y):
         """Keep the map on the screen, and in the middle if all of it fits."""
@@ -201,7 +207,8 @@ class Screen(Hud):
         elif e.type == pygame.MOUSEBUTTONDOWN and e.button == 1:
             self.mouse, self.hover = e.pos, self.pick(e.pos)
             if self.mode == "talk" and not self.menu and not self.sheet:
-                return self.talk_on()
+                skip = next((act for r, act in self.buttons if r.collidepoint(e.pos)), None)
+                return skip() if skip else self.talk_on()
             for r, act in reversed(self.buttons):
                 if r.collidepoint(e.pos):
                     return act()
@@ -334,19 +341,36 @@ class Screen(Hud):
         if turning is not None:
             self.quiet_till = self.b.turns + 3
             self.lines, self.line, self.mode, self.in_beat = turning, 0, "talk", True
+            self.stage = None if self.quick else Stage(self, "aside")
             return True
         m = None if self.b.ambush or self.b.turns < self.quiet_till else self.fight.moment(self.b, self.heard)
         if m:
             self.heard.add(m[0])
             self.quiet_till = self.b.turns + 3
             self.lines, self.line, self.mode, self.in_beat = m[1], 0, "talk", True
+            self.stage = None if self.quick or self.b.ambush else Stage(self, "aside")
         return bool(m)
 
+    def skip(self):
+        """Straight to the end of the scene."""
+        self.stage.finish()
+        self.line = len(self.lines)
+        self.talk_on()
+
     def talk_on(self):
+        if self.stage and self.stage.busy:          # the first click only hurries them up
+            self.stage.finish()
+            if self.lines:
+                return
         self.line += 1
         if self.b.ambush and self.line < len(self.lines) and self.lines[self.line][0] == "radio":
             self.b.weather = "rain"             # here too
+        if self.stage and self.line < len(self.lines):
+            self.stage.say(self.line)
         if self.line >= len(self.lines):
+            if self.stage:
+                self.stage.close()
+                self.look_at(self.b.units[0].pos, True)
             if self.in_beat and self.b.traitor and self.fight.turning(self.b) is not None:
                 self.b.betray()                 # nobody changes colour until they've said why
                 for u in self.b.units:
@@ -464,7 +488,7 @@ class Screen(Hud):
         self.opened = {p: t + dt for p, t in self.opened.items() if t + dt < 1.6}
         if self.menu or self.sheet:
             return
-        self.cam = [a + (b - a) * min(1, dt * 9) for a, b in zip(self.cam, self.cam_to)]
+        self.cam = [a + (b - a) * min(1, dt * (5 if self.stage else 9)) for a, b in zip(self.cam, self.cam_to)]
         dt *= 3 if self.fast or self.held else settings.now["speed"]
         self.glows = [[t + dt, who] for t, who in self.glows if t + dt < 1.4]
         self.shakes = {k: t + dt for k, t in self.shakes.items() if t + dt < .34}
@@ -479,6 +503,10 @@ class Screen(Hud):
                 self.act = None
         self.pops = [(t - dt, *rest) for t, *rest in self.pops if t - dt > 0]
         if self.mode == "talk":
+            if self.stage:
+                self.stage.update(dt)
+                if not self.stage.busy and not self.lines:      # nobody had anything to say
+                    self.talk_on()
             return
         if self.play:
             self.step(dt)
@@ -497,6 +525,8 @@ class Screen(Hud):
                 return
             self.lines = self.fight.won if self.b.result == "won" else self.fight.lost[self.b.result][1]
             self.line, self.mode = 0, "talk" if self.lines else "over"
+            if self.lines and self.b.result == "won" and not self.quick:
+                self.stage = Stage(self, "after")
         elif self.b.active is None and self.chat():
             pass
         elif self.b.active is None:
@@ -648,8 +678,16 @@ class Screen(Hud):
         elif self.mode != "talk":
             self.draw_hud()
         else:
-            self.draw_banner()
-            self.draw_talk()
+            full = self.stage and self.stage.full
+            if self.stage:
+                self.stage.draw_signs()
+            if full:
+                self.stage.draw_frame()
+                self.button(pygame.Rect(W - 132, 6, 116, 34), self.skip, True, False, 14, "Skip Scene")
+            else:
+                self.draw_banner()
+            if self.lines and not (full and self.stage.busy):
+                self.draw_talk()
         if self.mode == "over":
             self.draw_over()
         if self.sheet:
@@ -754,7 +792,7 @@ class Screen(Hud):
             threat = self.threat
         where, mine_home = {}, u and u.side == "squad" and u.home
         for o in b.units:
-            if o.id not in self.gone and o not in self.bench and not (b.hidden and o.side == "foe"):
+            if o.id not in self.gone and o not in self.bench and not (b.hidden and o.side == "foe") and not (self.stage and o.id in self.stage.hidden):
                 x, y = self.turned(*self.view[o.id][:2])
                 where.setdefault((math.ceil(x - .01), math.ceil(y - .01)), []).append(o)
         lying = {at: (o, due, n) for o, at, due, n in b.bodies if self.hp[o.id] <= 0 and o.id not in self.fading}
@@ -1011,7 +1049,7 @@ class Screen(Hud):
         self.s.blit(self.shadow(ring.size), ring)
         if not self.plain:
             pygame.draw.ellipse(self.s, GOLD if u is self.b.active or point else team, ring, max(2, round(3 * z)))
-        facing = u.facing
+        facing = self.stage.face.get(u.id, u.facing) if self.stage else u.facing
         if self.play and self.play[0] == "move" and self.play[1] is u:
             path, i = self.play[2], int(self.play[3])
             facing = direction(path[i], path[min(i + 1, len(path) - 1)], facing)
@@ -1021,6 +1059,8 @@ class Screen(Hud):
             slide = self.act.lean((cx, cy), self.middle(*self.act.target, self.b.tile(self.act.target).h))
             if self.act.striking:
                 pose = f"strike_{look}"
+        if self.stage:
+            slide = slide[0], slide[1] + self.stage.lift(u.id)
         dx, dy = DIRS[facing]
         tip = self.middle(x + dx * .43, y + dy * .43, h)
         if look in ("up", "left") and not self.plain:

@@ -551,7 +551,7 @@ def boss_fight(boss, party):
         b = made.build(saved, squad)
         b.leader = boss.art
         return b
-    return replace(made, name=boss.name, goal=f"Defeat the {boss.name}", build=build, after=f"You defeated the {boss.name}")
+    return replace(made, id="boss", name=boss.name, goal=f"Defeat the {boss.name}", build=build, after=f"You defeated the {boss.name}")
 
 
 # ---- chests

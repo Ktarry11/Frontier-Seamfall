@@ -297,6 +297,8 @@ Kyle: people talking mid-fight, between turns, is how the story moves forward. E
 
 **The end of the Copper Hill** has its own set. Each of them has one last skill that works on him, once: Hugo's Save (he takes the hit for somebody), Wyatt's Rope and Oliver's Bright Light. Every order they can fall in has its own goodbye.
 
+**Scenes on the map (Kyle, 1 Jan 2027: "that classic style").** You walk into a place, people look round and talk, and then something happens. Every story fight opens and closes with one. Enemies turn up when they're talked about, not before. New fights get a sensible scene without being told, and `CUES` in `seamfall/stage.py` directs them line by line.
+
 ## The world map
 A painted map with flags and beads along the roads (Kyle likes the node style). `tools/paint_map.py` paints it. Travel between places on roads, not an open world to walk around. Random fights are built from each place's own ground, enemies and weather. Rain: Lightning deals 25% more and fire lasts 1 round. Strong wind: shoves push 1 tile further.
 

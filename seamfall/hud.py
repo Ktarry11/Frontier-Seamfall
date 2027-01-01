@@ -423,7 +423,7 @@ class Hud:
             self.wrap(what, r.x + 24, r.y + 70, r.w - 40, 14, GREEN if u and t.kind == u.home else DIM)
 
     def draw_talk(self):
-        self.shade(pygame.Rect(0, 0, W, H), (4, 6, 14), 120)
+        self.shade(pygame.Rect(0, 0, W, H), (4, 6, 14), 30 if getattr(self, "stage", None) and self.stage.full else 120)
         who, words, *more = self.lines[min(self.line, len(self.lines) - 1)]
         r = pygame.Rect(170, 520, W - 340, 172)
         self.frame(r, 18, corners=True)

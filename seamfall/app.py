@@ -128,7 +128,8 @@ class App:
             self.story.talked.add(f"bond {k} {n}")
             self.keep()
             self.scene = camp
-        self.say(self.view("camp"), list(bonds.TALKS[k][n]), done)
+        still = self.view("camp") if self.story.part else self.picture("fire", lambda: diorama.Campfire((W, H)))
+        self.say(still, list(bonds.TALKS[k][n]), done)
 
     def explore(self, place):
         """Somebody notices something, and then it's in your bag or on your map."""

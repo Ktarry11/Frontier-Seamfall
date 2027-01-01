@@ -1,6 +1,6 @@
 # Frontier: Seamfall
 
-A small tactics game set in a sister world to Frontier. There's one small region to play through so far: a world map, a town, story fights and random ones.
+A small tactics game set in a sister world to Frontier. You can play all of Chapter 1 so far: 9 story fights, 6 quests, hidden places to find, and random fights for as long as you like.
 
 ## Play
 You need Python 3.10 or newer. On Windows, double-click `play.bat`. Anywhere else:
@@ -20,6 +20,8 @@ You need Python 3.10 or newer. On Windows, double-click `play.bat`. Anywhere els
 | Character sheet | C, or click a card |
 | Full screen | F11 |
 | Go back, or open the menu | Right-click or Esc |
+| Turn the camera | Q and R |
+| Zoom | Z |
 | Take back a move | U |
 | Go back a turn, up to 10 times | B |
 | End the turn | E or Space, then an arrow key for the way to face |
@@ -32,25 +34,41 @@ Every skill lists its range, potency, damage and cooldown. Potency 100 is a norm
 - Enemies can turn up on roads you've cleared. You can also look for a random fight anywhere you've already won one.
 - Weather changes some fights. It says what it does under the fight's name.
 
-## Between fights
+## Before a fight
+- You place your squad first, on the blue tiles. Zones come in different sizes and shapes, and some fights only let four or five of you in.
+- Put the mouse on an enemy to see everywhere it could hit.
+- Walk into enemies on the road and it might be an ambush. Then you place people without seeing where the enemies are.
+
+## Classes
 - Spin the ring at camp to change class (left and right, the mouse wheel, or click somebody). The stats show what would change.
-- From Chapter 1 you can hire people in town, up to a squad of six, and dismiss them at camp.
-- There are 16 classes so far. Starters have ten skills each, and the intermediate ones have eight and a mechanic of their own. An intermediate class opens when the two classes next to it are both at level 8.
-- People go up to level 99, and classes up to level 20, where you learn the last skill.
-- You keep every skill you learn, whatever class you are. You can bring six.
-- The game saves by itself after a fight and whenever you change something at camp.
+- There are 16 classes so far, with 12 skills each. An intermediate class opens when the two classes next to it are both at level 8.
+- People go up to level 99. Classes go up to level 20, and each level teaches something.
+- You bring every skill from your class, and every skill from one other class you've learned.
+- Then there are three passives: a reaction, a support and a movement. Classes teach them, and you keep them for good.
+
+## Finding things to do
+- Talk to people. Some of them have quests, and the Quests button keeps track.
+- Explore a place once you've cleared it. It might lead somewhere that isn't on the map.
+- Guests fight on your side, but they move by themselves. Keep them up if the goal says so.
+- There are two chests on most maps, usually a long way from where you start. In story fights and quests, anybody who falls turns into a chest after two rounds.
+- From Chapter 1 you can hire people in town.
+
+## Bonds
+People who end turns side by side, or help each other, get closer. Friends deal more damage next to each other, and they have things to talk about at camp.
 
 ## What matters
 - Hits from the side do 20% more, and hits from behind do 50% more.
 - Each level of height is worth 15%, up to two levels.
 - Falling hurts, so mind who's standing near a ledge. That goes for you too.
 - Do less and your next turn comes sooner. The turn order shows you where.
-- There are no dice. The number you see before you hit is the number you get.
+- There are no dice in a fight. The number you see before you hit is the number you get. Taming a monster is the only thing left to luck, and it shows you the chance first.
+- Every class has a home ground, where it deals 15% more damage and takes 15% less. Put the mouse on a tile to see what it does: tall grass, mud, loose gravel, crystal, flowers, mushrooms, ice and steam vents all matter.
 
 ## Monsters
-- Put on a Hunter's Whistle (the shop sells them from Chapter 1) and use Tame on a beast that's below 40% health. It changes sides there and then, and it's yours to keep if you win.
+- Put on a Hunter's Whistle (the shop sells them from Chapter 1) and use Tame on a beast that's below 40% health. The weaker it is, the better your chance. It changes sides there and then, and it's yours to keep if you win.
 - Beastmasters can tame without a whistle. Undead don't listen to one, but a Necromancer can bind them.
-- Monsters keep the class they were born with. They learn six skills as they level, and they wear accessories.
+- Monsters keep the class they were born with. They learn six skills as they level, and they're stronger than people because most of them only wear accessories. The ones with hands can use more: a skeleton takes a sword, a shield and heavy armor.
+- You can name them.
 - Your squad is six at most, and twelve more can wait at camp. Everybody waiting gets a little experience after each win.
 - The world map says which monsters live where. New ones turn up as you level.
 
@@ -63,6 +81,8 @@ Every skill lists its range, potency, damage and cooldown. Potency 100 is a norm
 The pixel art and the lighting can each be turned off in Settings. Turning off the lighting helps on a slow computer.
 
 ## For whoever's building it
+- `seamfall/chapter1.py` has the rest of Chapter 1, `side.py` the quests, guests and hidden places, and `bonds.py` the camp talks.
+- `seamfall/terrain.py` says what each kind of ground does and who's at home on it.
 - `seamfall/beasts.py` has the monsters. `FOES` and `group` in `lowbridge.py` have the everyday enemies and who turns up together.
 - `seamfall/gear.py` has the items, and `effects.py` has the attack animations.
 - `seamfall/skills.py` has the classes and skills, `party.py` levels and who knows what, `camp.py` the ring, and `save.py` the save.
@@ -74,6 +94,7 @@ The pixel art and the lighting can each be turned off in Settings. Turning off t
 - `tools/slice_sheet.py` cuts up a four-way sprite sheet, `slice_icons.py` a sheet of item pictures, and `slice_effects.py` a sheet of battle effects.
 - Battle effects: `assets/effects/<name>.png` is a strip of six frames. Anything without one is drawn in code. The names are in `effects.py`.
 - A colour after a colon dyes an enemy's clothes, such as `mage_m:green`. The colours are in `art.py`.
+- Heroes keep one look in every starter class. Put a better outfit in `assets/sprites/<who>/tier2/` for the intermediate classes and `tier3/` for the master ones, and it's used by itself.
 - Sprites: `assets/sprites/<who>/<down, left, right or up>.png`. An outfit goes in `assets/sprites/<who>/<job>/`. Anything missing falls back to `down.png`.
 
 The story and class plans are in `docs/design.md`, with spoilers.

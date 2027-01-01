@@ -16,7 +16,8 @@ A standalone tactics game built from Frontier's homebrew. The first fight is pla
 - The class wheel's shape is approved. Avoid names that are plainly WoW's or Final Fantasy's. Iconic words like Mage and Assassin are fine.
 - The giants are the **Haldrun**.
 - The first three, Hugo, Wyatt and Oliver, are **disposable**. They all die at the end of the first fight.
-- **Frontier's recruits are never enemies.** Most enemies are people, with some beasts and monsters mixed in, and they use enemy art.
+- **Nobody is evil.** It isn't good against bad. Everybody's doing what they think is right, and that drives the story. No speeches about ending the world. Plenty of the people you fight are from Earth, and Joss was born here.
+- **People from Frontier's roster can be opponents** when they've got a real reason (this replaces the old rule that they never could). Everyday enemies still use enemy art.
 - Skills show range, potency (100 is a normal attack), damage and cooldown, then one short line. Locked classes are silhouettes that only say what they require.
 - The **Redactor** kills them. He's *a* big bad, one of several.
 - The real squad is **Tarek** (the tank, a Knight), **Freja** (the healer, a Cleric) and a **new character** who isn't in Frontier.
@@ -127,10 +128,35 @@ Kyle: filler characters can be anything, and special characters are special.
 ## The look
 Retro but modern, and still Frontier: everybody and everything on the map is turned into pixel art by the game, with glow, soft edges and light in the air on top. Portraits and gold frames stay as they are. Settings can turn off the pixels or the lighting.
 
+## Chapter 1, second half (built 31 Dec 2026)
+- **The Snow Gate:** Pasang, a mountain guide, has shut the pass. Eleven people followed the radio over it this winter, and he carried nine back. He joins afterwards.
+- **The Second Mast:** Sophia, an interpreter, can hear that the weatherman is making it up. She wants the mast down so that people stop leaving their families to find him. Gunnar's with her.
+- **The House on the Ridge:** Saoirse, a coach, guards the door, because her kids need the weather to be true. Sophia comes as a guest, and then joins.
+- **Walter** made the weather up for company, then kept going because somebody cried. He shakes hands with Joss for Wyatt, reads Oliver's journal out on air, and says that Hugo saved it. The three names weren't his: they turned up on his desk in black ink.
+- **The choice:** tell people, or keep Walter's secret. Lowbridge remembers which.
+- **The end:** three new names, and "Please turn round."
+- This is Act 1's answer, moved up to the end of Chapter 1.
+
+## Side places (built 31 Dec 2026)
+The Old Mill (Wren, and Dana's forty people), the Drowned Chapel (Odile), the Hunters' Camp (Bryn and Hask), Marrow's Den, the Crystal Hollow (Clive) and the Old Battlefield. Guests are moved by the computer. Exploring a cleared place finds one thing, and sometimes a new place.
+
+## Fights (built 31 Dec 2026)
+- You place your squad before each fight, in zones of different shapes and sizes. Ambushes hide the enemies.
+- Ground matters, and every class has a home ground: 15% more damage and 15% less taken.
+- Skills make patterns: crosses, squares, lines, cones, rings, an X, three across, and a wide road.
+- Chests are hidden on maps. In story fights, the fallen turn into chests after two rounds.
+- The camera turns four ways and zooms.
+- Bonds, like Fire Emblem's supports.
+
+## Still to come
+- Monster evolutions (Kyle wants to make the art). Each monster already has a class, levels and skills, so an evolution is a new look and class at a set level.
+- Master classes, and a better outfit for each hero at the intermediate and master tiers.
+- Chapter 2.
+
 ## Levels, classes and gear (built 31 Dec 2026)
 - People go up to level 99. Classes go up to level 20, because 24 classes at 99 each would take thousands of fights.
-- **Starters:** ten skills each, at class levels 1, 1, 2, 3, 4, 5, 8, 11, 15 and 20.
-- **Intermediate:** eight skills each, and one mechanic. They open when both neighbours on the wheel are at level 8. Oathbearer builds up damage while nobody falls. Tidecaller makes water and hits harder in it. Veildancer cuts everyone along the path they walked. Necromancer heals when anyone falls. Hourwright undoes turns and stops enemies. Juggernaut can't be moved and breaks the ground. Beastmaster calls a wolf or a boar. Skylancer climbs anything and leaps from high up.
+- **Starters:** twelve skills each, at class levels 1, 1, 2, 3, 4, 5, 8, 11, 15 and 20.
+- **Intermediate:** twelve skills each, and one mechanic. They open when both neighbours on the wheel are at level 8. Oathbearer builds up damage while nobody falls. Tidecaller makes water and hits harder in it. Veildancer cuts everyone along the path they walked. Necromancer heals when anyone falls. Hourwright undoes turns and stops enemies. Juggernaut can't be moved and breaks the ground. Beastmaster calls a wolf or a boar. Skylancer climbs anything and leaps from high up.
 - **Masters** come later (Kyle), at level 15.
 - **Gear:** a weapon, armor and an accessory. Weapon types have their own range, some skills need certain weapons, and nine special weapons teach a skill while they're held.
 - Poison, fire, falls and crashes take a part of max health, so they matter at every level.

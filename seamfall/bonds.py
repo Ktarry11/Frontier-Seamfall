@@ -14,6 +14,18 @@ def level(points):
 
 # pair -> what they say at each level. Not every pair has something for each.
 TALKS = {
+    pair("hugo", "wyatt"): (
+        (("wyatt", "You snore."), ("hugo", "I don't snore. I breathe with confidence."), ("wyatt", "There was a bear last night. It heard you and it left."), ("hugo", "Then you're welcome!"), ("wyatt", "I've actually got used to it. I couldn't sleep at the inn. Too quiet."), ("hugo", "I'll stand outside your door next time.")),
+        (("hugo", "If you could have one thing from home, what would it be?"), ("wyatt", "Coffee. Bad coffee, from a petrol station, at five in the morning, on the way to a wall."), ("hugo", "I'd have my sister laughing at me."), ("wyatt", "I laugh at you."), ("hugo", "You do. It helps.")),
+    ),
+    pair("hugo", "oliver"): (
+        (("oliver", "Hugo, can you read that sign?"), ("hugo", "Of course! It says 'Lowbridge'."), ("oliver", "It says 'Beware of the dog'."), ("hugo", "Ah."), ("oliver", "How long have you needed glasses?"), ("hugo", "I was a goalkeeper, Oliver. Please don't tell anybody."), ("oliver", "I'll make them very small.")),
+        (("hugo", "I'm wearing them. Look."), ("oliver", "What do you think?"), ("hugo", "You've got freckles!"), ("oliver", "I've always had freckles."), ("hugo", "Eight years, and you didn't say!")),
+    ),
+    pair("oliver", "wyatt"): (
+        (("wyatt", "What did you write about me today?"), ("oliver", "That you fell in the river."), ("wyatt", "I didn't fall. I checked how deep it was."), ("oliver", "I put that in, too. I wrote, 'He says he was checking how deep it was.'"), ("wyatt", "Your dad's going to think I'm an idiot."), ("oliver", "He's going to love you.")),
+        (("oliver", "Do you think it's wrong, that I'm writing to him? He might not be there any more."), ("wyatt", "I talk to Dev all the time. He's definitely not there."), ("oliver", "Does he answer?"), ("wyatt", "He says I've tied this knot wrong. And I have, look. So who knows?")),
+    ),
     pair("tarek", "freja"): (
         (("freja", "You're bleeding."), ("tarek", "It's not much."), ("freja", "You said that last time, and I could see your elbow."), ("tarek", "You could always see my elbow."), ("freja", "I could see the inside of it. Sit down."), ("tarek", "Yes."), ("freja", "You could try ducking."), ("tarek", "If I duck, it hits you.")),
         (("tarek", "You're still awake."), ("freja", "So are you."), ("tarek", "I was counting who's asleep. It helps me."), ("freja", "How many did you get to?"), ("tarek", "Everybody except you."), ("freja", "I can't sleep until I've checked on you all. You keep being awake, so I can't finish."), ("tarek", "Then we're stuck."), ("freja", "We are. Budge up. I've brought the blanket.")),

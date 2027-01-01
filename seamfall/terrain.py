@@ -11,6 +11,8 @@ GROUND = {
     "flowers": ("Healing Flowers", "Heals 8% health at the start of your turn."),
     "spores": ("Poison Mushrooms", "Deals 8% health at the start of your turn."),
     "paving": ("Old Paving", ""),
+    "snow": ("Snow", ""),
+    "ice": ("Ice", "You get pushed 2 tiles further."),
     "vent": ("Steam Vent", "Erupts every 3 rounds. Hurts anyone on it or next to it."),
 }
 HOME = "Deal 15% more damage and take 15% less. The ground can't slow or poison you."

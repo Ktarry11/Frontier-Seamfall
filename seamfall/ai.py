@@ -120,7 +120,7 @@ def plan(b, u):
         base += 6 * (1 - u.hp / u.max_hp) if kind == "flowers" else -6 if kind == "spores" and not b.at_home(u, frm) else 0
         if b.vents and b.steam - b.turns <= sum(1 for o in b.units if o.up) and b.steamed(frm):
             base -= 9
-        base -= (3.0 if keeps_away else .8) * _danger(b, u, frm) + .05 * dist(frm, u.pos)
+        base -= (3.0 if keeps_away or u.guest else .8) * _danger(b, u, frm) + .05 * dist(frm, u.pos)
         for skill in u.skills:
             if not b.ready(u, skill):
                 continue

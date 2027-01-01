@@ -8,9 +8,9 @@ from .camp import Camp
 from .hud import H, W
 from .lowbridge import PLACES, Story
 from .menus import Controls, Settings, Title, Wheel
-from .party import FOR_WINNING, first_party, new_party
+from .party import FOR_WINNING, HEROES, first_party, new_party
 from .screen import Screen
-from .world import Card, Hire, Log, NameIt, Shop, Talk, Town, WorldMap
+from .world import Card, Choose, Hire, Log, NameIt, Shop, Talk, Town, WorldMap
 
 
 class App:
@@ -58,6 +58,16 @@ class App:
             self.fight("ford")
         names.call(names.DEFAULT)
         self.scene = NameIt(self, "What's your name?", "This is you. You come into the story a little later.", names.DEFAULT, go, lambda size: art.face(new_party()[2].unit((0, 0)), size))
+
+    def ending(self, news, found):
+        """Walter, and what to do about him."""
+        c, still = lowbridge.chapter1, self.view("house")
+
+        def chose(key):
+            self.story.talked.add(f"chose {key}")
+            self.keep()
+            self.say(still, c.THEN[key] + c.LAST, lambda: setattr(self, "scene", Card(self, "End of Chapter 1", "There's more to come.", lambda: self.map(news, found))))
+        self.say(still, c.WALTER, lambda: setattr(self, "scene", Choose(self, still, "What do you tell people?", c.CHOICES, chose)))
 
     def name_them(self, some, then):
         """One after another, for every monster that just joined."""
@@ -169,6 +179,12 @@ class App:
         self.keep()
         if first and place == "pines":
             return self.say(self.picture("fire", lambda: diorama.Campfire((W, H))), lowbridge.CAMPFIRE, lambda: self.map(news, found))
+        stay = lowbridge.chapter1.STAY.get(place) if first else None
+        if stay and st.room:
+            found.append(st.join(HEROES[stay].person(round(sum(p.level for p in st.party) / len(st.party)))))
+            self.keep()
+        if first and place == "house":
+            return self.ending(news, found)
         who = lowbridge.side.JOINS.get(place) if first else None
         if who and st.room:
             found.append(st.join(lowbridge.side.person(who, round(sum(p.level for p in st.party) / len(st.party)))))

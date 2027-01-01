@@ -727,7 +727,7 @@ class Battle:
             return target.pos, 0, "", None
         dx, dy = DIRS[direction(frm, target.pos)]
         p = target.pos
-        for _ in range(2 + (self.weather == WIND) + (self.tile(p).kind == "gravel")):
+        for _ in range(2 + (self.weather == WIND) + (self.tile(p).kind == "gravel") + 2 * (self.tile(p).kind == "ice")):
             q = (p[0] + dx, p[1] + dy)
             if not self.inside(q):
                 return p, 0, "", None

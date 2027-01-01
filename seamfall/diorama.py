@@ -141,6 +141,12 @@ def view(size, place):
             spots = ((6, 6), (7, 7), (8, 6))
             if all(not tiles[y][x].solid and tiles[y][x].kind != "water" and tiles[y][x].h < 4 for x, y in spots):
                 break
+    if place == "house":
+        for y in range(2, 6):
+            for x in range(4, 9):
+                tiles[y][x].h = tiles[6][6].h
+                tiles[y][x].kind = "snow"
+        tiles[4][6].kind, tiles[3][9].kind, tiles[5][4].kind = "cottage", "mast", "logs"
     who = [p.unit(at, way) for p, at, way in zip(new_party(), spots, ("right", "up", "left"))]
     for w, at in zip(FOLK.get(place, ()), spots[3:]):
         u = unit(w, w.capitalize(), LOOKS_LIKE[w][1], "squad", at, 50, "down")

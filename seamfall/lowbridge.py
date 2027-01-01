@@ -2,7 +2,7 @@
 import random
 from dataclasses import dataclass, replace
 
-from .party import EVERY, MOST_RESERVE, first_party, hireling, new_party, tamed
+from .party import CORE, EVERY, MOST_RESERVE, first_party, hireling, new_party, tamed
 from .beasts import BEASTS, NAMES, SIZES, art_of, family
 from .gear import ITEMS
 from .rules import FOG, MAX_SIDE, RAIN, SUMMONS, WIND, Battle, Skill, Tile, Unit
@@ -409,6 +409,7 @@ LOOKS = {               # ground, height, chance of each solid thing, patches of
     "marsh": ("g", 2, {"A": .03, "u": .05, "R": .012}, ("m", "m", "~", "~", "p", "p", ","), "d"),
     "cave": ("d", 5, {"X": .06, "b": .05, "O": .012}, ("x", "x", "x", "v", "v", "!", "!", "!"), "d"),
     "graves": ("g", 2, {"R": .02, "b": .02, "u": .04}, ("p", "p", "p", "=", "=", "m", ","), "="),
+    "snow": ("n", 5, {"P": .07, "b": .05, "u": .01}, ("i", "i", "i", "v", "x"), "d"),
     "road": ("g", 3, {"R": .015, "b": .03, "P": .04, "t": .02}, ("=", "=", ",", "p", "m", "x"), "="),
 }
 
@@ -611,7 +612,8 @@ class Story:
         if PLACES[place].hidden:
             return self.part == 1 and f"found {place}" in self.talked
         return {"town": "ford" in self.done, "orchard": "nell0" in self.talked, "pines": "joss0" in self.talked,
-                "quarry": "pines" in self.done, "hill": "pines" in self.done, "road": self.part == 1}[place]
+                "quarry": "pines" in self.done, "hill": "pines" in self.done, "road": self.part == 1,
+                "pass": self.part == 1 and "road" in self.done, "mast": "pass" in self.done, "house": "mast" in self.done}[place]
 
     def route(self, to):
         """The places you go through to get there, or None."""
@@ -691,7 +693,11 @@ class Story:
 
     def goal(self):
         if self.part:
-            return "Find out what happened on the Copper Hill" if "road" not in self.done else "The main story stops here for now. Look for quests and hidden places."
+            for place, words in (("road", "Find out what happened on the Copper Hill"), ("pass", "Follow the signal north, over the Snow Gate"), ("mast", "Find the next mast"),
+                                 ("house", "Go to the house at the end of the signal")):
+                if place not in self.done:
+                    return words
+            return "Chapter 1 is done. There are still quests and hidden places."
         if "ford" not in self.done:
             return "Win the fight at the Ford"
         if "town" not in self.done:
@@ -724,7 +730,7 @@ class Story:
         if p in self.rest and len(self.party) < MAX_SIDE:
             self.rest.remove(p)
             self.party.append(p)
-        elif p in self.party and p.hired and len(self.rest) < MOST_RESERVE:
+        elif p in self.party and p.id not in CORE and len(self.rest) < MOST_RESERVE:
             self.party.remove(p)
             self.rest.append(p)
 
@@ -790,4 +796,4 @@ class Story:
         self.trouble.clear()
 
 
-from . import side  # noqa: E402, F401      it adds the quests and the side places
+from . import side, chapter1  # noqa: E402, F401      they add the quests, the side places and the rest of the chapter

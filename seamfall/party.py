@@ -36,7 +36,7 @@ class Person:
     @property
     def look(self):
         """Which version of a class's outfit to show: m or f."""
-        return "f" if self.id == "freja" or self.art == "folk_f" else "m"
+        return "f" if self.id == "freja" or self.art == "folk_f" or self.id in HEROES and HEROES[self.id].woman else "m"
 
     @property
     def hired(self):
@@ -174,6 +174,33 @@ class Person:
                     trait=j.trait, sure_footed=bool({"sure", "fly", "wade"} & set(both)), size=SIZES.get(self.job, 1.0), home=HOMES.get(self.job, ""), ward=round(s["hp"] * .25) if "ready" in both else 0, level=self.level)
 
 
+@dataclass(frozen=True)
+class Hero:
+    """Somebody with a name, a story and a look of their own, who joins later on."""
+    name: str
+    job: str
+    extra: dict = field(default_factory=dict)
+    woman: bool = False
+
+    def person(self, level):
+        id = next(i for i, h in HEROES.items() if h is self)
+        p = Person(id, self.name, id, self.job, dict(self.extra))
+        p.level = level
+        p.classes[p.job] = [max(3, min(12, level)), 0]
+        if self.job not in STARTERS:            # they came up through the two before it
+            for c in wheel.needs(*wheel.find(self.job)):
+                p.classes[wheel.name(*c)] = [8, 0]
+            p.second = wheel.name(*wheel.needs(*wheel.find(self.job))[0])
+        return p
+
+
+HEROES = {
+    "pasang": Hero("Pasang", "Juggernaut", {"hp": 2, "climb": 1}), "sophia": Hero("Sophia", "Mage", {"mag": 2}, True),
+    "gunnar": Hero("Gunnar", "Oathbearer", {"hp": 4}), "saoirse": Hero("Saoirse", "Skylancer", {"atk": 1}, True),
+}
+CORE = ("tarek", "freja", "joss", "hugo", "wyatt", "oliver")      # these always come along
+
+
 def first_party():
     """Hugo, Wyatt and Oliver. They start with two skills each and learn the rest."""
     party = [Person("hugo", "Hugo", "hugo", "Knight", {"hp": -3, "atk": 1, "speed": 1}), Person("wyatt", "Wyatt", "wyatt", "Ranger", {}),
@@ -231,6 +258,8 @@ def unpack(rows, start=None, most=6):
         if len(party) < most and who not in [p.id for p in party]:
             if who.startswith("hire") and who[4:].isdigit():
                 party.append(hireling(int(who[4:]), 1))
+            elif who in HEROES:
+                party.append(HEROES[who].person(1))
             elif who.startswith("beast") and who[5:].isdigit() and d.get("job") in BEASTS:
                 party.append(tamed(int(who[5:]), d["job"], 1))
     for p in party:

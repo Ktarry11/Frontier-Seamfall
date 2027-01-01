@@ -8,7 +8,7 @@ from .hud import BLUE, DIM, GOLD, GREEN, INK, PALE, RED, H, W
 from .menus import Scene
 from .world import NameIt
 from .party import CLASS_TOP as FULL
-from .party import EVERY, MOST_RESERVE, NEXT
+from .party import CORE, EVERY, MOST_RESERVE, NEXT
 from .rules import MAX_SIDE
 from .skills import BASICS, JOBS, PASSIVES, needs_words
 from . import terrain
@@ -474,10 +474,11 @@ class Camp(Scene):
                 pygame.draw.rect(self.s, GOLD, box, 1)
                 self.text(p.name, box.right + 12, b.y + 8, 18, PALE, True)
                 self.text(f"{p.job}   Level {p.level}", box.right + 12, b.y + 36, 14, GOLD)
-                if p.hired:
+                if p.id not in CORE:
                     ok = len(st.party) < MAX_SIDE if side else len(st.rest) < MOST_RESERVE
                     self.button(pygame.Rect(b.right - 92, b.y + 7, 84, 27), lambda p=p: self.swap(p), ok, False, 13, "Bring" if side else "Leave")
-                    self.button(pygame.Rect(b.right - 92, b.y + 37, 84, 27), lambda p=p: self.dismiss(p), True, False, 13, "Dismiss")
+                    if p.hired:
+                        self.button(pygame.Rect(b.right - 92, b.y + 37, 84, 27), lambda p=p: self.dismiss(p), True, False, 13, "Dismiss")
         self.text("Everybody waiting at camp gets 25 XP after each fight you win.", r.x + 30, r.bottom - 34, 14, DIM)
 
     # ---- the gear page

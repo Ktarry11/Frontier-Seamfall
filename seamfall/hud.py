@@ -438,7 +438,9 @@ class Hud:
             x = r.x + 360
         name = next((u.name for u in (self.b.units if getattr(self, "b", None) else ()) if u.id == who), who.capitalize())
         self.text(SPEAKERS.get(who, names.you if who == "joss" else name), x, r.y + 22, 23, GOLD, True)
-        y = self.wrap(names.fill(words), x, r.y + 60, r.right - x - 40, 20)
+        words, wide = names.fill(words), r.right - x - 40
+        size = next((z for z in (20, 18, 16) if art.font(z, False).size(words)[0] < wide * (3 if z == 20 else 3.6)), 16)
+        y = self.wrap(words, x, r.y + 56, wide, size)
         if more:
             self.text(more[0], x, y + 4, 17, BLUE, True)
         self.text("Click to continue", r.right - 34, r.bottom - 34, 13, DIM, False, False, True)

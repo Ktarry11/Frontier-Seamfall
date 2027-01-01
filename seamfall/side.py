@@ -29,7 +29,7 @@ def somebody(name, look, job):
 
 _USED = set()
 PEOPLE = {n: (somebody(n, look, job), job) for n, look, job in (
-    ("Wren", "f", "Ranger"), ("Odile", "f", "Necromancer"), ("Marcus", "m", "Engineer"), ("Bryn", "f", "Beastmaster"))}
+    ("Wren", "f", "Ranger"), ("Odile", "f", "Necromancer"), ("Clive", "m", "Engineer"), ("Bryn", "f", "Beastmaster"))}
 LOOKS_LIKE["hask"] = ("folk_m", "Ranger")
 
 
@@ -47,6 +47,7 @@ def guest(name):
     def make(level, at):
         u = person(name, level).unit(at)
         u.id, u.guest = name.lower(), True
+        u.hp = u.max_hp = round(u.hp * 1.3)      # so that one bad turn doesn't lose you the fight
         return u
     return make
 
@@ -136,24 +137,24 @@ HUNT_MOMENTS = (
 )
 # ---- the Crystal Hollow
 CAVE_TALK = [
-    ("marcus", "Hello? Is that people? Please say you're people."),
+    ("clive", "Hello? Is that people? Please say you're people."),
     ("joss", "We're people!"),
-    ("marcus", "Oh, thank God. Marcus Webb. I'm a surveyor. I came down here to measure the cave, and then something moved, and I've been up on this rock for two days."),
+    ("clive", "Oh, thank God. Clive Webb. I'm a surveyor. I came down here to measure the cave, and then something moved, and I've been up on this rock for two days."),
     ("freja", "You're from Earth."),
-    ("marcus", "Birmingham. Don't touch the vents, they go off every few minutes. I've timed them. I've had nothing else to do."),
+    ("clive", "Birmingham. Don't touch the vents, they go off every few minutes. I've timed them. I've had nothing else to do."),
     ("tarek", "What moved?"),
-    ("marcus", "The statues did."),
+    ("clive", "The statues did."),
 ]
 CAVE_WON = (
-    ("marcus", "I'd like to go outside now, please."),
+    ("clive", "I'd like to go outside now, please."),
     ("joss", "It's that way. Mind your head."),
-    ("marcus", "I've drawn you a map of the whole cave. It's very accurate. I had two days."),
+    ("clive", "I've drawn you a map of the whole cave. It's very accurate. I had two days."),
     ("freja", "Come and eat something first."),
-    ("marcus", "Do you need a surveyor? I can also fix things. And I can count really quite loudly."),
+    ("clive", "Do you need a surveyor? I can also fix things. And I can count really quite loudly."),
 )
 CAVE_MOMENTS = (
-    (("turn", 3), [("marcus", "Vents! Everybody off the vents!"), ("joss", "How long have we got?"), ("marcus", "I'll count it. Loudly.")]),
-    (("foes down", 2), [("marcus", "That was a statue. We've broken a statue. That's probably worth a lot of money."), ("tarek", "It bit me."), ("marcus", "Less, then.")]),
+    (("turn", 3), [("clive", "Vents! Everybody off the vents!"), ("joss", "How long have we got?"), ("clive", "I'll count it. Loudly.")]),
+    (("foes down", 2), [("clive", "That was a statue. We've broken a statue. That's probably worth a lot of money."), ("tarek", "It bit me."), ("clive", "Less, then.")]),
 )
 # ---- the Old Battlefield
 GRAVES_TALK = [
@@ -194,7 +195,7 @@ low.PLACES.update({p.id: p for p in (
     Place("hunt", "Marrow's Den", (610, 150), "Bryn's old bear lives up here.", look="pines", hidden=True, foes=("wolf",), wild=(("Bear", 1), ("Spinewolf", 4), ("Minotaur", 8)), reward=(200, ("scarf",)),
           fight=quest_fight("hunt", "Marrow's Den", "Defeat Old Marrow or tame him. Keep Bryn up.", 7, ("Bear", "wolf", "Bear", "wolf", "Spinewolf", "wolf"), HUNT_TALK, HUNT_WON, "Bryn", _marrow, HUNT_MOMENTS)),
     Place("cave", "The Crystal Hollow", (980, 196), "A cave behind the quarry, full of blue light.", look="cave", hidden=True, foes=low.GANG2, wild=(("Scorpion", 1), ("Gargoyle", 1), ("Drake", 6)), reward=(180, ("rod_s",)),
-          fight=quest_fight("cave", "The Crystal Hollow", "Defeat all enemies. Keep Marcus up.", 9, ("Gargoyle", "Spider", "Scorpion", "Gargoyle", "Spider", "Scorpion"), CAVE_TALK, CAVE_WON, "Marcus", None, CAVE_MOMENTS)),
+          fight=quest_fight("cave", "The Crystal Hollow", "Defeat all enemies. Keep Clive up.", 9, ("Gargoyle", "Spider", "Scorpion", "Gargoyle", "Spider", "Scorpion"), CAVE_TALK, CAVE_WON, "Clive", None, CAVE_MOMENTS)),
     Place("graves", "The Old Battlefield", (74, 352), "Nobody remembers what they were fighting about.", look="graves", hidden=True, foes=low.GANG, wild=(("Skeleton", 1), ("Zombie", 1), ("Ghoul", 4), ("Wraith", 6)), reward=(150, ("shield_s",)),
           fight=quest_fight("graves", "The Old Battlefield", "Defeat all enemies", 4, ("Skeleton", "Wraith", "Skeleton", "Zombie", "Ghoul", "Skeleton"), GRAVES_TALK, GRAVES_WON)),
 )})
@@ -202,7 +203,7 @@ low.ROADS.update({
     ("town", "mill"): ((360, 420),), ("orchard", "chapel"): ((748, 600),), ("pines", "camp"): ((650, 290),), ("camp", "hunt"): ((668, 160),),
     ("quarry", "cave"): ((922, 250),), ("road", "graves"): ((110, 290),),
 })
-JOINS = {"mill": "Wren", "chapel": "Odile", "cave": "Marcus"}           # guests who stay on once their fight's won
+JOINS = {"mill": "Wren", "chapel": "Odile", "cave": "Clive"}           # guests who stay on once their fight's won
 
 low.QUESTS.update({q.id: q for q in (
     Quest("mill", "The Missing Miller", "nell", "mill", "Go to the Old Mill, north-west of Lowbridge.",

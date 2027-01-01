@@ -232,6 +232,11 @@ class Town(Scene):
         job = st.business(who) if key in st.talked or self.place != "town" else None
         if self.place != "town" and key not in st.talked:
             job = None
+        end = next((w for w in ("truth", "secret") if f"chose {w}" in st.talked), None)
+        if end and who in lowbridge.chapter1.AFTER and f"after {who}" not in st.talked:
+            st.talked.add(f"after {who}")
+            self.app.keep()
+            return self.app.say(self.still, list(lowbridge.chapter1.AFTER[who][end]), self.back)
         buns = f"buns {who}"
         q = lowbridge.QUESTS["buns"]
         if who in lowbridge.side.BUNS and st.quest(q) == "open" and buns not in st.talked:
@@ -288,7 +293,7 @@ class Town(Scene):
                 self.s.blit(art.head(*LOOKS_LIKE[w], box.size), box)
             pygame.draw.rect(self.s, GOLD, box, 1)
             self.text(names.you if w == "joss" else w.capitalize(), box.right + 16, b.y + 14, 20, PALE, True)
-            new = f"{w}{st.part}" not in st.talked
+            new = f"{w}{st.part}" not in st.talked or w in lowbridge.chapter1.AFTER and "house" in st.done and f"after {w}" not in st.talked
             job = None if new else st.business(w)
             buns = w in lowbridge.side.BUNS and st.quest(lowbridge.QUESTS["buns"]) == "open" and f"buns {w}" not in st.talked
             word, col = ("New", GREEN) if new else ("Quest" if job[1] == "new" else "Quest done", GOLD) if job else ("Give buns", GOLD) if buns else ("Talk", DIM)
@@ -420,6 +425,27 @@ class Shop(Scene):
             self.button(pygame.Rect(r.x + 40, r.bottom - 62, 120, 42), lambda: self.page(-6), self.at > 0, False, 15, "Previous")
             self.button(pygame.Rect(r.x + 170, r.bottom - 62, 120, 42), lambda: self.page(6), self.at + 6 < len(rows), False, 15, "Next")
         self.button(pygame.Rect(r.right - 164, r.bottom - 62, 124, 42), self.app.town, True, False, 16, "Back")
+
+
+class Choose(Scene):
+    """Something only you can decide."""
+
+    def __init__(self, app, still, title, rows, then):
+        super().__init__(app)
+        self.still, self.title, self.rows, self.then = still, title, rows, then
+
+    def key(self, k):
+        if k != pygame.K_ESCAPE:
+            super().key(k)
+
+    def paint(self):
+        self.still.show(self.s, self.t)
+        self.shade(pygame.Rect(0, 0, W, H), (4, 6, 14), 120)
+        r = pygame.Rect(W // 2 - 320, 230, 640, 120 + 74 * len(self.rows))
+        self.frame(r, 22, corners=True)
+        self.text(self.title, W // 2, r.y + 30, 25, GOLD, True, True)
+        for i, (words, key) in enumerate(self.rows):
+            self.button(pygame.Rect(W // 2 - 210, r.y + 92 + i * 74, 420, 60), lambda key=key: self.then(key), True, False, 20, words)
 
 
 class Log(Scene):

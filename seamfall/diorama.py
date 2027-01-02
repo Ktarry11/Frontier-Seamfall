@@ -8,7 +8,7 @@ from . import light, settings, towns
 from .life import Life
 from .rules import Battle, Unit, direction
 from .scenario import FACES, make_tiles
-from .screen import Screen
+from .screen import TINT, Screen
 
 HEIGHTS = ["777665556655", "777665556654", "676655555544", "666554434443", "655555333433", "444333333222",
            "443333312221", "333322212111", "322222111110", "222111101100", "211111000000"]
@@ -16,7 +16,7 @@ GROUND = ["tddggggsggtg", "dd*dgggsgggg", "gddggrg~gggg", "ggdgggg~ggcg", "tgddd
           "gg##dds~sggg", "rggddgg~gggg", "gggddgg~ggrg", "tggddgs~sggt", "ggdddgg~gggg"]
 
 
-SMALL = {"william": .68, "bea": .68, "tilda": .85}           # children
+SMALL = {"william": .68, "bea": .68, "anna5": .6, "tilda": .85}           # children
 
 
 def unit(id, name, job, side, pos, hp, facing, left=None):
@@ -50,9 +50,11 @@ class Still(Screen):
         self.render()
 
     def render(self):
-        self.s.blit(self.sky, (0, 0))
+        self.s.blit(self.behind(), (0, 0))
         self.think()
         self.draw_map(None)
+        if self.b.sky in TINT:
+            self.s.fill(TINT[self.b.sky], special_flags=pygame.BLEND_RGB_MULT)
         if self.night:
             self.shade(self.area, (6, 10, 40), self.night)
         if settings.now["light"]:
@@ -152,14 +154,17 @@ FIRE_GROUND = ["tttgtttgtt", "ttggggtgtt", "tgggggggtg", "ggggggggtt", "tggdddgg
 class Campfire(Still):
     """The first three at the Pines, or whoever's in your squad now."""
 
-    def __init__(self, size, squad=()):
+    def __init__(self, size, squad=(), sky=False):
         here = people(("hugo", (5, 4), "down"), ("wyatt", (3, 5), "right"), ("oliver", (4, 7), "right"))
         ground = FIRE_GROUND
         if squad:
             spots = ((3, 5), (5, 4), (6, 5), (4, 7), (6, 7), (2, 6))
             here = [p.unit(at, direction(at, (4, 5))) for p, at in zip(squad, spots)]
             ground = [row.replace("r", "o") for row in FIRE_GROUND]
+            if sky:
+                ground = [row.translate(str.maketrans("gtd~", "2a5~")) for row in ground]
         super().__init__(size, Battle(make_tiles(FIRE_HEIGHTS, ground), here), 1.9 if not squad else 1.7, (4, 5), (0, 90), 95)
+        self.b.sky = "night" if sky else ""
         self.at = self.middle(4, 5, 1)
 
     def show(self, s, t, talk=None):
@@ -179,7 +184,7 @@ class Campfire(Still):
 
 def view(size, place, squad=None):
     """Somewhere on the map, with whoever lives there and the three of them looking round."""
-    from .lowbridge import FOLK, LANDMARK, PLACES, STILL_BRIGHT, _try_map, faded
+    from .lowbridge import FOLK, LANDMARK, PLACES, STILL_BRIGHT, _try_map, above, faded
     from .party import new_party
     from .scenario import LOOKS_LIKE
     if place in HIGH:
@@ -227,6 +232,7 @@ def view(size, place, squad=None):
         who.append(unit(extra, extra.capitalize(), "", "squad", at, 50, "down"))
         who[-1].art = extra
     b = Battle(tiles, who)
+    b.sky = above(place)
     if PLACES[place].region == "grey" and place not in STILL_BRIGHT:
         b.grey = faded(tiles)
     return Still(size, b, 1.35, spots[1], (0 if not camp else 130, 30))

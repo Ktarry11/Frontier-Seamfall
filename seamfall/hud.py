@@ -29,7 +29,7 @@ STATES = (("braced", "Braced", BLUE), ("marked", "Marked", GOLD), ("pinned", "Ca
           ("saver", "Hugo has you", GOLD), ("oath", "Oath", GOLD))
 
 WHY = {"from behind": "Back attack", "from the side": "Side attack", "uphill": "Low ground", "in cover": "Target in cover",
-       "under half health": "Target below 50% health", "in water": "Target in water", "marked": "Target marked", "alone": "Fighting alone", "song": "Nightingale", "storm": "Weather bonus", "good luck": "Good luck", "bad luck": "Bad luck", "even": "Even luck", "fresh": "Target at full health", "scale": "Area bonus", "rain": "Rain", "oath": "Oath bonus", "tide": "Water bonus", "steam": "Steam vent", "tall grass": "Target in tall grass", "crystal ground": "Crystal ground", "sidestep": "Sidestep", "home ground": "Home ground", "their home ground": "Target on home ground", "bond": "Bond bonus", "momentum": "Momentum", "steady": "Steady", "burden": "Burden", "in trouble": "Target in trouble", "same enemy": "Same enemy", "coached": "Coached", "foreseen": "Foreseen", "covered": "Covered", "from below": "From below", "thorns": "Thorns", "holding back": "Holding back", "pack": "Pack bonus", "trapped": "Trapped bonus"}
+       "under half health": "Target below 50% health", "in water": "Target in water", "marked": "Target marked", "alone": "Fighting alone", "song": "Nightingale", "storm": "Weather bonus", "good luck": "Good luck", "bad luck": "Bad luck", "even": "Even luck", "fresh": "Target at full health", "scale": "Area bonus", "rain": "Rain", "oath": "Oath bonus", "tide": "Water bonus", "steam": "Steam vent", "the fall": "Fell", "tall grass": "Target in tall grass", "crystal ground": "Crystal ground", "sidestep": "Sidestep", "home ground": "Home ground", "their home ground": "Target on home ground", "bond": "Bond bonus", "momentum": "Momentum", "steady": "Steady", "burden": "Burden", "in trouble": "Target in trouble", "same enemy": "Same enemy", "coached": "Coached", "foreseen": "Foreseen", "covered": "Covered", "from below": "From below", "thorns": "Thorns", "holding back": "Holding back", "pack": "Pack bonus", "trapped": "Trapped bonus"}
 
 
 class Hud:
@@ -453,6 +453,8 @@ class Hud:
             if u and u.side == "squad" and t.kind == u.home:
                 what = f"{u.name}'s home ground: 15% more damage, 15% less taken."
             name = f"{name}   Height {t.h}"
+            if self.hover in b.cracked:
+                what = "Cracked. It falls before the next round is over. Anyone on it loses 40% health."
             body = next((x for x in b.bodies if x[1] == self.hover), None)
             if self.hover in b.chests:
                 name = "Chest. Move here to open it."

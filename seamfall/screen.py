@@ -25,6 +25,10 @@ PROPS = {"pine": (72, 132), "aspen": (78, 124), "boulder": (72, 62), "stump": (5
          "towerdown": (150, 100), "walter": (146, 173), "papermill": (165, 183), "tent": (165, 142), "lodge": (168, 159), "bridge": (165, 154), "bridgecut": (150, 174), "bus": (168, 144),
          "phonebox": (62, 97), "chapel": (165, 156), "skull": (128, 121), "stones": (150, 125), "crane": (150, 147), "ship": (172, 178), "airship": (190, 178), "statue": (86, 150), "hull": (190, 96)}
 PROPS |= {k: {"chapel_white": (232, 218), "inn_white": (186, 180)}.get(k) or PROPS[k.split("_")[0]] for k in DRESSED if "_" in k}
+PROPS |= {"house_sky": (190, 190), "chapel_sky": (190, 210), "spire": (230, 240), "weighhouse": (200, 220), "orrery": (130, 140), "pylon": (100, 170), "anchor": (72, 160), "fountain": (130, 140), "gatehouse": (180, 190),
+          "skyship": (230, 190), "belltower": (100, 180), "heartstone": (170, 200), "goldtree": (128, 128), "bluetree": (116, 138), "lamp": (40, 96), "winch": (92, 92), "planter": (74, 66), "goldfern": (66, 62),
+          "nest": (110, 84), "totem": (70, 120), "chair5": (150, 150)}
+TINT = {"night": (160, 172, 220), "dusk": (236, 216, 222)}
 SKY, BASE = 96, 2                               # room above the map for heads, and how thick the ground is
 
 
@@ -80,6 +84,7 @@ class Screen(Hud):
         self.gone, self.pops, self.play, self.grey = set(), [], None, set(self.b.grey)
         self.glows, self.boxes, self.opened = [], set(self.b.chests), {}
         self.act, self.shakes, self.fading = None, {}, {}
+        self.dropping = []                      # pieces of the map on their way down: [how long, tile, kind, height, under]
 
     # ---- where things are
     @property
@@ -503,6 +508,7 @@ class Screen(Hud):
             if self.act.t >= self.act.ends:
                 self.act = None
         self.pops = [(t - dt, *rest) for t, *rest in self.pops if t - dt > 0]
+        self.dropping = [[t + dt, *rest] for t, *rest in self.dropping if t + dt < 2.4]
         if self.mode == "talk":
             if self.stage:
                 self.stage.update(dt)
@@ -583,6 +589,13 @@ class Screen(Hud):
             self.pop(a[0], f"+{a[1]}", GREEN)
             self.glows.append([0.0, a[0].id])
             self.pause = .5
+        elif kind == "fell":
+            far = {p: (p[0] * 7 + p[1] * 13) % 11 for p, *_ in a[0]}
+            self.dropping += [[-.06 * far[p], p, k, h, under] for p, k, h, under in a[0]]
+            if a[0]:
+                self.look_at(a[0][len(a[0]) // 2][0])
+            self.boxes &= set(self.b.chests)
+            self.pause = 1.3
         elif kind == "crossed":
             self.struck, self.pause = self.t, 1.1
         elif kind == "note":
@@ -664,12 +677,14 @@ class Screen(Hud):
                 self.guess = (o, max(0, o.hp - max(0, n - o.ward)), n, why)
 
     def draw(self):
-        self.s.blit(self.sky, (0, 0))
+        self.s.blit(self.behind(), (0, 0))
         self.think()
         self.buttons, self.blocks = [], []
         point, self.point = self.point, None
         self.last_told = self.told
         self.draw_map(point)
+        if self.b.sky in TINT:
+            self.s.fill(TINT[self.b.sky], special_flags=pygame.BLEND_RGB_MULT)
         self.draw_weather()
         if self.old and self.fade > 0:
             self.old.set_alpha(round(255 * self.fade / .22))
@@ -697,6 +712,10 @@ class Screen(Hud):
             self.draw_sheet(self.sheet)
         if self.menu:
             self.draw_pause()
+
+    def behind(self):
+        """Stars, or what you'd see from up in the clouds."""
+        return art.clouds(self.b.sky, (W, H)) if self.b.sky else self.sky
 
     def make_sky(self):
         """A dark blue sky with a few stars joined up, behind the map."""
@@ -798,12 +817,16 @@ class Screen(Hud):
             if o.id not in self.gone and o not in self.bench and not (b.hidden and o.side == "foe") and not (self.stage and o.id in self.stage.hidden):
                 x, y = self.turned(*self.view[o.id][:2])
                 where.setdefault((math.ceil(x - .01), math.ceil(y - .01)), []).append(o)
+        for piece in self.dropping:
+            self.draw_dropping(*piece)
         lying = {at: (o, due, n) for o, at, due, n in b.bodies if self.hp[o.id] <= 0 and o.id not in self.fading}
         for p in sorted(((x, y) for x in range(b.w) for y in range(b.d) if b.inside((x, y))), key=lambda p: (sum(self.turned(*p)), self.turned(*p)[0])):
             cx, cy = self.middle(*p, b.tile(p).h)
             if not (-90 < cx < W + 90 and -60 < cy < H + 190 * z):      # off the screen
                 continue
             self.draw_tile(*p)
+            if p in b.cracked:
+                self.draw_cracks(cx, cy, p)
             if p in threat:
                 self.mark(cx, cy, RED, 70)
             elif p in self.reach:
@@ -969,6 +992,36 @@ class Screen(Hud):
                 self.text({"wall": "Wall", "mast": "Mast"}.get(t.kind, t.kind.capitalize()), cx, cy - 10, 13, GOLD if t.kind == "mast" else PALE, True, True)
             else:
                 self.text(str(t.h), cx + tw // 2 - 7, cy - tw // 2 + 3, 13, PALE, True, False, True)
+
+    def draw_cracks(self, cx, cy, p):
+        """This is coming loose. Get off it."""
+        tw, th, _ = self.size
+        r = random.Random(p[0] * 57 + p[1])
+        self.mark(cx, cy, (226, 84, 44), 40 + round(8 * (1 + math.sin(self.t * 5))) * 4, False)
+        for _ in range(3):
+            a = r.uniform(0, 6.3)
+            pts = [(cx, cy)]
+            for k in (.32, .66, .95):
+                a += r.uniform(-.5, .5)
+                pts.append((cx + math.cos(a) * tw * .46 * k, cy + math.sin(a) * (tw if self.flat else th) * .46 * k))
+            pygame.draw.lines(self.s, (24, 18, 20), False, pts, 3)
+
+    def draw_dropping(self, t, p, kind, h, under):
+        if self.flat:
+            return
+        tw, th, hs = self.size
+        cx, cy = self.middle(*p, h)
+        cy += round(900 * self.zoom * max(0, t) ** 2)
+        if cy > H + 200:
+            return
+        name = kind if kind in GROUND else under
+        for left in (True, False):
+            self.sides("cliff", *p, cx, cy, (h + BASE) * hs, False, left, not left)
+        self.s.blit(art.iso_top(name, *p, tw, th, False), (cx - tw // 2 - 1, cy - th // 2 - 1))
+        if kind in PROPS:
+            w, tall = PROPS[kind]
+            im = art.prop(kind, (round(w * self.zoom), round(tall * self.zoom)))
+            self.s.blit(im, (cx - im.get_width() // 2, cy + round(13 * self.zoom) - im.get_height()))
 
     def draw_fire(self, cx, cy, p):
         self.mark(cx, cy, (232, 110, 40), 90)

@@ -105,9 +105,10 @@ def _approach(b, u, reach):
     if not ends:
         return u.pos
     for p in reversed(b.path_to(min(ends)[1], prev)):
-        if p in reach or p == u.pos:
+        if (p in reach or p == u.pos) and p not in b.cracked:
             return p
-    return u.pos
+    safe = [p for p in reach if p not in b.cracked]
+    return min(safe, key=lambda p: (dist(p, u.pos), p)) if u.pos in b.cracked and safe else u.pos
 
 
 def plan(b, u):
@@ -119,6 +120,7 @@ def plan(b, u):
         base = b.tile(frm).h * 1.5 - (3 if b.tile(frm).kind == "water" else 0) - (8 if frm in b.fire else 0)
         kind = b.tile(frm).kind
         base += 5 * b.at_home(u, frm) + (2 if kind == "tall" else 0) + (3 if kind == "crystal" and u.mag > u.atk else 0)
+        base -= 40 if frm in b.cracked else 0
         base += 6 * (1 - u.hp / u.max_hp) if kind == "flowers" else -6 if kind == "spores" and not b.at_home(u, frm) else 0
         if b.vents and b.steam - b.turns <= sum(1 for o in b.units if o.up) and b.steamed(frm):
             base -= 9

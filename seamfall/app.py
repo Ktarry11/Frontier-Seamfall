@@ -11,7 +11,7 @@ from .menus import Controls, Endings, Settings, Title, Wheel
 from .party import FOR_WINNING, first_party, new_party
 from .screen import Screen
 from .window import Window
-from .world import Evolving, Card, Choose, Hire, Log, NameIt, OnTheRadio, Shop, Talk, Town, WorldMap
+from .world import Evolving, Card, Choose, Hire, Log, NameIt, OnTheRadio, TheNinth, Shop, Talk, Town, WorldMap
 
 
 class App:
@@ -118,7 +118,7 @@ class App:
 
     def night(self, place, then):
         """What's said round the fire afterwards, if anybody has anything to say."""
-        fire = lowbridge.chapter4.fire(self.story, place)
+        fire = lowbridge.chapter4.fire(self.story, place) or lowbridge.chapter5.fire(self.story, place)
         self.say(self.fire(fire), fire, then) if fire else then()
 
     def last_choice(self, c, news, found):
@@ -221,7 +221,8 @@ class App:
         if not st.part:
             return self.picture("fire", lambda: diorama.Campfire((W, H)))
         who = sorted((p for p in st.party + st.rest if not p.beast), key=lambda p: (p.id not in says, p not in st.party))[:6]
-        return self.picture("fire " + " ".join(f"{p.id}{p.job}" for p in who), lambda: diorama.Campfire((W, H), who))
+        sky = lowbridge.PLACES[st.at].region == "sky"
+        return self.picture(f"fire {sky} " + " ".join(f"{p.id}{p.job}" for p in who), lambda: diorama.Campfire((W, H), who, sky))
 
     def evolve(self, p):
         """There's no going back, but nobody's ever wanted to."""
@@ -287,7 +288,7 @@ class App:
         st.win(place)
         st.at = place
         self.keep()
-        fire = lowbridge.chapter2.FIRES.get(place) if place == "deck" else lowbridge.chapter4.fire(st, place)
+        fire = lowbridge.chapter2.FIRES.get(place) if place == "deck" else lowbridge.chapter4.fire(st, place) or lowbridge.chapter5.fire(st, place)
         on = lambda: self.map(found=told)
         self.say(self.fire(fire), fire, on) if fire else on()
 
@@ -374,9 +375,12 @@ class App:
             self.keep()
 
         def on(told=()):
-            fire = (lowbridge.chapter2.FIRE if place == "steps" else lowbridge.chapter2.FIRES.get(place) or lowbridge.chapter4.fire(st, place)) if first else None
+            fire = (lowbridge.chapter2.FIRE if place == "steps" else lowbridge.chapter2.FIRES.get(place) or lowbridge.chapter4.fire(st, place) or lowbridge.chapter5.fire(st, place)) if first else None
             go = lambda: self.map(news, [*found, *told])
-            self.name_them(new, (lambda: self.say(self.fire(fire), fire, go)) if fire else go)
+            by_fire = (lambda: self.say(self.fire(fire), fire, go)) if fire else go
+            if first and place == "drop5":      # before anybody says anything
+                return setattr(self, "scene", TheNinth(self, lowbridge.chapter5.register(st), lowbridge.chapter5.got_off(st), by_fire))
+            self.name_them(new, by_fire)
         if first and place in lowbridge.choices.AFTERWARDS and not (place == "hunt" and b.tamed):
             return self.looking_back(place, on)
         on()

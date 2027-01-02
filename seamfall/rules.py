@@ -12,8 +12,10 @@ HOUSES = ("inn", "cottage", "hut", "barn", "mill", "store")
 LANDMARKS = ("towerdown", "walter", "papermill", "tent", "lodge", "bridge", "bridgecut", "bus", "phonebox", "chapel", "skull", "stones", "crane", "ship", "airship", "statue")
 # the same buildings as they are in other towns, painted by tools/paint_towns.py
 DRESSED = ("inn_snow", "cottage_snow", "hut_snow", "store_snow", "barn_snow", "mill_snow", "lodge_snow", "inn_white", "cottage_white", "store_white", "chapel_white", "hut_coral",
-           "cottage_coral", "store_brick", "barn_brick", "cottage_brick", "cottage_salt", "hut_salt", "inn_salt", "hull")
-COVER = ("pine", "aspen", "boulder", "stump", "crystals", "ruin", "logs", "wall", "rock", "crate", "tree", "ore", "barrels", "fire", *HOUSES, *LANDMARKS, *DRESSED)
+           "cottage_coral", "store_brick", "barn_brick", "cottage_brick", "cottage_salt", "hut_salt", "inn_salt", "hull",
+           "cottage_sky", "inn_sky", "store_sky", "chapel_sky", "cottage_patch", "hut_patch", "inn_patch", "store_patch", "cottage_veyr", "hut_veyr", "inn_veyr", "store_veyr")
+SKY_THINGS = ("house_sky", "spire", "weighhouse", "orrery", "pylon", "anchor", "fountain", "gatehouse", "skyship", "belltower", "heartstone", "goldtree", "bluetree", "lamp", "winch", "planter", "goldfern", "nest", "totem", "chair5")
+COVER = ("pine", "aspen", "boulder", "stump", "crystals", "ruin", "logs", "wall", "rock", "crate", "tree", "ore", "barrels", "fire", *HOUSES, *LANDMARKS, *DRESSED, *SKY_THINGS)
 # these are parts of max health, so they matter at every level
 FALL = .18           # for each level fallen
 TAME = .4            # how low a monster has to be before it will join you
@@ -24,6 +26,7 @@ TRIP_DELAY = 50
 POISON = .12
 FIRE = .16
 AURA = .08
+DROPPED = .4                    # the ground goes from under you, and you only just get off it
 BLOOM = SPORES = .08             # healing flowers, and poison mushrooms
 STEAM = .16                     # a vent going off
 VENTS = 3                       # how many rounds between
@@ -194,6 +197,7 @@ class Battle:
         self.last_stand = ()        # what the last one standing can do instead
         self.saved = None
         self.grey = set()
+        self.sky = ""               # what's behind the map, if it isn't stars
         self.crossings = 0
         self.gold = 0               # stolen during the fight
         self.tamed = []             # monsters that have joined you: (kind, level)
@@ -201,6 +205,8 @@ class Battle:
         self.vents = [(x, y) for y, row in enumerate(tiles) for x, t in enumerate(row) if t.kind == "vent"]
         self.steam = VENTS * len(units)     # the turn they go off next
         self.book, self.crossed = [], []        # people who are about to forget you, and the ones who have
+        self.going = []             # ground that's coming loose, a piece at a time: [set of tiles, ...]. The first one is already cracked
+        self.goes = 0               # the turn it falls
         self.late = []              # friends who turn up halfway through: (which turn, somebody)
         self.traitor = None         # (somebody who's about to change sides, somebody who turns up to warn you)
         self.turned = ""            # who did
@@ -309,6 +315,8 @@ class Battle:
         if self.book and self.turns % 4 == 0:
             self.crossed.append(self.book.pop(0))
             self.events.append(("crossed", self.crossed[-1]))
+        if self.going and self.turns >= self.goes:
+            self._fall()
         for n, friend in [x for x in self.late if x[0] <= self.turns]:
             self.late.remove((n, friend))
             self._turn_up(friend).ct = 70
@@ -383,6 +391,33 @@ class Battle:
                 self.events.append(("loot", u, u.pos, gold, tuple(items)))
                 got = True
         return got
+
+    @property
+    def cracked(self):
+        """The tiles that'll be gone by the next round."""
+        return self.going[0] if self.going else set()
+
+    def _fall(self):
+        """A piece of the map drops. Anybody still on it gets hurt, and scrambles for the nearest ground. There's always a whole round's warning."""
+        gone = {p for p in self.going.pop(0) if self.inside(p)}
+        self.goes = self.turns + max(4, sum(1 for o in self.units if o.up))
+        self.events.append(("fell", tuple((p, self.tile(p).kind, self.tile(p).h, self.tile(p).under) for p in sorted(gone))))
+        for p in gone:
+            self.tile(p).kind, self.tile(p).h = "void", 0
+            self.chests.pop(p, None)
+            self.fire.pop(p, None)
+        self.bodies = [x for x in self.bodies if x[1] not in gone]
+        self.vents = [p for p in self.vents if p not in gone]
+        for o in [o for o in self.units if o.pos in gone]:
+            old = o.pos
+            o.pos = min((p for p in ((x, y) for y in range(self.d) for x in range(self.w)) if self._free(p) and p not in self.cracked), key=lambda p: (dist(p, old), p))
+            self.events.append(("move", o, [old, o.pos]))
+            if o.up:
+                self._hurt(o, round(o.max_hp * DROPPED), ("the fall",))
+        for o in self.units:
+            if o.started and not self.inside(o.started[0]):
+                o.started = (o.pos, o.started[1])
+            o.trail = tuple(p for p in o.trail if self.inside(p)) or (o.pos,)
 
     def _start_of_turn(self, u):
         """Poison, fire, and whatever lasted until now."""
@@ -743,7 +778,7 @@ class Battle:
             elif skill.ranged and self.tile(target.pos).kind == "tall" and not (skill.magic and u.has("pierce")):
                 amount *= .75
                 why.append("tall grass")
-            if skill.magic and self.tile(frm).kind == "crystal":
+            if skill.magic and self.tile(frm).kind in ("crystal", "liftstone"):
                 amount *= 1.2
                 why.append("crystal ground")
             if self.at_home(u, frm):

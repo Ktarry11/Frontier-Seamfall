@@ -433,6 +433,7 @@ def outcome(st, key):
     out = []
     if key in low.chapter4.JOINS_BY:
         out += st.comes(low.chapter4.JOINS_BY[key])
+    out += low.chapter5.told(st, key)
     if pick.gold:
         change = max(-st.gold, pick.gold)
         st.gold += change

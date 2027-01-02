@@ -11,7 +11,7 @@ from .lowbridge import PLACES, TOWN
 from .menus import Scene
 from .party import EVERY, FACES
 from .rules import MAX_SIDE, WEATHER
-from .scenario import LOOKS_LIKE
+from .scenario import LOOKS_LIKE, SPEAKERS
 
 PACE = 190              # how far you walk in a second on the world map
 
@@ -203,7 +203,7 @@ class WorldMap(Scene):
 
     def card(self, p):
         st, here = self.story, p.id == self.story.at
-        r = pygame.Rect(20, H - 142, 470, 122)
+        r = pygame.Rect(W - 490 if self.region == "sky" else 20, H - 142, 470, 122)
         self.frame(r, 16, corners=True)
         self.text(p.name, r.x + 28, r.y + 16, 22, GOLD, True)
         done, trouble = p.id in st.done, p.id in st.trouble
@@ -343,7 +343,7 @@ class Town(Scene):
             else:
                 self.s.blit(art.head(*LOOKS_LIKE[w], box.size), box)
             pygame.draw.rect(self.s, GOLD, box, 1)
-            self.text(names.you if w == "joss" else w.capitalize(), box.right + 16, b.y + (14 if step > 80 else 8), 20, PALE, True)
+            self.text(names.you if w == "joss" else SPEAKERS.get(w) or w.capitalize(), box.right + 16, b.y + (14 if step > 80 else 8), 20, PALE, True)
             new = f"{w}{st.part if self.place != 'town' else st.era}" not in st.talked or w in lowbridge.chapter1.AFTER and "house" in st.done and f"after {w}" not in st.talked
             job = None if new else st.business(w)
             hand = st.hand(w)
@@ -552,7 +552,7 @@ class Log(Scene):
             b = pygame.Rect(r.x + 34, r.y + 92 + i * 88, r.w - 68, 80)
             self.shade(b, (255, 255, 255), 6 if stage == "done" else 16)
             self.text(q.name, b.x + 20, b.y + 10, 20, DIM if stage == "done" else PALE, True)
-            who = names.fill(q.giver.capitalize())
+            who = names.fill(SPEAKERS.get(q.giver) or q.giver.capitalize())
             words = "Done" if stage == "done" else f"Go back to {who}." if stage == "won" else names.fill(q.goal)
             self.wrap(words, b.x + 20, b.y + 42, b.w - 170, 15, DIM if stage == "done" else BLUE)
             self.text({"won": "Finished", "open": "To do", "done": "Done"}[stage], b.right - 20, b.y + 28, 16, {"won": GREEN, "open": GOLD, "done": DIM}[stage], True, False, True)
@@ -700,6 +700,42 @@ class OnTheRadio(Scene):
                     pygame.draw.line(self.s, self.BLACK, (x - 12, y + 26), (x - 12 + (w + 24) * k, y + 22), 9)
         if kind == "cross" and self.since > 1.6:
             self.text("Click to continue", W - 180, H - 46, 15, (130, 118, 104))
+
+
+class TheNinth(Scene):
+    """Nye's register. Everybody's in it, and then some of them aren't."""
+    INK_ = (34, 30, 40)
+
+    def __init__(self, app, names_, alive, then):
+        super().__init__(app)
+        self.rows, self.alive, self.then, self.lost = names_, alive, then, lowbridge.chapter5.EVERYBODY - alive
+
+    def handle(self, e):
+        if (e.type == pygame.MOUSEBUTTONDOWN and e.button == 1 or e.type == pygame.KEYDOWN and e.key in (pygame.K_SPACE, pygame.K_RETURN)):
+            if self.t > 9.5:
+                self.then()
+            elif self.t > 1:
+                self.t = 9.6                # straight to the number
+
+    def draw(self):
+        self.buttons, self.blocks = [], []
+        self.s.blit(art.clouds("night", (W, H)), (0, 0))
+        self.shade(pygame.Rect(0, 0, W, H), (6, 8, 18), 120)
+        r = pygame.Rect(W // 2 - 330, 60, 660, 470)
+        pygame.draw.rect(self.s, (226, 220, 204), r)
+        pygame.draw.rect(self.s, (120, 106, 84), r, 3)
+        self.text("The Ninth Ring", r.x + 40, r.y + 24, 30, self.INK_, True)
+        for i, (words, here) in enumerate(self.rows):
+            y = r.y + 82 + i * 41
+            pygame.draw.line(self.s, (200, 190, 168), (r.x + 36, y + 32), (r.right - 36, y + 32))
+            gone = 0 if here else min(1, max(0, (self.t - 2.4 - i * .55) / 1.1))       # they fade, the way that ink does
+            col = tuple(round(a + (b - a) * gone * .86) for a, b in zip(self.INK_, (226, 220, 204)))
+            self.text(words, r.x + 44, y, 24, col)
+        if self.t > 7.6:
+            self.text(f"{lowbridge.chapter5.EVERYBODY} people lived there. {self.alive} got off.", W // 2, 566, 28, PALE, True, True)
+        if self.t > 9.5:
+            self.text(f"{self.lost} didn't.", W // 2, 610, 28, GOLD, True, True)
+            self.text("Click to continue", W - 180, H - 40, 15, DIM)
 
 
 class Evolving(Scene):

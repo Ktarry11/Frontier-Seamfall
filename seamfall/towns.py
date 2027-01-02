@@ -172,6 +172,54 @@ ATTIC = ["...kkkkkkkkkkkkk...",
          "..kkkkkkkkkkkkkkk..",
          "...kkkokkkkkkckk..."]
 SAFFRON = _saffron()
+
+
+def _ninth():
+    """Patched houses in a ring round one kitchen, with the bell on the edge."""
+    n, c = 19, 9
+    at = _ring((20, 62, 118, 160, 200, 242, 298, 340), "H", 6, c) | _ring((40, 140, 220, 320), "h", 8, c) | {(c, c - 3): "I", (c, c): "f", (c + 8, c): "L", (c - 2, c + 1): "o", (c + 2, c - 1): "c", (c - 8, c + 1): "U"}
+    return _round(n, lambda far, a, x, y: at.get((x, y), "5" if far < 3.4 else "3" if 4.8 < far < 6.9 or abs(x - c) < 1 and y > c else "2" if (x * 5 + y * 3) % 7 < 3 else "3"))
+
+
+def _aurelion():
+    """The middle of everything: a fountain, four avenues, and a hedge that you can't see over."""
+    n, c = 23, 11
+    at = _ring((45, 135, 225, 315), "T", 7, c) | _ring((20, 70, 110, 160, 200, 250, 290, 340), "H", 9, c) | _ring((0, 90, 180, 270), "j", 5, c) | _ring((30, 60, 120, 150, 210, 240, 300, 330), "q", 5, c) | {(c, c): "Q", (c, c - 8): "G", (c - 4, c - 7): "I", (c + 4, c - 7): "S"}
+    return _round(n, lambda far, a, x, y: at.get((x, y), "4" if 1.2 < far < 2.9 else "1" if far < 4.4 or abs(x - c) < 2 or abs(y - c) < 2 else "5" if far < 8.1 else "a" if (x * 3 + y * 5) % 9 == 0 else "2"))
+
+
+NINTH, AURELION = _ninth(), _aurelion()
+EYRIE = ["......666666......",
+         "....666I6666V.....",
+         "...66666666666....",
+         "..6h66677766h66...",
+         "..666677777666N...",
+         ".6666777f7776666..",
+         ".66H667777766S666.",
+         "666666777776666666",
+         "66N666667766666h66",
+         "666666666666666666",
+         ".66h6667766666666.",
+         "..666667766H6666..",
+         "...6666776666V....",
+         ".....6677666......",
+         ".......77.........",
+         ".......77........."]
+MEMORY = ["..1111111111111111..",
+          ".1c1c1c1111c1c1c1c1.",
+          "11111111GG1111111111".replace("GG", "1G"),
+          "1c1c1c11111111c1c1c1",
+          "11111111144111111111",
+          "1j11111444444111111j",
+          "11c1c1144444411c1c11",
+          "1111111448844111111o",
+          "1c1c111448844111c1c1",
+          "11111114444441111111",
+          "1j11111144441111111j",
+          ".1c1c1111441111c1c1.",
+          "..11111115511111111.",
+          "...111111551111111..",
+          "........5555........"]
 # name: (ground, a height for each row, where the squad stands, how close the camera is, and the buildings that are only here)
 TOWNS = {
     "town": (LOW, "33322221100111111100"[:14], (8, 5), 1.0, {}),
@@ -188,13 +236,19 @@ TOWNS = {
                 {"S": "store_brick", "H": "cottage", "h": "cottage_salt"}),
     "barges": (BARGES, "332200000111", (9, 8), .95, {"U": "hull"}),
     "attic": (ATTIC, [[2 if y < 4 and abs(x - 9) < 7 else 1 for x in range(19)] for y in range(11)], (9, 7), 1.1, {}),
+    "ninth": (NINTH, [[1 if math.hypot(x - 9, y - 9) < 4.6 else 2 if math.hypot(x - 9, y - 9) < 7.4 else 1 for x in range(19)] for y in range(19)], (9, 12), 1.0,
+              {"H": "cottage_patch", "h": "hut_patch", "I": "inn_patch", "L": "belltower", "U": "winch"}),
+    "aurelion": (AURELION, [[max(0, 4 - round(max(0, math.hypot(x - 11, y - 11) - 2) / 2.6)) if y < 12 else max(0, 3 - round(max(0, math.hypot(x - 11, y - 11) - 2) / 2.9)) for x in range(23)] for y in range(23)], (11, 14), .85,
+                 {"T": "goldtree", "H": "house_sky", "Q": "fountain", "G": "chapel_sky", "I": "inn_sky", "S": "store_sky"}),
+    "eyrie": (EYRIE, "6555443322221100", (8, 8), 1.0, {"I": "inn_veyr", "H": "cottage_veyr", "h": "hut_veyr", "S": "store_veyr"}),
+    "memory": (MEMORY, "333222111111100", (9, 11), .95, {"G": "orrery"}),
     "greenship": (GREEN, "43322222222222334"[:17], (8, 9), 1.15, {}),
 }
 
 
 def tiles(place):
     ground, high, _, _, own = TOWNS[place]
-    plain = max("gnvzWkd", key="".join(ground).count)
+    plain = max("gnvzWkd12356", key="".join(ground).count)
     out = []
     for row, hs in zip(ground, high):
         hs = [hs] * len(row) if isinstance(hs, str) else hs
@@ -226,5 +280,7 @@ def standing(b, middle, n):
 def build(place, people):
     """The town with nobody in it yet, and where everybody goes."""
     people[0].pos = TOWNS[place][2]
+    from .lowbridge import above
     b = Battle(tiles(place), people[:1])
+    b.sky = above(place)
     return b, *standing(b, TOWNS[place][2], 9)

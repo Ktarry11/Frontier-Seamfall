@@ -38,7 +38,7 @@ def test_every_road_stays_on_the_map_and_comes_out_the_other_side():
             assert way[-1] == PLACES[y].pos
             assert way.count(None) == (PLACES[a].region != PLACES[b].region)
     spots = [(p.region, p.pos) for p in PLACES.values()]
-    assert all(REGIONS[r] and 40 < x < 1240 and 60 < y < 690 and not (x < 500 and y > 570) for r, (x, y) in spots)            # and not under the panel
+    assert all(REGIONS[r] and 40 < x < 1240 and 60 < y < 690 and not ((x > 780 if r == "sky" else x < 500) and y > 570) for r, (x, y) in spots)            # and not under the panel
 
 
 def test_walking_from_one_map_to_the_other(app):

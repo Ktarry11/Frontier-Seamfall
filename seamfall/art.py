@@ -243,6 +243,20 @@ def ground(name, x, y, w, h, grey=False):
     return _cache[key]
 
 
+def _shoulders(im, box):
+    """Where somebody's head is, when a spear or a wing goes up higher than they do: (how far across, the top of it)."""
+    solid = lambda x, y: im.get_at((x, y)).a > 110
+    low = sorted(x for y in range(box.y + box.h * 2 // 5, box.y + box.h * 4 // 5, 3) for x in range(box.x, box.right, 2) if solid(x, y))
+    if not low:
+        return None
+    mid, band = low[len(low) // 2], max(3, box.h // 14)
+    for y in range(box.y, box.y + box.h // 2):
+        here = [x for x in range(max(box.x, mid - band * 2), min(box.right, mid + band * 2)) if solid(x, y)]
+        if len(here) >= band:
+            return sum(here) // len(here) - box.x, max(box.y, y - box.h // 30)
+    return None
+
+
 def face(u, size):
     """A portrait, or the head off the sprite for anyone who hasn't got one."""
     key = ("face", u.id, u.art, u.job if "_" in u.art else "", size)
@@ -257,8 +271,12 @@ def face(u, size):
             crown = im.subsurface((box.x, box.y, box.w, max(4, box.h // 14))).get_bounding_rect()
             if sprite_path(u.art, u.job, "left").stem == "left":      # cut out with their feet in the middle
                 crown.centerx = im.get_width() // 2 - box.x
+            top = box.y
+            if sprite_path(u.art, u.job, "left").stem != "left" and (home := _shoulders(im, box)):
+                crown.centerx, top = home
+                tall = min(tall, box.bottom - top)
             left = max(box.x, min(box.right - wide, box.x + crown.centerx - wide // 2))
-            im = im.subsurface((left, box.y, wide, tall))
+            im = im.subsurface((left, top, wide, tall))
             if u.art.startswith("raider_"):
                 im = redden(im)
             elif ":" in u.art:
@@ -307,6 +325,43 @@ def font(size, bold):
     key = ("font", size, bold)
     if key not in _cache:
         _cache[key] = pygame.font.Font(str(ROOT / "fonts" / f"Lora-{'Bold' if bold else 'Regular'}.ttf"), size)
+    return _cache[key]
+
+
+CLOUDS = {"day": ((84, 134, 200), (176, 200, 220), (222, 228, 236)), "dusk": ((58, 50, 100), (196, 122, 108), (226, 168, 150)), "night": ((8, 12, 30), (26, 34, 66), (62, 74, 112))}
+
+
+def clouds(when, size):
+    """What's behind a map that's up in the sky: a lot of air, and then the tops of the clouds."""
+    key = ("clouds", when, size)
+    if key not in _cache:
+        import random
+        high, low, cloud = CLOUDS[when]
+        (w, h), r = size, random.Random(5)
+        n = 4                               # big square pixels, like everything else
+        small = pygame.Surface((w // n, h // n))
+        sw, sh = small.get_size()
+        for y in range(sh):
+            k = (y / sh) ** 1.3
+            pygame.draw.line(small, tuple(round(a + (b - a) * k) for a, b in zip(high, low)), (0, y), (sw, y))
+        if when == "night":
+            for _ in range(150):
+                c = r.randrange(70, 190)
+                small.set_at((r.randrange(sw), r.randrange(sh * 2 // 3)), (c, c, min(255, c + 30)))
+        for row in range(7):                # further away first
+            y, puff = sh * (.5 + row * .085), 7 + row * 4
+            shade = tuple(round((a + (b - a) * (.25 + row * .12)) * (.84 + .03 * row)) for a, b in zip(low, cloud))
+            lit = tuple(min(255, round(c * 1.1 + 6)) for c in shade)
+            x, puffs = -puff, []
+            while x < sw + puff:
+                big = r.uniform(.6, 1.35) * puff
+                pygame.draw.circle(small, lit, (round(x), round(y + big * .5)), round(big))
+                puffs.append((x, y, big))
+                x += big * r.uniform(.8, 1.6)
+            for x, y_, big in puffs:             # the light only catches the tops
+                pygame.draw.circle(small, shade, (round(x + 1), round(y_ + big * .5 + 2)), round(big))
+            pygame.draw.rect(small, shade, (0, round(y + puff * .9), sw, sh))
+        _cache[key] = pygame.transform.scale(small, (w, h))
     return _cache[key]
 
 

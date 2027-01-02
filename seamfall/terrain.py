@@ -16,12 +16,15 @@ GROUND = {
     "snow": ("Snow", ""),
     "ice": ("Ice", "You get pushed 2 tiles further."),
     "seastone": ("Stone Sea", ""), "marble": ("White Paving", ""), "planks": ("Deck", ""), "star": ("Mosaic", ""), "royal": ("Blue Stone", ""),
+    "skystone": ("White Stone", ""), "goldgrass": ("Gold Grass", ""), "cracked": ("Worn Paving", ""), "bluepave": ("Blue Paving", ""), "sunfloor": ("Cobbles", ""),
+    "slate": ("Loose Slate", ""), "nestfloor": ("Woven Floor", ""), "liftstone": ("Lift Stone", "Your magic deals 20% more damage."),
     "vent": ("Steam Vent", "Erupts every 3 rounds. Hurts anyone on it or next to it."),
 }
 HOME = "Deal 15% more damage and take 15% less. The ground can't slow or poison you."
 HOMES = {
     **dict.fromkeys(("Knight", "Oathbearer", "Minotaur", "Skeleton", "guard", "axeman", "spearman"), "paving"),
-    **dict.fromkeys(("Cleric", "Monk", "Veildancer", "healer"), "flowers"),
+    **dict.fromkeys(("ringwarden", "sentinel", "bombardier"), "bluepave"), **dict.fromkeys(("lancer", "stormcaller", "ironhound", "colossus"), "skystone"), **dict.fromkeys(("talon", "diver", "veyrguard", "windbow", "thunderpriest"), "nestfloor"),
+    **dict.fromkeys(("Cleric", "Monk", "Veildancer", "healer", "mender"), "flowers"),
     **dict.fromkeys(("Wanderer", "Assassin", "Ranger", "Beastmaster", "Wolf", "Bear", "cutthroat", "thrower", "goblin"), "tall"),
     **dict.fromkeys(("Mage", "Hourwright", "Gargoyle", "fire", "frost"), "crystal"),
     **dict.fromkeys(("Engineer", "Juggernaut", "Skylancer", "Hawk", "Spinewolf", "Scorpion", "Drake"), "gravel"),

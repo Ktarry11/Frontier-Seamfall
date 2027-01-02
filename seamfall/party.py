@@ -232,6 +232,8 @@ HEROES = {
     "edric": Hero("Edric", "Knight", {"atk": 2}), "jory": Hero("Jory", "Ranger", {"move": 1}), "bastian": Hero("Bastian", "Oathbearer", {"hp": 5}),
     "lucan": Hero("Lucan", "Assassin", {"speed": 1}), "hester": Hero("Hester", "Tidecaller", {"res": 3}, True), "maren": Hero("Maren", "Mage", {"mag": 2}, True),
     "salvador": Hero("Salvador", "Wanderer", {"atk": 1, "hp": 3}),
+    # from up in the sky
+    "vael": Hero("Vael", "Knight", {"dfn": 3, "hp": 3}), "irrik": Hero("Irrik", "Skylancer", {"speed": 1, "climb": 3}), "hale": Hero("Hale", "Knight", {"atk": 2}),
     # not much of a hero. He'd say so himself
     "kieran": Hero("Kieran", "Assassin", {"hp": 4}),
 }

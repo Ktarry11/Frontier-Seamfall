@@ -181,7 +181,9 @@ def test_two_hands_or_a_shield():
 
 
 def test_every_weapon_has_somebody_to_use_it_and_a_picture():
+    import pygame
     from seamfall import gear
+    pygame.display.set_mode((64, 64))
     for kind in WEAPONS:
         some = [i for i in ITEMS.values() if i.kind == kind]
         assert len(some) >= 4 and any(i.skill for i in some) and any(kind in gear.USES[j] for j in JOBS), kind

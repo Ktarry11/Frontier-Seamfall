@@ -13,6 +13,7 @@ LEANS = {
     "take": (3, {"stay": 2, "road": 1}), "hide": (3, {"quiet": 2, "line": 1}), "give": (3, {"truth": 2, "line": 1}),
     "press burned": (4, {"quiet": 1, "stay": 1}), "press kept": (4, {"truth": 1, "line": 1}),
     "forget": (4, {"quiet": 2, "line": 1}), "ashes": (4, {"road": 2, "stay": 1}), "aloud": (4, {"truth": 2, "stay": 1}),
+    "hold": (5, {"stay": 2, "truth": 1}), "land": (5, {"road": 2, "truth": 1}), "cut": (5, {"line": 2, "quiet": 1}),
 }
 
 

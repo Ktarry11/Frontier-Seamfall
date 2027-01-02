@@ -35,7 +35,10 @@ KINDS = {"g": "grass", "d": "dirt", "s": "stone", "~": "water", "#": "wall", "*"
          ",": "tall", "m": "mud", "v": "gravel", "x": "crystal", "w": "flowers", "p": "spores", "=": "paving", "!": "vent",
          "n": "snow", "i": "ice", "P": "pine", "A": "aspen", "b": "boulder", "u": "stump", "X": "crystals", "R": "ruin", "l": "logs",
          "T": "tent", "O": "ore", "o": "barrels", "f": "fire",
-         "z": "seastone", "W": "marble", "k": "planks", "$": "statue", "Y": "ship", "y": "crane", "8": "star", "9": "royal", "G": "papermill"}
+         "z": "seastone", "W": "marble", "k": "planks", "$": "statue", "Y": "ship", "y": "crane", "8": "star", "9": "royal", "G": "papermill",
+         # up in the sky
+         "1": "skystone", "2": "goldgrass", "3": "cracked", "4": "bluepave", "5": "sunfloor", "6": "slate", "7": "nestfloor", "0": "liftstone",
+         "a": "goldtree", "e": "bluetree", "j": "lamp", "q": "planter", "F": "goldfern", "N": "nest", "V": "totem", "J": "pylon", "E": "anchor"}
 COPPER = 9
 
 

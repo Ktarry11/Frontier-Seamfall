@@ -38,6 +38,24 @@ FOES = {
     "goblin": ("Goblin", "Melee", "goblin", 24, 11, 5, 14, 3, (BY_ID["slash"], RUN, BY_ID["sand"], TRIP)),
     "lizard": ("Lizardkin", "Melee", "lizard", 32, 12, 4, 11, 2, (BY_ID["s_thrust"], BY_ID["s_leap"], BY_ID["cripple"], BY_ID["s_pin"]), dict(sure_footed=True)),
     "brute": ("Brute", "Tank", "brute", 50, 14, 3, 7, 1, (STRIKE, SHOVE, SWING, BY_ID["j_crush"]), dict(dfn=5, size=1.08)),
+    # up in the sky: the city's own, and the Veyr
+    "ringwarden": ("Ring Warden", "Tank", "ringwarden", 42, 11, 3, 8, 1, (STRIKE, BRACE, CHALLENGE, BASH), dict(dfn=22, res=6)),
+    "sentinel": ("Sentinel", "Melee", "sentinel", 33, 12, 4, 10, 1, (BY_ID["s_thrust"], BY_ID["s_pin"], SHOVE, BY_ID["s_gust"])),
+    "lancer": ("Sky Lancer", "Melee", "lancer", 31, 13, 5, 12, 3, (BY_ID["s_thrust"], BY_ID["s_leap"], BY_ID["wide"], CRY)),
+    "bombardier": ("Bombardier", "Ranged", "bombardier", 30, 13, 3, 8, 1, (BOLT, KICK, BY_ID["volley"])),
+    "stormcaller": ("Storm Caller", "Caster", "stormcaller", 25, 7, 3, 10, 1, (BY_ID["firebolt"], BY_ID["blast"], BY_ID["barrier"], BY_ID["focus"]), dict(mag=12, res=18)),
+    "mender": ("Mender", "Healer", "mender", 27, 9, 4, 10, 1, (STAFF, MEND, BY_ID["cleanse"], BY_ID["circle"]), dict(mag=10, res=12)),
+    "ironhound": ("Iron Hound", "Construct", "ironhound", 34, 12, 5, 13, 2, (BITE, DRAG), dict(dfn=12)),
+    "colossus": ("Colossus", "Construct", "colossus", 60, 15, 3, 6, 1, (STRIKE, SHOVE, SWING, BY_ID["j_crush"]), dict(dfn=14, size=1.15)),
+    "drone": ("Watcher", "Construct", "drone", 24, 11, 5, 13, 9, (BOLT, BY_ID["cripple"]), dict(sure_footed=True, size=.85)),
+    "talon": ("Talon", "Melee", "talon", 32, 13, 5, 12, 9, (BY_ID["s_thrust"], BY_ID["s_pin"], BY_ID["s_leap"]), dict(sure_footed=True)),
+    "diver": ("Diver", "Melee", "diver", 28, 14, 6, 14, 9, (BY_ID["stab"], RUN, BY_ID["backstab"]), dict(sure_footed=True)),
+    "veyrguard": ("Old Talon", "Tank", "veyrguard", 44, 12, 4, 9, 9, (STRIKE, BRACE, CHALLENGE, BY_ID["heavy"]), dict(dfn=16, sure_footed=True)),
+    "windbow": ("Wind Archer", "Ranged", "windbow", 27, 12, 5, 11, 9, (SNIPE, BY_ID["volley"], BY_ID["cripple"]), dict(sure_footed=True)),
+    "thunderpriest": ("Thunder Priest", "Caster", "thunderpriest", 26, 7, 4, 10, 9, (BY_ID["firebolt"], BY_ID["n_drain"], BY_ID["bless"], MEND), dict(mag=11, res=14, sure_footed=True)),
+    "harpy": ("Cloud Harpy", "Wild", "harpy", 26, 12, 6, 14, 9, (BITE, RUN), dict(sure_footed=True)),
+    "stormhawk": ("Storm Hawk", "Wild", "stormhawk", 30, 13, 6, 13, 9, (BITE, BOLT), dict(sure_footed=True)),
+    "skate": ("Cloud Ray", "Wild", "skate", 34, 11, 5, 9, 9, (BITE, BY_ID["cripple"]), dict(sure_footed=True)),
     "wolf": ("Wolf", "Beast", "wolf", 27, 11, 5, 13, 2, (BITE, DRAG)),
     "boar": ("Boar", "Beast", "boar", 40, 12, 4, 8, 1, (GORE, CHARGE)),
 }
@@ -134,11 +152,15 @@ LOCAL = {"ford": ("lizard",), "pines": ("goblin",), "quarry": ("brute", "goblin"
 CLASSES = {"front": ("Knight", "Wanderer", "Assassin", "Monk"), "back": ("Mage", "Engineer", "Ranger"), "help": ("Cleric",)}
 CLASSES_2 = {"front": ("Oathbearer", "Veildancer", "Juggernaut", "Beastmaster", "Skylancer"), "back": ("Tidecaller", "Necromancer", "Hourwright"), "help": ("Cleric",)}
 
+# who turns up somewhere that isn't anything like home: look or region -> front, back and help
+ABROAD = {"sky": {"front": ("ringwarden", "sentinel", "lancer", "ironhound"), "back": ("bombardier", "stormcaller", "drone"), "help": ("mender",)},
+          "veyr": {"front": ("talon", "diver", "veyrguard"), "back": ("windbow", "thunderpriest"), "help": ("thunderpriest",)}}
 CLASSES_3 = {"front": ("Legionnaire", "Falseface", "Sky Corsair", "Warsaint", "Thornwarden"), "back": ("Tideweaver", "Void Sage"), "help": ("Oracle",)}
 
 
 def group(r, p, n, part, level):
     """Who turns up. Gives back (who, front, back or help) for each."""
+    away = ABROAD.get(p.look) or ABROAD.get(p.region)
     beasts = [k for k in p.foes if k in ("wolf", "boar")] + ([k for k, at in p.wild if at <= level] if part else [])
     out = []
     for i in range(n):
@@ -151,6 +173,8 @@ def group(r, p, n, part, level):
             while old in EVOLVE and level >= evolves_at(old) + 2 and r.random() < .4:
                 kind = old = EVOLVE[old]
             out.append((kind, "front"))
+        elif away:
+            out.append((r.choice(away[row]), row))
         elif part and r.random() < .3:
             out.append((r.choice((CLASSES_3 if level >= 18 and r.random() < .5 else CLASSES_2 if level >= 9 and r.random() < .6 else CLASSES)[row]), row))
         else:
@@ -420,7 +444,9 @@ ROADS = {                       # where the road bends on the way
 
 # each map: (name, picture)
 def picture(st, region):
-    """The sea's only made of stone until it isn't."""
+    """The sea's only made of stone until it isn't, and the city gets smaller."""
+    if region == "sky":
+        return chapter5.map_now(st)
     return "livesea" if region == "sea" and "thaw" in st.done else REGIONS[region][1]
 
 
@@ -431,6 +457,8 @@ WET = {"saltstair": "A harbour with a tide again. The boats won't keep still.", 
 def about(st, place):
     """What the map says about somewhere, which changes once the sea's back."""
     p = PLACES[place]
+    if p.region == "sky":
+        return chapter5.about(st, p)
     return WET.get(place, p.text) if picture(st, p.region) == "livesea" else p.text
 
 
@@ -438,12 +466,13 @@ def region_name(st, region):
     return "The Saltstair Sea" if picture(st, region) == "livesea" else REGIONS[region][0]
 
 
-REGIONS = {"low": ("Lowbridge Hills", "lowbridge"), "high": ("The High Country", "highcountry"), "sea": ("The Petrified Sea", "stonesea"), "grey": ("The Colourless Country", "greycountry")}
+REGIONS = {"low": ("Lowbridge Hills", "lowbridge"), "high": ("The High Country", "highcountry"), "sea": ("The Petrified Sea", "stonesea"), "grey": ("The Colourless Country", "greycountry"), "sky": ("Caelora", "sky")}
 # from one map to the next: where the road leaves it, and which way that is
 EXITS = {("low", "high"): ((652, 96), (0, -1)), ("high", "low"): ((640, 676), (0, 1)), ("high", "sea"): ((1206, 96), (1, 0)), ("sea", "high"): ((66, 130), (-1, 0)),
-         ("low", "grey"): ((66, 300), (-1, 0)), ("grey", "low"): ((1214, 330), (1, 0))}
+         ("low", "grey"): ((66, 300), (-1, 0)), ("grey", "low"): ((1214, 330), (1, 0)),
+         ("low", "sky"): ((240, 74), (0, -1)), ("sky", "low"): ((112, 690), (0, 1))}
 AFLOAT = set()                      # places you sail between
-TOWNS = ("town", "halfway", "press", "newhalifax", "saltstair", "coral", "wrecks", "whitecity", "saffron", "barges", "attic")         # with a shop, and people to hire
+TOWNS = ("town", "halfway", "press", "newhalifax", "saltstair", "coral", "wrecks", "whitecity", "saffron", "barges", "attic", "ninth", "aurelion", "eyrie", "memory")         # with a shop, and people to hire
 GOODS = {}                          # town -> things nobody else sells
 AFTER = {}                          # place -> what changes the first time you win there
 CHANGES = {}                        # fight -> what earlier choices do to it
@@ -500,6 +529,13 @@ LOOKS = {               # ground, height, chance of each solid thing, patches of
     "city": ("W", 3, {"$": .02, "R": .02, "A": .02}, ("=", "=", "w", "w", ","), "="),
     "library": ("W", 2, {"c": .035, "o": .01, "$": .015}, ("=", "=", "x"), "="),
     "tombs": ("=", 4, {"$": .02, "b": .03, "R": .025}, ("W", "W", "p", "x"), "W"),
+    "skyring": ("3", 2, {"J": .012, "o": .03, "c": .03, "j": .015}, ("1", "2", "2", "v"), "5"),
+    "skycity": ("1", 3, {"$": .012, "j": .022, "q": .025, "a": .02}, ("4", "4", "5", "2", "w"), "5"),
+    "skygarden": ("2", 3, {"a": .055, "F": .04, "e": .015, "q": .01}, ("w", "w", "w", ",", "~"), "5"),
+    "skyrock": ("6", 5, {"b": .045, "X": .04, "J": .008}, ("0", "0", "0", "x", "v"), "3"),
+    "veyr": ("6", 6, {"b": .05, "N": .012, "V": .012}, ("7", "7", "7", "v"), "7"),
+    "skydeep": ("4", 4, {"E": .02, "X": .035, "J": .01}, ("0", "0", "0", "3"), "3"),
+    "skylib": ("4", 2, {"c": .035, "j": .025, "o": .01}, ("1", "1", "1", "x"), "5"),
 }
 
 # one big thing to fight around: always the same one in some places, and now and then something from Earth, or older
@@ -508,6 +544,14 @@ LANDMARK = {"house": ("walter",), "steps": ("lodge",), "paper": ("papermill",), 
 FOUND = {"hills": ("phonebox", "skull", "stones"), "road": ("bus", "phonebox"), "river": ("bus", "stones"), "orchard": ("phonebox",), "pines": ("stones", "skull", "bus"), "snow": ("skull", "towerdown", "bus"),
          "marsh": ("stones", "skull"), "cave": ("skull",), "graves": ("stones",), "quarry": ("skull", "towerdown"),
          "sea": ("ship", "skull", "bus", "phonebox"), "shore": ("ship", "crane"), "coral": ("ship", "skull"), "city": ("statue", "chapel"), "tombs": ("stones", "statue"), "thaw": ("ship",)}
+
+
+SKIES = {}                          # place -> day, dusk or night, if it matters
+
+
+def above(place):
+    """What's behind the map. Down on the ground it's always been stars."""
+    return SKIES.get(place, "day") if place in PLACES and PLACES[place].region == "sky" else ""
 
 
 def put_landmark(tiles, place, look, seed, taken):
@@ -657,6 +701,7 @@ def wild_fight(place, seed, gang=None, guest=None, boss=None, look=None, weather
             if part:
                 put_landmark(tiles, place, look or p.look, seed, {u.pos for u in squad + foes})
             b = Battle(tiles, squad + foes, weather=sky)
+            b.sky = above(place)
             if place in PLACES and PLACES[place].region == "grey" and place not in STILL_BRIGHT:
                 b.grey = faded(tiles)
             # everybody has to be able to walk to everybody, both ways
@@ -832,7 +877,7 @@ class Story:
         self.dress()
 
     def open(self, place):
-        if chapter4.shut(self, place):
+        if chapter4.shut(self, place) or chapter5.shut(self, place):
             return False
         if place in self.done or place == "ford":
             return True
@@ -840,7 +885,7 @@ class Story:
             return self.part == 1 and f"found {place}" in self.talked
         return {**dict.fromkeys(PLACES, False), "town": "ford" in self.done, "orchard": "nell0" in self.talked, "pines": "joss0" in self.talked,
                 "quarry": "pines" in self.done, "hill": "pines" in self.done, "road": self.part == 1,
-                **chapter2.opens(self), **chapter3.opens(self), **chapter4.opens(self),
+                **chapter2.opens(self), **chapter3.opens(self), **chapter4.opens(self), **chapter5.opens(self),
                 "pass": self.part == 1 and "road" in self.done, "mast": "pass" in self.done, "house": "mast" in self.done}[place]
 
     def route(self, to):
@@ -910,6 +955,8 @@ class Story:
         """new, open, won, done, or None if nobody would ask you yet."""
         if f"done {q.id}" in self.talked:
             return "done"
+        if chapter5.too_late(self, q):
+            return None
         if f"took {q.id}" in self.talked:
             return "won" if q.place in self.done and not q.steps or q.steps and all(s in self.talked for s in q.steps) else "open"
         ready = self.part == 1 and f"{q.giver}1" in self.talked and all(f"done {n}" in self.talked for n in q.after)
@@ -965,7 +1012,7 @@ class Story:
     def goal(self):
         if self.part:
             for place, words in (("road", "Find out what happened on the Copper Hill"), ("pass", "Follow the signal north, over the Snow Gate"), ("mast", "Find the next mast"),
-                                 ("house", "Go to the house at the end of the signal"), *chapter2.goals(self), *chapter3.goals(self), *chapter4.goals(self)):
+                                 ("house", "Go to the house at the end of the signal"), *chapter2.goals(self), *chapter3.goals(self), *chapter4.goals(self), *chapter5.goals(self)):
                 if place not in self.done:
                     return words
             return "That's the story so far. There are still quests and hidden places."
@@ -1074,7 +1121,7 @@ class Story:
 
     def stock(self, place="town"):
         """What's in the shop. Some towns have things that nobody else sells."""
-        return [ITEMS[i] for i in GOODS.get(place, ())] + [i for i in ITEMS.values() if i.sold and i.part <= self.part + ("halfway" in self.done) + ("whitecity" in self.done) + ("friday" in self.done)]
+        return [ITEMS[i] for i in GOODS.get(place, ())] + [i for i in ITEMS.values() if i.sold and i.part <= self.part + ("halfway" in self.done) + ("whitecity" in self.done) + ("friday" in self.done) + ("aurelion" in self.done)]
 
     def spoils(self, place, b, first):
         """Gold for the fight, and anything worth keeping. Gives back what to say about it."""
@@ -1114,6 +1161,6 @@ class Story:
         self.trouble.clear()
 
 
-from . import side, chapter1, highroad, highside, chapter2, chapter3, seaside, choices, chapter4, greyside  # noqa: E402, F401      they add the quests, the side places and the rest of the chapter
-CHAPTERS = (chapter2, chapter3, chapter4)
+from . import side, chapter1, highroad, highside, chapter2, chapter3, seaside, choices, chapter4, greyside, chapter5, skyside  # noqa: E402, F401      they add the quests, the side places and the rest of the chapter
+CHAPTERS = (chapter2, chapter3, chapter4, chapter5)
 choices.settle()

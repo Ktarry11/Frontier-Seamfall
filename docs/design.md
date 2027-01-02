@@ -156,7 +156,7 @@ Every chapter has two or three endings, the story branches, and it's meant to be
 | 2. Black Ink (built) | On foot, in the mountains | The Paper Mill and Fiona if you told, the Quiet Tents and Graham if you didn't | Let Pasang go, send Isla after him, or ask him to come back (only if somebody's close to him) |
 | 3. Stone and Salt (built) | **By ship**, over the Petrified Sea | How you left Pasang: Hester's fleet, Isla's signal fire, or the line of knots | Take the last record, hide it again, or give it to the people it's about |
 | 4. Wanted (built) | Alone, then together | Which four of six places you get to, and who remembers you | Let them forget, burn the book, or read it aloud |
-| 5. Caelora (plan) | **By airship** | Which of the three peoples will talk to you, after what you did with the record | Which of them you stand with |
+| 5. The Weight of It (built) | **By airship**, in Caelora | The Aerie or the library, who got off the Ninth, and which side Henrik is on | Hold the city up in turns, bring it down, or get everybody off and cut it |
 | 6. Thunvald (plan) | By airship | Who's still with you, and whether Pasang is there | One of five, picked by everything you've chosen |
 
 - **Not every story is a betrayal.** Pasang's is the big one. Most people who leave just leave, and most come back.
@@ -273,6 +273,21 @@ Kyle: "I want Tarek and freja to come back with new classes." Each has a second 
 | Tarek | Ironclad | Enemies have to stop when they step next to him |
 | Freja | Nightingale | Hurting an enemy heals allies next to it, and healing an ally hurts enemies next to them |
 
+## Chapter 5: The Weight of It (built 1 Jan 2027)
+Nine days after the Copper Hill, in Salvador's airship with forty-one people asleep on the deck. Eleven main fights (one of them is either the Aerie or the library), up to three towns of four, six quests, and hidden places. **Spoilers.**
+
+- **The place:** Caelora is a city on nine rings of rock, chained together. Nobody's hungry and the lamps never go out. It's also coming down, a hand's width every month. When it's too heavy, they cut a ring loose, and it's always the outside one. That's where they put whoever came last.
+- **Nobody up there is bad at their job.** Vael turns ships away because every pound lands on somebody. Theron runs the council, and sings so that people don't panic. Hale has cut two rings loose and can tell you who was on them. The Veyr steal liftstone because their nests are falling too.
+- **Freja finds William.** She's been looking for her husband for nine years. He's the man at the desk who works out which ring goes, and eighty people out of it to keep. He's kind, he's very tired, and he put the coffee on. She stays with him for a few days and takes what she's wearing. She comes back on the bridge, on the wrong side of it.
+- **The choice at the High Perches or the library:** time for one. They're two different towns, two different fights and two different people who turn up later.
+- **Henrik takes the desk.** After William, somebody has to do the sum, and Henrik's the best at it. He's one of your own, and he's right about everything except the question. You fight him at the gate to the Seventh. What you say to him afterwards decides whether he comes back or goes up to Theron, and then he's in the last fight.
+- **What's under the city:** three chairs, one for each of the three peoples, built so that somebody could always go home. The sky people stopped taking their turn, cut the others loose, and forgot. An hour in the chair costs a month. Tarek sits in it.
+- **Three endings:** hold it up in turns, an hour each (Irrik joins), bring the whole city down gently and lose the sky (Vael joins, and the map changes), or get everybody off and cut it (Hale joins).
+- **The last scene:** Freja had a picture of a kitchen for nine years, and she's letting go of it. Tarek's made coffee. Somebody up above felt him sit down in the chair, and blows a horn.
+
+### The Ninth
+Kyle: "some heroes come and go, some turn, choices impact who's seen." The Ninth is a town with a shop, a kitchen and a bell. Three hundred and twelve people live there, and you get to know nine of them. Then it's cut loose while you're standing on it. The ground behind you cracks, and a round later it's gone. Afterwards it isn't on the map. Nye's register comes up on the screen, and the people who didn't get off fade out, one at a time. How many got off goes by eleven things that you did or didn't do, and it's never everybody. Whoever lived turns up in the other towns, and the rest don't.
+
 ## Why Joss doesn't trust people from Earth (Kyle, 1 Jan 2027)
 Kyle: "Another thread to weave, Joss doesn't trust off worlderers since he lost family to them." The details are Claude's. **Spoilers.**
 
@@ -296,7 +311,8 @@ Kyle: "I want each chapter to be an 'omfg' moment. Like something players rememb
 | 2 | Pasang changes sides in the middle of a fight | He's wearing what you gave him |
 | 3 | The stone sea turns back into water, and sixty boats of sailors stand up. Daniel wants to know if his tea's still hot | The world map itself changes from stone to sea |
 | 4 | The Redactor crosses people out while you fight on the Copper Hill | Everybody who remembers you is on a page on the screen, and one goes every four turns. They're gone for good, unless you read the book aloud |
-| 5 and 6 | Still to design | |
+| 5 | A town you've shopped in is cut loose while you're standing on it | The ground goes behind you, a strip every round. Then the town's off the map, and the register crosses off the people you didn't get out |
+| 6 | Still to design | |
 
 ## Faces (Kyle, 1 Jan 2027)
 Nine more for main and long-standing people, five for everybody else, and a colder set for Joss, Tarek and Freja from Chapter 4 on ("Hurt, different, innocence lost"). `moods.py` picks one for each line, `tools/slice_faces.py` cuts the sheets, and the prompts are in `docs/expression_prompts.md`. Anybody without them keeps the portrait they've got. In the game: Joss, Tarek and Freja (both sets), Pasang, Salvador, Sophia, Jory and Isla.
@@ -339,8 +355,8 @@ Sophia stays at Walter's to catch whoever brings the notes, and Saoirse comes in
 - **Six bosses** that can't be tamed: Broodmother, Crystal Golem, Bone King, Sea Serpent, Kraken and Ember Fiend. Each moves into a place you've cleared once the squad's strong enough.
 
 ## Still to come
-- Airship travel, and maps for Caelora and Thunvald.
-- Chapters 5 and 6.
+- Chapter 6, and a map for Thunvald.
+- Painted portraits and four-way sprites for the people in Caelora. They're using sprites from Frontier that only face one way.
 
 ## Levels, classes and gear (built 31 Dec 2026)
 - People go up to level 99. Classes go up to level 20, because 24 classes at 99 each would take thousands of fights.

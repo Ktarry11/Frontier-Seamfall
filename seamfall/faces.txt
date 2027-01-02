@@ -2,6 +2,17 @@ How the main people look when they say a line. Under a name and a face: how each
 A line that isn't here goes by the rules in moods.py. If you change a line in the game, change it here too (the tests will tell you).
 
 [joss angry]
+I've got a whole town up here!
+And how many's it going to be this time?
+Ask him how many.
+You're going to sing. On the same day.
+There are three hundred people on that ring, and it
+You timed Tarek on that dam. Eleven hours. You told us
+Take your hand off that.
+Your daughter's asleep down there!
+You don't know who we are.
+Have you ever been out to the Ninth?
+What floor's she on?
 You can't know that.
 You know this water better than anybody. So you're
 It's just names. There are hundreds of them.
@@ -33,6 +44,49 @@ It's a big onion.
 You healed me with a biscuit?
 
 [joss sad]
+Something came down behind Ashby, six years ago. It
+I don't think that I could.
+It isn't, though. It's some of the three hundred,
+I can't. There are people asleep on it.
+Tikka and Sree.
+It won't get him back.
+It's three hundred people, Tarek. He'll be frightened
+With people on it.
+Your dad sent me. Come on. They heard you. They all
+I know. I know there is. Give me your hand.
+I know! I know that I could!
+He said yes, Freja. He could have told us. You were
+I know.
+I know there will.
+There are seven hundred people on the wrong side of
+I know. I'm not going to.
+Nobody. Not yet. Look at him, Freja. That was an hour.
+I know they are.
+Yes. They're all still asleep.
+Why is it me?
+Will they keep to it?
+I had to pick. Between her and them. It took me about
+He does it with a pencil, and I did it with a rope. I
+I don't want you to be the one who picks.
+On somebody's floor.
+What was he called?
+You couldn't have got to her.
+They're not real. We've seen the list. None of these
+Then you know how long the stairs take her.
+Do you want to take it?
+Tomás asked me who'd sent it. I said that I didn't know.
+I don't know.
+There's a clock in it. It's stopped.
+There's a feather, stuck in the crack. It's tiny. It's
+There's a shoe. There's a violin string. There's a letter.
+There's a letter that hasn't been opened. It's from the
+It says, 'We've received your letter.' That's all.
+The bell's still hanging there. On our side. It must
+'People who can sleep in my room.' There are fourteen
+You can see the bottom of the lake, now. There's a
+Who answered?
+He left his coat. There's a bit of paper in the pocket.
+'Maia.'
 What happened to the other two?
 If you're right about the radio, then Hugo and Wyatt
 Hugo. Wyatt. Oliver.
@@ -190,6 +244,55 @@ There's a light in it. It's blue.
 They laid the other two out anyway.
 
 [joss serious]
+I know. Help me with this end.
+Everything that isn't a person. All of it. Over the side.
+Put her down.
+He won't. Look at his face. Put her down.
+We've come to stop it falling.
+We've stopped things before.
+I know. Did you see his face, though?
+Somebody asked us.
+Nobody's throwing anybody off. How much do you need?
+We're not armed. Well. We are. But we've put them down.
+Take it. Quickly, before I think about it.
+We're from the Ninth. We want to see the list.
+Stay. Talk to him. We'll manage for a few days.
+We've seen the figures. We've met the people, too.
+We've come to ask for your help.
+Then give them to me.
+How many of you are there who could carry something?
+That's far enough.
+They're not theirs. The city doesn't want them either.
+No. They all go home. Today.
+Then I'll have been wrong.
+We want to know what happened to the first ring.
+Then tell us.
+They've got a right to know.
+They wrote it so that somebody would read it.
+Then we open it ourselves. Stay off anything that's
+Then I'll sit down.
+You don't answer to the council. You answer to them.
+No. I want you to look the other way.
+Take him.
+There isn't time. Open it, and get people through, and
+Get your bag.
+Yes. So you'd better come with us, where somebody can
+Somebody's got to sit there. You were right about that.
+Then you'll have had until the weekend.
+If we tell them that somebody could be sitting there,
+Everybody. We'll stand in the avenue and shout it, if
+The council. They can do something about it. If we tell
+You could have asked them.
+Ask them. Ask every one of them. If they say no, then
+Bring it down.
+I did.
+Open the houses.
+Before you ring it, look. Look in every house on every
+I'm the one who told him to land.
+Do you stop them?
+Everybody that we asked.
+You could say no.
+Salvador's got a cabin. They can be on the ship before
 You're pulling down the mast.
 It isn't ours to tell.
 I told them which way to go, Nell. I'm going up there
@@ -267,6 +370,9 @@ All of them. That's what they've got in common. They
 It's warm, Tarek.
 
 [joss shocked]
+It's stopped.
+Tarek? Can you hear us? It's been an hour. You have to
+What's that, out there? It's too square to be a rock.
 It's you. You're the man on the radio.
 That isn't him, is it?
 Joss.
@@ -316,6 +422,9 @@ Look at the first one. It's the very first page.
 Come and look at this. There's a hole in the bank, and
 
 [joss shout]
+The ground's falling off behind us!
+Keep moving! Don't look at it!
+Tarek, the floor's moving!
 We're in a fight!
 It's her mill!
 We're people!
@@ -345,6 +454,8 @@ Keep calling them out!
 No. Leave it on. Please leave it on.
 
 [joss smile]
+That's not so bad.
+I'll take them.
 Come with us. You can ask him yourself.
 One of them wanted to meet you. Wyatt. He listened
 I could do it for him.
@@ -471,6 +582,40 @@ He's pressed flowers into some of these. Right into the
 There's a house up there. It's got a bright yellow door.
 
 [joss worried]
+How far down is the ground?
+What happens when it can't?
+So what happens to us?
+For how long?
+We're not experts. I grew up over a bakery. We don't
+Who decides which eighty?
+There are three hundred people standing on it.
+How old do they have to be?
+Freja? What is it?
+You don't have to do this tonight. Come back with us.
+It's so quiet. Where is everybody?
+Don't hurt him.
+Who are the Stone Watch?
+Keep your letter. Which one's the gate to the Ninth?
+Is that the bell? It's only Thursday.
+How long to the bell?
+What are you going to do to him?
+Bashir. Come away. Come and sit down.
+Whose number's that?
+Is there anybody in them?
+There are three chairs.
+It's looking at us.
+I think they might.
+Can we go round?
+It's a horn. It's a long way up.
+Who was it?
+What's that? Is that singing?
+They're doing the Eighth?
+How is he?
+There's writing on the wall.
+Then we'll stay here.
+It's knocking.
+How can you know it?
+It's three people, carrying something.
 Sorry?
 What if you're wrong?
 Did they have a cart with them?
@@ -568,6 +713,9 @@ And those are what he's got looking after them.
 Do you need it?
 
 [tarek angry]
+They're boys.
+You'd have let us burn this place down for two pages.
+He's going to count them. He's really going to stand
 You were aiming at our legs.
 What do you want it for?
 Why would a whole city do that?
@@ -592,6 +740,42 @@ I had to mend a dam!
 You always said that the right one goes into a bog.
 
 [tarek sad]
+Freja. We can go. You only have to say.
+The first is the day that the Ninth goes.
+Vael.
+Joss.
+I know. I'm only saying your name.
+That's the last one. That's everybody that there is.
+Did you write down the lake?
+I've known you since the High Bridge. You made me soup
+He can't, Henrik. Not tonight.
+It's heavy. Oh, that's heavy. It isn't my arms. I can
+It doesn't hurt.
+There are nine thousand people up there, and there are
+I kept the water on for twenty million people. Do you
+And then they'll want to know who's going to.
+And you think that the council will tell them.
+There are the chairs. It'd hold. It'd cost every one of
+Then the old families go first.
+For a while. Their children might. Then one day,
+They're empty. I've been round twice. I shut all the
+In the chair. There was somebody else on the other end
+I don't know. But they were very tired. And I think
+Then what's the matter with it?
+You were on the bridge. That's the difference. You'd
+It's names. Somebody's done them in chalk. I make it
+They've stopped packing. They think that they've got
+There are fifty-two of them, Joss. Some of them have
+There's a bag caught on the chain. It's one of ours. It
+It weighs about a pound.
+One of them's a lot bigger than the other two.
+After they'd been cut loose?
+Somebody's tied the clapper up, so that it can't ring.
+She's put herself at the bottom.
+People threw them in for luck.
+There's another one. And another. They go all the way
+Nobody did.
+Give me the other end.
 Take your time. Both of you.
 They're fighting like they've nowhere else to go.
 He's hung up the spare pair. So the tree can see him
@@ -641,6 +825,23 @@ There's only one name on it.
 It hasn't blown there. Somebody's hung it up. And
 
 [tarek serious]
+What's holding it up?
+We're too heavy by about a ton. We'd have to lose it
+It's three hundred people or it's two, Joss. I can't
+He doesn't either. You can see it from here.
+'To the council, from the Stone Watch. There are three
+How much does a lake weigh?
+There's a sluice. There's always a sluice. If I open it
+Then mind your feet.
+Feel the wall. It's warm. It's like the back of a boiler.
+It's shifts. Three chairs, and three lots of people.
+There's another way. There are three chairs.
+I've cut it into the wall, as deep as I could. One
+Because we're going to carry her down. And then you're
+No. They'll ask you for their beds back. It's worse.
+We'll take a turn.
+Then let them through.
+The stone. How much does it take to hold up a nest?
 Then leave the mast alone!
 Somebody has to!
 You can explain it to the people you've robbed.
@@ -696,6 +897,10 @@ No. It's a chest. She must have thought it was one.
 So this is where he keeps the old ones.
 
 [tarek shocked]
+What did the council write back?
+Joss!
+It can't have been. I've only just sat down.
+It's got a door.
 Forty people?
 Can he hear you?
 Twenty-nine. Thirty. That's all of them. That's all of
@@ -718,6 +923,14 @@ We're under the lake. That's the sky, through the ice.
 Who needs a door that big?
 
 [tarek shout]
+Then he can tell us himself!
+Could they carry a person?
+Stay there! Freja, stay where you are!
+Keep coming! Don't look down! Keep coming!
+I can't hold it! Get off the planks! Everybody get off the.
+It isn't wrong, Henrik! Somebody gave you the wrong
+Then help us save the other two.
+No!
 We'll shout at them for you.
 We're not your enemy!
 Then let us past!
@@ -732,6 +945,12 @@ Stay on top of it and keep your head down!
 Mind the vents! That water will take your skin off!
 
 [tarek smile]
+You'll know where we are. We'll be on the Ninth, eating
+Go and have some soup.
+Yes.
+I've made some coffee.
+I'll help you carry it.
+For money. It'd be a good wage, as well. They'd be
 Not on your own. I'm Tarek, and this is Freja. We heard
 They're from the baker in Lowbridge.
 And his savings. Behind the cheese.
@@ -770,6 +989,28 @@ I've drawn you a plan for a pipe. You won't have to
 They've left us some firewood. They hardly had any.
 
 [tarek worried]
+That's it. That's enough. She's coming up.
+Joss. We don't know anything about it.
+What do they want it for?
+How many of them got off?
+And there's another one going.
+That was more than a hand's width.
+What's in it that's worth this?
+The chain's slipping. I can feel it in my feet. Joss,
+I need you here. It's too heavy for two. There are
+And after that? When you've done it, and she's seen it?
+What's on the Seventh?
+It thinks that we've come to take it off the chain. I
+It's let go. It looked at me, and it let go.
+All right. I hope so, too.
+Henrik! What are you doing up here?
+Somebody felt me sit down.
+Henrik. No.
+Can't you move the eggs?
+It's not a foot. It's a beat. You'd feel it through the
+There's something nesting on the roof, Freja. Let us go
+Do you want us to wait outside?
+They've cut something into the rock. It's the same all
 What moved?
 The ground's been dug up. From the inside.
 Something's coming up behind us.
@@ -820,6 +1061,7 @@ We're not alone. Behind you.
 Stay where you are. We're coming up.
 
 [freja angry]
+There's somebody at the window!
 That's ridiculous.
 There's medicine in mine. People need it. No.
 Or we put a match to it.
@@ -839,6 +1081,31 @@ Was the cat all right?
 It worked, didn't it?
 
 [freja sad]
+Let it go where?
+There are children on this ship who haven't been warm
+I've looked for you on every list that I've ever seen.
+No. It's a long time, three years.
+Anna.
+I counted you both on that hill. I said that I'd never
+Yes. I can't. I can't sit at that table.
+I know. I made that coffee in my head every morning for
+Does Anna know what you do?
+There's a child in there.
+There'll be people at the edge when it goes, Joss.
+Isn't available.
+Don't tell me that it doesn't hurt.
+There'll be some who say that it's a trick. And
+They're going to find out that we knew.
+Yes. I'll go to him first.
+They're asleep.
+The old ones aren't going to do well down here, Joss.
+I said goodbye to William. I took my time over it.
+You saw what it did to him.
+There's the pot. He did put it on. Look, it's gone hard
+No. I don't think so. I just wanted to see how big the
+No. Come in. Sit down. There are two chairs. I'll stand.
+Somebody's written on the inside of the arm. It's very
+Somebody's rubbed one out, and written it in again.
 Don't. Not yet. Let's go and see.
 You said three names, one night. Hugo, Wyatt and Oliver.
 Oliver wrote a journal for his dad. His dad's blind. He
@@ -944,6 +1211,15 @@ And Bram?
 People do that. I did it for a year.
 
 [freja serious]
+No. He's right. How many, William?
+And before?
+Show me the sheet. I want to see where your twenty
+Leave the pencil.
+Because you're the only one who doesn't live here.
+I went to see William. He'd got the sheet of paper
+It doesn't say who they are.
+I knew somebody who did.
+I'll do it. Give it to me. You don't have to be the one
 If it stays up, people keep dying on that pass.
 And then who's on the gate?
 Since who did?
@@ -973,6 +1249,10 @@ Whose name do you cross out first?
 Then we'll talk to him.
 
 [freja shocked]
+William?
+You put the coffee on. I sent you a message from the
+There was a boy. Somebody left him on my step. He had a
+It's got a blue door.
 I know.
 What does that mean?
 There's fresh paint over that wall. It's still wet.
@@ -1002,6 +1282,10 @@ And a cup the size of a bucket. Somebody used to sit
 There are shelves all the way back. It's every list
 
 [freja shout]
+Joss! Tarek! I'm on the other side! I'm coming through!
+He knew! He knew that it was tonight! He said it at
+Tarek? Don't sit there. Tarek, get out of it!
+There won't be anybody left in the morning!
 Then move!
 I can see the door! It's open! They're on the roof!
 He's getting up. Pasang, stay down! You're hurt!
@@ -1016,6 +1300,13 @@ It's me! I'm the one that you wanted! Look at me! Did
 Then keep behind us until we get there!
 
 [freja smile]
+What's yours called? The one at home?
+Yes. It got there warm.
+Sit down. Give me your hand. Breathe in. That's your
+Then budge up.
+I had a picture of a kitchen, and I carried it about
+I painted it. It's called Morning Blue. We had an
+It's got my boots by the mat.
 You know the way. You could take us!
 I could have a look at them for you.
 There's a path. Somebody's moved the branches to hide it.
@@ -1063,6 +1354,23 @@ I'll look after it.
 I can hear singing.
 
 [freja worried]
+Is it true? That nobody's hungry?
+Let me through. Somebody hold his head.
+What does the notice say?
+What did you tell her?
+How long?
+I don't know what I'm going to say to him.
+Tomás. He's got a little girl.
+Is it holding?
+That one's got claw marks on it. That one's our size.
+There's something in the big one.
+Help me with him. Get his other arm. There's grey in
+I've had a proper look at you. I'd say that it was
+You don't know that.
+That's a river. And that's the wind, in some trees.
+How many?
+It's the concert. They've brought it forward. Theron
+Stop. Wait. I know that door.
 Were they hurt?
 Let me look at it.
 You've been in a hedge since Monday?
@@ -1242,6 +1550,7 @@ I'm considering it.
 Joss! You are alive! You have a new coat! Is everybody
 
 [salvador sad]
+You heard him say it, Joss. He'll cut it.
 My daughter is Marisol. She was getting married in the
 You gave away. My ship.
 I have a letter for each of their mothers. I've written
@@ -1264,6 +1573,8 @@ I've been at sea for thirty-four years, and I've never
 I've been at sea for thirty-four years, and I have
 
 [salvador shout]
+I have forty people on board, and one engine! It isn't
+He's put a hole in my ship! That's the second hole! I
 I had forty cadets when we arrived! Seventeen years
 Señora, we can carry the ship! If everybody pulls!
 Everybody on deck! They're coming alongside!
@@ -1271,6 +1582,9 @@ We got forty families off that stone!
 Wait. Joss! All of you, look up! Look at that!
 
 [salvador smile]
+Forty-one people have slept on my deck for nine days,
+There are ships in front of us! Three of them! They're
+In what, Captain? Look at her. She's got a hole in her
 I've had eight years of carrying two anchors across a
 She's floating, she's got a hole in her, and I've never
 We've lost the mast, and both of the cabins. It was a
@@ -1293,6 +1607,7 @@ Never. That's how you know that we're doing it right.
 Sit down. This could take all night.
 
 [salvador worried]
+That's the food for the way home, Joss. And the tools.
 And if the stone cracks with the ship on it?
 I've got two anchors, a mile of chain and a box of
 Somebody's laid a line. Look. It goes right the way

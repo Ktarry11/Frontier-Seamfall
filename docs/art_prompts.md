@@ -12,6 +12,192 @@ Cut sheets up with `tools/slice_sheet.py` (see the README). Hero outfits go in `
 
 **Waiting:** the twelve people of Chapter 4, straight below. Everything else is made and in the game, including the time skip (1 Jan 2027).
 
+## The people of Chapter 5
+
+Chapter 5 is playable without any of these. The people from Earth wear their class's outfit for now, so they look like anybody you could hire, and the sky people only have one view each. Do the two portrait sheets first, then attach your new portrait sheets to the other three.
+
+### 1. Twelve portraits: the people from Earth, and the city (attach time_skip_people.png, then caelora_people1.png)
+```
+Create ONE sheet of twelve character portraits for a fantasy tactics game. Landscape canvas, 3072 x 2304.
+
+LAYOUT
+- A strict grid of 4 columns and 3 rows, one person per cell.
+- Head and shoulders, turned slightly to the viewer's left, eyes on the viewer. Every head is the same size and centred in its cell, with empty space all round it. Nothing crosses into another cell.
+
+STYLE
+- Match the painted faces in the first attached image exactly: semi-realistic hand-painted fantasy portraits, soft brushwork, warm light from the upper left, clean edges. Don't copy anybody's face from it.
+- The sky people have pale blue skin, long calm faces, and blue crystals that grow out of their heads and shoulders. Their clothes are cream, deep blue and gold. The second attached image shows numbers 7 to 12, standing 1 to 6 in that order. Keep what they wear, and show their faces.
+
+THE PEOPLE
+Nobody is a villain, and nobody is glamorous. They're all tired.
+
+TOP ROW (from Earth, normal human skin)
+1. WILLIAM, about 42, Danish. Fair hair going grey, short fair beard, kind grey eyes with deep shadows under them. A plain blue office coat with a pencil in the top pocket. He hasn't slept properly in years, and he'd still offer you coffee.
+2. BASHIR, about 48, Lebanese, a cook. Thick black hair with grey at the sides, short beard, strong nose, warm eyes. A worn linen shirt with the sleeves rolled up, and a cloth over one shoulder.
+3. TOMÁS, about 50, Latino, a dock foreman. Heavy shoulders, moustache, grey stubble, sun-lined brown skin. A patched leather work coat. A dad who worries.
+4. LUZ, 20, his daughter. The same brown eyes as number 3, dark brown hair in a loose plait, a chipped front tooth. A grey hooded work jacket with the hood down. Stubborn and funny.
+MIDDLE ROW
+5. OSTIN, about 38, white, a dock worker. Sandy hair, broken nose, unshaven, thin from being ill. A brown wool jumper. He's angry, and he's being polite about it.
+6. CORBIN, about 35, white, who sells people places on a list that isn't real. Clean-shaven, neat brown hair, a good green coat that doesn't fit him. He looks like somebody you'd trust.
+7. CAPTAIN VAEL, sky person, a man of about 45. His helmet is off and under his arm. Short white hair, a straight back, an honest face that's had to do something he didn't like.
+8. THERON, sky person, a man of about 60, who leads the council. A tall gold and crystal crown, a beautiful calm face, and sad eyes.
+BOTTOM ROW
+9. HALE, sky person, a man of about 50. Shaved head with one crystal ridge, a hard face, a scar through one eyebrow. He remembers every name.
+10. ORRIN, sky person, a young man of about 24. His helmet is off. Messy white hair. He's frightened, and he's trying to look as if he isn't.
+11. IONE, sky person, a woman of about 35. A blue hood pushed back, white hair, small crystals like a crown. Gentle and guarded.
+12. NYE, sky person, a man of about 55, a clerk. A thin face, ink on his fingers, a grey and blue scribe's robe. Shy and ashamed.
+
+BACKGROUND
+- One flat, solid magenta, exactly #FF00FF, everywhere behind the art. No gradient, no floor, no shadows on the ground, no glow spilling onto the background.
+- Don't use magenta, hot pink or bright purple on the people.
+
+DON'T ADD
+- No text, labels, numbers, grid lines, borders, frames, or extra characters.
+- Everything is an original design. Don't copy any existing game, film or brand.
+```
+
+### 2. Twelve portraits: the city, the library and the Aerie (attach time_skip_people.png, then caelora_people2.png, then caelora_people3.png)
+```
+Create ONE sheet of twelve character portraits for a fantasy tactics game. Landscape canvas, 3072 x 2304.
+
+LAYOUT
+- A strict grid of 4 columns and 3 rows, one person per cell.
+- Head and shoulders, turned slightly to the viewer's left, eyes on the viewer. Every head is the same size and centred in its cell, with empty space all round it. Nothing crosses into another cell.
+
+STYLE
+- Match the painted faces in the first attached image exactly: semi-realistic hand-painted fantasy portraits, soft brushwork, warm light from the upper left, clean edges. Don't copy anybody's face from it.
+- The sky people have pale blue skin, long calm faces, and blue crystals that grow out of their heads and shoulders. Their clothes are cream, deep blue and gold. The Veyr are bird people: a feathered head, a strong hooked beak and sharp, clever eyes. They're people, not monsters. In the second attached image, number 1 is SELA, 2 is QUILL, 3 is KESK, 4 is IRRIK, 5 is DRAST and 6 is CORIN. In the third, 1 is ANSA, 2 is PIM, 3 is OONA and 4 is OLD HASK. Keep what they wear, and show their faces.
+
+THE PEOPLE
+Nobody is a villain, and nobody is glamorous. They're all tired.
+
+TOP ROW (sky people)
+1. SELA, about 40, a tall bald woman with a white half mask pushed up onto her forehead. Strict, and tired of being strict.
+2. QUILL, very old, a librarian. A floor-length white beard, crystal antlers, and eyes that have read something he wishes he hadn't.
+3. DRAST, about 50, a commander. Gold armor with crystal spikes, a wide jaw, short white hair. He's proud, and he's starting to doubt it.
+4. CORIN, about 65, a builder. Bald, with a long grey-blue beard and a thick leather apron. Huge hands. Patient.
+MIDDLE ROW (sky people)
+5. ANSA, about 62, Corin's wife. A plain blue hood, a lined face, and a smile that she's keeping up for somebody else.
+6. PIM, about 60, a clock mender. Bald, with a short blue-grey beard, brass goggles pushed up on his forehead, and oil on his nose. He's worked something out and hasn't told anybody.
+7. WEND, about 30, a monk who copies lists of names. A shaved head, a grey robe, ink up to his wrists. Very quiet.
+8. ANNA, 5, a little girl who is half human and half sky person. Pale skin with a hint of blue, fair hair, sleepy grey eyes. A plain nightshirt with a blanket round her shoulders. Fully clothed, innocent and warm.
+BOTTOM ROW (the Veyr)
+9. KESK, about 50, their leader. Tall red crest, white and brown face feathers, a torn notch in his beak, a bronze collar. He's lost a son.
+10. IRRIK, about 22, a scout. A short messy red crest and bright orange eyes. Restless, and angry at everybody.
+11. OONA, about 55, a healer. Red and blue feathers, bone beads, a soft look.
+12. OLD HASK, very old. White and grey feathers, one cloudy eye, a faded blanket round his shoulders. He's the only one who's smiling.
+
+BACKGROUND
+- One flat, solid magenta, exactly #FF00FF, everywhere behind the art. No gradient, no floor, no shadows on the ground, no glow spilling onto the background.
+- Don't use magenta, hot pink or bright purple on the people.
+
+DON'T ADD
+- No text, labels, numbers, grid lines, borders, frames, or extra characters.
+- Everything is an original design. Don't copy any existing game, film or brand.
+```
+
+### 3. William, Bashir, Tomás, Luz, Ostin and Corbin, all four ways (attach style.png, then your new portrait sheet 1)
+```
+Create ONE sprite sheet for a fantasy tactics game. Portrait canvas, 2048 x 3072.
+
+LAYOUT
+- A strict grid of 4 columns and 6 rows, 24 sprites in total. One person per row.
+- Columns, left to right: 1) front view, facing the viewer. 2) side view, facing LEFT. 3) side view, facing RIGHT. 4) back view, facing away.
+- All four views in a row are the same person, in the same outfit and colours, at the same size. Everybody on the sheet is drawn to the same scale.
+- Every sprite is centred in its own cell with its feet on the same line, and plenty of empty space around it. Nothing touches or crosses into another cell, including weapons, crests and cloaks.
+
+STYLE
+- Match the first attached image exactly: detailed hand-painted retro fantasy sprites with a clean dark outline, soft shading, and light from the upper left.
+- Full body, standing calmly, seen from very slightly above.
+
+THE PEOPLE
+The second attached image shows their portraits. They're the first six, reading left to right, then down. Keep each face, hair, beard, skin tone and age exactly the same. Faces must be visible: no helmets, masks, or hoods up.
+
+ROWS
+1. WILLIAM. A long plain blue office coat over a grey waistcoat, a pencil in his top pocket, and a rolled-up sheet of paper in one hand.
+2. BASHIR. A linen shirt with rolled sleeves, a long stained apron, a cloth over one shoulder, and a big iron ladle.
+3. TOMÁS. A patched leather work coat, heavy gloves and boots, a coil of rope over his shoulder, and a long steel bar.
+4. LUZ. A grey hooded work jacket with the hood down, trousers, strong boots, and the end of a thick bell rope wrapped round one hand.
+5. OSTIN. A brown wool jumper. His left leg ends above the knee, his trouser leg is pinned up neatly, and he stands on a wooden crutch.
+6. CORBIN. A green coat that's too good for him, a small cash box under one arm, and a fan of printed tickets in his hand.
+
+BACKGROUND
+- One flat, solid magenta, exactly #FF00FF, everywhere behind the art. No gradient, no floor, no shadows on the ground, no glow spilling onto the background.
+- Don't use magenta, hot pink or bright purple on the people.
+
+DON'T ADD
+- No text, labels, numbers, grid lines, borders, frames, or extra characters.
+- Everything is an original design. Don't copy any existing game, film or brand.
+```
+
+### 4. Vael, Theron, Hale, Orrin, Ione and Nye, all four ways (attach style.png, then caelora_people1.png, then your new portrait sheet 1)
+```
+Create ONE sprite sheet for a fantasy tactics game. Portrait canvas, 2048 x 3072.
+
+LAYOUT
+- A strict grid of 4 columns and 6 rows, 24 sprites in total. One person per row.
+- Columns, left to right: 1) front view, facing the viewer. 2) side view, facing LEFT. 3) side view, facing RIGHT. 4) back view, facing away.
+- All four views in a row are the same person, in the same outfit and colours, at the same size. Everybody on the sheet is drawn to the same scale.
+- Every sprite is centred in its own cell with its feet on the same line, and plenty of empty space around it. Nothing touches or crosses into another cell, including weapons, crests and cloaks.
+
+STYLE
+- Match the first attached image exactly: detailed hand-painted retro fantasy sprites with a clean dark outline, soft shading, and light from the upper left.
+- Full body, standing calmly, seen from very slightly above.
+
+THE PEOPLE
+The sky people have pale blue skin, long calm faces, and blue crystals that grow out of their heads and shoulders. Their clothes are cream, deep blue and gold. The second attached image shows the outfits. The third shows their portraits. Use the faces from the portraits and keep the outfits close to the second image. Faces must be visible: no helmets on, no masks, no hoods up.
+
+ROWS
+1. VAEL. Number 1 in the second image. White, gold and blue plate, a blue cloak, a longsword at his side, and his crested helmet under one arm.
+2. THERON. Number 2. Long cream and gold council robes, a crystal crown, empty hands.
+3. HALE. Number 3. Worn plate over a long blue and cream coat, a round-topped shield, and a heavy key ring on his belt.
+4. ORRIN. Number 4. Armor that's a size too big for him, a tall blue and gold shield, and no helmet.
+5. IONE. Number 5. A blue and cream dress with a hood pushed back, holding a small glowing blue lamp in both hands.
+6. NYE. Number 6. A long grey and blue scribe's robe with ink on the sleeves, and a big closed register held against his chest.
+
+BACKGROUND
+- One flat, solid magenta, exactly #FF00FF, everywhere behind the art. No gradient, no floor, no shadows on the ground, no glow spilling onto the background.
+- Don't use magenta, hot pink or bright purple on the people.
+
+DON'T ADD
+- No text, labels, numbers, grid lines, borders, frames, or extra characters.
+- Everything is an original design. Don't copy any existing game, film or brand.
+```
+
+### 5. Kesk, Irrik, Quill, Drast, Sela and Corin, all four ways (attach style.png, then caelora_people2.png, then your new portrait sheet 2)
+```
+Create ONE sprite sheet for a fantasy tactics game. Portrait canvas, 2048 x 3072.
+
+LAYOUT
+- A strict grid of 4 columns and 6 rows, 24 sprites in total. One person per row.
+- Columns, left to right: 1) front view, facing the viewer. 2) side view, facing LEFT. 3) side view, facing RIGHT. 4) back view, facing away.
+- All four views in a row are the same person, in the same outfit and colours, at the same size. Everybody on the sheet is drawn to the same scale.
+- Every sprite is centred in its own cell with its feet on the same line, and plenty of empty space around it. Nothing touches or crosses into another cell, including weapons, crests and cloaks.
+
+STYLE
+- Match the first attached image exactly: detailed hand-painted retro fantasy sprites with a clean dark outline, soft shading, and light from the upper left.
+- Full body, standing calmly, seen from very slightly above.
+
+THE PEOPLE
+The sky people have pale blue skin, long calm faces, and blue crystals that grow out of their heads and shoulders. Their clothes are cream, deep blue and gold. The Veyr are feathered bird people with beaks and strong clawed feet. The second attached image shows the outfits. The third shows their portraits. Use the faces from the portraits and keep the outfits close to the second image. Faces must be visible: no helmets, masks, or hoods up.
+
+ROWS
+1. KESK, a Veyr. Number 3 in the second image. Broad and heavy, a tall red crest, patched bronze and leather armor, feathered arms, and a big axe.
+2. IRRIK, a Veyr. Number 4. Lean and quick, a red tunic, leather straps, and a long light spear.
+3. QUILL. Number 2. A stooped old man in layered blue and cream robes, crystal antlers, a very long white beard, and a gold staff.
+4. DRAST. Number 5. Massive gold plate with crystal spikes on the shoulders, a blue cloak, and a two-handed sword held point down.
+5. SELA. Number 1. A tall bald woman in cream and dark blue robes with gold shoulder plates, a white half mask hanging at her belt, and a tall crystal staff.
+6. CORIN. Number 6. A huge old builder in a thick leather apron with blue sleeves, and a long-handled stone hammer.
+
+BACKGROUND
+- One flat, solid magenta, exactly #FF00FF, everywhere behind the art. No gradient, no floor, no shadows on the ground, no glow spilling onto the background.
+- Don't use magenta, hot pink or bright purple on the people.
+
+DON'T ADD
+- No text, labels, numbers, grid lines, borders, frames, or extra characters.
+- Everything is an original design. Don't copy any existing game, film or brand.
+```
+
 ## Waiting for art: the people of Chapter 4
 
 Chapter 4 is playable without any of these. Right now these twelve wear their class's outfit, so they look like anybody you could hire. Do the portraits first, then attach your new portrait sheet to the other two.

@@ -14,7 +14,7 @@ def main():
             app.handle(e)
         app.scene.update(dt)
         app.scene.draw()
-        pygame.display.flip()
+        app.show()
     pygame.quit()
 
 

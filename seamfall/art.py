@@ -141,11 +141,16 @@ def portrait_size(who):
     return _cache["size", who]
 
 
+OWN = ("wanderer", "joss2", "freja", "freja2")         # their normal portrait fits in with their faces
+
+
 def face_for(who, words):
     """The portrait to use while somebody's saying something: one of their faces, or the normal one."""
     from . import moods
     there = lambda m: portrait_size(f"moods/{who}_{m}")[0] > 0
     m = moods.best(there, moods.mood("joss" if who in ("wanderer", "joss2") else who.rstrip("2"), words))
+    if not m and who not in OWN and there("serious"):
+        m = "serious"           # their old portrait's cut differently, and their head would change size
     return f"moods/{who}_{m}" if m else who
 
 

@@ -10,20 +10,18 @@ from .lowbridge import PLACES, Story
 from .menus import Controls, Endings, Settings, Title, Wheel
 from .party import FOR_WINNING, first_party, new_party
 from .screen import Screen
+from .window import Window
 from .world import Evolving, Card, Choose, Hire, Log, NameIt, OnTheRadio, Shop, Talk, Town, WorldMap
 
 
 class App:
     def __init__(self, surface=None):
         settings.load()
-        self.s = surface or self.open_window()
+        self.window = None if surface else Window((W, H), settings.now["fullscreen"])
+        self.s = surface or self.window.page
         self.pictures, self._story, self.where = {}, None, "town"
         self.done = False
         self.title()
-
-    def open_window(self):
-        full = pygame.FULLSCREEN if settings.now["fullscreen"] else pygame.RESIZABLE
-        return pygame.display.set_mode((W, H), pygame.SCALED | full)
 
     @property
     def story(self):
@@ -389,9 +387,15 @@ class App:
     def flip_full(self):
         settings.now["fullscreen"] = not settings.now["fullscreen"]
         settings.save()
-        self.s = self.scene.s = self.open_window()
+        if self.window:
+            self.window.set_full(settings.now["fullscreen"])
+
+    def show(self):
+        self.window.show()
 
     def handle(self, e):
+        if self.window:
+            e = self.window.event(e)
         if e.type == pygame.QUIT:
             self.done = True
         elif e.type == pygame.KEYDOWN and e.key == pygame.K_F11:

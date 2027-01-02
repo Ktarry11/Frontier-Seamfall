@@ -1,0 +1,1460 @@
+How the main people look when they say a line. Under a name and a face: how each line starts.
+A line that isn't here goes by the rules in moods.py. If you change a line in the game, change it here too (the tests will tell you).
+
+[joss angry]
+You can't know that.
+You know this water better than anybody. So you're
+It's just names. There are hundreds of them.
+I told Nell he was coming for Sunday lunch.
+What if the record says you're wrong?
+He said that we were good at telling people things. So
+You're worried about the type?
+You told me once that you'd been frightened of yourself
+You'd put a price on me.
+You've got forty people to feed.
+Who's asking?
+It's gone. We saw it. It was crossed out.
+Three of you.
+We don't want to hurt anybody over there.
+Which way did he come?
+
+[joss cry]
+I know. I've got you. We've all got you. Nobody has to
+
+[joss laugh]
+We'll take the coins he owes us and leave the cheese.
+You're late!
+Freja! That's three! Kieran, that's three!
+Nobody did! I'd tell you! I'd tell you if it was me!
+Nearly everybody! You came back!
+That puppy's got hold of a wolf's tail!
+You marked it with a stick.
+It's a big onion.
+You healed me with a biscuit?
+
+[joss sad]
+What happened to the other two?
+If you're right about the radio, then Hugo and Wyatt
+Hugo. Wyatt. Oliver.
+And Hugo was in goal when it happened. He never found
+I'm not hungry, Ruth. Thank you.
+Leave them, Nell. Nobody minds.
+When did he go?
+Maybe they haven't.
+He was frightened, I think.
+Put it in the pot.
+Three piles of stones. And three bowls.
+She told me she'd put them away.
+Put them on, Tarek. He'd want somebody to have a go.
+There are boots in here. And a hat, with a name sewn in
+He looks worn out.
+Go home, Owen. Please. Somebody's waiting for you.
+He's crying.
+We can't help anybody if we starve up there.
+I'll remember it. That'll have to do.
+I don't know. But I'll look. If we find anything that
+No. I don't think that they are. I think that you know
+He tied these for us. If we leave them, somebody else
+Twice round, and then under. That's how he does it.
+He made it. I'm not leaving it out here for that boy to
+I said that I'd look.
+So they went somewhere. They didn't just stop.
+If we go, we lose the ship, and everybody on it.
+No. It wasn't. He was the last one. He could have run,
+Yes. It was quick. He didn't know anything about it.
+They might be.
+Hugo. Wyatt. Oliver. They've got both. A thin line, and
+He told me about his son. I don't know if any of it was
+He's still there.
+I know. I can see him.
+Then lend him a blanket. He gave his away.
+He isn't coming, Nell.
+I don't know yet.
+He's not coming. Not yet.
+Did you find him?
+Eleven what?
+He's stopping to carry them. In the middle of it.
+They're blank. All of them. There must be a million
+He tried to hurt somebody. Take him, Corwin. But feed
+I know. But he's just found out that his whole village
+Take the good blanket. It's cold on the tops.
+Go and see your family. I mean it. I'd have done the same.
+I said that I'd go back for them.
+I know. I saw him from the window.
+I said that if I started, I wouldn't be able to leave.
+Where is he now?
+No. Let him walk.
+Somebody's laughing, as well. I don't know which is worse.
+Those are our faces. That's a good likeness of Freja.
+We'll meet up. When it's gone quiet.
+I don't know. I'll be there on all of them.
+It's round the back, by the wall. It's just a white
+If it goes back how it was. If you two wake up over
+No. Sit next to me anyway.
+You carved the stone. For Hugo and Wyatt and Oliver.
+For one evening.
+What's it for? You said that the stone was finished.
+Hugo was going to be a goalkeeper again. Wyatt was
+You want to give water to the people who tied you up?
+It was on the Copper Hill, in the winter. There were
+I'd have been hungry too, after eight years.
+It's Maren's map, but made of doors. Somebody else has
+This is where he lived? It's so ordinary.
+No. Me neither.
+And a toy horse. And a crown, and about forty chairs.
+I don't want to take anything now.
+He met a boy on the road. He's from Earth. He was
+Edwin asked him to tell you. That's nearly all that he
+We could stay.
+Edric's left his pack.
+Did they answer?
+You've never looked through the window?
+He's kept every logbook. 'Dusk. Lit. No ships.' It's
+That's the cobbler's. He moved away. Everybody said
+Nobody ever said that they were. Nobody could remember.
+Should we put their names back?
+I've thought about that a lot.
+You don't owe me anything.
+There's a glass on the stone. It's full.
+I'm all right.
+Does she know who you are?
+What day is it?
+There's one more bucket.
+I said that I'd be there on all of them. I've missed
+He's carried water to eleven families, every day, for
+He's just tired, Maud. He's called Ben.
+Are you eating all right?
+Give it to her. Let her have a whole one. She might not
+Nineteen of you. I said that I'd look after you, and I
+They'll need people who can sail. There are nineteen of
+Before any of it. Kit and Robin.
+I thought that they'd read it together. I thought that
+You had nine theatres, Ilse. What did people do in
+Well, then.
+This is where I told them to go left. I drew it on the
+Here. They're not broken. There's just a bit of mud.
+Abel's still standing down there, on the left. I can
+Don't. Please. Not tonight.
+We never got to the record. I don't know who's got it now.
+I told Salvador that I'd look after them.
+I know. I still said it.
+I don't know. I just know that I can't watch.
+No. But you told me about him.
+Nell's on here.
+It's gone so quiet.
+I can't read it. You crossed it out too hard.
+I gave it to Saltstair.
+They don't know who I am.
+That's four.
+Don't. I know who.
+Which way did you vote, Nell?
+All right.
+Have you got any buns?
+How are you?
+Then they're not stealing it.
+This is where he sat. There's ink on the grass.
+Let me see it.
+No. Go back to Saffron, Rafe. It's getting cold. Have
+Nor do I.
+And those are them. On the steps.
+It's been more than a year, Mrs Aldous.
+Mrs Aldous put hers on, and then she shut the door. She
+This is from somebody called Maud. In Lowbridge. Her
+I don't know. It's from Lowbridge.
+Do you know?
+Then don't tell me. Not tonight. Is it enough time for
+You were all crying. My mum made tea, and I carried it
+I told them to take the left path. I drew it on the
+No. Hugo would've gone to look at the nothing.
+Who told you that?
+There's ink all up your arms.
+With a thin line. Yes.
+Hugo, Wyatt and Oliver. I knew them for one evening.
+You haven't said anything since this morning.
+I had no right to do that to them. He just wants to
+They hate me.
+And does it get easier?
+It was quieter. My gran hated it. She said you'd all
+People here don't say it to you. You'd all lost
+But then there's Ruth, and there's medicine, and my
+So where are they?
+This is where Mina used to teach?
+Dev. He was called Dev. He was here. He was looking for
+There's a chair at the end. Three of us could sit on it.
+I can't read it. He's crossed it out so many times that
+We found it, Stan. It's up on the old street. There's
+He left the lights off and the door shut. And he'd put
+This is for you, Nell. It's a bit late.
+You should go.
+There's a light in it. It's blue.
+They laid the other two out anyway.
+
+[joss serious]
+You're pulling down the mast.
+It isn't ours to tell.
+I told them which way to go, Nell. I'm going up there
+You don't like anything that hums.
+Go home. And leave people's packs alone.
+You've got eight people asleep in there. We didn't want
+No. We trust each other. That's the whole point of us.
+We can't stop. Every day, he sends out more of those lists.
+Left. It's always left. The right one goes into the gorge.
+It isn't up to me. It never was. Hugo would have gone
+I know you do.
+There's one woman on that gate. She's leaning on her
+Then we come back, and we ask him again.
+Then you know why it matters.
+I said that I'd go back. I said it to their faces.
+We don't need to. We know each other.
+No. If I start, I won't be able to leave.
+Nothing. Don't hurt him. I just want to know where he goes.
+When did you last ask him a question?
+That isn't what I asked.
+No. Have you eaten?
+You could have just told us to stop.
+Don't. It isn't the same.
+Then you'd better cross it out.
+I don't know yet. Somebody who can do something about
+It isn't for you. And I want something for it. Stop. No
+It's theirs. It isn't yours, and it isn't ours. They
+Maybe. But they get to choose. You never let anybody
+We can't say that, can we? They'd ask us where it is.
+They're looking for all of us together. Nobody looks
+Nell's. On a Friday.
+I told them about the sea. That it came back. Wyatt
+Pell. He already has.
+Then put, 'They were nearly there.'
+There are two at the top, in different ink. They've got
+You'd have had to stay, and I need you to get me to
+I know. I counted them.
+For what?
+I know. I'll swap with you.
+I know. Show me the map.
+No. You've done six months of that. Come home.
+I know. I want them to be able to say that they were asked.
+Take her.
+Come up with us. When there's somebody who can read it
+On the stone that Petr made.
+Nobody knows that it's here. Only us and you.
+We're going to take it up there, above the cloud. If
+That's the last of the nine days. That's the Pines.
+Then why are you doing this?
+Right. We're going right.
+I know. Abel can't sleep, Freja. Hollis can't get up in
+Not the hundred and twelve, though. Just the ones who
+I think that I do. There. That's Abel. I've spelled it
+You can't keep being the one who decides. And nor can
+Then I'm going to read it. All the ones you've ever
+By themselves, they couldn't.
+No. Thank you. I'll keep it.
+Lowbridge.
+You lot hated that press.
+I wasn't going to.
+No. It isn't.
+No. That was somebody else. That one's gone, and I
+In Lowbridge. Over the bakery. I'd never met anybody
+We're not going to burn it.
+All of them. Put them in the stove.
+Then that's two hundred people who get a few more weeks.
+'Your name's been written down. Don't stay at home, and
+I mean go back. All of you. Turn round and go back to
+I told the last three which path to take, Freja. They
+There's an inn at Halfway. Ask for Ivor. He won't turn
+Then I'd hate me too. If we find a way to talk to
+I was nineteen. I was feeding the hens. There was a
+And there were farms that just weren't there any more.
+All of them. That's what they've got in common. They
+It's warm, Tarek.
+
+[joss shocked]
+It's you. You're the man on the radio.
+That isn't him, is it?
+Joss.
+They really thought that it was his fault.
+'Six houses on Tuesday. Three on Friday. There was a
+Pasang, what did she mean?
+Six. That's what he said.
+It's all our names. He's got every one of them right.
+This is good paper. It's thick. Nobody in Lowbridge has
+Sophia? What are you doing here?
+I told him about Robin. He sat there and listened to
+It's warm down here. Why's it warm?
+That's the sea? It's rock. It's all rock. It's got
+Is that a ship? On legs?
+It's a whale. It's a whole whale, and it's stone.
+That's a whole village. There are babies.
+All the statues have had their faces cut off.
+Is it always this loud?
+From home?
+You're Dev.
+It's like a window. There are fish in there. They're
+They're all front doors. That one's got a letterbox.
+It's names. It's thousands of names. They go right up
+What delivery? You're on top of a cliff!
+There's a ticket office. It's got a clock in it, and
+There's a bit of string tied to it, and it goes off
+There's a crane on top of that cliff. Who needs a crane
+There are flowers growing out of the rock face. Right
+It was lying on something. It's a ship's bell.
+That one wasn't asleep. It was guarding this one.
+It's just the hill. It's just the hill, and it's
+I can hear somebody singing in there! Somebody's kitchen!
+They've stopped.
+He's taken it down.
+There's a drawer of them. All the ones that he got wrong.
+Do you two know each other?
+Twenty million? In one town?
+Lose them where?
+Hugo and Wyatt and Oliver were about to climb a mast
+She was here on Tuesday.
+There's a kettle on that stove.
+It's a whole town.
+'New Halifax.'
+I've lived here all my life, and I never knew that this
+Follow the what?
+Look at the first one. It's the very first page.
+Come and look at this. There's a hole in the bank, and
+
+[joss shout]
+We're in a fight!
+It's her mill!
+We're people!
+You sound like you're enjoying this!
+You can tell me all of it! Just duck!
+Get in. Everybody who can row.
+He said some cloud, later on!
+Pasang! Come back with us!
+You can! We'd be angry for a month, and then we'd be
+Then afterwards!
+We can't leave our names here!
+You didn't! It's all right!
+Run. That one's called run.
+Dev. Please. After.
+Don't put it on. Freja. Freja, that's me. Why do you
+There are children in them!
+I noticed! Thank you!
+I know that you did!
+I'm minding them!
+Nobody did! That's the point of it!
+You showed me! On the Snow Gate! You said, twice round,
+Then hurry!
+People die when he writes on it!
+I know we are! That's why I'm doing it!
+I want you to still be alive next week!
+Keep calling them out!
+No. Leave it on. Please leave it on.
+
+[joss smile]
+Come with us. You can ask him yourself.
+One of them wanted to meet you. Wyatt. He listened
+I could do it for him.
+He says hello. And it's sunny until four.
+Not yet. We'll keep looking.
+You say that to all of them?
+I'm going to fill this cup. I think Abel would like that.
+Abel had three. The hunters want to know if you'll
+Ruth sent these.
+Like snow.
+There's an old boat under the bank. It's been here for
+'Dev's Wall.' And there's a tiny duck next to it.
+He really did it. He climbed it, and he named it.
+There's cider.
+It'd feed the camp until spring, Bryn.
+He's called Walter. He makes it up. He does it every
+He's lovely. He's got a kettle. He said to tell you
+Keep together. Don't walk after dark. If somebody in a
+I know somebody you should meet!
+Go on, then.
+We found Tom, though.
+You gave me a hat.
+I've never seen the sea.
+It's blinking. Long, short, short. That's Isla! She
+I know that knot. Freja. I know that knot.
+I believe you. I've never seen it, and I believe you.
+Nerys. Get your people on the ship.
+It says that you like us.
+Big? Fur coat? Says sorry a lot?
+It's beautiful here. It's so quiet.
+I've got three friends who'd have liked nine days.
+He's coming with us.
+I can't help it. Tell Bea that there's a dog in this one.
+It's blue. And now it's green. He said it would do that.
+There's a lamp lit. And one chair, and one book.
+Is it yet?
+You'd better get a move on, then. We've got a ship.
+I'll look after them. Go. Take Maren, and take her
+An evening. I drew them a map in beer. I've thought
+That's a limpet. And that's a cormorant.
+It's a garden. It's a whole garden, on a ship.
+That's hers, at the end. The blue one.
+And here's the cradle. It hasn't got a scratch on it.
+Morris has left something on the step.
+There's another one. That's twenty-two ducks.
+He talked about you all the time. He told everybody
+They hid in your cradle. Well. One of them did.
+Do you want us to ask after him?
+Four, with the jam.
+Of course we will.
+There's a girl who's writing a book. She wants one true
+She's already ruled the lines.
+He's made two of each.
+It's a duck.
+Wyatt's ducks had their feet wrong. This one's feet are
+You can see right down from here. Through the stone.
+He's left the wooden horse on the smallest one.
+You can see both coasts from up here.
+Take them up to Colin.
+He's carved it into the rock. 'W + D. First ascent. W
+The bread's on the table. He's cut three slices, and
+Tell Ilse. Tell her to bring Tilda.
+Lowbridge put money on me?
+Then I'll have had a drink.
+I know. I'll pay for the window.
+Evening. I don't think that we've met.
+Abel. You've got your glasses on.
+It's still Friday.
+It's a long story. The red bit's Wyatt's. I thought
+Maud. This is the boy who met Edwin.
+It's all still here. There's yellow. There's so much
+How long would it take to print something else?
+Just our names. And where we were, that day, and how
+I know you are. Get your bag.
+I can smell them. I haven't smelled an apple in months.
+It's gone red where they fell. Look at the grass.
+Plant it. If I'm wrong, then it was only an apple.
+You came for the ship.
+Say that you'll come with us. She can't take everybody,
+Have you still got it?
+That'll be Abel. He knows that I'd never go right. He
+Oliver made those for you.
+It does. Wyatt put it on the map as a duck.
+It does look like a duck. When you get up here and look
+He said that it was a bog. I thought he was just being
+It's exactly the same. There's the wall. That's where
+You brought your table.
+I've got you. Mind the edge.
+No. I've just heard that it's good soup.
+Peter Aldous. He had a dog called Biscuit. Simon Hale.
+Hugo. He was a goalkeeper. Wyatt. Oliver, who wrote it
+She's fine. They've been ferrying people. They've all
+I know. I'd like one.
+How did you keep it, when he came?
+They're Biscuit's. Mrs Aldous said that she'd had a litter.
+I promised somebody a dog. I said it a year ago. I said
+They're drinking. They're only drinking.
+I've got one. I can feel it. There's a boy on the
+Could I keep one? There's a little girl in the hills,
+The man with the red hat.
+She said that it's for whoever's next door to somebody
+It's bread. It's still warm.
+There's a name on it. It says Ben.
+It's a hill. With a town under it.
+He must have done it from memory. He's got Wyatt's nose
+There's an onion. Somebody's planted it, by the old fire.
+Then I'll make pancakes.
+How do you stand there like that, and let them hit you?
+You don't have to.
+You mean around.
+We've got two hundred and twelve addresses. So we write
+We pulled people out all day. They kept on thanking us,
+I'll take the first watch.
+I'd like to see that.
+How long ago did you last have something to eat?
+How long do you think she's been keeping it warm?
+It's a picture of a town, up in the clouds. My gran
+Wyatt drew ducks. He drew them on everything. Somebody
+Nell's put hers up over the bar.
+He read it four times. He said that he can read, now.
+Pip's got a lot of stars.
+Maud's husband has got a red hat.
+He's pressed flowers into some of these. Right into the
+There's a house up there. It's got a bright yellow door.
+
+[joss worried]
+Sorry?
+What if you're wrong?
+Did they have a cart with them?
+Did they say so?
+And if you get to the end of it, and there's no way home?
+How much flour is in there?
+He's the size of a house.
+How long have we got?
+Your cider.
+Do you want us to come up with you?
+Does it always work?
+Do you smell that?
+They left in a hurry. There's money under the fire.
+There's a woman up there with a saw. She's cutting it down.
+There are three people on the road ahead. They're singing.
+Stand here with you, until it's light. Then you can
+There's a man at the top, and a big stone bowl next to
+Pasang!
+We only want to ask somebody about some paper.
+We only need to get to the mill.
+We haven't told anybody.
+We're nearly there!
+Pasang! Come back!
+Did he fall?
+Is it safe?
+Is there another way across?
+What's at the end?
+What happened to them?
+There's water on the floor. It wasn't there before.
+Why would you want to?
+We could help you look for them.
+What's it like, when it moves? The sea, I mean. The
+I'm trying! I'm really trying!
+We're trying!
+Who are you?
+Do you know what happens to the people on the lists?
+Is Pasang all right?
+How long have they been there?
+So Edric thinks that he'll get them back. Bastian
+Who's right?
+Somebody's digging.
+What's that noise?
+We're taking it with us.
+You could say yes.
+Where were you, when it happened?
+How many of them?
+It's two boys. They've been in there since yesterday.
+Who are they?
+There's water down here. It's up to my knees.
+It's stone, though. It's all stone.
+From which side?
+I've counted one wall. I think that there are about
+Ilse said that we could take one thing each, if we
+They've got no faces either.
+There's something green out there. Right out on the stone.
+Is it magic?
+I think it's gone back to sleep.
+The water's gone dark. All of it, at once.
+How many doors opened today?
+Put the buckets down, Kieran. Don't spill them. She's
+Are your eleven all right?
+He's not well, Mrs Aldous. He's been carrying water
+There's a light on.
+Where will your men go?
+It's all right. Nobody'll be waiting for us on this
+They voted.
+How did you stand it?
+It's just a loft. There's nobody here.
+How many is that?
+Is there any left in the pool?
+Do you hear that? It's people. It's hundreds of people,
+Why can't they open it?
+What if they just pull them down again?
+Does it hurt you, when you heal people?
+Where's the next one?
+He was at the hut. He's cold, but he's all right.
+You've lost thirty people, Yusuf. There's worse ahead.
+I won't lie to you!
+Do you know what happens to them?
+How many are waiting to go out?
+What if somebody won't turn round? What if you've tried
+Mina said there were six houses up here.
+If what happens again?
+And the people you were with?
+What's wrong with it?
+Do the others know?
+Are you Nico? Your sister sent us.
+So this is why nobody's had hot water for a week.
+She won't back away from the eggs.
+Were those statues always on the roof?
+Somebody lived in here. There's a bed, and a fire pit.
+And there's a letter at the end of it. It's a D.
+It sounds like somebody tapping.
+And those are what he's got looking after them.
+Do you need it?
+
+[tarek angry]
+You were aiming at our legs.
+What do you want it for?
+Why would a whole city do that?
+That's what he thinks, too. The man who wrote the
+'Wanted. For the theft of the kingdom's last record,
+'Wanted. For burning the kingdom's last record, and for
+Does that make you angry?
+By who?
+There. Nobody gets drawn again.
+It burns blue.
+Then call them off!
+Against what?
+Who was on it?
+
+[tarek laugh]
+It was Joss's idea.
+It's very good!
+He had three plates.
+You don't know their names!
+You started without us!
+I had to mend a dam!
+You always said that the right one goes into a bog.
+
+[tarek sad]
+Take your time. Both of you.
+They're fighting like they've nowhere else to go.
+He's hung up the spare pair. So the tree can see him
+That's a long way to walk, for a woman who runs an inn.
+There are gloves under the first one. Big ones, with
+There's a sword here. It's had more care than the flags.
+Help me with this lid.
+He's left his pack here. It's everything we gave him.
+I know. Keep them.
+He's waving.
+Pasang was the one who sat with him.
+We're sorry.
+He sat on them?
+Somebody's crying.
+There are men on the coast road. Forty, and more
+I saw Abel.
+I had a neighbour in Cairo, Mr Nabil. I fixed his tap.
+You were being kind.
+They're what was left. When the houses went. Somebody's
+Somebody doesn't want us reading them.
+They knew that it did, though. They got that far.
+Did they come back?
+There's a rota on the wall. The last name's from Sunday.
+Not the last one. 'Dusk. Lit. Saw a light on the water,
+How many of them went up to have it done?
+And the colour went.
+You can let go now.
+Who did you bury?
+What day is it?
+He won't be stupid enough to go.
+Then somebody gets left.
+The radio's been off since Friday. There's only a hum.
+He's got a son.
+Does she know that you're all right?
+He takes it off them. Nobody ever said where it goes.
+Freja. He's said it. He's said it four times.
+How long has your gran been on the other side?
+'We don't know why it happened, and we're sorry.'
+I've got no children. But I think I'd have done the
+'Lowbridge'. That's what somebody said to me. It
+You should bring it up.
+I saw a bridge go like that once, in a flood. It
+Are you sleeping?
+How do you feel?
+'Where were you when the worlds joined?' They've all
+There's only one name on it.
+It hasn't blown there. Somebody's hung it up. And
+
+[tarek serious]
+Then leave the mast alone!
+Somebody has to!
+You can explain it to the people you've robbed.
+If that goes, we've got nothing to follow.
+Freja. Leave him be.
+Nobody uses this rock again. Break the lamp.
+They'll know to stay away from it.
+And he's the one who burns them.
+Round is nine days. We've got food for three.
+So somebody's been getting people off the list.
+You don't know what's going on. None of us do.
+He must have been out here for days.
+Colin. Those are people. And if all of this is real?
+Put it down, son. Put the knife down.
+He was sixteen, Colin, and he asked you if it was real.
+He's the most frightened person we've met. He's just
+I fixed water pipes for a living. If you don't know
+Is there a record? People keep saying that there is.
+Here. You're the mapmaker?
+You're going to him.
+Get behind me. All of you.
+We shouldn't split up.
+He was wrecking ships.
+We could put the light out.
+That. The big one. With its mouth open.
+There's a name on every one, and a place. It's good
+So that somebody would know.
+I can hit things.
+He's a soldier. Of course they are.
+It's opened its eyes. Everybody behind me.
+The left gate sticks. If it goes in the night, there's
+He hasn't done anything to them that they didn't ask for.
+I've got a gate that's about to fail, and nobody else
+Then go home.
+That I was pulling people out of that water.
+There are six who didn't go to the table. One of them's
+You print the posters.
+If they find out, they won't arrest her.
+You've just told everybody where we'll be.
+Edric. It won't say what you want it to.
+When I was in Cairo, there were three pumps, and one of
+I got up in the morning, and I went to that one first.
+I can do that.
+Nobody. You had forty. You lay the table for forty, and
+Then why do you still sell it to him?
+Lists of names.
+If that street came here from Earth, then maybe it's
+I think that something which was joined isn't joined as
+So he isn't punishing anybody. He's keeping it quiet.
+You could have left it, and lived.
+I don't like lists of names any more.
+No. It's a chest. She must have thought it was one.
+So this is where he keeps the old ones.
+
+[tarek shocked]
+Forty people?
+Can he hear you?
+Twenty-nine. Thirty. That's all of them. That's all of
+Pasang.
+He's thrown something over. It's his rope.
+'Wanted. For spreading a false record, to frighten
+Petr. Those statues weren't facing us when we came in.
+What guards?
+It goes a very long way off over the edge.
+There's a mask on the last one. It hasn't got a face.
+Freja, did you just set fire to that man?
+That isn't a log.
+It runs downhill. Everything that he crosses out runs
+He's drawn Hugo. And Wyatt, and Oliver. They were never
+That's a road. A proper road, with a line down the middle.
+It'll be eight years old.
+There are four coats by the door. Two of them are small.
+Joss. What did Wyatt say his friend was called?
+We're under the lake. That's the sky, through the ice.
+Who needs a door that big?
+
+[tarek shout]
+We'll shout at them for you.
+We're not your enemy!
+Then let us past!
+Ask me in a minute!
+Behind you. On the rock. Get down!
+You're not even trying!
+All of them!
+Has she?
+Abel, your glasses!
+Then come with us!
+Stay on top of it and keep your head down!
+Mind the vents! That water will take your skin off!
+
+[tarek smile]
+Not on your own. I'm Tarek, and this is Freja. We heard
+They're from the baker in Lowbridge.
+And his savings. Behind the cheese.
+Candles, and a veil. Somebody was going to be married here.
+Give me that one. Where do you want the first wall?
+You did.
+Then you'll be home on Sunday. Stay behind me.
+He's gone. He went straight up that rock.
+I can run that down to the village with a pipe. It's
+He was here, then. Last night.
+And a note. 'Third arch. Please wipe your feet.'
+He's put them all back, just as he said. He's even
+That. Don't let go of it, whatever happens.
+She asked me what it was for. She's the only one who's
+You cut your hair.
+There were new posters on the gate. They've drawn
+How many can you take?
+freja
+Its feet are wrong.
+Somebody should.
+I've got short friends.
+We'll write to her tomorrow. I'll help you.
+It's not much.
+Everybody except you.
+I thought I might open a place to eat. Small. Six tables.
+I will. I'm good at it. Nobody's ever let me show them.
+I'd already counted yours.
+About an hour, the next morning.
+No. You're fast. I'll teach you to stand behind me.
+Somebody gave me tea that morning. A woman. I've never
+All down one side.
+I'd like some lamb.
+I'll run a pipe down to the inn. It's not far, and it's
+For fourteen years. It's the first useful thing I've
+I've drawn you a plan for a pipe. You won't have to
+They've left us some firewood. They hardly had any.
+
+[tarek worried]
+What moved?
+The ground's been dug up. From the inside.
+Something's coming up behind us.
+There are people on the road. They've got torches.
+There's somebody on the roof of that hut, with a
+Or for us.
+You don't owe it to us, Joss. But we're here, if you
+How many?
+It might be nothing.
+On your own?
+Is there another way round?
+Is it safe?
+Then let us across!
+Put your hand on the wall. It's shaking.
+Why does it matter to you?
+How far is it?
+Tarek!
+There's something else out there. It's under the
+Can you still carry a shield?
+Where?
+What did you say to them?
+The walls. Look at the walls.
+They don't seem to need them.
+Joss. That isn't them.
+I know that walk. That's Gunnar.
+We have to go to Lowbridge.
+They'll be hungry.
+There's a baby crying in that house.
+There are lanterns on the left path.
+Then why doesn't she say so?
+You don't have to do it yourself.
+Are you scared?
+Do you wish you hadn't?
+There are wolves as well, though.
+That one's looking at you, Joss.
+Don't sit in it.
+Whose is it?
+You're still awake.
+Were you frightened?
+I can't see a mile. I can barely see my own feet.
+They're starving. Look at their ribs.
+We can't take sixty people over that pass. Half of them
+I don't know.
+You don't want to do this. Your hands are shaking.
+I can see three.
+Quiet. There's something in the kitchen.
+We're not alone. Behind you.
+Stay where you are. We're coming up.
+
+[freja angry]
+That's ridiculous.
+There's medicine in mine. People need it. No.
+Or we put a match to it.
+
+[freja cry]
+I want to talk to them.
+
+[freja laugh]
+Cheese. He's been hiding cheese.
+Then they'll stay put!
+I can count! I've been counting for six months!
+I'm a midwife. I know where it won't break anything.
+I have lost a boot. I'm not going back for it.
+Good for her!
+In this one you've got a moustache.
+Was the cat all right?
+It worked, didn't it?
+
+[freja sad]
+Don't. Not yet. Let's go and see.
+You said three names, one night. Hugo, Wyatt and Oliver.
+Oliver wrote a journal for his dad. His dad's blind. He
+What will you do now?
+What was he like? Tam?
+Come and eat something first.
+No. That's somebody in armour. Abel's brother was a cook.
+There's a note. It says, 'If I'm not back by spring,
+Give it to me. I'll take it to her.
+Freja. Are you crying?
+There are nine people in those tents with the same
+Then we'll just sit here for a bit.
+I counted. Nine of them won't.
+You let them go.
+Somebody should know that they were here. Four coats.
+It doesn't feel like enough.
+What is it that comes?
+There's medicine in there, Jory. And food. They'd want
+Edric's stopped at the end of the quay. He's waiting
+And the rest of him?
+They're names. People have written their names down,
+He thinks that his children are under there.
+Did you ever lose anybody?
+I've still got his gloves.
+I was going to throw them off the edge.
+He didn't say no.
+Will you go and see Nell?
+With people on them?
+Would they want you to do this?
+No. I don't think he forgot.
+Hold this here, and press. It hurts because you're
+What happened to the eleven, Kieran? Afterwards?
+Do you remember her name?
+Yes. Not today. But yes.
+You don't have to say anything.
+He's frightened.
+Yes. Well. That's what makes it hard.
+Everybody here has forgotten?
+Sit down. You haven't slept in days.
+So you made them forget.
+They are. I checked.
+They're reading it out. I can hear her voice, but I
+How long did you know them, in the end?
+I don't know.
+I could. Would you believe me?
+My husband was on the other side. I don't know if he's
+What would you put, Joss?
+This is exactly what he needs. He'll be better by the
+There aren't any houses.
+There's a space at the end, and somebody's already
+There are two cups on the shelf. And a little one.
+I didn't want to feel sorry for him.
+There's a whole wall of wedding rings. Somebody's filed
+She meant it kindly. Take the sword. Leave the horse.
+They're starving.
+It's wound up. Somebody still comes down here and winds it.
+There's a wooden horse in it, and a wooden sheep. He's
+He's written something next to each one now. 'Lady,
+Leave it how it was. Shut the door quietly.
+I don't think that they ever needed them.
+They've gone. There's nobody here.
+That's nine new ones since Monday. They've all got the
+I don't know. Somebody left him on the step. His whole
+It's what it said on the label.
+We've only got Anna.
+I didn't do that to her.
+I don't know. I had a man who cried when he smelled
+Only for a little while.
+Joss. She doesn't know who he is.
+Nothing at all?
+Will anybody believe it?
+You've been sending them the wrong way for six months.
+These are the people who used to bring him cakes.
+What will you tell them?
+Did you see them?
+You've gone quiet.
+Nobody can blame you for that.
+Joss. They'll forget you.
+She's put three bowls out every night for a year and a
+Say that again. About the boy.
+He's got a name. He's got it on a label.
+Who haven't we got to?
+Have you got both your shoes?
+Was the door red?
+Don't you get lonely?
+No. They're starving, and somebody's poured a whole
+I don't think that they wanted to hurt us. I think they
+Did she look like me?
+I know. I'm going to go and sit in the garden for a bit.
+What was her name?
+She was called Helen. She taught the piano. She thought
+None of them have ever been to Lowbridge.
+No. I think that he meant it. That's what makes it so hard.
+Joss.
+Would they?
+Maybe. Then he's had cold coffee for eight years.
+I'd just come off a night shift, and I thought, I'm
+I went back. They're both fine. She called him William,
+I know. It doesn't help, does it?
+Until last winter. They had to leave in the middle of a
+Not for a long time. It's all frozen.
+And Bram?
+People do that. I did it for a year.
+
+[freja serious]
+If it stays up, people keep dying on that pass.
+And then who's on the gate?
+Since who did?
+What are your boys called?
+There are nineteen children on this one!
+You're protecting people from something, and you don't
+Jory. He thinks that a pin in the ground is holding up
+They don't know that. They know that we went out there,
+Was it anybody's?
+There was a label in the blanket. It said William, so
+You came looking for a list, and you stayed for five
+There are sixty people asleep in there, Marit. Can we
+You can do it with your arm in a sling. Hold this.
+Then I'll carry you on that side.
+You'd forget Ruth. You'd forget everybody who came from
+We could find another way. Give us a week.
+There are lights coming on. Joss, look down there. Keep
+You're the man with the ring.
+I don't think I'm the one who should tell you.
+Her name was Helen. You're going to say it.
+You don't. You just look after who's there.
+You think that the worlds are coming apart.
+And her name was in the book.
+We have asked you, Pasang. More than once.
+There's writing scratched into the rock above it. 'Day
+Whose name do you cross out first?
+Then we'll talk to him.
+
+[freja shocked]
+I know.
+What does that mean?
+There's fresh paint over that wall. It's still wet.
+It's coming down out of the cloud. It hasn't got any
+You've been out here on your own for eight years?
+Joss. Its eye moved.
+It's stopped. They're just doors.
+None of them are crossed out.
+One of the kings has got something in his hand. It's a
+There's a door from Lowbridge.
+There are five of them. They're all looking at us.
+Yes.
+Oh. Oh, I see.
+You've been painting the apples?
+It was in them. It was in them the whole time.
+Look at the pool. It's got every colour in it. That's
+There's somebody reading one. Look. Under the lamp.
+There are names cut into the trunk. Pairs of them.
+Who puts a chair in the middle of a field?
+It's from Earth. All of it. There's a post box.
+Look at the edge of that one. It isn't broken. It just
+It was there a second ago.
+There's a calendar on the wall, and it's this year's.
+The table's set for dinner.
+She's nesting. Look behind her. She's come up here for
+And a cup the size of a bucket. Somebody used to sit
+There are shelves all the way back. It's every list
+
+[freja shout]
+Then move!
+I can see the door! It's open! They're on the roof!
+He's getting up. Pasang, stay down! You're hurt!
+I was a midwife! I'm from Aarhus! Look at me!
+Stay where you are, boys! Don't come out until I say
+Get back into bed, William! It's nothing! It's only
+I know! She likes the window open! She told me!
+He was standing on you! How many of them have tried to
+Your arm remembers us!
+Don't drink it! Nobody touch the water!
+It's me! I'm the one that you wanted! Look at me! Did
+Then keep behind us until we get there!
+
+[freja smile]
+You know the way. You could take us!
+I could have a look at them for you.
+There's a path. Somebody's moved the branches to hide it.
+There's a gap behind the top ledge. I can see blue light.
+He's written in the margins. 'If you say it kindly
+Somebody sensible did that.
+She's smiling.
+He looks as if he's just about to say something.
+Did he like it?
+It's his. He's marked the safe way for us.
+I mind all the time. I've got a husband who might be
+You were gone a long time. Did you find it?
+They had the sense to stay quiet. Somebody taught them
+There's fresh paint on it. He's crossed out 'late'.
+You stayed.
+Marit's going to look after you. She's very strong, and
+You didn't. Joss, where did you get that coat?
+Hold on to my hand, and don't look down. One, two,
+Somebody's left thirty-one cups out.
+Five. And a very small one that's asleep in my hood.
+They've lain down. They look like deer again.
+Somebody's going to wake up tomorrow, and know what
+It's come up.
+Everybody faints. What matters is which way they fall.
+You eat as if somebody's going to take it off you.
+Then have mine as well.
+Mine do that. I knit. I'm terrible at it.
+You said that last time, and I could see your elbow.
+You could try ducking.
+We are. Budge up. I've brought the blanket.
+Seven tables.
+No. It's like remembering a word. It's on the tip of
+It's different every time. Yours was 'biscuit'.
+You never say their names.
+Say that again. I'd like to have met him.
+He was cold.
+I say, 'I'm here.'
+I was a midwife, in Denmark. I was on my way home from
+William. He's an idiot, and I'd know his voice
+Not with eggs behind her. I wouldn't move either.
+Then get your boots off first, and get warm. That's an
+This one's different. She's ticked them off every
+All the way. I think that everybody who climbed it cut
+I'll look after it.
+I can hear singing.
+
+[freja worried]
+Were they hurt?
+Let me look at it.
+You've been in a hedge since Monday?
+How did they get up there?
+Somebody's been here. Look, by the mast.
+He's got a broken rib, and he's shaking.
+There's a man sitting in the middle of the path. He's
+They've got a map out. They're from Earth. Look at
+All right.
+What do we call each other?
+How long until you're sure?
+Aren't you going to say anything to him?
+Who are you?
+Then show us a way that doesn't cross them.
+Did he see you?
+You work for him. How old are you?
+What did he say?
+And everybody else?
+Your name will be in his book.
+What happens if they're still on it?
+And if it says that there isn't one?
+Bastian, you were holding her hand as well, weren't
+Do you want to go down?
+You're so thin.
+Which Friday?
+And there are children's shoes under it. They've been
+Two pairs. I can hear somebody breathing. Up there, in
+It's moving. The whole slope's moving.
+What were they swimming away from?
+Somebody's knocking.
+I think that she meant those.
+Is he really leaving?
+What's down there?
+Isn't that Wyatt's duck?
+I don't think that we should wave it until we know.
+It's bigger than the one we fought. Much bigger.
+Nobody wake it up. Nobody even sneeze.
+Don't. I nearly didn't turn round the other day, when
+I know. I've only ever used it to mend people. It turns
+Sit there. Let me look at that arm.
+What day is it?
+Have you got shoes?
+Joss! Get away from that ledge! What have you done to
+Come here. Both of you. I need to look at you.
+I'm up to my knees.
+How did they ever think of sending anybody this way?
+He'll be all right. Saoirse's there.
+You can't be everywhere.
+Lowbridge, then.
+There. In the heather. They're not wolves. Look at
+Yes. I think that the wolves have noticed them, too.
+You had your hand on the back of it.
+He's been past here with his pen, and he never touched
+How are you?
+What will you do?
+What is this place?
+How long have you been here?
+He's lying to you.
+Let me look at that arm.
+Six houses on Tuesday, and three today. Four coats by
+Pasang? You've gone very pale.
+That lamp post. Was it there when we came in?
+There was only a fire here last night.
+What's in the bottle?
+You've been out here two nights. That's the cold. Drink
+No. Get away from the windows.
+Mina did. On her own.
+Quiet. Look at the back wall. It's breathing.
+Is it an egg?
+It's broken, but it's clean. What were you doing up here?
+So is that growling.
+
+[pasang sad]
+No. I'm embarrassed. It passes.
+Is Mina here?
+I wish you hadn't done that.
+I did, once.
+She's tired. Come on. It's a long bridge.
+Joss. Let's turn round. Please.
+Yes. I know.
+It was cold.
+You left the last knot too loose. On the rope, by the
+I can't stay. He doesn't know that I'm here. I think
+Not yet. But it's nearly. Tie it properly next time.
+Have I? Nobody said.
+There was a boy. I was going to tell him about a
+You gave your gloves to the boy with the bow.
+Now you're cold, and he's lost one of them.
+Two hundred and six. And two cousins.
+He worries.
+It's usually close. Most of the people I find are a
+I tell myself it's a hundred more. Then I tell myself
+In case it goes wrong.
+I didn't think you wanted me to.
+No, you didn't have the right. And he's alive tonight.
+Yes. But they're doing it from inside a warm room.
+Every time.
+Go to sleep, Joss.
+Maybe he stayed there.
+I did carry some letters, once. Before I met you all.
+
+[pasang serious]
+Your pace is wrong.
+You'll be sweating by the ridge and freezing by dark.
+I'm still looking.
+Yes. That's when it matters.
+I was a guide, on Earth. In nineteen years I never once
+People say that they've turned round. Then they wait
+Tom. Put your hat on.
+That's eleven. That's everybody.
+They're going to ask you which path to take.
+She's right.
+On day four, people show you who they are. Usually I
+Two. Since then, I've only cared about one thing. I
+Yes. Good. Stay angry. It keeps you warm.
+Was I good to him?
+Same rope. Same day. I don't say those two out loud.
+No. You just get better at carrying people.
+
+[pasang shout]
+Stay close to the rock! Don't chase them!
+I can't!
+There are still names in his book! If I'm not there,
+
+[pasang smile]
+I used to take people up. Nineteen seasons. Here, I
+I'll do better than that. You'll walk behind me, you'll
+Here. We stop here. Nobody walks any further in this.
+You're the first. I don't know what to do with my evening.
+You'll go up anyway. I can see it. So I'll take you,
+I've been cold before. Take it.
+No. I only wanted to ask once.
+Tarek doesn't eat until he's seen that everybody else
+Me? I'm the one who knows the way down.
+Yes. It's a good night. Drink your tea.
+You've got better. Your breathing's good.
+I think that I'm supposed to stop you. I don't want to.
+You put your feet where I would have put mine.
+That's good advice. I wonder who told me.
+I think I'd like to sit down.
+I'll stay with the old man with the trees. He says that
+No. I'm giving you my spare pair. That's me telling you
+You walk well.
+You talk a lot less than people do on day four, too.
+There it is.
+When I see a good mountain, I tell him about it. Out
+That it's a nice little hill.
+Every name.
+You hit very hard, for somebody who reads.
+I write to my son.
+I've had letters like that. They were too long.
+
+[pasang worried]
+Mina and Tom. If they got over, they'll have gone to
+It's getting dark. We should go.
+Yes. They follow me. They've learned that there's
+They've gone. Is everybody still here? Say your names.
+I hope you're right. I hope that very much.
+I know the way. It's a long one. We could still go home.
+I'm very cross. Come here.
+It's day four.
+I'll wait back here.
+Everybody stop. Don't talk. Something's walking when we
+Enough. Tom, get in the middle and stay there.
+Let me go in first.
+He won't. I know that look.
+I'm cold. That's all it is. Go to sleep, all of you.
+We should go. I don't want to be standing here if it
+I don't know. But six houses were here on Tuesday.
+She's hurt, and she's tired. Come on. It's getting dark.
+
+[salvador angry]
+I'm going to shout at you for a week. And then I'm
+
+[salvador laugh]
+I'm considering it.
+Joss! You are alive! You have a new coat! Is everybody
+
+[salvador sad]
+My daughter is Marisol. She was getting married in the
+You gave away. My ship.
+I have a letter for each of their mothers. I've written
+
+[salvador serious]
+We left people in it. We told them to shut the door.
+Not one step further with that torch, my friend.
+No. I'd do the same, if it were my house. So! You stood
+Nobody goes across. It's four days, there's no water,
+There's a rope across the channel. I can't go round it.
+Without the nails, señor, she's a pile of wood.
+I check them after you. And then Inigo checks them
+
+[salvador shocked]
+Joss. The whale.
+A light. Somebody's marking the channel for us.
+He left the last four knots. Did he forget?
+They stay here and shut the door. There's food for two
+I've been at sea for thirty-four years, and I've never
+I've been at sea for thirty-four years, and I have
+
+[salvador shout]
+I had forty cadets when we arrived! Seventeen years
+Señora, we can carry the ship! If everybody pulls!
+Everybody on deck! They're coming alongside!
+We got forty families off that stone!
+Wait. Joss! All of you, look up! Look at that!
+
+[salvador smile]
+I've had eight years of carrying two anchors across a
+She's floating, she's got a hole in her, and I've never
+We've lost the mast, and both of the cabins. It was a
+On runners. She sails on stone the way a sledge runs on
+You've never seen it? No, how would you. It's never the
+Three days out of Veracruz. I was teaching a boy to tie
+About four hours. It's a very bad speech. She'd cry all
+I've sailed past this a hundred times. My cadets call
+Everybody below! Mind your heads! Small ones first!
+There. I never thought that I'd see it. That's the
+That's a wave.
+She's floating. Joss, look at her. The Marisol's floating!
+I'll row you, señora.
+Nobody will believe me.
+You don't count. You were here.
+It is a city, Joss! In the air! With gardens, and
+I knew it. I left her with the right man.
+You check the ropes every night. I've seen you.
+Never. That's how you know that we're doing it right.
+Sit down. This could take all night.
+
+[salvador worried]
+And if the stone cracks with the ship on it?
+I've got two anchors, a mile of chain and a box of
+Somebody's laid a line. Look. It goes right the way
+I don't want to hurry anybody, but there's a dust storm
+There's a ship ahead of us. She isn't moving, and she's
+Don't lean out. What can you see?
+Who told you that?
+
+[sophia sad]
+Then I've hurt a lot of people for nothing. I think
+He went on, two weeks ago. There's a house, up at the
+Is it real? The weather?
+I'll keep it. I won't like it, but I'll keep it.
+He wasn't making it up. I know what that sounds like.
+I thought that I'd feel better than this.
+You'll need it.
+No. He's on the other side. He's just standing there.
+All of it was. That's what makes it so awful.
+Two hundred of them left the next morning, to tell
+I know. I know, Martin. It isn't him.
+Can I ask you something unfair?
+
+[sophia serious]
+Stop there, please. I'd like to finish a sentence
+A man with a book offered. I told him I'd do it for
+I was an interpreter, on Earth. Fourteen years of
+Even if it isn't true?
+Then I'll stay here, and I won't sleep at all. I'd like
+Look at his sleeve.
+I've kept the transmitter going. It still reaches as
+freja
+
+[sophia shocked]
+I heard it. Weeks ago. Every time he said sorry, it was
+
+[sophia shout]
+I know! I know he did!
+Nobody came! I sat at that desk every single night, and
+
+[sophia smile]
+He's making it up. There's no weather in Halifax.
+She's in the tent, with a cough. She's all right.
+Leave it up, then. One of us is right, and I honestly
+Some of them will. I'll stand next to you.
+Is he good? As a goalkeeper, the one who set fire to
+People still listen. Even the ones who've been to the
+You say 'around' when you mean 'about'.
+Then that's a piece of her, and you carry it about all
+I do, yes.
+You apologised every time you hit me. I counted. Eleven.
+It was very distracting. I nearly said 'not at all' and
+
+[sophia worried]
+I think that's a mistake.
+It was nailed to the door of the inn. There's one on
+
+[jory angry]
+Don't be nice about it, Joss. It's hard enough.
+
+[jory laugh]
+I fell on the cat.
+She's never forgiven me.
+
+[jory sad]
+There's Ned and Alice, back there. They didn't get out.
+Yes. I know. You're right. I'll tell their families
+No. It wasn't there last week, either.
+Because things are going missing. Her things. Her
+I was on the steps that morning. It was blowing hard,
+The ones on deck walked home. The ones who'd gone in to
+That's Hester. She ran the ferry for twenty years. Her
+I need to say something, and I'd like to get to the end
+I've been lying awake. Edric's going to take my wife
+Saltstair wants to go. All of it. There's water in the
+Sixty boats came home that day, and eleven people
+There are two hundred of them, and one ship that still
+I've got one kid. That's how it goes, isn't it?
+I don't know what to say to you.
+Ines has already packed my bag. She said that you'd do
+
+[jory serious]
+I don't know how you can be happy about this. If they
+Don't shout. Please. Keep your voices down and walk
+You don't know. You've thought about it, though,
+In the morning. I didn't want to just be gone when you
+
+[jory shocked]
+Joss, those are people's kings.
+Edric?
+
+[jory shout]
+I cried for those boys! I helped you dig!
+I said that I wouldn't shoot first!
+I'm aiming at your boots!
+
+[jory smile]
+My girl's five. I told her I'd be home on Sunday.
+Oh, thank God. Is that what you say? My wife says it.
+I asked Bea which world she'd pick. She said the one
+I'm home. I don't know if I'm forgiven.
+I've never missed anything in my life, Joss.
+Bea's asked for a dog. She says that you promised.
+I was hoping that you'd say yes.
+That's it. They've seen it, now. They saw me try.
+That I lost. They'll understand that. Then I'll come
+I'll walk down with him. Then I'm coming with you.
+
+[jory worried]
+I know that man. He taught me to set a snare.
+Something's woken up. They used to sleep right through
+Two are. The rest ran, and I'm hoping they ran the
+That's the way out. You can feel the wind.
+Does nobody mind? That we don't know?
+
+[isla laugh]
+Aye! Always just a day behind! It's been killing me!
+It's windy!
+Ow! Joss, that one was real!
+
+[isla sad]
+You're his! That's the trouble!
+Aye. Then you know why I'm up here, and not down there
+I saw it all from up on the ridge. I had him in front
+I did. He goes over to the white city with a full pack,
+He said sorry to every one of them.
+I'll lead that lot on the road a dance. I'll give you
+They've run. Quick, before they come back. Is everybody
+I sent them to the Bone Flats in February. They all got
+
+[isla serious]
+That's far enough. I've a bolt pointed at the tall one.
+Whichever one walks first.
+I know who you are. Tarek, Freja and Joss. There was a
+There are eight people asleep in that hut behind me.
+You're doing it now. You're doing it by standing there.
+
+[isla shocked]
+You noticed that?
+There are a lot more of them. They've got a place
+There's somebody down by the wall. Big lad. He's
+I know what they'd do. I've sat round their fire.
+
+[isla shout]
+Aye. I thought so. Get down. Get down! They've followed
+Joss! Don't steer for the big one! That's rocks! That's
+That's them! That's all of them! Hands up, the lot of you!
+
+[isla smile]
+You're either very clever or very stupid.
+There's a whole rack of it by the door. I take it off
+Aye, well. You stood in front of my door with somebody
+That's my good axe you've got!
+I'll come along with you, if you'll have me. You're
+Aye. And if he's cold?
+I'll come with you. Somebody ought to, if he can't.
+I've been lying on that rock for two days! Could you
+He left me a blanket. So, yes.
+He was under the window the whole time. Six of
+Here's the thing. They still think I'm one of them. If
+You're enjoying this. Ow! Right. That's. That's very
+It's a very particular stick.
+
+[isla worried]
+I'm not aiming to kill you! Don't make me change my mind!
+Are you sure? I'm very good at it.

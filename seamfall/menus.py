@@ -20,7 +20,7 @@ class Scene(Hud):
         self.app, self.s = app, app.s
         self.shades, self.words, self.marks = {}, {}, {}
         self.buttons, self.blocks = [], []
-        self.mouse, self.t = pygame.mouse.get_pos(), 0.0
+        self.mouse, self.t = app.window.where(pygame.mouse.get_pos()) if getattr(app, "window", None) else pygame.mouse.get_pos(), 0.0
         self.picked = -1            # which button the keyboard is on
         self.found = []             # gold and items from it
         self.news = []              # what everybody got out of the last fight

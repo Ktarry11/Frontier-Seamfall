@@ -1,7 +1,9 @@
 """Which face somebody pulls when they say something.
 
 Anybody with more faces has them in assets/portraits/moods/<who>_<mood>.png. Anybody without keeps the one they've got, so this never has to be right for everybody at once.
-Lines that matter are in SAID. The rest go by how they're written, and if it isn't obvious, nobody pulls a face."""
+Lines that matter are in SAID, and the main people's other lines are in faces.txt. The rest go by how they're written, and if it isn't obvious, nobody pulls a face."""
+import functools
+import pathlib
 import re
 
 MOODS = ("smile", "laugh", "serious", "sad", "cry", "worried", "angry", "shout", "shocked")
@@ -10,7 +12,7 @@ FIVE = ("smile", "sad", "worried", "angry", "shocked")          # people who are
 NEAR = {"laugh": ("smile",), "cry": ("sad",), "shout": ("angry",), "worried": ("sad",), "serious": (), "smile": (), "sad": (), "angry": (), "shocked": ("worried",)}
 
 # (who, how the line starts): mood
-SAID = {(who, start): mood for who, mood, starts in (
+SAID = {(who, first): mood for who, mood, starts in (
     # the opening
     ("joss", "serious", ("You're the three with the radio", "Nobody. I just don't", "Yes.", "I don't drink with people", "No.", "You're from Earth", "You two walk in front")),
     ("joss", "smile", ("Is that a duck", "Why's it a duck", "One drink. On Friday", "Left path through the pines")),
@@ -34,7 +36,7 @@ SAID = {(who, start): mood for who, mood, starts in (
     ("pasang", "smile", ("Is that my name", "You're out of breath")),
     ("hester", "shocked", ("Be quiet. All of you", "What did he say", "Daniel. What day is it")),
     ("hester", "smile", ("It's gone cold, love",)),
-) for start in starts}
+) for first in starts}
 
 GRIEF = re.compile(r"\b(died|dead|killed|drowned|buried|funeral|grave|murder\w*|lost (him|her|them))\b", re.I)
 RULES = (
@@ -49,11 +51,30 @@ RULES = (
 )
 
 
+def start(words):
+    """How a long line starts, or all of a short one."""
+    return words if len(words) < 60 else words[:56].rsplit(" ", 1)[0]
+
+
+@functools.cache
+def picked():
+    """{(who, how the line starts): mood} out of faces.txt."""
+    out, now = {}, None
+    for line in (pathlib.Path(__file__).parent / "faces.txt").read_text(encoding="utf-8").splitlines():
+        if m := re.fullmatch(r"\[(\w+) (\w+)\]", line):
+            now = m.groups()
+        elif line and now:
+            out[now[0], line] = now[1]
+    return out
+
+
 def mood(who, words):
     """smile, sad and so on, or None for their normal face."""
-    for (one, start), face in SAID.items():
-        if one == who and words.startswith(start) and (len(start) > 5 or words == start):
+    for (one, first), face in SAID.items():
+        if one == who and words.startswith(first) and (len(first) > 5 or words == first):
             return face
+    if (who, start(words)) in picked():
+        return picked()[who, start(words)]
     for face, rule in RULES:
         if rule.search(words):
             return face

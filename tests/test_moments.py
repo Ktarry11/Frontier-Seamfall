@@ -79,6 +79,24 @@ def test_the_lines_with_a_face_are_really_in_the_game():
     assert set(moods.FIVE) < set(moods.MOODS) == set(moods.NEAR) | {"shocked"}
 
 
+def test_every_picked_face_still_has_its_line():
+    import json
+    said = set()
+    for f in pathlib.Path(moods.__file__).parent.glob("*.py"):
+        said |= {(who, moods.start(json.loads('"' + words.replace("\\'", "'") + '"'))) for who, words in re.findall(r'\("([a-z0-9]+)", "((?:[^"\\]|\\.)+)"', f.read_text(encoding="utf-8"))}
+    picks = moods.picked()
+    assert len(picks) > 1200 and set(picks.values()) <= set(moods.MOODS)
+    assert not [k for k in picks if k not in said], "These lines were changed. Change them in faces.txt as well"
+    assert moods.mood("joss", "You marked it with a stick.") == "laugh"
+
+
+def test_all_the_main_people_have_all_nine():
+    for who in "wanderer joss2 tarek tarek2 freja freja2 pasang salvador sophia jory isla".split():
+        sizes = {art.portrait_size(f"moods/{who}_{m}") for m in moods.MOODS}
+        assert len(sizes) == 1 and min(sizes.pop()) > 200, who
+    assert art.face_for("tarek", "xyz") == "moods/tarek_serious" and art.face_for("wanderer", "xyz") == "wanderer" and art.face_for("nell", "xyz") == "nell"
+
+
 def test_faces_are_used_when_theyre_there_and_missed_by_nobody_when_they_arent(app, monkeypatch):
     size = art.portrait_size
     monkeypatch.setattr(art, "portrait_size", lambda who: (300, 300) if who in ("moods/joss2_sad", "moods/nell_angry") else (0, 0) if who.startswith("moods") else size(who))

@@ -299,7 +299,9 @@ Kyle: "I want each chapter to be an 'omfg' moment. Like something players rememb
 | 5 and 6 | Still to design | |
 
 ## Faces (Kyle, 1 Jan 2027)
-Nine more for main and long-standing people, five for everybody else, and a colder set for Joss, Tarek and Freja from Chapter 4 on ("Hurt, different, innocence lost"). `moods.py` picks one for each line, `tools/slice_faces.py` cuts the sheets, and the prompts are in `docs/expression_prompts.md`. Anybody without them keeps the portrait they've got.
+Nine more for main and long-standing people, five for everybody else, and a colder set for Joss, Tarek and Freja from Chapter 4 on ("Hurt, different, innocence lost"). `moods.py` picks one for each line, `tools/slice_faces.py` cuts the sheets, and the prompts are in `docs/expression_prompts.md`. Anybody without them keeps the portrait they've got. In the game: Joss, Tarek and Freja (both sets), Pasang, Salvador, Sophia, Jory and Isla.
+
+**Joss doesn't get a new class in Chapter 4** (Kyle, 1 Jan 2027). He's the one you play, so his class is up to the player.
 
 ## Choices (Kyle, 1 Jan 2027: "That's a hallway with like 2 doors")
 Nearly every main fight now has something to decide before it or after it. There are about 50 in four chapters. Some change which side you're on, some skip the fight, and the People page in the quest log shows who remembers what. Shops charge more or less because of it, and old choices change later fights.
